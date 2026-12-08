@@ -1,4 +1,4 @@
-import { Prisma } from '../../generated/prisma/client';
+import { Prisma } from '@prisma-client/client';
 
 /**
  * Les prestataires de paiement échangent des entiers, jamais des décimaux : un

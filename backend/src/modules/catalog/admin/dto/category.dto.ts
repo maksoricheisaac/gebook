@@ -9,8 +9,8 @@ import {
   MaxLength,
   ValidateNested,
 } from 'class-validator';
-import { CategoryStatus } from '../../../../generated/prisma/enums';
-import { sanitizeRichText } from '../../../../common/rich-text';
+import { CategoryStatus } from '@prisma-client/enums';
+import { sanitizeRichText } from '@common/rich-text';
 
 const SLUG_PATTERN = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 const SLUG_MESSAGE =

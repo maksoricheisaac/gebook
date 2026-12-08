@@ -8,6 +8,7 @@ import {
   Res,
   StreamableFile,
 } from '@nestjs/common';
+import { ApiTags } from '@nestjs/swagger';
 import type { Response } from 'express';
 import {
   contentTypeForPath,
@@ -28,6 +29,7 @@ import {
  * route). Les livres achetés, eux, ne passent jamais par ici : voir
  * `LibraryController`, seul chemin pour `storage/private`.
  */
+@ApiTags('files')
 @Controller('public')
 export class PublicFilesController {
   constructor(

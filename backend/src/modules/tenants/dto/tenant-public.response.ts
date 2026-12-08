@@ -1,4 +1,4 @@
-import type { Tenant } from '../../../generated/prisma/client';
+import type { Tenant } from '@prisma-client/client';
 
 /**
  * Profil public d'un tenant (Phase 5, vitrine). Volontairement plus étroit

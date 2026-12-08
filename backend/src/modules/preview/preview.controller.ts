@@ -7,10 +7,11 @@ import {
   StreamableFile,
   UseGuards,
 } from '@nestjs/common';
+import { ApiTags } from '@nestjs/swagger';
 import type { Response } from 'express';
-import { CurrentUser } from '../auth/decorators/current-user.decorator';
-import { OptionalAuthGuard } from '../auth/guards/optional-auth.guard';
-import type { AuthenticatedUser } from '../auth/auth.types';
+import { CurrentUser } from '@modules/auth/decorators/current-user.decorator';
+import { OptionalAuthGuard } from '@modules/auth/guards/optional-auth.guard';
+import type { AuthenticatedUser } from '@modules/auth/auth.types';
 import type { PreviewResponse } from './dto/preview.response';
 import { PreviewService } from './preview.service';
 
@@ -20,6 +21,7 @@ import { PreviewService } from './preview.service';
  * Le fichier original n'est jamais atteignable depuis ces routes — seules des
  * images de page, une par une, filtrées par `PreviewPolicyService`.
  */
+@ApiTags('preview')
 @Controller('preview')
 @UseGuards(OptionalAuthGuard)
 export class PreviewController {

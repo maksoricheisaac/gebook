@@ -1,10 +1,11 @@
 import { Body, Controller, Get, Post, UseGuards } from '@nestjs/common';
-import { CurrentUser } from '../auth/decorators/current-user.decorator';
-import { AuthGuard } from '../auth/guards/auth.guard';
-import type { AuthenticatedUser } from '../auth/auth.types';
-import { CurrentTenant } from '../tenants/decorators/current-tenant.decorator';
-import { TenantAccessGuard } from '../tenants/guards/tenant-access.guard';
-import type { TenantContext } from '../tenants/tenant-context';
+import { ApiTags } from '@nestjs/swagger';
+import { CurrentUser } from '@modules/auth/decorators/current-user.decorator';
+import { AuthGuard } from '@modules/auth/guards/auth.guard';
+import type { AuthenticatedUser } from '@modules/auth/auth.types';
+import { CurrentTenant } from '@modules/tenants/decorators/current-tenant.decorator';
+import { TenantAccessGuard } from '@modules/tenants/guards/tenant-access.guard';
+import type { TenantContext } from '@modules/tenants/tenant-context';
 import {
   PayoutBalanceResponse,
   PayoutResponse,
@@ -13,6 +14,7 @@ import {
 import { PayoutsService } from './payouts.service';
 
 /** Retraits de l'espace actif — même garde que `TenantSettingsController`. */
+@ApiTags('payouts')
 @Controller('admin/tenant/payouts')
 @UseGuards(AuthGuard, TenantAccessGuard)
 export class PayoutsController {

@@ -5,26 +5,26 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { Prisma } from '../../../generated/prisma/client';
-import type {
-  Author,
-  AuthorTranslation,
-} from '../../../generated/prisma/client';
-import { ContentLocale } from '../../../generated/prisma/enums';
+import { Prisma } from '@prisma-client/client';
+import type { Author, AuthorTranslation } from '@prisma-client/client';
+import { ContentLocale } from '@prisma-client/enums';
 import { PrismaService } from '../../../prisma/prisma.service';
 import { buildRlsContext } from '../../../prisma/rls-context';
-import type { AuthenticatedUser } from '../../auth/auth.types';
-import { ActivityLogService } from '../../../common/activity-log.service';
+import type { AuthenticatedUser } from '@modules/auth/auth.types';
+import { ActivityLogService } from '@modules/activity-log/activity-log.service';
 import {
   TENANT_CATALOG_WRITE_ROLES,
   TENANT_MANAGEMENT_ROLES,
-} from '../../tenants/tenant-context';
-import type { TenantContext } from '../../tenants/tenant-context';
-import { STORAGE_DRIVER, type StorageDriver } from '../../files/storage-driver';
+} from '@modules/tenants/tenant-context';
+import type { TenantContext } from '@modules/tenants/tenant-context';
+import {
+  STORAGE_DRIVER,
+  type StorageDriver,
+} from '@modules/files/storage-driver';
 import {
   EXTENSION_BY_MIME,
   UploadValidatorService,
-} from '../../files/upload-validator.service';
+} from '@modules/files/upload-validator.service';
 import type {
   AdminListQuery,
   AdminPaginatedResponse,

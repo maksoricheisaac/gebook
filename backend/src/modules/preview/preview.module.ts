@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
-import { AuthModule } from '../auth/auth.module';
-import { FilesModule } from '../files/files.module';
-import { SettingsModule } from '../settings/settings.module';
+import { AuthModule } from '@modules/auth/auth.module';
+import { FilesModule } from '@modules/files/files.module';
+import { SettingsModule } from '@modules/settings/settings.module';
 import { PdfRasterizerService } from './pdf-rasterizer.service';
 import { PreviewController } from './preview.controller';
 import { PreviewGenerationService } from './preview-generation.service';

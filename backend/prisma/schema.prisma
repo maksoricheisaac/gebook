@@ -294,7 +294,7 @@ enum SettingValueType {
 // ---------------------------------------------------------------------------
 // Multi-tenant (V2) — GeBook fournit l'infrastructure, chaque tenant possède
 // et administre son propre espace éditorial (auteur indépendant, maison
-// d'édition, collectif...). Voir new_stack/AUDIT_V2_MULTI_TENANT.md.
+// d'édition, collectif...). Voir docs/AUDIT_V2_MULTI_TENANT.md.
 // ---------------------------------------------------------------------------
 
 model Tenant {

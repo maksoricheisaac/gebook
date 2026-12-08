@@ -1,4 +1,4 @@
-import { FormatType } from '../../generated/prisma/enums';
+import { FormatType } from '@prisma-client/enums';
 
 /**
  * Formats réellement proposables aujourd'hui — distinct de `FormatType` (le

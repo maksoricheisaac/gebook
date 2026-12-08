@@ -7,22 +7,22 @@ import {
   Logger,
   NotFoundException,
 } from '@nestjs/common';
-import { AccessStatus, FileType } from '../../generated/prisma/enums';
+import { AccessStatus, FileType } from '@prisma-client/enums';
 import { PrismaService } from '../../prisma/prisma.service';
 import type { RlsContext } from '../../prisma/rls-context';
-import { publiclyVisible } from '../catalog/works.service';
-import { STORAGE_DRIVER, type StorageDriver } from '../files/storage-driver';
-import type { LibraryEntryResponse } from './dto/library.response';
+import { publiclyVisible } from '@modules/catalog/works.service';
+import {
+  STORAGE_DRIVER,
+  type StorageDriver,
+} from '@modules/files/storage-driver';
+import type {
+  DownloadableFile,
+  LibraryEntryResponse,
+} from './dto/library.response';
 import type { ListLibraryQuery } from './dto/list-library.query';
 
 /** Réglage `download_limit` : `0` signifie « téléchargements illimités ». */
 const UNLIMITED_DOWNLOADS = 0;
-
-export interface DownloadableFile {
-  buffer: Buffer;
-  fileName: string;
-  mimeType: string;
-}
 
 export interface DownloadContext {
   ipAddress?: string;

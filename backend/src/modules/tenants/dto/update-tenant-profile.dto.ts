@@ -7,7 +7,7 @@ import {
   MaxLength,
   ValidateNested,
 } from 'class-validator';
-import { sanitizeRichText } from '../../../common/rich-text';
+import { sanitizeRichText } from '@common/rich-text';
 
 export class SocialLinksDto {
   @IsOptional()

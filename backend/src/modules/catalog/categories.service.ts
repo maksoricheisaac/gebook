@@ -5,7 +5,7 @@ import {
   CategoryStatus,
   ContentLocale,
   WorkStatus,
-} from '../../generated/prisma/enums';
+} from '@prisma-client/enums';
 import {
   buildCategorySelection,
   toCategoryResponse,

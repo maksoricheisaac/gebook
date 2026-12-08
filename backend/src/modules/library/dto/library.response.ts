@@ -2,7 +2,7 @@ import type {
   AccessStatus,
   DeliveryType,
   FormatType,
-} from '../../../generated/prisma/enums';
+} from '@prisma-client/enums';
 
 /**
  * Vue d'une entrée de bibliothèque.
@@ -27,4 +27,10 @@ export interface LibraryEntryResponse {
   downloadCount: number;
   /** `null` lorsque les téléchargements sont illimités. */
   downloadLimit: number | null;
+}
+
+export interface DownloadableFile {
+  buffer: Buffer;
+  fileName: string;
+  mimeType: string;
 }

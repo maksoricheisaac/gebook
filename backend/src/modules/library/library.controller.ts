@@ -9,13 +9,16 @@ import {
   StreamableFile,
   UseGuards,
 } from '@nestjs/common';
+import { ApiTags } from '@nestjs/swagger';
 import type { Request, Response } from 'express';
-import { CurrentUser } from '../auth/decorators/current-user.decorator';
-import { AuthGuard } from '../auth/guards/auth.guard';
-import type { AuthenticatedUser } from '../auth/auth.types';
-import type { LibraryEntryResponse } from './dto/library.response';
+import { CurrentUser } from '@modules/auth/decorators/current-user.decorator';
+import { AuthGuard } from '@modules/auth/guards/auth.guard';
+import type { AuthenticatedUser } from '@modules/auth/auth.types';
+import type {
+  DownloadableFile,
+  LibraryEntryResponse,
+} from './dto/library.response';
 import { ListLibraryQuery } from './dto/list-library.query';
-import type { DownloadableFile } from './library.service';
 import { LibraryService } from './library.service';
 
 /**
@@ -25,6 +28,7 @@ import { LibraryService } from './library.service';
  * que d'ici, après contrôle de propriété, de statut et de quota (règle n° 19).
  * `storage/private` n'est raccordé à aucun `ServeStaticModule`.
  */
+@ApiTags('library')
 @Controller('library')
 @UseGuards(AuthGuard)
 export class LibraryController {

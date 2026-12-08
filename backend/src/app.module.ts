@@ -4,22 +4,23 @@ import { ConfigModule } from '@nestjs/config';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { NodeEnvironment, validateEnvironment } from './config/environment';
 import { PrismaModule } from './prisma/prisma.module';
-import { ActivityLogModule } from './modules/activity-log/activity-log.module';
-import { AuthModule } from './modules/auth/auth.module';
-import { CatalogModule } from './modules/catalog/catalog.module';
-import { CommissionsModule } from './modules/commissions/commissions.module';
-import { ContactModule } from './modules/contact/contact.module';
-import { FilesModule } from './modules/files/files.module';
-import { HealthModule } from './modules/health/health.module';
-import { LibraryModule } from './modules/library/library.module';
-import { OrdersModule } from './modules/orders/orders.module';
-import { PaymentsModule } from './modules/payments/payments.module';
-import { PayoutsModule } from './modules/payouts/payouts.module';
-import { PreviewModule } from './modules/preview/preview.module';
-import { SetupModule } from './modules/setup/setup.module';
-import { SettingsModule } from './modules/settings/settings.module';
-import { TenantsModule } from './modules/tenants/tenants.module';
-import { SystemModule } from './modules/system/system.module';
+import { ActivityLogModule } from '@modules/activity-log/activity-log.module';
+import { AdminActivityLogModule } from '@modules/activity-log/admin-activity-log.module';
+import { AuthModule } from '@modules/auth/auth.module';
+import { CatalogModule } from '@modules/catalog/catalog.module';
+import { CommissionsModule } from '@modules/commissions/commissions.module';
+import { ContactModule } from '@modules/contact/contact.module';
+import { FilesModule } from '@modules/files/files.module';
+import { HealthModule } from '@modules/health/health.module';
+import { LibraryModule } from '@modules/library/library.module';
+import { OrdersModule } from '@modules/orders/orders.module';
+import { PaymentsModule } from '@modules/payments/payments.module';
+import { PayoutsModule } from '@modules/payouts/payouts.module';
+import { PreviewModule } from '@modules/preview/preview.module';
+import { SetupModule } from '@modules/setup/setup.module';
+import { SettingsModule } from '@modules/settings/settings.module';
+import { TenantsModule } from '@modules/tenants/tenants.module';
+import { SystemModule } from '@modules/system/system.module';
 
 @Module({
   imports: [
@@ -52,6 +53,7 @@ import { SystemModule } from './modules/system/system.module';
     SystemModule,
     ContactModule,
     ActivityLogModule,
+    AdminActivityLogModule,
   ],
   providers: [
     // Jamais enregistré en `NODE_ENV=test` : la suite e2e enchaîne des

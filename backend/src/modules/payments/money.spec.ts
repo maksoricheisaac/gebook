@@ -1,4 +1,4 @@
-import { Prisma } from '../../generated/prisma/client';
+import { Prisma } from '@prisma-client/client';
 import { fromMinorUnits, toMinorUnits } from './money';
 
 describe('conversion des montants', () => {

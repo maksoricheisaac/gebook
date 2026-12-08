@@ -6,9 +6,9 @@ import { AppModule } from './../src/app.module';
 import {
   HttpExceptionFilter,
   type ErrorResponseBody,
-} from './../src/common/filters/http-exception.filter';
-import { validationExceptionFactory } from './../src/common/validation/validation-exception.factory';
-import type { HealthReport } from './../src/modules/health/health.service';
+} from '@common/filters/http-exception.filter';
+import { validationExceptionFactory } from '@common/validation/validation-exception.factory';
+import type { HealthReport } from '@modules/health/dto/health.response';
 
 describe('Socle de l’API (e2e)', () => {
   let app: INestApplication<App>;

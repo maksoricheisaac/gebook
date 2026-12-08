@@ -1,4 +1,4 @@
-import type { Tenant } from '../../../generated/prisma/client';
+import type { Tenant } from '@prisma-client/client';
 
 export interface TenantProfileResponse {
   id: string;

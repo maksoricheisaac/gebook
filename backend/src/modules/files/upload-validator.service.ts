@@ -5,7 +5,7 @@ import {
   ServiceUnavailableException,
 } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
-import { FormatType } from '../../generated/prisma/enums';
+import { FormatType } from '@prisma-client/enums';
 import { sniffMimeType, type SniffedMimeType } from './mime-sniffer';
 import { findDangerousPdfContent } from './pdf-active-content';
 import {

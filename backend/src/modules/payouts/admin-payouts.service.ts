@@ -3,14 +3,11 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import {
-  PayoutRequestStatus,
-  PayoutStatus,
-} from '../../generated/prisma/enums';
+import { PayoutRequestStatus, PayoutStatus } from '@prisma-client/enums';
 import { PrismaService } from '../../prisma/prisma.service';
 import { SYSTEM_CONTEXT } from '../../prisma/rls-context';
-import { ActivityLogService } from '../../common/activity-log.service';
-import { TransactionalMailService } from '../mail/transactional-mail.service';
+import { ActivityLogService } from '@modules/activity-log/activity-log.service';
+import { TransactionalMailService } from '@modules/mail/transactional-mail.service';
 import {
   MarkPayoutPaidDto,
   PayoutResponse,

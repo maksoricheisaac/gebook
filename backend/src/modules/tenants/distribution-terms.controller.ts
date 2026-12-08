@@ -5,10 +5,11 @@ import {
   ParseEnumPipe,
   UseGuards,
 } from '@nestjs/common';
-import { TenantType } from '../../generated/prisma/enums';
-import type { DistributionTerms } from '../../generated/prisma/client';
-import { AuthGuard } from '../auth/guards/auth.guard';
+import { ApiTags } from '@nestjs/swagger';
+import { TenantType } from '@prisma-client/enums';
+import { AuthGuard } from '@modules/auth/guards/auth.guard';
 import { DistributionTermsService } from './distribution-terms.service';
+import type { DistributionTermsResponse } from './dto/distribution-terms.response';
 
 /**
  * Lecture des conditions de distribution en vigueur — utilisée par
@@ -16,6 +17,7 @@ import { DistributionTermsService } from './distribution-terms.service';
  * (brief §17). Authentifié seulement (`AuthGuard`) : aucune donnée sensible,
  * un lecteur doit pouvoir lire les conditions avant de créer son espace.
  */
+@ApiTags('distribution-terms')
 @Controller('distribution-terms')
 @UseGuards(AuthGuard)
 export class DistributionTermsController {
@@ -24,7 +26,7 @@ export class DistributionTermsController {
   @Get(':tenantType')
   activeFor(
     @Param('tenantType', new ParseEnumPipe(TenantType)) tenantType: TenantType,
-  ): Promise<DistributionTerms> {
+  ): Promise<DistributionTermsResponse> {
     return this.terms.activeFor(tenantType);
   }
 }

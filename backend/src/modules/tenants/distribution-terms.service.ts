@@ -1,9 +1,12 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
-import type { DistributionTerms } from '../../generated/prisma/client';
-import type { TenantType } from '../../generated/prisma/enums';
-import { ActivityLogService } from '../../common/activity-log.service';
+import type { TenantType } from '@prisma-client/enums';
+import { ActivityLogService } from '@modules/activity-log/activity-log.service';
 import { PrismaService } from '../../prisma/prisma.service';
 import type { CreateDistributionTermsDto } from './dto/distribution-terms.dto';
+import {
+  toDistributionTermsResponse,
+  type DistributionTermsResponse,
+} from './dto/distribution-terms.response';
 
 /**
  * Conditions de distribution versionnées par type de tenant (mission
@@ -22,7 +25,7 @@ export class DistributionTermsService {
   ) {}
 
   /** Version en vigueur pour un type de tenant — ce que l'onboarding doit faire accepter. */
-  async activeFor(tenantType: TenantType): Promise<DistributionTerms> {
+  async activeFor(tenantType: TenantType): Promise<DistributionTermsResponse> {
     const terms = await this.prisma.distributionTerms.findFirst({
       where: { tenantType, isActive: true },
       orderBy: { version: 'desc' },
@@ -34,14 +37,17 @@ export class DistributionTermsService {
       );
     }
 
-    return terms;
+    return toDistributionTermsResponse(terms);
   }
 
-  async listForAdmin(tenantType?: TenantType): Promise<DistributionTerms[]> {
-    return this.prisma.distributionTerms.findMany({
+  async listForAdmin(
+    tenantType?: TenantType,
+  ): Promise<DistributionTermsResponse[]> {
+    const rows = await this.prisma.distributionTerms.findMany({
       where: tenantType ? { tenantType } : undefined,
       orderBy: [{ tenantType: 'asc' }, { version: 'desc' }],
     });
+    return rows.map(toDistributionTermsResponse);
   }
 
   /**
@@ -55,7 +61,7 @@ export class DistributionTermsService {
   async publish(
     dto: CreateDistributionTermsDto,
     adminId: string,
-  ): Promise<DistributionTerms> {
+  ): Promise<DistributionTermsResponse> {
     const created = await this.prisma.$transaction(async (tx) => {
       const latest = await tx.distributionTerms.findFirst({
         where: { tenantType: dto.tenantType },
@@ -88,6 +94,6 @@ export class DistributionTermsService {
       description: `${created.tenantType} — version ${created.version}`,
     });
 
-    return created;
+    return toDistributionTermsResponse(created);
   }
 }

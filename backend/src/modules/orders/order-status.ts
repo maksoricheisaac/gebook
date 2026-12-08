@@ -1,5 +1,5 @@
 import { BadRequestException } from '@nestjs/common';
-import { OrderStatus } from '../../generated/prisma/enums';
+import { OrderStatus } from '@prisma-client/enums';
 
 /**
  * Transitions autorisées, dans les deux sens du cycle de vie d'une commande :

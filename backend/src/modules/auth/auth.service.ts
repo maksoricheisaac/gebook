@@ -10,11 +10,11 @@ import {
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import * as argon2 from 'argon2';
-import { Prisma } from '../../generated/prisma/client';
+import { Prisma } from '@prisma-client/client';
 import { PrismaService } from '../../prisma/prisma.service';
 import { NodeEnvironment } from '../../config/environment';
-import { UserStatus } from '../../generated/prisma/enums';
-import { TransactionalMailService } from '../mail/transactional-mail.service';
+import { UserStatus } from '@prisma-client/enums';
+import { TransactionalMailService } from '@modules/mail/transactional-mail.service';
 import { EmailVerificationService } from './email-verification.service';
 import { LoginOtpService } from './login-otp.service';
 import { LoginThrottleService } from './login-throttle.service';

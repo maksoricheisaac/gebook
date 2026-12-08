@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { fromMinorUnits, toMinorUnits } from '../money';
 import { ProviderConfigService } from '../provider-config.service';
-import { Prisma } from '../../../generated/prisma/client';
+import { Prisma } from '@prisma-client/client';
 import type { ConnectionTestResult } from '../payment-driver';
 import type {
   PayoutDriver,

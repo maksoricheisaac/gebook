@@ -6,12 +6,15 @@ import {
 } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
 import { buildRlsContext } from '../../prisma/rls-context';
-import type { AuthenticatedUser } from '../auth/auth.types';
-import { STORAGE_DRIVER, type StorageDriver } from '../files/storage-driver';
+import type { AuthenticatedUser } from '@modules/auth/auth.types';
+import {
+  STORAGE_DRIVER,
+  type StorageDriver,
+} from '@modules/files/storage-driver';
 import {
   EXTENSION_BY_MIME,
   UploadValidatorService,
-} from '../files/upload-validator.service';
+} from '@modules/files/upload-validator.service';
 import { TENANT_MANAGEMENT_ROLES } from './tenant-context';
 import type { TenantContext } from './tenant-context';
 import type { UpdateTenantProfileDto } from './dto/update-tenant-profile.dto';

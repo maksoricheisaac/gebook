@@ -16,25 +16,28 @@ import {
   UseGuards,
   UseInterceptors,
 } from '@nestjs/common';
+import { ApiTags } from '@nestjs/swagger';
 import { FileInterceptor } from '@nestjs/platform-express';
 import type { Response } from 'express';
 import { memoryStorage } from 'multer';
-import type { Work, WorkFormat } from '../../../generated/prisma/client';
-import { CurrentUser } from '../../auth/decorators/current-user.decorator';
-import { Roles } from '../../auth/decorators/roles.decorator';
-import { AuthGuard } from '../../auth/guards/auth.guard';
-import { RolesGuard } from '../../auth/guards/roles.guard';
-import type { AuthenticatedUser } from '../../auth/auth.types';
-import { CurrentTenant } from '../../tenants/decorators/current-tenant.decorator';
-import { TenantAccessGuard } from '../../tenants/guards/tenant-access.guard';
-import type { TenantContext } from '../../tenants/tenant-context';
-import {
-  AdminWorksService,
-  type AdminWorkStats,
-  type FeaturableWork,
-  type FilePreview,
-  type WorkFileSummary,
-} from './admin-works.service';
+import type { Work, WorkFormat } from '@prisma-client/client';
+import { CurrentUser } from '@modules/auth/decorators/current-user.decorator';
+import { Roles } from '@modules/auth/decorators/roles.decorator';
+import { AuthGuard } from '@modules/auth/guards/auth.guard';
+import { RolesGuard } from '@modules/auth/guards/roles.guard';
+import type { AuthenticatedUser } from '@modules/auth/auth.types';
+import { CurrentTenant } from '@modules/tenants/decorators/current-tenant.decorator';
+import { TenantAccessGuard } from '@modules/tenants/guards/tenant-access.guard';
+import type { TenantContext } from '@modules/tenants/tenant-context';
+import { AdminFeaturedWorksService } from './admin-featured-works.service';
+import { AdminWorkFormatsService } from './admin-work-formats.service';
+import { AdminWorksService } from './admin-works.service';
+import type {
+  AdminWorkStats,
+  FeaturableWork,
+  FilePreview,
+  WorkFileSummary,
+} from './dto/work.response';
 import {
   AdminListQuery,
   AdminListWorksQuery,
@@ -54,10 +57,15 @@ const MAX_IMAGE_UPLOAD_BYTES = 5 * 1024 * 1024;
 const MAX_WORK_FILE_UPLOAD_BYTES = 200 * 1024 * 1024;
 
 /** Voir le commentaire équivalent sur `AdminAuthorsController` (brief §7). */
+@ApiTags('admin/works')
 @Controller('admin/works')
 @UseGuards(AuthGuard, TenantAccessGuard)
 export class AdminWorksController {
-  constructor(private readonly works: AdminWorksService) {}
+  constructor(
+    private readonly works: AdminWorksService,
+    private readonly featuredWorks: AdminFeaturedWorksService,
+    private readonly workFormats: AdminWorkFormatsService,
+  ) {}
 
   @Get()
   list(
@@ -87,7 +95,7 @@ export class AdminWorksController {
   listFeatured(
     @Query() query: AdminListQuery,
   ): Promise<AdminPaginatedResponse<FeaturableWork>> {
-    return this.works.listFeaturable(query);
+    return this.featuredWorks.listFeaturable(query);
   }
 
   @Patch('featured/:id')
@@ -98,7 +106,7 @@ export class AdminWorksController {
     @Body() dto: SetFeaturedDto,
     @CurrentUser() admin: AuthenticatedUser,
   ): Promise<Work> {
-    return this.works.setFeatured(id, dto, admin);
+    return this.featuredWorks.setFeatured(id, dto, admin);
   }
 
   @Get(':id')
@@ -167,7 +175,7 @@ export class AdminWorksController {
     @CurrentUser() admin: AuthenticatedUser,
     @CurrentTenant() tenant: TenantContext,
   ): Promise<WorkFormat> {
-    return this.works.createFormat(workId, dto, admin, tenant);
+    return this.workFormats.createFormat(workId, dto, admin, tenant);
   }
 
   @Patch(':id/formats/:formatId')
@@ -178,7 +186,7 @@ export class AdminWorksController {
     @CurrentUser() admin: AuthenticatedUser,
     @CurrentTenant() tenant: TenantContext,
   ): Promise<WorkFormat> {
-    return this.works.updateFormat(workId, formatId, dto, admin, tenant);
+    return this.workFormats.updateFormat(workId, formatId, dto, admin, tenant);
   }
 
   @Delete(':id/formats/:formatId')
@@ -189,7 +197,7 @@ export class AdminWorksController {
     @CurrentUser() admin: AuthenticatedUser,
     @CurrentTenant() tenant: TenantContext,
   ): Promise<void> {
-    return this.works.removeFormat(workId, formatId, admin, tenant);
+    return this.workFormats.removeFormat(workId, formatId, admin, tenant);
   }
 
   @Post(':id/formats/:formatId/file')
@@ -210,7 +218,7 @@ export class AdminWorksController {
     if (!file) {
       throw new BadRequestException("Aucun fichier n'a été envoyé.");
     }
-    return this.works.uploadFormatFile(
+    return this.workFormats.uploadFormatFile(
       workId,
       formatId,
       file,
@@ -234,7 +242,7 @@ export class AdminWorksController {
     @CurrentTenant() tenant: TenantContext,
     @Res({ passthrough: true }) response: Response,
   ): Promise<StreamableFile> {
-    const file = await this.works.previewFile(
+    const file = await this.workFormats.previewFile(
       workId,
       formatId,
       fileId,

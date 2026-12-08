@@ -1,4 +1,11 @@
-import type { AuthenticatedUser } from '../modules/auth/auth.types';
+/**
+ * Sous-ensemble structurel d'un utilisateur authentifié nécessaire pour poser
+ * le contexte RLS. Évite à `prisma/` d'importer depuis `modules/auth/`.
+ */
+export interface RlsUser {
+  id: string;
+  roles: readonly string[];
+}
 
 /**
  * Contexte transmis aux policies RLS PostgreSQL (Phase 4,
@@ -41,7 +48,7 @@ export const SYSTEM_CONTEXT: RlsContext = {
  * qui vient de dériver le tenant d'une œuvre) le renseignent explicitement.
  */
 export function buildRlsContext(
-  user: AuthenticatedUser,
+  user: RlsUser,
   tenantId: string | null = null,
 ): RlsContext {
   return {

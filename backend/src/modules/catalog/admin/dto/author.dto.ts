@@ -11,9 +11,9 @@ import {
   MaxLength,
   ValidateNested,
 } from 'class-validator';
-import { AuthorStatus } from '../../../../generated/prisma/enums';
-import { sanitizeRichText } from '../../../../common/rich-text';
-import { SocialLinksDto } from '../../../tenants/dto/update-tenant-profile.dto';
+import { AuthorStatus } from '@prisma-client/enums';
+import { sanitizeRichText } from '@common/rich-text';
+import { SocialLinksDto } from '@modules/tenants/dto/update-tenant-profile.dto';
 
 const SLUG_PATTERN = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 const SLUG_MESSAGE =

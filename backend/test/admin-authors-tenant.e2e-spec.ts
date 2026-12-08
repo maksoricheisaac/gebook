@@ -5,14 +5,15 @@ import cookieParser from 'cookie-parser';
 import request from 'supertest';
 import type { App } from 'supertest/types';
 import { AppModule } from './../src/app.module';
-import { HttpExceptionFilter } from './../src/common/filters/http-exception.filter';
-import { validationExceptionFactory } from './../src/common/validation/validation-exception.factory';
-import { MailService } from './../src/modules/mail/mail.service';
+import { HttpExceptionFilter } from '@common/filters/http-exception.filter';
+import { validationExceptionFactory } from '@common/validation/validation-exception.factory';
+import { MailService } from '@modules/mail/mail.service';
 import { PrismaService } from './../src/prisma/prisma.service';
-import type { ErrorResponseBody } from './../src/common/filters/http-exception.filter';
+import type { ErrorResponseBody } from '@common/filters/http-exception.filter';
 import { adminPrismaProxy } from './support/admin-db';
 import { fakeMailService } from './support/fake-mail';
 import { verifyAndLogin } from './support/verify-and-login';
+import { resetTestUsers } from './support/reset-test-users';
 
 const ORIGIN = 'http://localhost:3000';
 const EMAIL_DOMAIN = '@tenant-authors.e2e.test';
@@ -96,9 +97,7 @@ describe('Back-office Auteurs — accès par tenant (e2e)', () => {
     prisma = app.get(PrismaService);
     adminPrisma = adminPrismaProxy(prisma);
 
-    await adminPrisma.user.deleteMany({
-      where: { email: { endsWith: EMAIL_DOMAIN } },
-    });
+    await resetTestUsers(prisma, EMAIL_DOMAIN);
 
     ownerAgent = request.agent(app.getHttpServer());
     editorAgent = request.agent(app.getHttpServer());
@@ -195,9 +194,7 @@ describe('Back-office Auteurs — accès par tenant (e2e)', () => {
     await adminPrisma.tenant.deleteMany({
       where: { id: { in: [tenantAId, tenantBId] } },
     });
-    await adminPrisma.user.deleteMany({
-      where: { email: { endsWith: EMAIL_DOMAIN } },
-    });
+    await resetTestUsers(prisma, EMAIL_DOMAIN);
     await app.close();
   });
 

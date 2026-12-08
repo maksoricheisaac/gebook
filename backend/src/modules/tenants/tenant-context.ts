@@ -1,4 +1,4 @@
-import type { TenantMemberRole } from '../../generated/prisma/enums';
+import type { TenantMemberRole } from '@prisma-client/enums';
 
 /**
  * Contexte de tenant résolu pour la requête en cours (`TenantContextService.resolve`).

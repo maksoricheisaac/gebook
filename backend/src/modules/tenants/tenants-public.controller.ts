@@ -1,4 +1,5 @@
 import { Controller, Get, Param, Query } from '@nestjs/common';
+import { ApiTags } from '@nestjs/swagger';
 import { ListTenantsPublicQuery } from './dto/list-tenants-public.query';
 import type {
   TenantPublicProfileResponse,
@@ -14,6 +15,7 @@ import { TenantsService } from './tenants.service';
  * qu'un paramètre générique n'intercepte un jour `/tenants/me` selon l'ordre
  * d'enregistrement des routes.
  */
+@ApiTags('tenants')
 @Controller('tenants/public')
 export class TenantsPublicController {
   constructor(private readonly tenants: TenantsService) {}

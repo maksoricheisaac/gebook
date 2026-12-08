@@ -1,5 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { Prisma } from '../../../generated/prisma/client';
+import { Prisma } from '@prisma-client/client';
 import { fromMinorUnits, toMinorUnits } from '../money';
 import { maskPhone, normalizePhoneDigits } from '../phone';
 import { ProviderConfigService } from '../provider-config.service';

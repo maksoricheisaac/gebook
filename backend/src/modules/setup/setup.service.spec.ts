@@ -6,9 +6,9 @@ import {
 import { SetupService } from './setup.service';
 import type { ConfigService } from '@nestjs/config';
 import type { PrismaService } from '../../prisma/prisma.service';
-import type { SessionService } from '../auth/session.service';
-import type { LoginThrottleService } from '../auth/login-throttle.service';
-import type { ActivityLogService } from '../../common/activity-log.service';
+import type { SessionService } from '@modules/auth/session.service';
+import type { LoginThrottleService } from '@modules/auth/login-throttle.service';
+import type { ActivityLogService } from '@modules/activity-log/activity-log.service';
 import type { CreateSuperadminDto } from './dto/create-superadmin.dto';
 
 jest.mock('argon2', () => ({

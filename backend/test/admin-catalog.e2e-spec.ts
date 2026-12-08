@@ -6,15 +6,16 @@ import cookieParser from 'cookie-parser';
 import request from 'supertest';
 import type { App } from 'supertest/types';
 import { AppModule } from './../src/app.module';
-import { HttpExceptionFilter } from './../src/common/filters/http-exception.filter';
-import { validationExceptionFactory } from './../src/common/validation/validation-exception.factory';
-import { VirusScanService } from './../src/modules/files/virus-scan.service';
-import { MailService } from './../src/modules/mail/mail.service';
+import { HttpExceptionFilter } from '@common/filters/http-exception.filter';
+import { validationExceptionFactory } from '@common/validation/validation-exception.factory';
+import { VirusScanService } from '@modules/files/virus-scan.service';
+import { MailService } from '@modules/mail/mail.service';
 import { PrismaService } from './../src/prisma/prisma.service';
 import { adminDb } from './support/admin-db';
 import { fakeMailService } from './support/fake-mail';
 import { fakeVirusScanner } from './support/fake-virus-scanner';
 import { verifyAndLogin } from './support/verify-and-login';
+import { resetTestUsers } from './support/reset-test-users';
 
 const ORIGIN = 'http://localhost:3000';
 const EMAIL_DOMAIN = '@phase6.e2e.test';
@@ -83,9 +84,7 @@ describe('Back-office du catalogue (e2e)', () => {
     await app.init();
 
     prisma = app.get(PrismaService);
-    await prisma.user.deleteMany({
-      where: { email: { endsWith: EMAIL_DOMAIN } },
-    });
+    await resetTestUsers(prisma, EMAIL_DOMAIN);
 
     adminAgent = request.agent(app.getHttpServer());
     readerAgent = request.agent(app.getHttpServer());
@@ -140,9 +139,7 @@ describe('Back-office du catalogue (e2e)', () => {
     await adminDb(prisma, (tx) =>
       tx.tenant.deleteMany({ where: { slug: 'phase6-tenant' } }),
     );
-    await prisma.user.deleteMany({
-      where: { email: { endsWith: EMAIL_DOMAIN } },
-    });
+    await resetTestUsers(prisma, EMAIL_DOMAIN);
     await app.close();
   });
 

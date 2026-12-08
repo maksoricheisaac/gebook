@@ -11,10 +11,11 @@ import {
   Res,
   UseGuards,
 } from '@nestjs/common';
+import { ApiTags } from '@nestjs/swagger';
 import type { Request, Response } from 'express';
-import { CurrentUser } from '../auth/decorators/current-user.decorator';
-import { AuthGuard } from '../auth/guards/auth.guard';
-import type { AuthenticatedUser } from '../auth/auth.types';
+import { CurrentUser } from '@modules/auth/decorators/current-user.decorator';
+import { AuthGuard } from '@modules/auth/guards/auth.guard';
+import type { AuthenticatedUser } from '@modules/auth/auth.types';
 import {
   ACTIVE_TENANT_COOKIE_NAME,
   activeTenantCookieOptions,
@@ -33,6 +34,7 @@ import { TenantsService } from './tenants.service';
  * protection réelle des données reste RLS (Phase 4), câblée indépendamment de
  * ce module.
  */
+@ApiTags('tenants')
 @Controller('tenants')
 @UseGuards(AuthGuard)
 export class TenantsController {

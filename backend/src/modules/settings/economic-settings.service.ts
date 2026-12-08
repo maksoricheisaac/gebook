@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { ActivityLogService } from '../../common/activity-log.service';
+import { ActivityLogService } from '@modules/activity-log/activity-log.service';
 import { PrismaService } from '../../prisma/prisma.service';
 import {
   EconomicSettingsResponse,

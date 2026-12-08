@@ -5,13 +5,14 @@ import cookieParser from 'cookie-parser';
 import request from 'supertest';
 import type { App } from 'supertest/types';
 import { AppModule } from './../src/app.module';
-import { HttpExceptionFilter } from './../src/common/filters/http-exception.filter';
-import { validationExceptionFactory } from './../src/common/validation/validation-exception.factory';
-import { MailService } from './../src/modules/mail/mail.service';
+import { HttpExceptionFilter } from '@common/filters/http-exception.filter';
+import { validationExceptionFactory } from '@common/validation/validation-exception.factory';
+import { MailService } from '@modules/mail/mail.service';
 import { PrismaService } from './../src/prisma/prisma.service';
 import { adminPrismaProxy } from './support/admin-db';
 import { fakeMailService } from './support/fake-mail';
 import { verifyAndLogin } from './support/verify-and-login';
+import { resetTestUsers } from './support/reset-test-users';
 
 const ORIGIN = 'http://localhost:3000';
 const EMAIL_DOMAIN = '@distributionterms.e2e.test';
@@ -76,9 +77,7 @@ describe('Conditions de distribution (e2e)', () => {
     prisma = app.get(PrismaService);
     adminPrisma = adminPrismaProxy(prisma);
 
-    await prisma.user.deleteMany({
-      where: { email: { endsWith: EMAIL_DOMAIN } },
-    });
+    await resetTestUsers(prisma, EMAIL_DOMAIN);
 
     adminAgent = request.agent(app.getHttpServer());
     readerAgent = request.agent(app.getHttpServer());
@@ -108,9 +107,7 @@ describe('Conditions de distribution (e2e)', () => {
     await adminPrisma.tenant.deleteMany({
       where: { slug: { startsWith: `dt-${RUN_ID}` } },
     });
-    await prisma.user.deleteMany({
-      where: { email: { endsWith: EMAIL_DOMAIN } },
-    });
+    await resetTestUsers(prisma, EMAIL_DOMAIN);
     await app.close();
   });
 

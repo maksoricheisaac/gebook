@@ -4,9 +4,9 @@ import cookieParser from 'cookie-parser';
 import request from 'supertest';
 import type { App } from 'supertest/types';
 import { AppModule } from './../src/app.module';
-import { HttpExceptionFilter } from './../src/common/filters/http-exception.filter';
-import { validationExceptionFactory } from './../src/common/validation/validation-exception.factory';
-import { MailService } from './../src/modules/mail/mail.service';
+import { HttpExceptionFilter } from '@common/filters/http-exception.filter';
+import { validationExceptionFactory } from '@common/validation/validation-exception.factory';
+import { MailService } from '@modules/mail/mail.service';
 import { PrismaService } from './../src/prisma/prisma.service';
 import type {
   AuthorDetailResponse,
@@ -15,10 +15,11 @@ import type {
   PaginatedResponse,
   WorkDetailResponse,
   WorkSummaryResponse,
-} from './../src/modules/catalog/dto/catalog.response';
+} from '@modules/catalog/dto/catalog.response';
 import { adminPrismaProxy } from './support/admin-db';
 import { fakeMailService } from './support/fake-mail';
 import { verifyAndLogin } from './support/verify-and-login';
+import { resetTestUsers } from './support/reset-test-users';
 
 const ORIGIN = 'http://localhost:3000';
 const EMAIL_DOMAIN = '@catalog.e2e.test';
@@ -159,9 +160,7 @@ describe('Catalogue public (e2e)', () => {
     prisma = app.get(PrismaService);
     adminPrisma = adminPrismaProxy(prisma);
 
-    await adminPrisma.user.deleteMany({
-      where: { email: { endsWith: EMAIL_DOMAIN } },
-    });
+    await resetTestUsers(prisma, EMAIL_DOMAIN);
     await adminPrisma.tenant.deleteMany({
       where: { slug: `${SLUG_PREFIX}-tenant` },
     });
@@ -296,9 +295,7 @@ describe('Catalogue public (e2e)', () => {
     await adminPrisma.tenant.deleteMany({
       where: { slug: `${SLUG_PREFIX}-tenant` },
     });
-    await adminPrisma.user.deleteMany({
-      where: { email: { endsWith: EMAIL_DOMAIN } },
-    });
+    await resetTestUsers(prisma, EMAIL_DOMAIN);
     await app.close();
   });
 

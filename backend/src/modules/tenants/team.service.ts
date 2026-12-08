@@ -6,13 +6,13 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { Prisma } from '../../generated/prisma/client';
+import { Prisma } from '@prisma-client/client';
 import { PrismaService } from '../../prisma/prisma.service';
 import { buildRlsContext } from '../../prisma/rls-context';
-import { ActivityLogService } from '../../common/activity-log.service';
-import { escapeHtml, renderEmailLayout } from '../mail/email-layout';
-import { MailService, MailUnavailableError } from '../mail/mail.service';
-import type { AuthenticatedUser } from '../auth/auth.types';
+import { ActivityLogService } from '@modules/activity-log/activity-log.service';
+import { escapeHtml, renderEmailLayout } from '@modules/mail/email-layout';
+import { MailService, MailUnavailableError } from '@modules/mail/mail.service';
+import type { AuthenticatedUser } from '@modules/auth/auth.types';
 import { TENANT_MANAGEMENT_ROLES } from './tenant-context';
 import type { TenantContext } from './tenant-context';
 import type { InviteMemberDto } from './dto/invite-member.dto';

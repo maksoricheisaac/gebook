@@ -1,9 +1,12 @@
 import { Inject, Injectable, Logger } from '@nestjs/common';
-import { PreviewStatus } from '../../generated/prisma/enums';
+import { PreviewStatus } from '@prisma-client/enums';
 import { PrismaService } from '../../prisma/prisma.service';
 import { SYSTEM_CONTEXT } from '../../prisma/rls-context';
-import { STORAGE_DRIVER, type StorageDriver } from '../files/storage-driver';
-import { PreviewSettingsService } from '../settings/preview-settings.service';
+import {
+  STORAGE_DRIVER,
+  type StorageDriver,
+} from '@modules/files/storage-driver';
+import { PreviewSettingsService } from '@modules/settings/preview-settings.service';
 import { PdfRasterizerService } from './pdf-rasterizer.service';
 
 /**

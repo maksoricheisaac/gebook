@@ -4,11 +4,14 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { PreviewStatus } from '../../generated/prisma/enums';
+import { PreviewStatus } from '@prisma-client/enums';
 import { PrismaService } from '../../prisma/prisma.service';
 import { SYSTEM_CONTEXT } from '../../prisma/rls-context';
-import { STORAGE_DRIVER, type StorageDriver } from '../files/storage-driver';
-import type { AuthenticatedUser } from '../auth/auth.types';
+import {
+  STORAGE_DRIVER,
+  type StorageDriver,
+} from '@modules/files/storage-driver';
+import type { AuthenticatedUser } from '@modules/auth/auth.types';
 import { PreviewGenerationService } from './preview-generation.service';
 import { PreviewPolicyService } from './preview-policy.service';
 import type { PreviewResponse } from './dto/preview.response';

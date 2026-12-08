@@ -5,14 +5,15 @@ import cookieParser from 'cookie-parser';
 import request from 'supertest';
 import type { App } from 'supertest/types';
 import { AppModule } from './../src/app.module';
-import { HttpExceptionFilter } from './../src/common/filters/http-exception.filter';
-import { validationExceptionFactory } from './../src/common/validation/validation-exception.factory';
-import { ACTIVE_TENANT_COOKIE_NAME } from './../src/modules/tenants/active-tenant-cookie';
-import { MailService } from './../src/modules/mail/mail.service';
+import { HttpExceptionFilter } from '@common/filters/http-exception.filter';
+import { validationExceptionFactory } from '@common/validation/validation-exception.factory';
+import { ACTIVE_TENANT_COOKIE_NAME } from '@modules/tenants/active-tenant-cookie';
+import { MailService } from '@modules/mail/mail.service';
 import { PrismaService } from './../src/prisma/prisma.service';
 import { adminPrismaProxy } from './support/admin-db';
 import { fakeMailService } from './support/fake-mail';
 import { verifyAndLogin } from './support/verify-and-login';
+import { resetTestUsers } from './support/reset-test-users';
 
 const ORIGIN = 'http://localhost:3000';
 const EMAIL_DOMAIN = '@phase5.e2e.test';
@@ -57,9 +58,7 @@ describe('Tenants — support TenantContext (e2e)', () => {
     prisma = app.get(PrismaService);
     adminPrisma = adminPrismaProxy(prisma);
 
-    await adminPrisma.user.deleteMany({
-      where: { email: { endsWith: EMAIL_DOMAIN } },
-    });
+    await resetTestUsers(prisma, EMAIL_DOMAIN);
 
     agent = request.agent(app.getHttpServer());
     const email = `membre-${RUN_ID}${EMAIL_DOMAIN}`;
@@ -118,9 +117,7 @@ describe('Tenants — support TenantContext (e2e)', () => {
     await adminPrisma.tenant.deleteMany({
       where: { id: { in: [tenantAId, tenantBId] } },
     });
-    await adminPrisma.user.deleteMany({
-      where: { email: { endsWith: EMAIL_DOMAIN } },
-    });
+    await resetTestUsers(prisma, EMAIL_DOMAIN);
     await app.close();
   });
 

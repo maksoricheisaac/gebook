@@ -1,4 +1,4 @@
-import type { TenantMember, User } from '../../../generated/prisma/client';
+import type { TenantMember, User } from '@prisma-client/client';
 
 /** Ce qu'une équipe voit d'un de ses membres — jamais son mot de passe ni ses autres tenants. */
 export interface TeamMemberResponse {

@@ -5,15 +5,16 @@ import { PDFDocument, StandardFonts, rgb } from 'pdf-lib';
 import request from 'supertest';
 import type { App } from 'supertest/types';
 import { AppModule } from './../src/app.module';
-import { HttpExceptionFilter } from './../src/common/filters/http-exception.filter';
-import { validationExceptionFactory } from './../src/common/validation/validation-exception.factory';
-import { VirusScanService } from './../src/modules/files/virus-scan.service';
-import { MailService } from './../src/modules/mail/mail.service';
+import { HttpExceptionFilter } from '@common/filters/http-exception.filter';
+import { validationExceptionFactory } from '@common/validation/validation-exception.factory';
+import { VirusScanService } from '@modules/files/virus-scan.service';
+import { MailService } from '@modules/mail/mail.service';
 import { PrismaService } from './../src/prisma/prisma.service';
 import { adminDb } from './support/admin-db';
 import { fakeMailService } from './support/fake-mail';
 import { fakeVirusScanner } from './support/fake-virus-scanner';
 import { verifyAndLogin } from './support/verify-and-login';
+import { resetTestUsers } from './support/reset-test-users';
 
 const ORIGIN = 'http://localhost:3000';
 const EMAIL_DOMAIN = '@preview.e2e.test';
@@ -131,9 +132,7 @@ describe('Book Preview Sandbox (e2e)', () => {
     await app.init();
 
     prisma = app.get(PrismaService);
-    await prisma.user.deleteMany({
-      where: { email: { endsWith: EMAIL_DOMAIN } },
-    });
+    await resetTestUsers(prisma, EMAIL_DOMAIN);
 
     adminAgent = request.agent(app.getHttpServer());
     tenantAOwnerAgent = request.agent(app.getHttpServer());
@@ -335,6 +334,36 @@ describe('Book Preview Sandbox (e2e)', () => {
   }, 60000);
 
   afterAll(async () => {
+    // Cette suite était la seule à ne rien nettoyer en sortie : ses deux
+    // tenants (`preview-tenant-a`/`-b`) survivaient d'un tour à l'autre, et le
+    // tour suivant échouait en 409 à leur création. Même nettoyage que les
+    // autres suites, dans l'ordre imposé par les contraintes du schéma.
+    //
+    // `resetTestUsers` passe en premier, contrairement à `library.e2e-spec` :
+    // il supprime déjà commandes, lignes de commande, bibliothèque et
+    // répartitions figées, c'est-à-dire précisément ce qui référence œuvres,
+    // auteurs et tenants en `RESTRICT`. Les supprimer ensuite ne rencontre
+    // donc plus aucun verrou.
+    await resetTestUsers(prisma, EMAIL_DOMAIN);
+
+    await adminDb(prisma, async (tx) => {
+      // Les formats et leurs pages d'aperçu partent en cascade avec l'œuvre
+      // (`fk_work_formats_work` et `fk_work_preview_pages_format` sont tous
+      // deux en `ON DELETE CASCADE`) : inutile de les supprimer à la main.
+      await tx.work.deleteMany({
+        where: { slug: { startsWith: 'preview-' } },
+      });
+      await tx.author.deleteMany({
+        where: { slug: { startsWith: 'preview-' } },
+      });
+      await tx.tenantMember.deleteMany({
+        where: { tenant: { slug: { startsWith: 'preview-tenant-' } } },
+      });
+      await tx.tenant.deleteMany({
+        where: { slug: { startsWith: 'preview-tenant-' } },
+      });
+    });
+
     await app.close();
   });
 

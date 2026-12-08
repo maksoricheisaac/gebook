@@ -9,6 +9,7 @@ import {
   Res,
   StreamableFile,
 } from '@nestjs/common';
+import { ApiTags } from '@nestjs/swagger';
 import type { Request, Response } from 'express';
 import { sendInline } from './library.controller';
 import { LibraryService } from './library.service';
@@ -22,6 +23,7 @@ import { SampleThrottleService } from './sample-throttle.service';
  * jamais d'une racine statique. La seule protection est une limitation par
  * adresse IP, contre l'aspiration du catalogue.
  */
+@ApiTags('samples')
 @Controller('works')
 export class SamplesController {
   constructor(

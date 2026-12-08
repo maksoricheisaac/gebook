@@ -1,10 +1,10 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
-import { Prisma } from '../../generated/prisma/client';
+import { Prisma } from '@prisma-client/client';
 import { PrismaService } from '../../prisma/prisma.service';
 import { SYSTEM_CONTEXT } from '../../prisma/rls-context';
-import { AccessStatus, FormatType } from '../../generated/prisma/enums';
-import type { AuthenticatedUser } from '../auth/auth.types';
-import { PreviewSettingsService } from '../settings/preview-settings.service';
+import { AccessStatus, FormatType } from '@prisma-client/enums';
+import type { AuthenticatedUser } from '@modules/auth/auth.types';
+import { PreviewSettingsService } from '@modules/settings/preview-settings.service';
 import { resolvePreviewPolicy, type PreviewPolicy } from './preview-policy';
 
 const workForPreviewSelect = {

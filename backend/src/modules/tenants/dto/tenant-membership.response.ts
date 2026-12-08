@@ -1,4 +1,4 @@
-import type { Tenant, TenantMember } from '../../../generated/prisma/client';
+import type { Tenant, TenantMember } from '@prisma-client/client';
 
 /**
  * Ce qu'un utilisateur voit de son appartenance à un tenant — jamais les

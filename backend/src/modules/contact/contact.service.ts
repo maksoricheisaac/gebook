@@ -1,7 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { escapeHtml, renderEmailLayout } from '../mail/email-layout';
-import { MailService, MailUnavailableError } from '../mail/mail.service';
+import { escapeHtml, renderEmailLayout } from '@modules/mail/email-layout';
+import { MailService, MailUnavailableError } from '@modules/mail/mail.service';
 import { CreateContactMessageDto } from './dto/create-contact-message.dto';
 
 const DEFAULT_SUBJECT = 'Autre demande';

@@ -1,6 +1,6 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { EncryptionService } from '../../common/crypto/encryption.service';
+import { EncryptionService } from '@common/crypto/encryption.service';
 import { PrismaService } from '../../prisma/prisma.service';
 import { SYSTEM_CONTEXT } from '../../prisma/rls-context';
 import { MissingProviderCredentialError } from './provider-errors';

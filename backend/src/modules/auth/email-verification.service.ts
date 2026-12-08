@@ -2,8 +2,8 @@ import { randomBytes, createHash } from 'node:crypto';
 import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { PrismaService } from '../../prisma/prisma.service';
-import { escapeHtml, renderEmailLayout } from '../mail/email-layout';
-import { MailService, MailUnavailableError } from '../mail/mail.service';
+import { escapeHtml, renderEmailLayout } from '@modules/mail/email-layout';
+import { MailService, MailUnavailableError } from '@modules/mail/mail.service';
 
 /** Durée de validité du lien de vérification — plus longue qu'un code à usage
  * unique (brief §2) car c'est un lien, pensé pour être ouvert plus tard que

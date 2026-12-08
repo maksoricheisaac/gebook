@@ -1,14 +1,14 @@
 import { Module } from '@nestjs/common';
-import { ActivityLogService } from '../../common/activity-log.service';
-import { AuthModule } from '../auth/auth.module';
-import { MailModule } from '../mail/mail.module';
+import { ActivityLogModule } from '@modules/activity-log/activity-log.module';
+import { AuthModule } from '@modules/auth/auth.module';
+import { MailModule } from '@modules/mail/mail.module';
 import { AdminOrdersController } from './admin-orders.controller';
 import { OrdersController } from './orders.controller';
 import { OrdersService } from './orders.service';
 
 @Module({
-  imports: [AuthModule, MailModule],
+  imports: [AuthModule, MailModule, ActivityLogModule],
   controllers: [OrdersController, AdminOrdersController],
-  providers: [OrdersService, ActivityLogService],
+  providers: [OrdersService],
 })
 export class OrdersModule {}

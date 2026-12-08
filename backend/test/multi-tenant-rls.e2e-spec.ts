@@ -5,13 +5,14 @@ import cookieParser from 'cookie-parser';
 import request from 'supertest';
 import type { App } from 'supertest/types';
 import { AppModule } from './../src/app.module';
-import { HttpExceptionFilter } from './../src/common/filters/http-exception.filter';
-import { validationExceptionFactory } from './../src/common/validation/validation-exception.factory';
-import { MailService } from './../src/modules/mail/mail.service';
+import { HttpExceptionFilter } from '@common/filters/http-exception.filter';
+import { validationExceptionFactory } from '@common/validation/validation-exception.factory';
+import { MailService } from '@modules/mail/mail.service';
 import { PrismaService } from './../src/prisma/prisma.service';
 import type { RlsContext } from './../src/prisma/rls-context';
 import { adminPrismaProxy } from './support/admin-db';
 import { fakeMailService } from './support/fake-mail';
+import { resetTestUsers } from './support/reset-test-users';
 
 const ORIGIN = 'http://localhost:3000';
 const EMAIL_DOMAIN = '@rls.e2e.test';
@@ -20,7 +21,7 @@ const RUN_ID = randomUUID().slice(0, 8);
 /**
  * Preuve directe, au niveau PostgreSQL, que l'isolation multi-tenant tient —
  * indépendamment de ce que chaque module applicatif filtre déjà de son côté
- * (Phase 4, `new_stack/AUDIT_V2_MULTI_TENANT.md`). Chaque assertion ouvre le
+ * (Phase 4, `docs/AUDIT_V2_MULTI_TENANT.md`). Chaque assertion ouvre le
  * contexte RLS d'un tenant précis via `PrismaService.withRlsContext()` — le
  * même mécanisme que celui posé dans les services — et vérifie ce que
  * PostgreSQL laisse réellement passer, pas ce que le code applicatif a
@@ -109,9 +110,7 @@ describe('Isolation multi-tenant — RLS PostgreSQL (e2e)', () => {
     prisma = app.get(PrismaService);
     adminPrisma = adminPrismaProxy(prisma);
 
-    await adminPrisma.user.deleteMany({
-      where: { email: { endsWith: EMAIL_DOMAIN } },
-    });
+    await resetTestUsers(prisma, EMAIL_DOMAIN);
 
     userAId = await register(`owner-a-${RUN_ID}${EMAIL_DOMAIN}`);
     userBId = await register(`owner-b-${RUN_ID}${EMAIL_DOMAIN}`);
@@ -252,9 +251,7 @@ describe('Isolation multi-tenant — RLS PostgreSQL (e2e)', () => {
     await adminPrisma.tenant.deleteMany({
       where: { id: { in: [tenantAId, tenantBId] } },
     });
-    await adminPrisma.user.deleteMany({
-      where: { email: { endsWith: EMAIL_DOMAIN } },
-    });
+    await resetTestUsers(prisma, EMAIL_DOMAIN);
     await app.close();
   });
 

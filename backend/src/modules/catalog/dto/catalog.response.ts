@@ -1,5 +1,5 @@
-import type { Prisma } from '../../../generated/prisma/client';
-import { ContentLocale, FileType } from '../../../generated/prisma/enums';
+import type { Prisma } from '@prisma-client/client';
+import { ContentLocale, FileType } from '@prisma-client/enums';
 
 /**
  * Ce que l'API expose réellement du catalogue.

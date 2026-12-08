@@ -3,7 +3,7 @@ import {
   ServiceUnavailableException,
 } from '@nestjs/common';
 import type { PrismaService } from '../../prisma/prisma.service';
-import { FormatType } from '../../generated/prisma/enums';
+import { FormatType } from '@prisma-client/enums';
 import { UploadValidatorService } from './upload-validator.service';
 import { VirusScanUnavailableError } from './virus-scan.service';
 

@@ -1,7 +1,7 @@
 import { randomBytes, createHash } from 'node:crypto';
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
-import { UserStatus } from '../../generated/prisma/enums';
+import { UserStatus } from '@prisma-client/enums';
 import { SESSION_TTL_DAYS } from './session-cookie';
 import type { AuthenticatedUser, RequestMeta } from './auth.types';
 

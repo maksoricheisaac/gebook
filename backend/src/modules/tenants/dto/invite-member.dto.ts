@@ -1,6 +1,6 @@
 import { Transform } from 'class-transformer';
 import { IsEmail, IsIn } from 'class-validator';
-import type { TenantMemberRole } from '../../../generated/prisma/enums';
+import type { TenantMemberRole } from '@prisma-client/enums';
 
 const ASSIGNABLE_ROLES: TenantMemberRole[] = [
   'owner',

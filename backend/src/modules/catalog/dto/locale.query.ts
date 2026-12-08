@@ -1,5 +1,5 @@
 import { IsEnum, IsOptional } from 'class-validator';
-import { ContentLocale } from '../../../generated/prisma/enums';
+import { ContentLocale } from '@prisma-client/enums';
 
 /**
  * Langue du contenu éditorial demandé, sur les routes qui n'ont pas déjà leur

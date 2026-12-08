@@ -4,19 +4,20 @@ import cookieParser from 'cookie-parser';
 import request from 'supertest';
 import type { App } from 'supertest/types';
 import { AppModule } from './../src/app.module';
-import { HttpExceptionFilter } from './../src/common/filters/http-exception.filter';
-import { validationExceptionFactory } from './../src/common/validation/validation-exception.factory';
-import { MailService } from './../src/modules/mail/mail.service';
+import { HttpExceptionFilter } from '@common/filters/http-exception.filter';
+import { validationExceptionFactory } from '@common/validation/validation-exception.factory';
+import { MailService } from '@modules/mail/mail.service';
 import { PrismaService } from './../src/prisma/prisma.service';
-import { UserStatus } from './../src/generated/prisma/enums';
-import type { AuthUserResponse } from './../src/modules/auth/dto/auth-user.response';
-import type { ErrorResponseBody } from './../src/common/filters/http-exception.filter';
+import { UserStatus } from '@prisma-client/enums';
+import type { AuthUserResponse } from '@modules/auth/dto/auth-user.response';
+import type { ErrorResponseBody } from '@common/filters/http-exception.filter';
 import {
   extractLoginOtp,
   extractVerificationToken,
   fakeMailService,
 } from './support/fake-mail';
 import { verifyAndLogin } from './support/verify-and-login';
+import { resetTestUsers } from './support/reset-test-users';
 
 const ORIGIN = 'http://localhost:3000';
 /** Préfixe dédié : nettoyé intégralement en fin de suite, sans toucher au seed. */
@@ -90,15 +91,11 @@ describe('Authentification (e2e)', () => {
     // État propre : les compteurs de limitation d'un run précédent ne doivent pas
     // fausser les tentatives comptées dans celui-ci.
     await prisma.loginAttempt.deleteMany({});
-    await prisma.user.deleteMany({
-      where: { email: { endsWith: EMAIL_DOMAIN } },
-    });
+    await resetTestUsers(prisma, EMAIL_DOMAIN);
   });
 
   afterAll(async () => {
-    await prisma.user.deleteMany({
-      where: { email: { endsWith: EMAIL_DOMAIN } },
-    });
+    await resetTestUsers(prisma, EMAIL_DOMAIN);
     await prisma.loginAttempt.deleteMany({});
     await app.close();
   });

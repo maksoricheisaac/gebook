@@ -1,4 +1,4 @@
-import type { Payment } from '../../../generated/prisma/client';
+import type { Payment } from '@prisma-client/client';
 
 /**
  * Vue publique d'une tentative de paiement.

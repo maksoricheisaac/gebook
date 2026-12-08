@@ -49,16 +49,10 @@ export class SystemService {
         });
 
         // 3. Nettoyage des historiques
-        if ('activityLog' in tx) {
-          // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access, @typescript-eslint/no-unsafe-call, @typescript-eslint/no-explicit-any
-          await (tx as any).activityLog.deleteMany({
-            where: { action: { not: 'auth.setup.superadmin_created' } },
-          });
-        }
-        if ('loginAttempt' in tx) {
-          // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access, @typescript-eslint/no-unsafe-call, @typescript-eslint/no-explicit-any
-          await (tx as any).loginAttempt.deleteMany();
-        }
+        await tx.activityLog.deleteMany({
+          where: { action: { not: 'auth.setup.superadmin_created' } },
+        });
+        await tx.loginAttempt.deleteMany();
       },
       {
         timeout: 60000,

@@ -1,6 +1,6 @@
 import { Transform } from 'class-transformer';
 import { IsEnum, IsString, Length } from 'class-validator';
-import { TenantType } from '../../../generated/prisma/enums';
+import { TenantType } from '@prisma-client/enums';
 
 export class CreateDistributionTermsDto {
   @IsEnum(TenantType, { message: 'Type de tenant invalide.' })

@@ -1,11 +1,12 @@
 import { Controller, Get, Query, UseGuards } from '@nestjs/common';
-import { ActivityLogService } from '../../common/activity-log.service';
-import { CurrentUser } from '../auth/decorators/current-user.decorator';
-import { AuthGuard } from '../auth/guards/auth.guard';
-import type { AuthenticatedUser } from '../auth/auth.types';
-import { CurrentTenant } from '../tenants/decorators/current-tenant.decorator';
-import { TenantAccessGuard } from '../tenants/guards/tenant-access.guard';
-import type { TenantContext } from '../tenants/tenant-context';
+import { ApiTags } from '@nestjs/swagger';
+import { ActivityLogService } from './activity-log.service';
+import { CurrentUser } from '@modules/auth/decorators/current-user.decorator';
+import { AuthGuard } from '@modules/auth/guards/auth.guard';
+import type { AuthenticatedUser } from '@modules/auth/auth.types';
+import { CurrentTenant } from '@modules/tenants/decorators/current-tenant.decorator';
+import { TenantAccessGuard } from '@modules/tenants/guards/tenant-access.guard';
+import type { TenantContext } from '@modules/tenants/tenant-context';
 import type { PaginatedActivityLogResponse } from './dto/activity-log.response';
 import { ListActivityLogQuery } from './dto/list-activity-log.query';
 
@@ -16,6 +17,7 @@ import { ListActivityLogQuery } from './dto/list-activity-log.query';
  * bien un platform_admin qu'un membre de tenant, le détail du rôle étant
  * vérifié par `ActivityLogService.list`.
  */
+@ApiTags('admin/activity-log')
 @Controller('admin/logs')
 @UseGuards(AuthGuard, TenantAccessGuard)
 export class AdminActivityLogController {

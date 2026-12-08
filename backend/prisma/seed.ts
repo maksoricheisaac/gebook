@@ -130,7 +130,7 @@ async function seedPaymentProviders(): Promise<void> {
       priority: 1,
     },
     // Catalogue des prestataires de la plateforme de paiement (mission dédiée,
-    // `docs/PAYMENT_PLATFORM_PROGRESS.md`). `inactive` tant qu'aucun pilote
+    // `docs/history/PAYMENT_PLATFORM_PROGRESS.md`). `inactive` tant qu'aucun pilote
     // réel n'est écrit : la table décrit ce qui existera, le code exécute ce
     // qui existe vraiment — même règle que pour `chariow`/`mtn_momo`
     // ci-dessous. Les capacités cochées ne reprennent que ce que la

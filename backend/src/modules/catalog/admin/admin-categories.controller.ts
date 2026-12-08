@@ -11,12 +11,13 @@ import {
   Query,
   UseGuards,
 } from '@nestjs/common';
-import type { Category } from '../../../generated/prisma/client';
-import { CurrentUser } from '../../auth/decorators/current-user.decorator';
-import { Roles } from '../../auth/decorators/roles.decorator';
-import { AuthGuard } from '../../auth/guards/auth.guard';
-import { RolesGuard } from '../../auth/guards/roles.guard';
-import type { AuthenticatedUser } from '../../auth/auth.types';
+import { ApiTags } from '@nestjs/swagger';
+import type { Category } from '@prisma-client/client';
+import { CurrentUser } from '@modules/auth/decorators/current-user.decorator';
+import { Roles } from '@modules/auth/decorators/roles.decorator';
+import { AuthGuard } from '@modules/auth/guards/auth.guard';
+import { RolesGuard } from '@modules/auth/guards/roles.guard';
+import type { AuthenticatedUser } from '@modules/auth/auth.types';
 import {
   AdminCategoriesService,
   type AdminCategoryStats,
@@ -28,6 +29,7 @@ import {
 import { CreateCategoryDto, UpdateCategoryDto } from './dto/category.dto';
 
 /** Gestion des catégories — lecture et écriture réservées aux administrateurs. */
+@ApiTags('admin/categories')
 @Controller('admin/categories')
 @UseGuards(AuthGuard, RolesGuard)
 @Roles('admin')

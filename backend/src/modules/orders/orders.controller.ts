@@ -9,9 +9,10 @@ import {
   Body,
   UseGuards,
 } from '@nestjs/common';
-import { CurrentUser } from '../auth/decorators/current-user.decorator';
-import { AuthGuard } from '../auth/guards/auth.guard';
-import type { AuthenticatedUser } from '../auth/auth.types';
+import { ApiTags } from '@nestjs/swagger';
+import { CurrentUser } from '@modules/auth/decorators/current-user.decorator';
+import { AuthGuard } from '@modules/auth/guards/auth.guard';
+import type { AuthenticatedUser } from '@modules/auth/auth.types';
 import { CreateOrderDto } from './dto/create-order.dto';
 import {
   ListOrdersQuery,
@@ -24,6 +25,7 @@ import { OrdersService } from './orders.service';
  * Toute personne authentifiée peut commander : aucun `@Roles`, un compte lecteur
  * suffit (rôle attribué par défaut à l'inscription, voir `AuthService`).
  */
+@ApiTags('orders')
 @Controller()
 @UseGuards(AuthGuard)
 export class OrdersController {

@@ -5,14 +5,15 @@ import cookieParser from 'cookie-parser';
 import request from 'supertest';
 import type { App } from 'supertest/types';
 import { AppModule } from './../src/app.module';
-import { HttpExceptionFilter } from './../src/common/filters/http-exception.filter';
-import { validationExceptionFactory } from './../src/common/validation/validation-exception.factory';
-import { FakePaymentDriver } from './../src/modules/payments/drivers/fake-payment.driver';
-import { MailService } from './../src/modules/mail/mail.service';
+import { HttpExceptionFilter } from '@common/filters/http-exception.filter';
+import { validationExceptionFactory } from '@common/validation/validation-exception.factory';
+import { FakePaymentDriver } from '@modules/payments/drivers/fake-payment.driver';
+import { MailService } from '@modules/mail/mail.service';
 import { PrismaService } from './../src/prisma/prisma.service';
 import { adminPrismaProxy } from './support/admin-db';
 import { fakeMailService } from './support/fake-mail';
 import { verifyAndLogin } from './support/verify-and-login';
+import { resetTestUsers } from './support/reset-test-users';
 
 const ORIGIN = 'http://localhost:3000';
 const EMAIL_DOMAIN = '@phase8.e2e.test';
@@ -175,9 +176,7 @@ describe('Paiements (e2e)', () => {
     adminPrisma = adminPrismaProxy(prisma);
     fakeDriver = app.get(FakePaymentDriver);
 
-    await prisma.user.deleteMany({
-      where: { email: { endsWith: EMAIL_DOMAIN } },
-    });
+    await resetTestUsers(prisma, EMAIL_DOMAIN);
 
     adminAgent = request.agent(app.getHttpServer());
     readerAAgent = request.agent(app.getHttpServer());
@@ -276,9 +275,7 @@ describe('Paiements (e2e)', () => {
     await adminPrisma.tenant.deleteMany({
       where: { slug: 'phase8-tenant' },
     });
-    await prisma.user.deleteMany({
-      where: { email: { endsWith: EMAIL_DOMAIN } },
-    });
+    await resetTestUsers(prisma, EMAIL_DOMAIN);
     await app.close();
   });
 

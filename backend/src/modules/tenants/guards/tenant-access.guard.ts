@@ -8,7 +8,7 @@ import type { Request } from 'express';
 import { ACTIVE_TENANT_COOKIE_NAME } from '../active-tenant-cookie';
 import { TenantContextService } from '../tenant-context.service';
 import type { TenantContext } from '../tenant-context';
-import type { AuthenticatedUser } from '../../auth/auth.types';
+import type { AuthenticatedUser } from '@modules/auth/auth.types';
 
 /**
  * Porte d'entrée du back-office scopé tenant (`AdminAuthorsController` et,

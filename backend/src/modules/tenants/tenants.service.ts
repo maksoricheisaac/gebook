@@ -6,14 +6,14 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { Prisma } from '../../generated/prisma/client';
+import { Prisma } from '@prisma-client/client';
 import { NodeEnvironment } from '../../config/environment';
-import type { TenantType } from '../../generated/prisma/enums';
+import type { TenantType } from '@prisma-client/enums';
 import { PrismaService } from '../../prisma/prisma.service';
 import { buildRlsContext, SYSTEM_CONTEXT } from '../../prisma/rls-context';
-import type { AuthenticatedUser } from '../auth/auth.types';
-import { LoginThrottleService } from '../auth/login-throttle.service';
-import { TransactionalMailService } from '../mail/transactional-mail.service';
+import type { AuthenticatedUser } from '@modules/auth/auth.types';
+import { LoginThrottleService } from '@modules/auth/login-throttle.service';
+import { TransactionalMailService } from '@modules/mail/transactional-mail.service';
 import type { CreateTenantDto } from './dto/create-tenant.dto';
 import {
   toTenantMembershipResponse,

@@ -1,4 +1,4 @@
-import type { VirusScanResult } from '../../src/modules/files/virus-scan.service';
+import type { VirusScanResult } from '@modules/files/virus-scan.service';
 
 /**
  * Remplace `VirusScanService` dans les tests e2e qui téléversent un fichier

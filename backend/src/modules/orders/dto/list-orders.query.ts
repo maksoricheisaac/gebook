@@ -9,7 +9,7 @@ import {
   MaxLength,
   Min,
 } from 'class-validator';
-import { OrderStatus } from '../../../generated/prisma/enums';
+import { OrderStatus } from '@prisma-client/enums';
 
 const SORTABLE_FIELDS = ['createdAt', 'totalAmount', 'orderNumber'] as const;
 export type OrderSortField = (typeof SORTABLE_FIELDS)[number];

@@ -1,12 +1,12 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
-import type { Prisma } from '../../generated/prisma/client';
+import type { Prisma } from '@prisma-client/client';
 import {
   AuthorStatus,
   ContentLocale,
   WorkStatus,
   WorkVisibility,
-} from '../../generated/prisma/enums';
+} from '@prisma-client/enums';
 import type { ListWorksQuery } from './dto/list-works.query';
 import {
   buildWorkDetailSelection,

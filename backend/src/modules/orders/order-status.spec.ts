@@ -1,4 +1,4 @@
-import { OrderStatus } from '../../generated/prisma/enums';
+import { OrderStatus } from '@prisma-client/enums';
 import { assertOrderTransitionAllowed } from './order-status';
 
 describe('assertOrderTransitionAllowed', () => {

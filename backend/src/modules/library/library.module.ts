@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common';
-import { AuthModule } from '../auth/auth.module';
-import { FilesModule } from '../files/files.module';
+import { AuthModule } from '@modules/auth/auth.module';
+import { FilesModule } from '@modules/files/files.module';
 import { LibraryController } from './library.controller';
 import { LibraryService } from './library.service';
 import { SamplesController } from './samples.controller';

@@ -7,9 +7,9 @@ import {
   BadRequestException,
   ServiceUnavailableException,
 } from '@nestjs/common';
-import { Prisma } from '../../generated/prisma/client';
-import { OrderStatus, PaymentStatus } from '../../generated/prisma/enums';
-import type { AuthenticatedUser } from '../auth/auth.types';
+import { Prisma } from '@prisma-client/client';
+import { OrderStatus, PaymentStatus } from '@prisma-client/enums';
+import type { AuthenticatedUser } from '@modules/auth/auth.types';
 import { PaymentsService } from './payments.service';
 import { PaymentRejectedByProvider, ProviderTimeout } from './provider-errors';
 
@@ -101,7 +101,6 @@ function build() {
     drivers as never,
     {} as never,
     activityLog as never,
-    {} as never,
     {} as never,
   );
   return { service, tx, prisma, driver };

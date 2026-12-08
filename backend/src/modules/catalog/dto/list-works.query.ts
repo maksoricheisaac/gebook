@@ -10,7 +10,7 @@ import {
   MaxLength,
   Min,
 } from 'class-validator';
-import { ContentLocale, FormatType } from '../../../generated/prisma/enums';
+import { ContentLocale, FormatType } from '@prisma-client/enums';
 import { ACCEPTED_FORMAT_TYPES } from '../accepted-format-types';
 
 /**

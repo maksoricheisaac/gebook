@@ -7,14 +7,15 @@
   "license": "UNLICENSED",
   "packageManager": "pnpm@10.33.2",
   "scripts": {
-    "build": "nest build",
+    "build": "nest build && tsc-alias -p tsconfig.build.json",
     "format": "prettier --write \"src/**/*.ts\" \"test/**/*.ts\"",
-    "start": "nest start",
-    "start:dev": "nest start --watch",
-    "start:debug": "nest start --debug --watch",
+    "start": "nest start --exec \"node -r ./scripts/register-dist-paths.cjs\"",
+    "start:dev": "nest start --watch --exec \"node -r ./scripts/register-dist-paths.cjs\"",
+    "start:debug": "nest start --debug --watch --exec \"node -r ./scripts/register-dist-paths.cjs\"",
     "start:prod": "node dist/main",
     "lint": "eslint \"{src,test,prisma}/**/*.ts\"",
     "lint:fix": "eslint \"{src,test,prisma}/**/*.ts\" --fix",
+    "lint:arch": "depcruise src --config .dependency-cruiser.cjs --output-type err",
     "typecheck": "tsc --noEmit",
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate dev",
@@ -33,16 +34,17 @@
     "@nestjs/config": "^4.0.4",
     "@nestjs/core": "^11.0.1",
     "@nestjs/platform-express": "^11.0.1",
+    "@nestjs/swagger": "^11.4.8",
     "@nestjs/throttler": "^6.7.0",
     "@prisma/adapter-pg": "^7.9.1",
-    "@prisma/client": "^7.9.1",
+    "@prisma/client": "^7.10.1",
     "argon2": "^0.45.1",
     "class-transformer": "^0.5.1",
     "class-validator": "^0.15.1",
     "cookie-parser": "^1.4.7",
     "helmet": "^8.3.0",
-    "multer": "^2.2.0",
-    "nodemailer": "^10.0.0",
+    "multer": "^2.3.0",
+    "nodemailer": "^10.0.6",
     "pdfjs-dist": "^6.3.289",
     "pg": "^8.23.0",
     "reflect-metadata": "^0.2.2",
@@ -64,6 +66,7 @@
     "@types/sanitize-html": "^2.16.1",
     "@types/supertest": "^7.0.0",
     "dotenv": "^17.4.2",
+    "dependency-cruiser": "^18.9.0",
     "eslint": "^9.18.0",
     "eslint-config-prettier": "^10.0.1",
     "eslint-plugin-prettier": "^5.2.2",
@@ -71,12 +74,13 @@
     "jest": "^30.0.0",
     "pdf-lib": "^1.17.1",
     "prettier": "^3.4.2",
-    "prisma": "^7.9.1",
+    "prisma": "^7.10.1",
     "source-map-support": "^0.5.21",
     "supertest": "^7.0.0",
     "ts-jest": "^29.2.5",
     "ts-loader": "^9.5.2",
     "ts-node": "^10.9.2",
+    "tsc-alias": "^1.9.12",
     "tsconfig-paths": "^4.2.0",
     "typescript": "^5.7.3",
     "typescript-eslint": "^8.20.0"
@@ -89,14 +93,39 @@
     ],
     "rootDir": "src",
     "testRegex": ".*\\.spec\\.ts$",
+    "moduleNameMapper": {
+      "^@prisma-client$": "<rootDir>/generated/prisma/client",
+      "^@prisma-client/(.*)$": "<rootDir>/generated/prisma/$1",
+      "^@common/(.*)$": "<rootDir>/common/$1",
+      "^@modules/(.*)$": "<rootDir>/modules/$1",
+      "^@/(.*)$": "<rootDir>/$1"
+    },
     "transform": {
       "^.+\\.(t|j)s$": "ts-jest"
     },
+    "setupFiles": [
+      "<rootDir>/../test/support/test-env.ts"
+    ],
     "collectCoverageFrom": [
       "**/*.(t|j)s",
       "!generated/**"
     ],
     "coverageDirectory": "../coverage",
     "testEnvironment": "node"
+  },
+  "engines": {
+    "node": ">=24",
+    "pnpm": ">=10"
+  },
+  "pnpm": {
+    "overrides": {
+      "proxy-addr": "^2.0.8",
+      "body-parser": "^2.4.0",
+      "fast-uri": "^3.1.6",
+      "source-map-js": "^1.2.4",
+      "multer": "^2.3.0",
+      "effect": "^3.22.1",
+      "cross-spawn": "^7.1.0"
+    }
   }
 }

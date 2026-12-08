@@ -14,15 +14,16 @@ import {
   UseGuards,
   UseInterceptors,
 } from '@nestjs/common';
+import { ApiTags } from '@nestjs/swagger';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { memoryStorage } from 'multer';
-import type { Author } from '../../../generated/prisma/client';
-import { CurrentUser } from '../../auth/decorators/current-user.decorator';
-import { AuthGuard } from '../../auth/guards/auth.guard';
-import type { AuthenticatedUser } from '../../auth/auth.types';
-import { CurrentTenant } from '../../tenants/decorators/current-tenant.decorator';
-import { TenantAccessGuard } from '../../tenants/guards/tenant-access.guard';
-import type { TenantContext } from '../../tenants/tenant-context';
+import type { Author } from '@prisma-client/client';
+import { CurrentUser } from '@modules/auth/decorators/current-user.decorator';
+import { AuthGuard } from '@modules/auth/guards/auth.guard';
+import type { AuthenticatedUser } from '@modules/auth/auth.types';
+import { CurrentTenant } from '@modules/tenants/decorators/current-tenant.decorator';
+import { TenantAccessGuard } from '@modules/tenants/guards/tenant-access.guard';
+import type { TenantContext } from '@modules/tenants/tenant-context';
 import {
   AdminAuthorsService,
   type AdminAuthorStats,
@@ -40,6 +41,7 @@ const MAX_PHOTO_UPLOAD_BYTES = 5 * 1024 * 1024;
  * un rôle d'édition insuffisant (viewer, marketing…) est refusé par RLS au
  * niveau de chaque requête, pas ici — voir le commentaire de `TenantAccessGuard`.
  */
+@ApiTags('admin/authors')
 @Controller('admin/authors')
 @UseGuards(AuthGuard, TenantAccessGuard)
 export class AdminAuthorsController {

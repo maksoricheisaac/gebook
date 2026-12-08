@@ -4,15 +4,15 @@ import {
   InternalServerErrorException,
   NotFoundException,
 } from '@nestjs/common';
-import { Prisma } from '../../generated/prisma/client';
-import type { Order, OrderItem } from '../../generated/prisma/client';
-import { DeliveryType, OrderStatus } from '../../generated/prisma/enums';
+import { Prisma } from '@prisma-client/client';
+import type { Order, OrderItem } from '@prisma-client/client';
+import { DeliveryType, OrderStatus } from '@prisma-client/enums';
 import { PrismaService } from '../../prisma/prisma.service';
 import { buildRlsContext, type RlsContext } from '../../prisma/rls-context';
-import { ActivityLogService } from '../../common/activity-log.service';
-import type { AuthenticatedUser } from '../auth/auth.types';
-import { publiclyVisible } from '../catalog/works.service';
-import { TransactionalMailService } from '../mail/transactional-mail.service';
+import { ActivityLogService } from '@modules/activity-log/activity-log.service';
+import type { AuthenticatedUser } from '@modules/auth/auth.types';
+import { publiclyVisible } from '@modules/catalog/works.service';
+import { TransactionalMailService } from '@modules/mail/transactional-mail.service';
 import type {
   CreateOrderDto,
   CreateOrderItemDto,
@@ -26,6 +26,7 @@ import {
   toAdminOrderResponse,
   toOrderResponse,
   type AdminOrderResponse,
+  type AdminOrderStats,
   type OrderResponse,
 } from './dto/order.response';
 import type { UpdateOrderStatusDto } from './dto/update-order-status.dto';
@@ -33,13 +34,6 @@ import { generateOrderNumber } from './order-number';
 import { assertOrderTransitionAllowed } from './order-status';
 
 type OrderWithItems = Order & { items: OrderItem[] };
-
-export interface AdminOrderStats {
-  total: number;
-  paid: number;
-  pending: number;
-  cancelled: number;
-}
 
 const orderInclude = { items: true };
 const adminOrderInclude = {

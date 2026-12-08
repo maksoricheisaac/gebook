@@ -7,19 +7,25 @@ import {
   Query,
   UseGuards,
 } from '@nestjs/common';
-import { CurrentUser } from '../auth/decorators/current-user.decorator';
-import { Roles } from '../auth/decorators/roles.decorator';
-import { AuthGuard } from '../auth/guards/auth.guard';
-import { RolesGuard } from '../auth/guards/roles.guard';
-import type { AuthenticatedUser } from '../auth/auth.types';
+import { ApiTags } from '@nestjs/swagger';
+import { CurrentUser } from '@modules/auth/decorators/current-user.decorator';
+import { Roles } from '@modules/auth/decorators/roles.decorator';
+import { AuthGuard } from '@modules/auth/guards/auth.guard';
+import { RolesGuard } from '@modules/auth/guards/roles.guard';
+import type { AuthenticatedUser } from '@modules/auth/auth.types';
 import {
   AdminListOrdersQuery,
   type PaginatedOrdersResponse,
 } from './dto/list-orders.query';
-import type { AdminOrderResponse, OrderResponse } from './dto/order.response';
+import type {
+  AdminOrderResponse,
+  AdminOrderStats,
+  OrderResponse,
+} from './dto/order.response';
 import { UpdateOrderStatusDto } from './dto/update-order-status.dto';
-import { OrdersService, type AdminOrderStats } from './orders.service';
+import { OrdersService } from './orders.service';
 
+@ApiTags('admin/orders')
 @Controller('admin/orders')
 @UseGuards(AuthGuard, RolesGuard)
 @Roles('admin')

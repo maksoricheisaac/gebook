@@ -10,9 +10,10 @@ import {
   Post,
   UseGuards,
 } from '@nestjs/common';
-import { CurrentUser } from '../auth/decorators/current-user.decorator';
-import { AuthGuard } from '../auth/guards/auth.guard';
-import type { AuthenticatedUser } from '../auth/auth.types';
+import { ApiTags } from '@nestjs/swagger';
+import { CurrentUser } from '@modules/auth/decorators/current-user.decorator';
+import { AuthGuard } from '@modules/auth/guards/auth.guard';
+import type { AuthenticatedUser } from '@modules/auth/auth.types';
 import { CurrentTenant } from './decorators/current-tenant.decorator';
 import { TenantAccessGuard } from './guards/tenant-access.guard';
 import type { TenantContext } from './tenant-context';
@@ -28,6 +29,7 @@ import { TeamService } from './team.service';
  * inviter/retirer qui) est vérifié dans `TeamService`, en miroir des policies
  * RLS `tenant_members_insert`/`_update`/`_delete`.
  */
+@ApiTags('admin/team')
 @Controller('admin/team')
 @UseGuards(AuthGuard, TenantAccessGuard)
 export class TeamController {

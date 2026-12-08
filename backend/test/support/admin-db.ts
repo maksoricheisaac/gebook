@@ -1,4 +1,4 @@
-import type { Prisma } from '../../src/generated/prisma/client';
+import type { Prisma } from '@prisma-client/client';
 import type { PrismaService } from '../../src/prisma/prisma.service';
 import { SYSTEM_CONTEXT } from '../../src/prisma/rls-context';
 

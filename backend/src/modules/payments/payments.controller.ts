@@ -9,9 +9,10 @@ import {
   Post,
   UseGuards,
 } from '@nestjs/common';
-import { CurrentUser } from '../auth/decorators/current-user.decorator';
-import { AuthGuard } from '../auth/guards/auth.guard';
-import type { AuthenticatedUser } from '../auth/auth.types';
+import { ApiTags } from '@nestjs/swagger';
+import { CurrentUser } from '@modules/auth/decorators/current-user.decorator';
+import { AuthGuard } from '@modules/auth/guards/auth.guard';
+import type { AuthenticatedUser } from '@modules/auth/auth.types';
 import { InitializePaymentDto } from './dto/initialize-payment.dto';
 import type { PaymentResponse } from './dto/payment.response';
 import { SimulatePaymentDto } from './dto/simulate-payment.dto';
@@ -21,6 +22,7 @@ import { PaymentsService } from './payments.service';
  * Routes de paiement destinées au lecteur connecté. Aucun rôle particulier :
  * chacun paie ses propres commandes, la propriété étant vérifiée dans le service.
  */
+@ApiTags('payments')
 @Controller()
 @UseGuards(AuthGuard)
 export class PaymentsController {

@@ -1,7 +1,7 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { Prisma } from '../../../generated/prisma/client';
+import { Prisma } from '@prisma-client/client';
 import { fromMinorUnits, toMinorUnits } from '../money';
 import { ProviderConfigService } from '../provider-config.service';
 import type {

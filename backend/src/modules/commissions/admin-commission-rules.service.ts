@@ -3,11 +3,11 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { Prisma } from '../../generated/prisma/client';
-import type { CommissionRule } from '../../generated/prisma/client';
-import { CommissionType } from '../../generated/prisma/enums';
+import { Prisma } from '@prisma-client/client';
+import type { CommissionRule } from '@prisma-client/client';
+import { CommissionType } from '@prisma-client/enums';
 import { PrismaService } from '../../prisma/prisma.service';
-import { ActivityLogService } from '../../common/activity-log.service';
+import { ActivityLogService } from '@modules/activity-log/activity-log.service';
 import type { RlsContext } from '../../prisma/rls-context';
 import type {
   CreateCommissionRuleDto,

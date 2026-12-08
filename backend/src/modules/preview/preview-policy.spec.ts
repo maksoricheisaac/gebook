@@ -1,5 +1,5 @@
 import { resolvePreviewPolicy, type WorkAccessInput } from './preview-policy';
-import type { PreviewSettingsResponse } from '../settings/dto/preview-settings.dto';
+import type { PreviewSettingsResponse } from '@modules/settings/dto/preview-settings.dto';
 
 const SETTINGS: PreviewSettingsResponse = {
   enabled: true,

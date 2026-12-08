@@ -12,28 +12,30 @@ import {
   Query,
   UseGuards,
 } from '@nestjs/common';
-import type { CommissionRule } from '../../generated/prisma/client';
-import { CurrentUser } from '../auth/decorators/current-user.decorator';
-import { Roles } from '../auth/decorators/roles.decorator';
-import { AuthGuard } from '../auth/guards/auth.guard';
-import { RolesGuard } from '../auth/guards/roles.guard';
-import type { AuthenticatedUser } from '../auth/auth.types';
+import { ApiTags } from '@nestjs/swagger';
+import type { CommissionRule } from '@prisma-client/client';
+import { CurrentUser } from '@modules/auth/decorators/current-user.decorator';
+import { Roles } from '@modules/auth/decorators/roles.decorator';
+import { AuthGuard } from '@modules/auth/guards/auth.guard';
+import { RolesGuard } from '@modules/auth/guards/roles.guard';
+import type { AuthenticatedUser } from '@modules/auth/auth.types';
 import { AdminCommissionRulesService } from './admin-commission-rules.service';
-import { CommissionsService } from './commissions.service';
 import {
   CreateCommissionRuleDto,
   ListQuery,
   UpdateCommissionRuleDto,
 } from './dto/commission-rule.dto';
 import { DateRangeQuery } from './dto/date-range.query';
+import { RevenueStatisticsService } from './revenue-statistics.service';
 
+@ApiTags('admin/commissions')
 @Controller('admin')
 @UseGuards(AuthGuard, RolesGuard)
 @Roles('admin')
 export class AdminCommissionsController {
   constructor(
     private readonly rules: AdminCommissionRulesService,
-    private readonly commissions: CommissionsService,
+    private readonly statisticsService: RevenueStatisticsService,
   ) {}
 
   @Get('commission-rules')
@@ -76,12 +78,12 @@ export class AdminCommissionsController {
    */
   @Get('statistics')
   statistics(@Query() range: DateRangeQuery) {
-    return this.commissions.platformStatistics(range);
+    return this.statisticsService.platformStatistics(range);
   }
 
   /** Série pour le graphe du tableau de bord, sur la période demandée. */
   @Get('statistics/timeseries')
   timeseries(@Query() range: DateRangeQuery) {
-    return this.commissions.revenueTimeseries(range);
+    return this.statisticsService.revenueTimeseries(range);
   }
 }

@@ -1,8 +1,9 @@
 import { Controller, Get, Query, UseGuards } from '@nestjs/common';
-import type { TenantType } from '../../generated/prisma/enums';
-import { Roles } from '../auth/decorators/roles.decorator';
-import { AuthGuard } from '../auth/guards/auth.guard';
-import { RolesGuard } from '../auth/guards/roles.guard';
+import { ApiTags } from '@nestjs/swagger';
+import type { TenantType } from '@prisma-client/enums';
+import { Roles } from '@modules/auth/decorators/roles.decorator';
+import { AuthGuard } from '@modules/auth/guards/auth.guard';
+import { RolesGuard } from '@modules/auth/guards/roles.guard';
 import { TenantsService } from './tenants.service';
 
 /**
@@ -10,6 +11,7 @@ import { TenantsService } from './tenants.service';
  * précis lors de la création d'une règle de commission ou de conditions de
  * distribution qui lui sont propres (mission plateforme de paiement, §12-15).
  */
+@ApiTags('admin/tenants')
 @Controller('admin/tenants')
 @UseGuards(AuthGuard, RolesGuard)
 @Roles('admin')

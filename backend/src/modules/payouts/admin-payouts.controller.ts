@@ -8,12 +8,13 @@ import {
   Query,
   UseGuards,
 } from '@nestjs/common';
-import type { PayoutRequestStatus } from '../../generated/prisma/enums';
-import { CurrentUser } from '../auth/decorators/current-user.decorator';
-import { Roles } from '../auth/decorators/roles.decorator';
-import { AuthGuard } from '../auth/guards/auth.guard';
-import { RolesGuard } from '../auth/guards/roles.guard';
-import type { AuthenticatedUser } from '../auth/auth.types';
+import { ApiTags } from '@nestjs/swagger';
+import type { PayoutRequestStatus } from '@prisma-client/enums';
+import { CurrentUser } from '@modules/auth/decorators/current-user.decorator';
+import { Roles } from '@modules/auth/decorators/roles.decorator';
+import { AuthGuard } from '@modules/auth/guards/auth.guard';
+import { RolesGuard } from '@modules/auth/guards/roles.guard';
+import type { AuthenticatedUser } from '@modules/auth/auth.types';
 import { AdminPayoutsService } from './admin-payouts.service';
 import {
   MarkPayoutPaidDto,
@@ -22,6 +23,7 @@ import {
 } from './dto/payout.dto';
 
 /** Approbation/refus/versement des demandes de retrait — plateforme uniquement. */
+@ApiTags('admin/payouts')
 @Controller('admin/payouts')
 @UseGuards(AuthGuard, RolesGuard)
 @Roles('admin')

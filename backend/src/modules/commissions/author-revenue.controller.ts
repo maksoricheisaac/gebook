@@ -1,22 +1,17 @@
-import {
-  Controller,
-  ForbiddenException,
-  Get,
-  Query,
-  UseGuards,
-} from '@nestjs/common';
-import { CurrentUser } from '../auth/decorators/current-user.decorator';
-import { AuthGuard } from '../auth/guards/auth.guard';
-import type { AuthenticatedUser } from '../auth/auth.types';
-import { PrismaService } from '../../prisma/prisma.service';
+import { Controller, Get, Query, UseGuards } from '@nestjs/common';
+import { ApiTags } from '@nestjs/swagger';
+import { CurrentUser } from '@modules/auth/decorators/current-user.decorator';
+import { AuthGuard } from '@modules/auth/guards/auth.guard';
+import type { AuthenticatedUser } from '@modules/auth/auth.types';
 import { buildRlsContext } from '../../prisma/rls-context';
-import {
-  CommissionsService,
-  type AuthorRevenueResponse,
-  type RevenueTimeseriesPoint,
-} from './commissions.service';
+import { CommissionsService } from './commissions.service';
 import { ListQuery } from './dto/commission-rule.dto';
 import { DateRangeQuery } from './dto/date-range.query';
+import type {
+  AuthorRevenueResponse,
+  RevenueTimeseriesPoint,
+} from './dto/statistics.response';
+import { RevenueStatisticsService } from './revenue-statistics.service';
 
 /**
  * Revenus de l'auteur connecté.
@@ -26,12 +21,13 @@ import { DateRangeQuery } from './dto/date-range.query';
  * sans fiche d'auteur rattachée n'a rien à voir ici (règle n° 4 — un auteur peut
  * exister sans compte, et un compte peut exister sans fiche d'auteur).
  */
+@ApiTags('authors/revenue')
 @Controller('authors/me')
 @UseGuards(AuthGuard)
 export class AuthorRevenueController {
   constructor(
-    private readonly prisma: PrismaService,
     private readonly commissions: CommissionsService,
+    private readonly statisticsService: RevenueStatisticsService,
   ) {}
 
   @Get('sales')
@@ -40,7 +36,7 @@ export class AuthorRevenueController {
     @CurrentUser() user: AuthenticatedUser,
   ) {
     return this.commissions.listSales(
-      await this.authorIdOf(user),
+      await this.commissions.authorIdForUser(user.id),
       query,
       buildRlsContext(user),
     );
@@ -51,7 +47,7 @@ export class AuthorRevenueController {
     @CurrentUser() user: AuthenticatedUser,
   ): Promise<AuthorRevenueResponse> {
     return this.commissions.revenue(
-      await this.authorIdOf(user),
+      await this.commissions.authorIdForUser(user.id),
       buildRlsContext(user),
     );
   }
@@ -61,33 +57,10 @@ export class AuthorRevenueController {
     @Query() range: DateRangeQuery,
     @CurrentUser() user: AuthenticatedUser,
   ): Promise<RevenueTimeseriesPoint[]> {
-    return this.commissions.authorRevenueTimeseries(
-      await this.authorIdOf(user),
+    return this.statisticsService.authorRevenueTimeseries(
+      await this.commissions.authorIdForUser(user.id),
       buildRlsContext(user),
       range,
     );
-  }
-
-  private async authorIdOf(user: AuthenticatedUser): Promise<string> {
-    // `findFirst`, pas `findUnique` : depuis le V2, un même utilisateur peut avoir
-    // un profil auteur dans plusieurs tenants (`[tenantId, userId]` n'est plus
-    // globalement unique sur `userId` seul). Cette route ne désambiguïse pas
-    // encore entre plusieurs tenants — c'est l'objet de la Phase 5/13
-    // (TenantContext + sélection du tenant actif dans l'espace auteur).
-    // La policy `authors_select` (RLS) rend un profil `status='active'`
-    // visible sans contexte, donc cette lecture n'a pas besoin d'un contexte
-    // dédié — mais `listSales`/`revenue` juste après en ont un (`sale_distributions`).
-    const author = await this.prisma.author.findFirst({
-      where: { userId: user.id },
-      select: { id: true },
-    });
-
-    if (!author) {
-      throw new ForbiddenException(
-        'Aucune fiche d’auteur n’est rattachée à votre compte.',
-      );
-    }
-
-    return author.id;
   }
 }

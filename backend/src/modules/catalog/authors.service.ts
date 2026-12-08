@@ -5,7 +5,7 @@ import {
   ContentLocale,
   WorkStatus,
   WorkVisibility,
-} from '../../generated/prisma/enums';
+} from '@prisma-client/enums';
 import {
   buildAuthorDetailSelection,
   buildAuthorSelection,

@@ -1,9 +1,9 @@
-import { Prisma } from '../../generated/prisma/client';
+import { Prisma } from '@prisma-client/client';
 import {
   CalculationBase,
   CommissionType,
   TenantType,
-} from '../../generated/prisma/enums';
+} from '@prisma-client/enums';
 
 /**
  * Calcul de la répartition d'une vente.

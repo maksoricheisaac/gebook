@@ -2,8 +2,8 @@ import { createHash, randomInt, timingSafeEqual } from 'node:crypto';
 import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { PrismaService } from '../../prisma/prisma.service';
-import { escapeHtml, renderEmailLayout } from '../mail/email-layout';
-import { MailService, MailUnavailableError } from '../mail/mail.service';
+import { escapeHtml, renderEmailLayout } from '@modules/mail/email-layout';
+import { MailService, MailUnavailableError } from '@modules/mail/mail.service';
 
 /** Court, contrairement au lien de vérification d'adresse (24h) : un code de
  * connexion se saisit dans la foulée de la tentative qui l'a déclenché, pas

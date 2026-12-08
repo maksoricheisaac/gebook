@@ -11,23 +11,19 @@ import {
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import * as argon2 from 'argon2';
-import { ActivityLogService } from '../../common/activity-log.service';
+import { ActivityLogService } from '@modules/activity-log/activity-log.service';
 import { PrismaService } from '../../prisma/prisma.service';
-import { UserStatus } from '../../generated/prisma/enums';
-import type { AuthResult } from '../auth/auth.service';
-import { LoginThrottleService } from '../auth/login-throttle.service';
-import { SessionService } from '../auth/session.service';
-import { toAuthUserResponse } from '../auth/dto/auth-user.response';
-import type { RequestMeta } from '../auth/auth.types';
+import { UserStatus } from '@prisma-client/enums';
+import type { AuthResult } from '@modules/auth/auth.service';
+import { LoginThrottleService } from '@modules/auth/login-throttle.service';
+import { SessionService } from '@modules/auth/session.service';
+import { toAuthUserResponse } from '@modules/auth/dto/auth-user.response';
+import type { RequestMeta } from '@modules/auth/auth.types';
 import type { CreateSuperadminDto } from './dto/create-superadmin.dto';
+import type { SetupStatus } from './dto/setup.response';
 
 /** Rôle plateforme attribué par cet assistant — le « superadmin » de la matrice de rôles. */
 const SUPERADMIN_ROLE = 'admin';
-
-export interface SetupStatus {
-  /** Vrai dès qu'un superadmin existe : l'assistant est alors définitivement fermé. */
-  completed: boolean;
-}
 
 /**
  * Assistant de configuration initiale — crée le tout premier compte superadmin.

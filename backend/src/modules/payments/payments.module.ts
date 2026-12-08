@@ -1,9 +1,9 @@
 import { Module } from '@nestjs/common';
-import { ActivityLogService } from '../../common/activity-log.service';
-import { CryptoModule } from '../../common/crypto/crypto.module';
-import { AuthModule } from '../auth/auth.module';
-import { CommissionsModule } from '../commissions/commissions.module';
-import { MailModule } from '../mail/mail.module';
+import { ActivityLogModule } from '@modules/activity-log/activity-log.module';
+import { CryptoModule } from '@common/crypto/crypto.module';
+import { AuthModule } from '@modules/auth/auth.module';
+import { CommissionsModule } from '@modules/commissions/commissions.module';
+import { MailModule } from '@modules/mail/mail.module';
 import { AdminPaymentProvidersController } from './admin-payment-providers.controller';
 import { AdminPaymentProvidersService } from './admin-payment-providers.service';
 import { AdminPaymentsController } from './admin-payments.controller';
@@ -17,6 +17,9 @@ import { PawaPayPaymentDriver } from './drivers/pawapay-payment.driver';
 import { PawaPayPayoutDriver } from './drivers/pawapay-payout.driver';
 import { PAYMENT_DRIVER } from './payment-driver';
 import { PaymentDriverRegistry } from './payment-driver.registry';
+import { PaymentNotifierService } from './payment-notifier.service';
+import { PaymentRefundService } from './payment-refund.service';
+import { PaymentWebhookService } from './payment-webhook.service';
 import { PAYOUT_DRIVER } from './payout-driver';
 import { PayoutDriverRegistry } from './payout-driver.registry';
 import { PaymentsController } from './payments.controller';
@@ -32,7 +35,13 @@ import { WebhooksController } from './webhooks.controller';
  * un pilote peut n'exister que côté pay-in, que côté payout, ou des deux.
  */
 @Module({
-  imports: [AuthModule, CommissionsModule, CryptoModule, MailModule],
+  imports: [
+    AuthModule,
+    CommissionsModule,
+    CryptoModule,
+    MailModule,
+    ActivityLogModule,
+  ],
   controllers: [
     PaymentsController,
     AdminPaymentsController,
@@ -41,11 +50,13 @@ import { WebhooksController } from './webhooks.controller';
   ],
   providers: [
     PaymentsService,
+    PaymentWebhookService,
+    PaymentRefundService,
+    PaymentNotifierService,
     PaymentDriverRegistry,
     PayoutDriverRegistry,
     AdminPaymentProvidersService,
     ProviderConfigService,
-    ActivityLogService,
     FakePaymentDriver,
     FakePayoutDriver,
     CinetPayPaymentDriver,

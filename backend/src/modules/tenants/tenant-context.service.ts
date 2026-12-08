@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
 import { SYSTEM_CONTEXT } from '../../prisma/rls-context';
-import type { AuthenticatedUser } from '../auth/auth.types';
+import type { AuthenticatedUser } from '@modules/auth/auth.types';
 import type { TenantContext } from './tenant-context';
 
 /**

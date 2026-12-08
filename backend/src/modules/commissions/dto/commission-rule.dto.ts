@@ -17,7 +17,7 @@ import {
   CommissionRuleStatus,
   CommissionType,
   TenantType,
-} from '../../../generated/prisma/enums';
+} from '@prisma-client/enums';
 
 /** Valeur décimale à quatre décimales : `commission_value` est un DECIMAL(12,4). */
 const VALUE_PATTERN = /^\d{1,8}(\.\d{1,4})?$/;

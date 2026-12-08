@@ -1,4 +1,4 @@
-import type { MailMessage } from '../../src/modules/mail/mail.service';
+import type { MailMessage } from '@modules/mail/mail.service';
 
 /**
  * Remplace `MailService` dans les tests e2e : ceux-ci exercent la logique de

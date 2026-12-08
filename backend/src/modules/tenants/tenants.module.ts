@@ -1,9 +1,9 @@
 import { Module } from '@nestjs/common';
-import { ActivityLogService } from '../../common/activity-log.service';
-import { AuthModule } from '../auth/auth.module';
-import { CommissionsModule } from '../commissions/commissions.module';
-import { FilesModule } from '../files/files.module';
-import { MailModule } from '../mail/mail.module';
+import { ActivityLogModule } from '@modules/activity-log/activity-log.module';
+import { AuthModule } from '@modules/auth/auth.module';
+import { CommissionsModule } from '@modules/commissions/commissions.module';
+import { FilesModule } from '@modules/files/files.module';
+import { MailModule } from '@modules/mail/mail.module';
 import { AdminDistributionTermsController } from './admin-distribution-terms.controller';
 import { AdminTenantsController } from './admin-tenants.controller';
 import { DistributionTermsController } from './distribution-terms.controller';
@@ -19,7 +19,13 @@ import { TenantsPublicController } from './tenants-public.controller';
 import { TenantsService } from './tenants.service';
 
 @Module({
-  imports: [AuthModule, FilesModule, CommissionsModule, MailModule],
+  imports: [
+    AuthModule,
+    FilesModule,
+    CommissionsModule,
+    MailModule,
+    ActivityLogModule,
+  ],
   controllers: [
     TenantsController,
     TenantsPublicController,
@@ -36,7 +42,6 @@ import { TenantsService } from './tenants.service';
     TeamService,
     TenantSettingsService,
     DistributionTermsService,
-    ActivityLogService,
   ],
   exports: [TenantContextService, TenantAccessGuard],
 })

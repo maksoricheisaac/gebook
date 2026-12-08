@@ -1,6 +1,6 @@
 import request from 'supertest';
 import type { PrismaService } from '../../src/prisma/prisma.service';
-import type { MailMessage } from '../../src/modules/mail/mail.service';
+import type { MailMessage } from '@modules/mail/mail.service';
 import { extractLoginOtp } from './fake-mail';
 
 const DEFAULT_PASSWORD = 'MotDePasse1';

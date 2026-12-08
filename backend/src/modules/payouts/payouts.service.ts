@@ -3,19 +3,16 @@ import {
   ForbiddenException,
   Injectable,
 } from '@nestjs/common';
-import { Prisma } from '../../generated/prisma/client';
-import {
-  PayoutRequestStatus,
-  PayoutStatus,
-} from '../../generated/prisma/enums';
+import { Prisma } from '@prisma-client/client';
+import { PayoutRequestStatus, PayoutStatus } from '@prisma-client/enums';
 import { PrismaService } from '../../prisma/prisma.service';
 import { buildRlsContext } from '../../prisma/rls-context';
-import { ActivityLogService } from '../../common/activity-log.service';
-import type { AuthenticatedUser } from '../auth/auth.types';
-import { TransactionalMailService } from '../mail/transactional-mail.service';
-import { EconomicSettingsService } from '../settings/economic-settings.service';
-import { TENANT_FINANCE_ROLES } from '../tenants/tenant-context';
-import type { TenantContext } from '../tenants/tenant-context';
+import { ActivityLogService } from '@modules/activity-log/activity-log.service';
+import type { AuthenticatedUser } from '@modules/auth/auth.types';
+import { TransactionalMailService } from '@modules/mail/transactional-mail.service';
+import { EconomicSettingsService } from '@modules/settings/economic-settings.service';
+import { TENANT_FINANCE_ROLES } from '@modules/tenants/tenant-context';
+import type { TenantContext } from '@modules/tenants/tenant-context';
 import {
   PayoutBalanceResponse,
   PayoutResponse,

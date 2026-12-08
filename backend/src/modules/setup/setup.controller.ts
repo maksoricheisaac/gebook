@@ -8,15 +8,17 @@ import {
   Req,
   Res,
 } from '@nestjs/common';
+import { ApiTags } from '@nestjs/swagger';
 import type { Request, Response } from 'express';
-import { requestMeta } from '../auth/auth.controller';
+import { requestMeta } from '@modules/auth/auth.controller';
 import {
   SESSION_COOKIE_NAME,
   sessionCookieOptions,
-} from '../auth/session-cookie';
-import type { AuthUserResponse } from '../auth/dto/auth-user.response';
+} from '@modules/auth/session-cookie';
+import type { AuthUserResponse } from '@modules/auth/dto/auth-user.response';
 import { CreateSuperadminDto } from './dto/create-superadmin.dto';
-import { SetupService, type SetupStatus } from './setup.service';
+import type { SetupStatus } from './dto/setup.response';
+import { SetupService } from './setup.service';
 
 /**
  * Assistant de configuration initiale, séparé du contrôleur `auth` : cette route
@@ -24,6 +26,7 @@ import { SetupService, type SetupStatus } from './setup.service';
  * la mécanique d'inscription publique (`AuthService.register()` attribue
  * toujours `reader`, jamais un rôle plateforme).
  */
+@ApiTags('setup')
 @Controller('setup')
 export class SetupController {
   constructor(private readonly setup: SetupService) {}

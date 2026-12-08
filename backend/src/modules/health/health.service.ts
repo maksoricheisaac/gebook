@@ -1,12 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
-
-export interface HealthReport {
-  status: 'ok' | 'degraded';
-  database: 'up' | 'down';
-  uptime: number;
-  timestamp: string;
-}
+import type { HealthReport } from './dto/health.response';
 
 @Injectable()
 export class HealthService {

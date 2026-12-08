@@ -1,4 +1,5 @@
 import { Controller, Get, Param, Query } from '@nestjs/common';
+import { ApiTags } from '@nestjs/swagger';
 import { AuthorsService } from './authors.service';
 import { CategoriesService } from './categories.service';
 import { WorksService } from './works.service';
@@ -25,6 +26,7 @@ import type {
  * n'ont aucune logique propre à isoler. Le jour où l'écriture arrivera, elle vivra
  * dans un contrôleur d'administration distinct, avec ses guards.
  */
+@ApiTags('catalog')
 @Controller()
 export class CatalogController {
   constructor(

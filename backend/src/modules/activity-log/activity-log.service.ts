@@ -1,13 +1,13 @@
 import { randomUUID } from 'node:crypto';
 import { ForbiddenException, Injectable } from '@nestjs/common';
-import { Prisma } from '../generated/prisma/client';
-import { PrismaService } from '../prisma/prisma.service';
-import { buildRlsContext } from '../prisma/rls-context';
-import type { AuthenticatedUser } from '../modules/auth/auth.types';
-import { TENANT_MANAGEMENT_ROLES } from '../modules/tenants/tenant-context';
-import type { TenantContext } from '../modules/tenants/tenant-context';
-import type { ListActivityLogQuery } from '../modules/activity-log/dto/list-activity-log.query';
-import type { PaginatedActivityLogResponse } from '../modules/activity-log/dto/activity-log.response';
+import { Prisma } from '@prisma-client/client';
+import { PrismaService } from '../../prisma/prisma.service';
+import { buildRlsContext } from '../../prisma/rls-context';
+import type { AuthenticatedUser } from '@modules/auth/auth.types';
+import { TENANT_MANAGEMENT_ROLES } from '@modules/tenants/tenant-context';
+import type { TenantContext } from '@modules/tenants/tenant-context';
+import type { ListActivityLogQuery } from './dto/list-activity-log.query';
+import type { PaginatedActivityLogResponse } from './dto/activity-log.response';
 
 export interface ActivityLogEntry {
   userId: string;

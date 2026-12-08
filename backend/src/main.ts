@@ -2,6 +2,7 @@ import { ConsoleLogger, ValidationPipe } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { NestFactory } from '@nestjs/core';
 import type { NestExpressApplication } from '@nestjs/platform-express';
+import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import cookieParser from 'cookie-parser';
 import helmet from 'helmet';
 import { AppModule } from './app.module';
@@ -62,6 +63,19 @@ async function bootstrap(): Promise<void> {
 
   app.useGlobalFilters(new HttpExceptionFilter());
   app.enableShutdownHooks();
+
+  if (!isProduction) {
+    const swaggerConfig = new DocumentBuilder()
+      .setTitle('GeBook API')
+      .setDescription(
+        'Documentation OpenAPI de l’API GeBook (désactivée en production).',
+      )
+      .setVersion('1.0')
+      .addCookieAuth('gebook_session')
+      .build();
+    const document = SwaggerModule.createDocument(app, swaggerConfig);
+    SwaggerModule.setup('docs', app, document);
+  }
 
   const port = config.getOrThrow<number>('PORT');
   await app.listen(port);

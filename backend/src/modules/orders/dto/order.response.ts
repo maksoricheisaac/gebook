@@ -1,4 +1,4 @@
-import type { Order, OrderItem, User } from '../../../generated/prisma/client';
+import type { Order, OrderItem, User } from '@prisma-client/client';
 
 /**
  * Les montants restent des chaînes décimales à deux décimales, jamais des nombres
@@ -88,4 +88,11 @@ export function toAdminOrderResponse(
   },
 ): AdminOrderResponse {
   return { ...toOrderResponse(order), user: order.user };
+}
+
+export interface AdminOrderStats {
+  total: number;
+  paid: number;
+  pending: number;
+  cancelled: number;
 }

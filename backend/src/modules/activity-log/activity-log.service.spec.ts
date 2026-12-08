@@ -1,7 +1,7 @@
 import { ForbiddenException } from '@nestjs/common';
 import { ActivityLogService } from './activity-log.service';
-import type { AuthenticatedUser } from '../modules/auth/auth.types';
-import type { TenantContext } from '../modules/tenants/tenant-context';
+import type { AuthenticatedUser } from '@modules/auth/auth.types';
+import type { TenantContext } from '@modules/tenants/tenant-context';
 
 const admin: AuthenticatedUser = {
   id: 'user-1',

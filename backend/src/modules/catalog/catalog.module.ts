@@ -1,14 +1,16 @@
 import { Module } from '@nestjs/common';
-import { ActivityLogService } from '../../common/activity-log.service';
-import { AuthModule } from '../auth/auth.module';
-import { FilesModule } from '../files/files.module';
-import { MailModule } from '../mail/mail.module';
-import { PreviewModule } from '../preview/preview.module';
-import { TenantsModule } from '../tenants/tenants.module';
+import { ActivityLogModule } from '@modules/activity-log/activity-log.module';
+import { AuthModule } from '@modules/auth/auth.module';
+import { FilesModule } from '@modules/files/files.module';
+import { MailModule } from '@modules/mail/mail.module';
+import { PreviewModule } from '@modules/preview/preview.module';
+import { TenantsModule } from '@modules/tenants/tenants.module';
 import { AdminAuthorsController } from './admin/admin-authors.controller';
 import { AdminAuthorsService } from './admin/admin-authors.service';
 import { AdminCategoriesController } from './admin/admin-categories.controller';
 import { AdminCategoriesService } from './admin/admin-categories.service';
+import { AdminFeaturedWorksService } from './admin/admin-featured-works.service';
+import { AdminWorkFormatsService } from './admin/admin-work-formats.service';
 import { AdminWorksController } from './admin/admin-works.controller';
 import { AdminWorksService } from './admin/admin-works.service';
 import { AuthorsService } from './authors.service';
@@ -25,7 +27,14 @@ import { WorksService } from './works.service';
  * des routes et des guards différents, pas un domaine différent (audit §28).
  */
 @Module({
-  imports: [AuthModule, FilesModule, TenantsModule, MailModule, PreviewModule],
+  imports: [
+    AuthModule,
+    FilesModule,
+    TenantsModule,
+    MailModule,
+    PreviewModule,
+    ActivityLogModule,
+  ],
   controllers: [
     CatalogController,
     AdminCategoriesController,
@@ -39,7 +48,8 @@ import { WorksService } from './works.service';
     AdminCategoriesService,
     AdminAuthorsService,
     AdminWorksService,
-    ActivityLogService,
+    AdminFeaturedWorksService,
+    AdminWorkFormatsService,
   ],
 })
 export class CatalogModule {}

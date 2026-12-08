@@ -1,9 +1,10 @@
 import { Body, Controller, Get, Put, UseGuards } from '@nestjs/common';
-import { CurrentUser } from '../auth/decorators/current-user.decorator';
-import { Roles } from '../auth/decorators/roles.decorator';
-import { AuthGuard } from '../auth/guards/auth.guard';
-import { RolesGuard } from '../auth/guards/roles.guard';
-import type { AuthenticatedUser } from '../auth/auth.types';
+import { ApiTags } from '@nestjs/swagger';
+import { CurrentUser } from '@modules/auth/decorators/current-user.decorator';
+import { Roles } from '@modules/auth/decorators/roles.decorator';
+import { AuthGuard } from '@modules/auth/guards/auth.guard';
+import { RolesGuard } from '@modules/auth/guards/roles.guard';
+import type { AuthenticatedUser } from '@modules/auth/auth.types';
 import { EconomicSettingsService } from './economic-settings.service';
 import {
   EconomicSettingsResponse,
@@ -13,6 +14,7 @@ import {
 /** Réglages du modèle économique (retraits, simulateur) — brief « interface
  * de configuration du modèle économique », §4. Les commissions restent sur
  * `admin/commission-rules` (`AdminCommissionsController`), inchangé. */
+@ApiTags('admin/settings')
 @Controller('admin/economic-settings')
 @UseGuards(AuthGuard, RolesGuard)
 @Roles('admin')

@@ -3,14 +3,11 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { Prisma } from '../../../generated/prisma/client';
-import type {
-  Category,
-  CategoryTranslation,
-} from '../../../generated/prisma/client';
-import { ContentLocale } from '../../../generated/prisma/enums';
+import { Prisma } from '@prisma-client/client';
+import type { Category, CategoryTranslation } from '@prisma-client/client';
+import { ContentLocale } from '@prisma-client/enums';
 import { PrismaService } from '../../../prisma/prisma.service';
-import { ActivityLogService } from '../../../common/activity-log.service';
+import { ActivityLogService } from '@modules/activity-log/activity-log.service';
 import type {
   AdminListQuery,
   AdminPaginatedResponse,
