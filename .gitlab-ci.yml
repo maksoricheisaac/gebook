@@ -1,7 +1,16 @@
+# ⚠️  CE FICHIER N'EST PAS EXÉCUTÉ.
+#
+# Le dépôt est hébergé sur GitHub, qui ignore `.gitlab-ci.yml`. Le pipeline qui
+# tourne réellement est `.github/workflows/ci.yml` ; celui-ci est conservé au cas
+# où GitLab redeviendrait la forge, et pour garder trace des justifications
+# écrites ici. **Toute modification doit être portée dans les deux fichiers**, ou
+# ce fichier doit être supprimé — deux descriptions du même pipeline qui divergent
+# valent moins qu'une seule (rapport d'audit 2026-12-08, D-12).
+#
 # CI de validation — lint, typecheck, tests, analyse des vulnérabilités de
-# dépendances. Pas de build ni de publication d'image : le déploiement reste
-# manuel via Dokploy (prod) ou docker compose (staging), voir
-# docs/DEPLOYMENT.md.
+# dépendances, construction et analyse des deux images. Pas de publication
+# d'image : le déploiement reste manuel via Dokploy (prod) ou docker compose
+# (staging), voir docs/DEPLOYMENT.md.
 #
 # backend/ et frontend/ sont deux projets pnpm indépendants (chacun son
 # propre pnpm-lock.yaml/pnpm-workspace.yaml, pas de workspace unifié à la

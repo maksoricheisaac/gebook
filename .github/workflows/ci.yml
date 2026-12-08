@@ -1,0 +1,279 @@
+# CI de validation — lint, barrière architecturale, typecheck, build, tests
+# unitaires et e2e, analyse des vulnérabilités de dépendances, construction et
+# analyse des deux images. Pas de publication d'image : le déploiement reste
+# manuel via Dokploy (prod) ou docker compose (staging), voir docs/DEPLOYMENT.md.
+#
+# POURQUOI CE FICHIER EXISTE
+# `.gitlab-ci.yml` décrit le même pipeline depuis des mois, mais le dépôt est
+# hébergé sur GitHub : rien ne l'exécutait, et aucune vérification automatique
+# ne s'opposait à une régression (rapport d'audit 2026-12-08, D-12). Les deux
+# fichiers sont conservés — celui-ci est celui qui tourne.
+#
+# backend/ et frontend/ sont deux projets pnpm indépendants (chacun son propre
+# pnpm-lock.yaml, pas de workspace unifié à la racine) : deux jobs distincts,
+# chacun avec son propre cache.
+
+name: CI
+
+on:
+  pull_request:
+  push:
+    # `develop` est la branche d'intégration (feature/* → develop → main) :
+    # l'exclure reviendrait à ne vérifier le travail qu'une fois arrivé sur
+    # `main`, c'est-à-dire trop tard.
+    branches: [main, develop]
+    tags: ["*"]
+  # Un pipeline qui n'a jamais tourné doit pouvoir être déclenché à la main,
+  # sans fabriquer un commit vide pour l'essayer.
+  workflow_dispatch:
+
+# Lecture seule : ce pipeline ne publie rien, ne commente aucune PR et ne pousse
+# aucune image. Aucun écrit n'a de raison de lui être accordé.
+permissions:
+  contents: read
+
+# Une poussée successive sur la même référence annule la vérification devenue
+# obsolète, au lieu de faire la queue derrière elle.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # Le store pnpm est mis en cache séparément pour chaque projet, avec le
+  # lockfile comme clé — même principe que `cache:key:files` côté GitLab.
+  PNPM_STORE_DIR: ${{ github.workspace }}/.pnpm-store
+
+jobs:
+  # ---------------------------------------------------------------------------
+  backend-verify:
+    name: Backend — lint, archi, types, tests, e2e
+    runs-on: ubuntu-latest
+    # `container:` plutôt que `actions/setup-node` : cela reprend exactement
+    # l'image du pipeline GitLab (version de Node figée par l'image, pas par un
+    # réglage d'action) et, surtout, cela rend le service PostgreSQL joignable
+    # sous son nom `postgres` — les URL ci-dessous sont alors identiques à
+    # celles de GitLab, sans redirection de port.
+    container: node:24-bookworm
+    services:
+      postgres:
+        image: postgres:17-bookworm
+        env:
+          POSTGRES_USER: gebook_admin
+          POSTGRES_PASSWORD: gebook_admin_password
+          POSTGRES_DB: gebook_db
+        # GitHub démarre le job dès que le conteneur de service est lancé, pas
+        # quand la base accepte les connexions : sans ce contrôle de santé, le
+        # premier `psql` échoue une fois sur deux.
+        options: >-
+          --health-cmd "pg_isready -U gebook_admin -d gebook_db"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      # Mêmes noms de variable que docker-compose.yml, assemblés depuis les
+      # mêmes valeurs — une seule source de vérité sur la forme de l'URL.
+      DATABASE_URL: postgresql://gebook_user:gebook_user_password@postgres:5432/gebook_db?schema=public
+      ADMIN_DATABASE_URL: postgresql://gebook_admin:gebook_admin_password@postgres:5432/gebook_db?schema=public
+      CORS_ORIGINS: http://localhost:3000
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Client PostgreSQL
+        # Installé explicitement plutôt que supposé présent : le job tourne dans
+        # node:24-bookworm, qui n'embarque pas psql.
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends postgresql-client
+
+      - name: Rôle applicatif (NOSUPERUSER, NOBYPASSRLS)
+        # Le script du dépôt, jamais dupliqué en SQL inline : c'est ce rôle, sans
+        # SUPERUSER ni BYPASSRLS, qui fait réellement tenir l'isolation
+        # multi-tenant que la suite e2e vérifie. `FORCE ROW LEVEL SECURITY` ne
+        # s'applique ni aux superusers ni aux rôles BYPASSRLS : tester sous
+        # `postgres` validerait une isolation inerte.
+        env:
+          PGHOST: postgres
+          PGPASSWORD: gebook_admin_password
+          POSTGRES_USER: gebook_admin
+          POSTGRES_DB: gebook_db
+          APP_DB_USER: gebook_user
+          APP_DB_PASSWORD: gebook_user_password
+        run: bash docker/postgres/init/01-app-role.sh
+
+      - name: pnpm
+        run: |
+          corepack enable
+          pnpm config set store-dir "$PNPM_STORE_DIR"
+
+      - uses: actions/cache@v4
+        with:
+          path: ${{ env.PNPM_STORE_DIR }}
+          key: pnpm-backend-${{ hashFiles('backend/pnpm-lock.yaml') }}
+          restore-keys: pnpm-backend-
+
+      - name: Dépendances
+        working-directory: backend
+        run: pnpm install --frozen-lockfile
+
+      - name: Client Prisma
+        working-directory: backend
+        run: pnpm run db:generate
+
+      - name: Lint
+        working-directory: backend
+        run: pnpm lint
+
+      - name: Barrière architecturale
+        # dependency-cruiser : `common/`, `config/` et `prisma/` ne doivent
+        # jamais dépendre de `modules/`, et aucun cycle de fichiers n'est admis.
+        working-directory: backend
+        run: pnpm run lint:arch
+
+      - name: Typecheck
+        working-directory: backend
+        run: pnpm run typecheck
+
+      - name: Build
+        working-directory: backend
+        run: pnpm build
+
+      - name: Tests unitaires
+        working-directory: backend
+        run: pnpm test
+
+      - name: Migrations
+        working-directory: backend
+        run: pnpm run db:deploy
+
+      - name: Seed
+        # Les rôles (`reader`, `author`, `admin`) ne viennent d'aucune migration :
+        # seul `prisma/seed.ts` les crée. Sans ce seed, `POST /auth/register`
+        # répond 500 (« Le rôle lecteur est absent de la base de données ») et la
+        # quasi-totalité de la suite e2e échoue.
+        working-directory: backend
+        run: pnpm run db:seed
+
+      - name: Tests e2e
+        working-directory: backend
+        run: pnpm run test:e2e
+
+  # ---------------------------------------------------------------------------
+  frontend-verify:
+    name: Frontend — lint, types, tests, build
+    runs-on: ubuntu-latest
+    container: node:24-bookworm
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: pnpm
+        run: |
+          corepack enable
+          pnpm config set store-dir "$PNPM_STORE_DIR"
+
+      - uses: actions/cache@v4
+        with:
+          path: ${{ env.PNPM_STORE_DIR }}
+          key: pnpm-frontend-${{ hashFiles('frontend/pnpm-lock.yaml') }}
+          restore-keys: pnpm-frontend-
+
+      - name: Dépendances
+        working-directory: frontend
+        run: pnpm install --frozen-lockfile
+
+      - name: Lint
+        working-directory: frontend
+        run: pnpm lint
+
+      - name: Typecheck
+        # `pnpm run typecheck`, et non `tsc --noEmit` nu : le script exécute
+        # d'abord `next typegen`, qui génère les types de routes dont dépendent
+        # les signatures de pages.
+        working-directory: frontend
+        run: pnpm run typecheck
+
+      - name: Tests
+        working-directory: frontend
+        run: pnpm test
+
+      - name: Build
+        # Aucune variable NEXT_PUBLIC_* n'est fournie : vérifié, le build
+        # n'en a pas besoin (aucune page ne prérend à travers `apiBaseUrl()`,
+        # et `turnstile-widget.tsx` a une valeur de repli). En fournir ici
+        # laisserait croire qu'elles sont requises à la construction.
+        working-directory: frontend
+        run: pnpm build
+
+  # ---------------------------------------------------------------------------
+  # Analyse des vulnérabilités de dépendances. Son absence est la raison pour
+  # laquelle quatre RCE critiques sur Next.js, un avis critique d'usurpation
+  # d'IP sur `proxy-addr` et trois dénis de service sur `multer` sont restés
+  # dans le dépôt sans que rien ne le signale (reports/architecture-audit.md,
+  # §D-16).
+  #
+  # `--prod` : seules les dépendances réellement embarquées dans les images
+  # comptent. La dette de l'outillage de développement est bruyante et sans
+  # effet en production ; la filtrer est ce qui rend ce job tenable comme garde
+  # bloquant.
+  #
+  # Bloquant dès maintenant : les deux applications sortent à zéro avis
+  # `high`/`critical` en production. Ce job est un cliquet — il n'a pas à
+  # rattraper une dette, il empêche d'en reprendre.
+  audit:
+    name: Audit des dépendances (${{ matrix.project }})
+    runs-on: ubuntu-latest
+    container: node:24-bookworm
+    strategy:
+      fail-fast: false
+      matrix:
+        project: [backend, frontend]
+    steps:
+      - uses: actions/checkout@v4
+      - run: corepack enable
+      - name: Dépendances
+        # `--ignore-scripts` : l'audit n'a pas besoin que les modules natifs se
+        # compilent, et ne pas exécuter les scripts d'installation réduit
+        # d'autant la surface de ce job.
+        working-directory: ${{ matrix.project }}
+        run: pnpm install --frozen-lockfile --ignore-scripts
+      - name: pnpm audit --prod
+        working-directory: ${{ matrix.project }}
+        run: pnpm audit --prod --audit-level high
+
+  # ---------------------------------------------------------------------------
+  # Construction des deux images, sans publication, puis analyse Trivy de
+  # l'image construite. Objectif : qu'une régression de Dockerfile ou une CVE
+  # corrigeable se découvre ici et non au déploiement.
+  #
+  # Construction et analyse sont réunies dans un même job, là où GitLab les
+  # séparait en deux étapes. GitLab devait faire voyager l'image d'un job à
+  # l'autre par un artefact `docker save` de plusieurs centaines de mégaoctets ;
+  # ici l'image reste dans le démon Docker du runner, et aucun transfert n'a
+  # lieu. Les séparer coûterait deux téléversements pour un résultat identique.
+  #
+  # Aucun secret n'est passé en `--build-arg` : les seuls build-args des
+  # Dockerfiles sont des `NEXT_PUBLIC_*`, publics par nature, et leurs valeurs
+  # par défaut suffisent à vérifier que l'image se construit.
+  image:
+    name: Image ${{ matrix.project }} — build et analyse Trivy
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        project: [backend, frontend]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build
+        run: docker build -t gebook-${{ matrix.project }}:ci-${{ github.sha }} ./${{ matrix.project }}
+
+      - name: Trivy — vulnérabilités OS et paquets
+        # `--ignore-unfixed` évite de bloquer sur des CVE sans correctif amont
+        # tout en stoppant toute vulnérabilité HIGH/CRITICAL corrigeable.
+        # Version de Trivy figée : une mise à jour d'outil ne doit pas faire
+        # échouer un pipeline sans qu'un commit l'ait décidé.
+        run: |
+          docker run --rm \
+            -v /var/run/docker.sock:/var/run/docker.sock \
+            aquasec/trivy:0.60.0 image \
+            --exit-code 1 --severity HIGH,CRITICAL --ignore-unfixed --no-progress \
+            gebook-${{ matrix.project }}:ci-${{ github.sha }}

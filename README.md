@@ -269,13 +269,19 @@ pnpm test
 pnpm build
 ```
 
-La CI ([`.gitlab-ci.yml`](.gitlab-ci.yml)) exécute ces vérifications sur les
-deux applications, plus les migrations, le seed, la suite e2e et le scan
-d'images Trivy.
+La CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) exécute ces
+vérifications sur les deux applications, plus les migrations, le seed, la suite
+e2e, l'audit des dépendances et la construction puis l'analyse Trivy des deux
+images. Elle tourne sur chaque pull request, sur chaque poussée vers `main` et
+`develop`, sur les tags, et peut être déclenchée à la main.
+
+`.gitlab-ci.yml` décrit le même pipeline mais **n'est exécuté par personne** :
+le dépôt est sur GitHub. Il est conservé au cas où GitLab redeviendrait la forge
+(rapport d'audit 2026-12-08, D-12).
 
 ### Vulnérabilités de dépendances
 
-Deux jobs CI (`security:backend`, `security:frontend`) bloquent le pipeline dès
+Le job CI `audit` (une exécution par application) bloque le pipeline dès
 qu'un avis `high` ou `critical` touche une dépendance **de production** :
 
 ```bash

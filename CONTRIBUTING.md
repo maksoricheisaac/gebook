@@ -75,7 +75,7 @@ chore: mettre a jour le favicon et ajouter le statut du projet
 `husky` et `lint-staged` tournent sur les fichiers indexés : ESLint `--fix` puis
 Prettier, séparément pour `backend/` et `frontend/` (voir
 [`.lintstagedrc.mjs`](.lintstagedrc.mjs)). Ne jamais contourner un hook en
-échec : il signale ce que la CI refusera de toute façon.
+échec : il signale ce que la CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) refusera de toute façon.
 
 ## Conventions de code
 
