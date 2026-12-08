@@ -72,3 +72,46 @@ comportement de sécurité réel (cookie de session `__Host-…`, qui exige HTTP
 - CAPTCHA (Cloudflare Turnstile) : obligatoire sur les deux piles, le
   démarrage du backend refuse la clé de test publique de Cloudflare dès que
   `NODE_ENV=production`.
+
+## Sauvegardes, restauration et migrations
+
+### Sauvegarde PostgreSQL (`database-data`)
+
+Réaliser un dump logique compressé avant toute migration majeure et selon une
+cadence quotidienne automatisée sur le serveur :
+
+```sh
+docker compose -f docker-compose.yml exec -T database \
+  pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" --format=custom --no-owner \
+  > "gebook-$(date +%Y%m%d-%H%M%S).dump"
+```
+
+Restauration sur une base vierge (en récréant d'abord le rôle applicatif via
+`01-app-role.sh`) :
+
+```sh
+docker compose -f docker-compose.yml exec -T database \
+  pg_restore -U "$POSTGRES_USER" -d "$POSTGRES_DB" --clean --if-exists --no-owner \
+  < gebook-YYYYMMDD-HHMMSS.dump
+```
+
+### Sauvegarde du stockage fichiers (`backend-storage` / Cloudflare R2)
+
+- **Avec Cloudflare R2 (`STORAGE_DRIVER=r2`, défaut en production)** : activer le
+  versioning du bucket et une réplication/export périodique (via `rclone` ou
+  export S3 compatible).
+- **Avec stockage local (`backend-storage`, dev/fallback)** : archiver le volume
+  Docker monté sur `/app/storage` (`tar czf storage-backup.tgz ...`) en même
+  temps que le dump PostgreSQL pour conserver la cohérence fichiers ↔ métadonnées.
+
+### Migrations rétro-compatibles (Expand / Contract)
+
+Les conteneurs de migration (`migrator`) s'exécutent avant le redémarrage de
+l'API. Pour éviter toute coupure ou erreur sur l'instance en cours :
+
+1. **Expand** : ajouter les nouvelles colonnes comme nullable (ou avec valeur par
+   défaut) et les nouveaux index en amont du code qui les exige.
+2. **Déploiement applicatif** : déployer le code lisant/écrivant les deux formes
+   si nécessaire et exécuter le backfill éventuel.
+3. **Contract** : ne supprimer d'anciennes colonnes ou contraintes qu'une fois
+   l'ancien code intégralement retiré de production.

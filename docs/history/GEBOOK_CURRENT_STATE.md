@@ -1,5 +1,11 @@
 # GeBook — État actuel du projet (audit du 2026-08-29)
 
+> **Instantané du 3 septembre 2026 — document non maintenu.**
+> Archivé le 2026-11-23. Il décrit l'état du projet à sa date et n'a pas été
+> mis à jour depuis : il peut contredire le code actuel. Pour l'état courant,
+> voir [`../GEBOOK_PROJECT_STATUS.md`](../GEBOOK_PROJECT_STATUS.md) ; pour
+> l'index de la documentation, [`../README.md`](../README.md).
+
 Audit technique et fonctionnel en lecture seule. Aucune modification de code, de schéma, de route ou de permission n'a été effectuée pendant cet audit. Commit de référence : `2a5ddce` (« chore: divers ajustements de configuration et ports »), branche `main`.
 
 Méthode : lecture directe du code source (backend NestJS, frontend Next.js, migrations Prisma/SQL, tests), pas de confiance aveugle dans la documentation existante. Le document `docs/AUDIT_V2_MULTI_TENANT.md` (daté du 2026-08-23) décrit un **plan proposé** à un instant donné — une bonne partie a depuis été implémentée, et cet audit distingue explicitement ce qui est réellement dans le code aujourd'hui de ce qui était seulement proposé. Chaque affirmation ci-dessous s'appuie sur une référence `fichier:ligne` vérifiée.

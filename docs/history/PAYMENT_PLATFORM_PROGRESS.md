@@ -1,5 +1,11 @@
 # GeBook — Journal de la plateforme de paiement, commissions, revenus et payouts
 
+> **Instantané du 1er septembre 2026 — document non maintenu.**
+> Archivé le 2026-11-23. Il décrit l'état du projet à sa date et n'a pas été
+> mis à jour depuis : il peut contredire le code actuel. Pour l'état courant,
+> voir [`../GEBOOK_PROJECT_STATUS.md`](../GEBOOK_PROJECT_STATUS.md) ; pour
+> l'index de la documentation, [`../README.md`](../README.md).
+
 Mission distincte de `GEBOOK_PROGRESS.md` (qui couvre le socle multi-tenant type
 « Chariow »). Branche : `feature/payment-platform`, créée depuis `main` (ce dépôt
 n'a jamais eu de branche `develop` — voir la décision explicite ci-dessous).

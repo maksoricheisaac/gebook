@@ -1,0 +1,154 @@
+# Contribuer à GeBook
+
+Ce document décrit les conventions **déjà appliquées** dans le dépôt. Il ne les
+invente pas : elles ont été relevées dans le code et l'historique Git. Pour
+comprendre l'architecture avant d'y toucher, lire
+[`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md). Pour installer et démarrer le
+projet, le [`README.md`](README.md).
+
+## Avant de commencer
+
+```bash
+nvm use                 # Node 24, la version des images Docker et de la CI
+pnpm install            # à la racine (husky), puis dans backend/ et frontend/
+```
+
+Les deux applications sont **indépendantes** : chacune a son `package.json` et
+son `pnpm-lock.yaml`. Il n'y a pas d'espace de travail unifié à la racine, et
+toute commande `pnpm` se lance depuis `backend/` ou `frontend/`.
+
+## Les quatre commandes qui décident
+
+Une modification n'est terminée que lorsque ces commandes passent, dans les deux
+applications :
+
+```bash
+pnpm lint
+pnpm typecheck
+pnpm test
+pnpm build
+```
+
+Le dépôt est à **zéro erreur et zéro avertissement** sur `lint` et `typecheck`
+des deux côtés. Ce n'est pas un objectif, c'est l'état actuel : un avertissement
+ajouté est une régression. En particulier, le React Compiler **renonce à
+compiler un composant entier** lorsqu'il rencontre une API qu'il ne sait pas
+mémoïser — ce qui désactive silencieusement les règles en aval. Un avertissement
+`react-hooks/incompatible-library` masque donc potentiellement de vraies
+erreurs.
+
+La suite e2e du backend écrit réellement en base. Avant de la lancer, lire la
+section « La suite e2e écrit réellement en base » du [`README.md`](README.md) :
+elle exige une base migrée **et semée**, et `TEST_DATABASE_URL` est le moyen de
+viser une base jetable.
+
+## Branches
+
+```text
+main        ← production
+develop     ← intégration, cible par défaut des branches de fonctionnalité
+feature/*   ← une branche par chantier
+```
+
+Partir de `develop`, nommer la branche `feature/<sujet-en-tirets>`, et ouvrir la
+pull request vers `develop`. `main` ne reçoit que des fusions depuis `develop`.
+
+## Messages de commit
+
+Conventional Commits, avec une portée quand elle est évidente :
+
+```text
+feat(payments): ajouter le pilote pay-in OpenPay (Mobile Money MTN/Airtel)
+fix(payouts): corriger la course sur la reservation de solde et le mode manuel
+chore: mettre a jour le favicon et ajouter le statut du projet
+```
+
+- **Types utilisés** : `feat`, `fix`, `chore`.
+- **Portées observées** : le nom du module concerné — `payments`, `payouts`,
+  `preview`, `auth`, `team`, `catalog`, `security`, `infra`, `ci`.
+- **Sujet en français, à l'impératif, sans accents et sans point final.**
+  L'absence d'accents dans les sujets de commit est la pratique du dépôt ;
+  les accents restent la règle partout ailleurs (code, commentaires, docs).
+
+## Hooks de pré-commit
+
+`husky` et `lint-staged` tournent sur les fichiers indexés : ESLint `--fix` puis
+Prettier, séparément pour `backend/` et `frontend/` (voir
+[`.lintstagedrc.mjs`](.lintstagedrc.mjs)). Ne jamais contourner un hook en
+échec : il signale ce que la CI refusera de toute façon.
+
+## Conventions de code
+
+Ces règles viennent du [`README.md`](README.md) et sont tenues sans exception :
+
+- **Anglais technique, français utilisateur.** Classes, méthodes, tables et
+  colonnes en anglais ; URL, libellés, messages d'erreur et documentation en
+  français.
+- **URL publiques en français** (`/livres/{slug}`), **API en anglais**
+  (`/works/:slug`).
+- **Les commentaires expliquent le *pourquoi*, jamais le *quoi*.** Le typage
+  TypeScript décrit déjà la forme ; un commentaire sert à retenir une décision,
+  une conséquence non évidente, ou la raison d'un choix contre-intuitif. C'est
+  la convention la plus précieuse du dépôt — la respecter.
+- **Pas de couche `repositories/` au-dessus de Prisma, pas de module par
+  table.**
+- Aucune donnée métier en dur : les données de développement vivent uniquement
+  dans `backend/prisma/seed.ts`.
+
+## Règles de dépendance
+
+Vérifiées à la main aujourd'hui, à figer par `dependency-cruiser` :
+
+```text
+main.ts → app.module.ts → modules/*
+modules/*  →  common, config, prisma, generated      toujours permis
+modules/*  →  modules/<autre>                         permis, déclaré dans le .module.ts
+common, config, prisma  →  modules/*                  INTERDIT
+```
+
+`src/common/` est une **feuille** : du code dont tout le monde dépend et qui ne
+dépend d'aucun module métier. Si un fichier de `common/` a besoin d'importer
+depuis `modules/`, c'est le signe qu'il n'appartient pas à `common/`.
+
+Le dépôt n'a **aucune dépendance circulaire**, dans les deux applications. Si un
+import en crée une, la bonne réponse est presque toujours d'extraire le type ou
+la constante partagée dans un fichier feuille, pas d'ajouter une indirection.
+
+## Sécurité — règles non négociables
+
+Reprises du [`README.md`](README.md), à ne jamais relâcher :
+
+- `passwordHash` et `storagePath` n'apparaissent dans **aucun** DTO de réponse ;
+- aucune trace d'exception ne sort dans une réponse HTTP ;
+- les fichiers privés des œuvres ne sont jamais placés dans `frontend/public/`
+  ni servis par une URL statique ;
+- le droit d'accès à un livre vient de `reader_library`, jamais de `orders` ;
+- les webhooks de paiement sont vérifiés, enregistrés avant traitement, et
+  rendus idempotents par la contrainte unique de la base.
+
+S'y ajoute une règle d'outillage : la CI bloque sur tout avis `high` ou
+`critical` touchant une dépendance de production
+(`pnpm audit --prod --audit-level high`). Les deux applications sortent
+aujourd'hui à zéro avis.
+
+## Tests
+
+- **Backend** : tests unitaires `*.spec.ts` **à côté du code testé**, suites
+  d'API `test/*.e2e-spec.ts`. Les doublures vivent dans `test/support/`.
+- **Frontend** : tests `*.test.ts(x)` à côté du code testé, exécutés par Vitest.
+  Les fonctions pures et les schémas se testent ici ; tout ce qui traverse le
+  réseau relève des suites e2e de l'API.
+- Pour les **commissions et les paiements**, les tests précèdent
+  l'implémentation. Ce n'est pas une préférence de style : ce sont les deux
+  domaines où une erreur se compte en argent.
+- Une suite e2e doit être **rejouable** : son nettoyage passe par
+  `test/support/reset-test-users.ts`, qui supprime les dépendances en
+  `ON DELETE RESTRICT` avant les comptes, et elle supprime les tenants, œuvres
+  et auteurs qu'elle a créés.
+
+## Où ajouter une fonctionnalité
+
+Voir la recette numérotée du §8 de
+[`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md#8-où-ajouter-une-fonctionnalité) :
+une route d'API, un domaine métier, un changement de schéma, un prestataire de
+paiement, un écran de back-office.

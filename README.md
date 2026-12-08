@@ -1,16 +1,27 @@
 # GeBook — nouvelle stack
 
-Reconstruction de GeBook sur Next.js, NestJS et PostgreSQL, à partir du modèle métier
-décrit dans [`AUDIT.md`](../AUDIT.md). Ce document explique comment démarrer et
-travailler sur le projet ; l'audit reste la référence pour le **pourquoi** de chaque
-décision d'architecture.
+Reconstruction de GeBook sur Next.js, NestJS et PostgreSQL. Ce document explique
+comment démarrer et travailler sur le projet.
+
+Pour comprendre l'architecture avant d'y toucher :
+[`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md). Pour les conventions de travail :
+[`CONTRIBUTING.md`](CONTRIBUTING.md).
+
+Pour le **pourquoi** des décisions et pour savoir quel document fait foi,
+l'index [`docs/README.md`](docs/README.md) — notamment
+[`docs/AUDIT_V2_MULTI_TENANT.md`](docs/AUDIT_V2_MULTI_TENANT.md) pour l'isolation
+multi-tenant. Les audits en lecture seule vivent sous [`reports/`](reports/).
 
 ## Architecture
 
 ```text
-new_stack/
+gebook/
 ├── backend/     API NestJS + Prisma + PostgreSQL
-└── frontend/    Next.js (App Router, Server Components par défaut)
+├── frontend/    Next.js (App Router, Server Components par défaut)
+├── docker/      Caddyfile, script du rôle applicatif PostgreSQL
+├── docs/        documentation technique — voir docs/README.md pour l'index
+│   └── history/ instantanés datés, non maintenus
+└── reports/     audits en lecture seule
 ```
 
 Le flux de données est toujours le même, sans exception :
@@ -28,9 +39,12 @@ sera introduit le jour où du code sera réellement partagé — pas avant.
 
 ## Prérequis
 
-- Node.js 24 ou supérieur ;
+- Node.js 24 — la version du fichier [`.nvmrc`](.nvmrc) à la racine (`nvm use`).
+  C'est aussi celle des deux images Docker et de la CI : travailler sur une autre
+  version expose à voir passer en local ce qui échoue en intégration, `argon2`
+  étant un module natif compilé ;
 - pnpm 10 ;
-- PostgreSQL 16 ou supérieur.
+- PostgreSQL 17 — la version utilisée par `docker-compose.yml` et la CI.
 
 ## Démarrage
 
@@ -41,22 +55,22 @@ Créer une base PostgreSQL vide, puis renseigner `DATABASE_URL` dans `backend/.e
 ### 2. Backend
 
 ```bash
-cd new_stack/backend
+cd backend
 cp .env.example .env        # puis adapter les valeurs
 pnpm install
 pnpm db:generate            # génère le client Prisma
 pnpm db:migrate             # applique les migrations
 pnpm db:seed                # données de référence et catalogue de démonstration
-pnpm start:dev              # http://localhost:3001
+pnpm start:dev              # http://localhost:3001 (Swagger UI : /docs hors prod)
 ```
 
-Vérification : `curl http://localhost:3001/health` doit répondre
+Vérification : `curl http://localhost:3001/health/ready` (ou `/health`) doit répondre
 `{"status":"ok","database":"up",…}`.
 
 ### 3. Frontend
 
 ```bash
-cd new_stack/frontend
+cd frontend
 cp .env.example .env.local
 pnpm install
 pnpm dev                    # http://localhost:3000
@@ -205,6 +219,38 @@ pnpm typecheck
 Les tests s'écrivent avec le code, jamais après — en particulier pour les commissions
 et les paiements, où ils doivent précéder l'implémentation.
 
+### La suite e2e écrit réellement en base
+
+`pnpm test:e2e` crée et supprime des comptes, des œuvres, des commandes et des
+espaces. Elle a besoin d'une base **à jour et semée** — les rôles ne viennent
+d'aucune migration, seul `prisma/seed.ts` les crée :
+
+```bash
+pnpm run db:deploy
+pnpm run db:seed
+TEST_DATABASE_URL="postgresql://…/gebook_test?schema=public" pnpm test:e2e
+```
+
+`TEST_DATABASE_URL` est le moyen de viser une base jetable sans toucher à son
+`.env`. Sans elle, la suite utilise `DATABASE_URL` — donc la base de
+développement — et le prévient par un avertissement nommant l'hôte visé.
+
+Le reste de l'environnement est imposé par
+[`test/support/test-env.ts`](backend/test/support/test-env.ts), chargé avant
+toute autre chose : `STORAGE_DRIVER=local`, aucun identifiant R2, aucun SMTP,
+aucun ClamAV, aucun identifiant de prestataire de paiement. **La suite ne peut
+donc rien envoyer vers un service externe**, quelle que soit la configuration
+locale. Ce garde-fou n'est pas théorique : avant son existence, une exécution
+des tests a écrit des fichiers dans le bucket Cloudflare R2 de production (voir
+[`reports/software-engineering-audit.md`](reports/software-engineering-audit.md)
+§0).
+
+La suite est rejouable : elle peut tourner deux fois de suite sur la même base
+sans échouer et sans laisser de résidu. C'est ce que garantit
+[`test/support/reset-test-users.ts`](backend/test/support/reset-test-users.ts),
+qui supprime les dépendances en `ON DELETE RESTRICT` — acceptations de
+conditions, commandes, reversements — avant les comptes eux-mêmes.
+
 Les tests d'API tournent avec un délai de 30 s (`testTimeout` dans
 `test/jest-e2e.json`) et non les 5 s par défaut de Jest : leur mise en place démarre
 l'application puis inscrit plusieurs comptes, et argon2 est lent par conception.
@@ -217,13 +263,46 @@ Une fonctionnalité n'est terminée que lorsque ces quatre commandes passent :
 
 ```bash
 pnpm lint
+pnpm run lint:arch          # backend uniquement : cycles et frontières de couches
 pnpm typecheck
 pnpm test
 pnpm build
 ```
 
-La CI ([`.github/workflows/ci.yml`](../.github/workflows/ci.yml)) exécute exactement
-ces vérifications sur les deux applications, plus les migrations et le seed.
+La CI ([`.gitlab-ci.yml`](.gitlab-ci.yml)) exécute ces vérifications sur les
+deux applications, plus les migrations, le seed, la suite e2e et le scan
+d'images Trivy.
+
+### Vulnérabilités de dépendances
+
+Deux jobs CI (`security:backend`, `security:frontend`) bloquent le pipeline dès
+qu'un avis `high` ou `critical` touche une dépendance **de production** :
+
+```bash
+pnpm audit --prod --audit-level high   # dans backend/ puis frontend/
+```
+
+Les deux applications sortent aujourd'hui à zéro avis. `--prod` est délibéré :
+l'outillage de développement accumule des avis sans effet sur les images
+déployées, et les inclure rendrait le garde-fou inutilisable.
+
+Quand un correctif n'existe que dans une dépendance **transitive** épinglée par
+un parent, il est forcé par `pnpm.overrides` dans le `package.json` concerné.
+Ces entrées ne sont pas décoratives — chacune ferme un avis précis, et toutes
+restent dans le même numéro de version majeur que l'épinglage du parent :
+
+| Paquet | Forcé à | Pourquoi |
+|---|---|---|
+| `proxy-addr` | `^2.0.8` | **Critique** : usurpation d'IP. `request.ip` porte le throttle et la journalisation (voir `main.ts`, `trust proxy`). Épinglé par `express`. |
+| `body-parser` | `^2.4.0` | Déni de service sur un corps de requête forgé. Épinglé par `express`. |
+| `multer` | `^2.3.0` | Trois dénis de service sur le chemin des téléversements. `@nestjs/platform-express` l'épingle à `2.2.0`. |
+| `effect` | `^3.22.1` | ReDoS. `@prisma/config` l'épingle à `3.20.0` ; utilisé au chargement de `prisma.config.ts`. |
+| `fast-uri` | `^3.1.6` | SSRF et confusion d'hôte, via `ajv`. |
+| `source-map-js` | `^1.2.4` | Déni de service, via `postcss`. |
+| `cross-spawn` | `^7.1.0` | **Critique** : injection de commande sous Windows sur fichiers batch, via `@prisma/client` → `prisma` → `@prisma/dev` et `argon2` → `cross-env`. |
+
+À supprimer dès que le parent publie une version qui embarque déjà le
+correctif : un override oublié masque les mises à jour suivantes du parent.
 
 ## Commissions et revenus auteurs
 

@@ -1,5 +1,11 @@
 # GeBook — Journal d'avancement
 
+> **Instantané du 3 septembre 2026 — document non maintenu.**
+> Archivé le 2026-11-23. Il décrit l'état du projet à sa date et n'a pas été
+> mis à jour depuis : il peut contredire le code actuel. Pour l'état courant,
+> voir [`../GEBOOK_PROJECT_STATUS.md`](../GEBOOK_PROJECT_STATUS.md) ; pour
+> l'index de la documentation, [`../README.md`](../README.md).
+
 ## État global
 
 Phase actuelle : PHASE 10 — Audit final et consolidation
