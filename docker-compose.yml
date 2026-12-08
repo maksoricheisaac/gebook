@@ -103,26 +103,31 @@ services:
       # les réglages et les règles de commission : les migrations créent le
       # schéma, jamais ces données de référence.
       #
-      # Le rejouer à chaque déploiement est sans danger — le seed est idempotent
-      # par construction, chaque écriture passant par un `upsert` sur une clé
-      # unique (prisma/seed.ts).
+      # Le rejouer à chaque déploiement est sans danger, et c'est le but : le
+      # seed est idempotent par construction, chaque écriture passant par un
+      # `upsert` sur une clé unique, et il ne met à jour que les colonnes
+      # qu'aucun administrateur ne peut modifier (règle d'appartenance en tête
+      # de `prisma/seed.ts`). Les décisions prises depuis le back-office —
+      # statut et environnement d'un prestataire de paiement, valeur d'un
+      # réglage, prestataire par défaut — survivent donc au déploiement.
       #
-      # Il insère aussi le tenant « Mampouya Éditions » et son catalogue initial.
-      # Une fois le catalogue réel géré depuis le back-office, RUN_SEED=false
-      # évite que des œuvres supprimées à la main ne réapparaissent au
-      # déploiement suivant.
+      # `true` est pour cette raison la bonne valeur en toutes circonstances,
+      # production comprise : c'est ainsi que les lignes de référence ajoutées
+      # par une nouvelle version arrivent en base. `RUN_SEED=false` ne reste
+      # qu'une sortie de secours pour un opérateur qui veut appliquer les
+      # migrations seules.
       RUN_SEED: ${RUN_SEED:-true}
-      # Le seed écrit dans `tenants`, `authors` et `works`, toutes sous
-      # `FORCE ROW LEVEL SECURITY`, en ouvrant une connexion Prisma nue — sans
-      # les variables de session `app.*` que `PrismaService.withRlsContext()`
-      # positionne pour le trafic applicatif. Sous le rôle applicatif, la policy
-      # `tenants_insert` (created_by = app_current_user_id() OR
-      # app_is_platform_admin()) rejette donc l'écriture, et le seed échoue.
+      # Le seed tourne sous le rôle d'administration, qui traverse RLS. Depuis
+      # que le tenant de démonstration a disparu (migration
+      # `remove_seed_demo_tenant`), il n'écrit plus que dans des tables de
+      # plateforme — `roles`, `categories`, `payment_providers`, `settings`,
+      # `commission_rules`, `distribution_terms` — dont aucune n'est sous
+      # `FORCE ROW LEVEL SECURITY` : cette élévation n'est donc plus nécessaire,
+      # et reste à réduire au rôle applicatif (rapport d'audit, D-11).
       #
-      # Le seed tourne pour cette raison sous le rôle d'administration, qui
-      # traverse RLS. C'est une opération d'installation, pas du trafic
-      # applicatif : cette connexion ne vit que le temps de ce conteneur
-      # éphémère et n'est jamais transmise à l'API.
+      # C'est une opération d'installation, pas du trafic applicatif : cette
+      # connexion ne vit que le temps de ce conteneur éphémère et n'est jamais
+      # transmise à l'API.
       #
       # Les migrations, elles, restent sous le rôle applicatif : c'est ce qui le
       # rend PROPRIÉTAIRE des tables, condition que la migration RLS documente.

@@ -12,6 +12,15 @@
  * Le seed est idempotent : chaque écriture passe par un `upsert` sur une clé unique
  * métier, il peut donc être relancé sans dupliquer ni casser quoi que ce soit.
  *
+ * **Règle d'appartenance des colonnes**, qui gouverne tout ce fichier. Le seed est
+ * rejoué à chaque déploiement (`docker-compose.yml`, service `migrator`) : il doit
+ * donc pouvoir s'exécuter sur une base de production vivante sans rien écraser. Il
+ * *crée* les lignes de référence, mais ne *met à jour* que les colonnes qu'aucun
+ * administrateur ne peut modifier depuis le back-office. Tout ce qu'une interface
+ * d'administration possède — statut et environnement d'un prestataire, ses
+ * capacités, sa priorité, la valeur d'un réglage — n'est jamais réécrit : sinon le
+ * déploiement suivant annulerait silencieusement les décisions du Superadmin.
+ *
  * Aucun compte utilisateur n'est créé, conformément au choix d'origine documenté dans
  * `database/README.md`.
  */
@@ -34,6 +43,13 @@ const prisma = new PrismaClient({
 
 /** Date de référence des données historiques, reprise de `database/seed.sql`. */
 const REFERENCE_DATE = new Date('2026-07-21T23:09:25Z');
+
+/**
+ * Une installation de production ne doit jamais sortir du seed en état de
+ * simuler un encaissement. `NODE_ENV` est lu directement : le seed est un script
+ * autonome, il ne traverse pas `ConfigModule` ni `validateEnvironment()`.
+ */
+const IS_PRODUCTION = process.env.NODE_ENV === 'production';
 
 async function seedRoles(): Promise<void> {
   const roles = [
@@ -111,9 +127,13 @@ async function seedCategories(): Promise<void> {
 
 /**
  * Un prestataire n'est actif que si son pilote existe réellement dans l'API : la
- * table décrit ce qui est disponible, le code exécute. Tant que le pilote Chariow
- * n'est pas écrit (phase 8b), le seul prestataire actif est celui de simulation —
- * annoncer le contraire reviendrait à proposer au lecteur un paiement impossible.
+ * table décrit ce qui est disponible, le code exécute. Annoncer actif un
+ * prestataire sans pilote reviendrait à proposer au lecteur un paiement
+ * impossible.
+ *
+ * Les valeurs posées ici ne sont que l'état *initial* d'une base neuve. Statut,
+ * environnement, capacités et priorité appartiennent ensuite à
+ * `/admin/payment-providers` : voir la règle d'appartenance en tête de fichier.
  */
 async function seedPaymentProviders(): Promise<void> {
   const providers = [
@@ -122,7 +142,13 @@ async function seedPaymentProviders(): Promise<void> {
       name: 'Paiement simulé (développement)',
       driver: 'FakePaymentDriver',
       environment: ProviderEnvironment.sandbox,
-      status: ProviderStatus.active,
+      // Inactif en production. `PaymentsService.resolveProvider()` refuse tout
+      // prestataire dont le statut n'est pas `active`, même demandé
+      // explicitement : une ligne inactive ferme donc la route de bout en bout.
+      // Le pilote reste enregistré dans `PaymentsModule` — il sert au
+      // développement et aux tests, et la ligne inactive le rend inatteignable
+      // sans qu'il faille conditionner l'injection.
+      status: IS_PRODUCTION ? ProviderStatus.inactive : ProviderStatus.active,
       supportsMobileMoney: true,
       supportsCard: true,
       supportsRefund: true,
@@ -223,11 +249,22 @@ async function seedPaymentProviders(): Promise<void> {
   ];
 
   for (const provider of providers) {
+    const { code, name, driver, ...operational } = provider;
+
     await prisma.paymentProvider.upsert({
-      where: { code: provider.code },
-      update: provider,
+      where: { code },
+      // Mise à jour volontairement limitée à l'identité du prestataire. Les
+      // champs d'exploitation (`status`, `environment`, `supports*`,
+      // `priority`) sont exactement ceux qu'écrit
+      // `AdminPaymentProvidersService` : les réécrire ici remettrait en
+      // `sandbox`, à chaque déploiement, un prestataire que le Superadmin a
+      // basculé en production.
+      update: { name, driver },
       create: {
-        ...provider,
+        code,
+        name,
+        driver,
+        ...operational,
         createdAt: REFERENCE_DATE,
         updatedAt: REFERENCE_DATE,
       },
@@ -274,14 +311,25 @@ async function seedSettings(): Promise<void> {
       isPublic: true,
     },
     // Prestataire retenu par défaut à l'ouverture d'un paiement. Réglage métier,
-    // modifiable par un administrateur sans redéploiement (audit §33). Il désigne
-    // la simulation tant qu'aucun pilote réel n'est installé.
-    {
-      settingKey: 'default_payment_provider',
-      settingValue: 'fake',
-      valueType: SettingValueType.string,
-      isPublic: false,
-    },
+    // modifiable par un administrateur sans redéploiement (audit §33).
+    //
+    // Hors production uniquement, et pointant vers la simulation : désigner un
+    // prestataire réel est une décision d'exploitation, prise depuis
+    // `/admin/payment-providers`. Tant qu'elle n'est pas prise sur une
+    // installation de production, `PaymentsService.defaultProviderCode()`
+    // renvoie un 503 explicite (« Aucun prestataire de paiement n'est
+    // configuré. ») — refuser un paiement vaut mieux que l'encaisser sur un
+    // pilote de simulation.
+    ...(IS_PRODUCTION
+      ? []
+      : [
+          {
+            settingKey: 'default_payment_provider',
+            settingValue: 'fake',
+            valueType: SettingValueType.string,
+            isPublic: false,
+          },
+        ]),
     {
       settingKey: 'max_pdf_size_mb',
       settingValue: '100',
@@ -298,10 +346,17 @@ async function seedSettings(): Promise<void> {
   ];
 
   for (const setting of settings) {
+    const { settingKey, settingValue, ...describedBy } = setting;
+
     await prisma.setting.upsert({
-      where: { settingKey: setting.settingKey },
-      update: setting,
-      create: setting,
+      where: { settingKey },
+      // `settingValue` appartient à l'administrateur dès la première
+      // installation : un réglage est fait pour être changé sans
+      // redéploiement. Seules sa nature (`valueType`) et son exposition
+      // publique (`isPublic`) décrivent le réglage plutôt que son contenu, et
+      // restent donc la propriété du code.
+      update: describedBy,
+      create: { settingKey, settingValue, ...describedBy },
     });
   }
 }
