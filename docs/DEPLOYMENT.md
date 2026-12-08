@@ -52,9 +52,8 @@ Différences volontaires avec la prod, toutes documentées dans
   le staging ne doit jamais pouvoir encaisser un paiement réel.
 - Nom de projet (`gebook-staging`) et volumes distincts de la prod : les deux
   piles peuvent coexister sur la même machine sans collision.
-- `RUN_SEED=true` par défaut (données de démonstration utiles pour explorer
-  un staging fraîchement déployé), contre `false` recommandé en prod une fois
-  le vrai catalogue en place.
+- `RUN_SEED=true` par défaut, comme en prod : le seed ne pose que des données
+  de référence et ne réécrit aucune colonne administrable.
 
 `NODE_ENV=production` reste actif des deux côtés (backend et frontend), comme
 en prod : c'est ce qui fait que le staging reproduit fidèlement le

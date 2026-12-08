@@ -117,21 +117,26 @@ services:
       # qu'une sortie de secours pour un opérateur qui veut appliquer les
       # migrations seules.
       RUN_SEED: ${RUN_SEED:-true}
-      # Le seed tourne sous le rôle d'administration, qui traverse RLS. Depuis
-      # que le tenant de démonstration a disparu (migration
-      # `remove_seed_demo_tenant`), il n'écrit plus que dans des tables de
-      # plateforme — `roles`, `categories`, `payment_providers`, `settings`,
-      # `commission_rules`, `distribution_terms` — dont aucune n'est sous
-      # `FORCE ROW LEVEL SECURITY` : cette élévation n'est donc plus nécessaire,
-      # et reste à réduire au rôle applicatif (rapport d'audit, D-11).
+      # Le seed tournait jusqu'ici sous le rôle d'administration, qui traverse
+      # RLS (`ADMIN_DATABASE_URL`, variable supprimée d'ici). Cette élévation
+      # était justifiée quand le seed insérait un tenant de démonstration :
+      # `tenants`, `authors` et `works` sont sous `FORCE ROW LEVEL SECURITY`, et
+      # la policy `tenants_insert` rejetait l'écriture sous le rôle applicatif.
       #
-      # C'est une opération d'installation, pas du trafic applicatif : cette
-      # connexion ne vit que le temps de ce conteneur éphémère et n'est jamais
-      # transmise à l'API.
+      # Depuis la migration `remove_seed_demo_tenant`, le seed n'écrit plus que
+      # dans des tables de plateforme — `roles`, `categories`,
+      # `payment_providers`, `settings`, `commission_rules`,
+      # `distribution_terms` — dont aucune n'est sous RLS. Le privilège n'avait
+      # donc plus d'objet : il ne restait que parce que le commentaire qui le
+      # justifiait décrivait un code supprimé trois mois plus tôt. C'est ainsi
+      # qu'un privilège temporaire devient permanent.
       #
-      # Les migrations, elles, restent sous le rôle applicatif : c'est ce qui le
-      # rend PROPRIÉTAIRE des tables, condition que la migration RLS documente.
-      ADMIN_DATABASE_URL: ${ADMIN_DATABASE_URL:-postgresql://${POSTGRES_USER:-gebook_admin}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD est obligatoire}@database:5432/${POSTGRES_DB:-gebook_db}?schema=public}
+      # Vérifié avant suppression, sur une base neuve montée avec ce même
+      # `01-app-role.sh` : `migrate deploy` puis `db:seed` sous le seul rôle
+      # applicatif, suivis des 18 suites e2e — aucun échec (rapport d'audit,
+      # D-11). Le rôle applicatif est PROPRIÉTAIRE des tables, puisque c'est lui
+      # qui exécute les migrations ; il a donc les droits d'écriture.
+      #
       # Assemblée depuis les mêmes variables que le service `database`, pour que
       # le mot de passe applicatif ne s'écrive qu'à un seul endroit. Le recopier
       # dans une URL séparée était une invitation à l'oubli — et un oubli s'y
@@ -148,7 +153,7 @@ services:
     command:
       - sh
       - -c
-      - pnpm run db:deploy && if [ "$$RUN_SEED" != "false" ]; then DATABASE_URL="$$ADMIN_DATABASE_URL" pnpm run db:seed; fi
+      - pnpm run db:deploy && if [ "$$RUN_SEED" != "false" ]; then pnpm run db:seed; fi
 
   # ---------------------------------------------------------------------------
   # API NestJS  —  https://${BACKEND_DOMAIN}

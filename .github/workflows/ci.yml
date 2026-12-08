@@ -73,7 +73,6 @@ jobs:
       # Mêmes noms de variable que docker-compose.yml, assemblés depuis les
       # mêmes valeurs — une seule source de vérité sur la forme de l'URL.
       DATABASE_URL: postgresql://gebook_user:gebook_user_password@postgres:5432/gebook_db?schema=public
-      ADMIN_DATABASE_URL: postgresql://gebook_admin:gebook_admin_password@postgres:5432/gebook_db?schema=public
       CORS_ORIGINS: http://localhost:3000
     steps:
       - uses: actions/checkout@v4

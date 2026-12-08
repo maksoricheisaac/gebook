@@ -110,18 +110,20 @@ services:
       database:
         condition: service_healthy
     environment:
-      # Données de démo utiles pour explorer un staging fraîchement déployé —
-      # contrairement à la prod, où RUN_SEED passe à false une fois le vrai
-      # catalogue en place.
+      # Données de référence, rejouées à chaque déploiement. `true` est la bonne
+      # valeur ici comme en prod : le seed ne contient aucune donnée de
+      # démonstration et ne réécrit aucune colonne administrable (voir la règle
+      # d'appartenance en tête de `backend/prisma/seed.ts`).
       RUN_SEED: ${RUN_SEED:-true}
-      ADMIN_DATABASE_URL: ${ADMIN_DATABASE_URL:-postgresql://${POSTGRES_USER:-gebook_admin}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD est obligatoire}@database:5432/${POSTGRES_DB:-gebook_db}?schema=public}
+      # Pas de `ADMIN_DATABASE_URL` : le seed tourne sous le rôle applicatif,
+      # comme les migrations. Voir `docker-compose.yml` pour le raisonnement.
       DATABASE_URL: ${DATABASE_URL:-postgresql://${APP_DB_USER:-gebook_user}:${APP_DB_PASSWORD:?APP_DB_PASSWORD est obligatoire}@database:5432/${POSTGRES_DB:-gebook_db}?schema=public}
     networks:
       - internal
     command:
       - sh
       - -c
-      - pnpm run db:deploy && if [ "$$RUN_SEED" != "false" ]; then DATABASE_URL="$$ADMIN_DATABASE_URL" pnpm run db:seed; fi
+      - pnpm run db:deploy && if [ "$$RUN_SEED" != "false" ]; then pnpm run db:seed; fi
 
   # ---------------------------------------------------------------------------
   # API NestJS  —  https://${STAGING_BACKEND_DOMAIN}
