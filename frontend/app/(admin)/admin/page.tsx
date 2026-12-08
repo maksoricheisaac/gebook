@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
-import { PlatformDashboard } from "@/src/components/admin/platform-dashboard";
-import { TenantDashboard } from "@/src/components/admin/tenant-dashboard";
-import { requireAdminAccess } from "@/src/lib/auth";
-import { fetchAuthors, fetchCategories, fetchWorks } from "@/src/lib/catalog";
+import { PlatformDashboard } from "@/src/components/admin/settings/platform-dashboard";
+import { TenantDashboard } from "@/src/components/admin/settings/tenant-dashboard";
+import { requireAdminAccess } from "@/src/lib/server/auth";
+import { fetchAuthors, fetchCategories, fetchWorks } from "@/src/lib/server/catalog";
 
 export const dynamic = "force-dynamic";
 

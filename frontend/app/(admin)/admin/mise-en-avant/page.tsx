@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
-import { AdminPageHeader } from "@/src/components/admin/admin-page";
-import { FeaturedWorksManager } from "@/src/components/admin/featured-works-manager";
+import { AdminPageHeader } from "@/src/components/admin/shell/admin-page";
+import { FeaturedWorksManager } from "@/src/components/admin/works/featured-works-manager";
 
 export const metadata: Metadata = {
   title: "Mise en avant",

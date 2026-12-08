@@ -7,7 +7,7 @@ import { Container, PageHeader } from "@/src/components/layout/page-shell";
 import { Reveal } from "@/src/components/motion/reveal";
 import { Button } from "@/src/components/ui/button";
 import { EmptyState } from "@/src/components/ui/states";
-import { fetchAuthors } from "@/src/lib/catalog";
+import { fetchAuthors } from "@/src/lib/server/catalog";
 
 /** Voir la note dans `app/(site)/page.tsx` : la CI construit sans API active. */
 export const dynamic = "force-dynamic";

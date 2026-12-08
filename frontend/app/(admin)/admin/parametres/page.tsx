@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 
-import { AdminPageHeader } from "@/src/components/admin/admin-page";
-import { TenantSettingsManager } from "@/src/components/admin/tenant-settings-manager";
-import { DangerZone } from "@/src/components/admin/danger-zone";
-import { requireAdminAccess } from "@/src/lib/auth";
+import { AdminPageHeader } from "@/src/components/admin/shell/admin-page";
+import { TenantSettingsManager } from "@/src/components/admin/settings/tenant-settings-manager";
+import { DangerZone } from "@/src/components/admin/shell/danger-zone";
+import { requireAdminAccess } from "@/src/lib/server/auth";
 
 export const metadata: Metadata = {
   title: "Paramètres",

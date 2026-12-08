@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 
 import { CartClient } from "@/src/components/catalog/cart-client";
 import { Container, PageHeader } from "@/src/components/layout/page-shell";
-import { getCurrentUser } from "@/src/lib/auth";
+import { getCurrentUser } from "@/src/lib/server/auth";
 
 export const metadata: Metadata = {
   title: "Panier",

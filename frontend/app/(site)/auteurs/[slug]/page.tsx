@@ -7,14 +7,14 @@ import { BookGrid } from "@/src/components/catalog/book-grid";
 import { ShareButton, WhatsAppShareLink } from "@/src/components/catalog/share-button";
 import { Breadcrumb, Container, SectionHeader } from "@/src/components/layout/page-shell";
 import { RichText } from "@/src/components/ui/rich-text";
-import { ApiError } from "@/src/lib/api";
-import { resolveAssetUrl } from "@/src/lib/assets";
+import { ApiError } from "@/src/lib/server/api";
+import { resolveAssetUrl } from "@/src/lib/utils/assets";
 import {
   authorInitials,
   fetchAuthor,
   fetchWorks,
   type AuthorDetail,
-} from "@/src/lib/catalog";
+} from "@/src/lib/server/catalog";
 
 /** Voir la note dans `app/(site)/page.tsx` : la CI construit sans API active. */
 export const dynamic = "force-dynamic";

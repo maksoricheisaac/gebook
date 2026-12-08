@@ -1,9 +1,9 @@
 import Image from "next/image";
 import Link from "next/link";
 
-import { resolveAssetUrl } from "@/src/lib/assets";
-import { TENANT_TYPE_LABELS } from "@/src/lib/tenant-type";
-import type { TenantPublicSummary } from "@/src/lib/tenant-public";
+import { resolveAssetUrl } from "@/src/lib/utils/assets";
+import { TENANT_TYPE_LABELS } from "@/src/lib/shared/tenant-type";
+import type { TenantPublicSummary } from "@/src/lib/server/tenant-public";
 
 /**
  * Fiche d'un espace dans l'annuaire public (`/espaces`).

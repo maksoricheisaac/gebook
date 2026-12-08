@@ -7,9 +7,9 @@ import { Button } from "@/src/components/ui/button";
 import { Field, FormError } from "@/src/components/ui/field";
 import { Input } from "@/src/components/ui/input";
 import { PasswordInput } from "@/src/components/auth/password-input";
-import { createSuperadminAction } from "@/src/lib/setup-actions";
-import type { AuthFormState } from "@/src/lib/auth-actions";
-import { cn } from "@/src/lib/utils";
+import { createSuperadminAction } from "@/src/lib/actions/setup-actions";
+import type { AuthFormState } from "@/src/lib/actions/auth-actions";
+import { cn } from "@/src/lib/utils/utils";
 
 const initialState: AuthFormState = {};
 

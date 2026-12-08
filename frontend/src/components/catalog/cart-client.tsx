@@ -10,10 +10,10 @@ import { DELIVERY_REQUIREMENTS } from "@/src/components/catalog/format-selector"
 import { Button } from "@/src/components/ui/button";
 import { FormError } from "@/src/components/ui/field";
 import { Skeleton } from "@/src/components/ui/states";
-import { cartLineSubtotal, cartTotal, groupByTenant } from "@/src/lib/cart-shared";
-import { checkoutCartAction } from "@/src/lib/order-actions";
-import { formatPrice, deliveryTypeLabel, formatTypeLabel } from "@/src/lib/format";
-import { resolveAssetUrl } from "@/src/lib/assets";
+import { cartLineSubtotal, cartTotal, groupByTenant } from "@/src/lib/shared/cart-shared";
+import { checkoutCartAction } from "@/src/lib/actions/order-actions";
+import { formatPrice, deliveryTypeLabel, formatTypeLabel } from "@/src/lib/utils/format";
+import { resolveAssetUrl } from "@/src/lib/utils/assets";
 
 /**
  * Panier (mission — Tâches 4/5).

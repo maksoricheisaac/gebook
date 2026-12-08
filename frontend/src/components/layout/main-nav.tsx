@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 import { isActivePath, MAIN_NAVIGATION } from "./navigation";
-import { cn } from "@/src/lib/utils";
+import { cn } from "@/src/lib/utils/utils";
 
 /*
  * Navigation principale, sur grand écran.

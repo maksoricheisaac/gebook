@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 
-import { AdminPageHeader } from "@/src/components/admin/admin-page";
-import { ProfileManager } from "@/src/components/admin/profile-manager";
-import { requireAdminAccess } from "@/src/lib/auth";
+import { AdminPageHeader } from "@/src/components/admin/shell/admin-page";
+import { ProfileManager } from "@/src/components/admin/settings/profile-manager";
+import { requireAdminAccess } from "@/src/lib/server/auth";
 
 export const metadata: Metadata = {
   title: "Profil",

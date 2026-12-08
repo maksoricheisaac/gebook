@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 
-import { AdminPageHeader } from "@/src/components/admin/admin-page";
-import { ActivityLogManager } from "@/src/components/admin/activity-log-manager";
-import { requireAdminAccess } from "@/src/lib/auth";
+import { AdminPageHeader } from "@/src/components/admin/shell/admin-page";
+import { ActivityLogManager } from "@/src/components/admin/settings/activity-log-manager";
+import { requireAdminAccess } from "@/src/lib/server/auth";
 
 export const dynamic = "force-dynamic";
 

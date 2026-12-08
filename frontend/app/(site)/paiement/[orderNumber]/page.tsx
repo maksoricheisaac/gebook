@@ -5,12 +5,12 @@ import { MapPin } from "lucide-react";
 import { Breadcrumb, Container } from "@/src/components/layout/page-shell";
 import { PaymentPanel } from "@/src/components/payment/payment-panel";
 import { DataRow, DataTable } from "@/src/components/ui/data-table";
-import { ApiError } from "@/src/lib/api";
-import { requireUser } from "@/src/lib/auth";
-import { formatDateTime, formatPrice, formatTypeLabel } from "@/src/lib/format";
-import { OrderStatusBadge } from "@/src/lib/order-status";
-import { fetchOrder, type Order } from "@/src/lib/orders";
-import { fetchOrderPayments } from "@/src/lib/payments";
+import { ApiError } from "@/src/lib/server/api";
+import { requireUser } from "@/src/lib/server/auth";
+import { formatDateTime, formatPrice, formatTypeLabel } from "@/src/lib/utils/format";
+import { OrderStatusBadge } from "@/src/components/orders/order-status-badge";
+import { fetchOrder, type Order } from "@/src/lib/server/orders";
+import { fetchOrderPayments } from "@/src/lib/server/payments";
 
 export const dynamic = "force-dynamic";
 

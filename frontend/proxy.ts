@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
-import { SESSION_COOKIE_NAME } from "@/src/lib/session-cookie";
+import { SESSION_COOKIE_NAME } from "@/src/lib/shared/session-cookie";
 
 /**
  * Vérifie uniquement la présence du cookie de session (audit §32) : c'est un filtre

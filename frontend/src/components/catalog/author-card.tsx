@@ -1,8 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
 
-import { resolveAssetUrl } from "@/src/lib/assets";
-import { authorInitials, type AuthorSummary } from "@/src/lib/catalog";
+import { resolveAssetUrl } from "@/src/lib/utils/assets";
+import { authorInitials, type AuthorSummary } from "@/src/lib/server/catalog";
 
 /*
  * Fiche d'auteur.

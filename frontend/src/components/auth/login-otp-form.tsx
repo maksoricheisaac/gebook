@@ -5,7 +5,7 @@ import { useActionState } from "react";
 import { Button } from "@/src/components/ui/button";
 import { Field, FormError } from "@/src/components/ui/field";
 import { Input } from "@/src/components/ui/input";
-import { verifyLoginOtpAction, type AuthFormState } from "@/src/lib/auth-actions";
+import { verifyLoginOtpAction, type AuthFormState } from "@/src/lib/actions/auth-actions";
 
 const initialState: AuthFormState = {};
 

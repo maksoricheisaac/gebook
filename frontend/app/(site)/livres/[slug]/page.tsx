@@ -11,16 +11,16 @@ import { BookPreview } from "@/src/components/preview/book-preview";
 import { Badge } from "@/src/components/ui/badge";
 import { Button } from "@/src/components/ui/button";
 import { RichText } from "@/src/components/ui/rich-text";
-import { ApiError } from "@/src/lib/api";
-import { getCurrentUser } from "@/src/lib/auth";
+import { ApiError } from "@/src/lib/server/api";
+import { getCurrentUser } from "@/src/lib/server/auth";
 import {
   authorInitials,
   fetchWork,
   fetchWorks,
   type WorkDetail,
   type WorkSummary,
-} from "@/src/lib/catalog";
-import { formatDate, formatPrice } from "@/src/lib/format";
+} from "@/src/lib/server/catalog";
+import { formatDate, formatPrice } from "@/src/lib/utils/format";
 
 /** Voir la note dans `app/(site)/page.tsx` : la CI construit sans API active. */
 export const dynamic = "force-dynamic";

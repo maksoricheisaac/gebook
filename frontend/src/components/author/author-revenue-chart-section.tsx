@@ -6,12 +6,12 @@ import {
   DateRangePicker,
   rangeForPreset,
   type DateRange,
-} from "@/src/components/admin/date-range-picker";
-import { RevenueChart } from "@/src/components/admin/revenue-chart";
+} from "@/src/components/admin/shell/date-range-picker";
+import { RevenueChart } from "@/src/components/admin/shell/revenue-chart";
 import { Button } from "@/src/components/ui/button";
 import { ErrorState } from "@/src/components/ui/states";
-import { authorFetch } from "@/src/lib/author-api";
-import type { RevenueTimeseriesPoint } from "@/src/lib/commissions";
+import { authorFetch } from "@/src/lib/api/author-api";
+import type { RevenueTimeseriesPoint } from "@/src/lib/shared/api-types";
 
 function buildQuery(range: DateRange): string {
   return `?from=${encodeURIComponent(range.from)}&to=${encodeURIComponent(range.to)}`;

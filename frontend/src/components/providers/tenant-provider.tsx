@@ -2,8 +2,8 @@
 
 import { createContext, useContext, useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { setActiveTenantAction } from "@/src/lib/tenant-actions";
-import type { TenantMemberRole, TenantMembership } from "@/src/lib/tenant-shared";
+import { setActiveTenantAction } from "@/src/lib/actions/tenant-actions";
+import type { TenantMemberRole, TenantMembership } from "@/src/lib/shared/tenant-shared";
 
 interface TenantContextValue {
   /** Toutes les adhésions réelles de l'utilisateur — vide hors contexte multi-tenant. */

@@ -6,8 +6,8 @@ import { Check } from "lucide-react";
 import { Button } from "@/src/components/ui/button";
 import { Field, FormError } from "@/src/components/ui/field";
 import { Input } from "@/src/components/ui/input";
-import { registerAction, type AuthFormState } from "@/src/lib/auth-actions";
-import { cn } from "@/src/lib/utils";
+import { registerAction, type AuthFormState } from "@/src/lib/actions/auth-actions";
+import { cn } from "@/src/lib/utils/utils";
 import { PasswordInput } from "./password-input";
 import { TurnstileWidget } from "./turnstile-widget";
 

@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 
-import { AdminShell } from "@/src/components/admin/admin-shell";
+import { AdminShell } from "@/src/components/admin/shell/admin-shell";
 import { QueryProvider } from "@/src/components/providers/query-provider";
 import { TenantProvider } from "@/src/components/providers/tenant-provider";
-import { requireAdminAccess } from "@/src/lib/auth";
+import { requireAdminAccess } from "@/src/lib/server/auth";
 
 export const dynamic = "force-dynamic";
 
@@ -25,8 +25,7 @@ export const metadata: Metadata = {
  * plein écran, puisqu'on y navigue en permanence entre les sections.
  */
 export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
-  const { user, isPlatformAdmin, memberships, activeTenant } =
-    await requireAdminAccess();
+  const { user, isPlatformAdmin, memberships, activeTenant } = await requireAdminAccess();
 
   return (
     <QueryProvider>

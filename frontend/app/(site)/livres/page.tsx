@@ -6,8 +6,8 @@ import { CatalogFilters } from "@/src/components/catalog/catalog-filters";
 import { Pagination } from "@/src/components/catalog/pagination";
 import { Container, PageHeader } from "@/src/components/layout/page-shell";
 import { Button } from "@/src/components/ui/button";
-import { fetchCategories, fetchWorks, isFormatType } from "@/src/lib/catalog";
-import { stripRichText } from "@/src/lib/rich-text";
+import { fetchCategories, fetchWorks, isFormatType } from "@/src/lib/server/catalog";
+import { stripRichText } from "@/src/lib/utils/rich-text";
 
 /** Voir la note dans `app/(site)/page.tsx` : la CI construit sans API active. */
 export const dynamic = "force-dynamic";

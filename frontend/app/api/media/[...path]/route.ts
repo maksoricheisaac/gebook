@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 
-import { apiBaseUrl } from "@/src/lib/api";
+import { apiBaseUrl } from "@/src/lib/server/api";
 
 /**
  * Relais des fichiers publics de l'API (couvertures, photos d'auteur).

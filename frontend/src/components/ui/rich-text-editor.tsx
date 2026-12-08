@@ -21,8 +21,8 @@ import {
   Underline as UnderlineIcon,
 } from "lucide-react";
 
-import { cn } from "@/src/lib/utils";
-import { normalizeRichText } from "@/src/lib/rich-text";
+import { cn } from "@/src/lib/utils/utils";
+import { normalizeRichText } from "@/src/lib/utils/rich-text";
 
 /**
  * Nuancier de marque — les mêmes teintes que `app/globals.css` (`--ink-700`,

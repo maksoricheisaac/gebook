@@ -8,7 +8,7 @@ import {
   readCartFromStorage,
   writeCartToStorage,
   type CartLine,
-} from "@/src/lib/cart-shared";
+} from "@/src/lib/shared/cart-shared";
 
 interface CartContextValue {
   lines: CartLine[];

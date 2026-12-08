@@ -1,0 +1,107 @@
+import { apiFetch } from "@/src/lib/server/api";
+import type { Category, Paginated, WorkFormat } from "@/src/lib/shared/api-types";
+export type { Category, Paginated, WorkFormat } from "@/src/lib/shared/api-types";
+export {
+  authorInitials,
+  FORMAT_OPTIONS,
+  isFormatType,
+  type FormatType,
+} from "@/src/lib/shared/catalog-shared";
+
+/*
+ * Types et appels du catalogue côté serveur.
+ */
+
+export interface WorkSummary {
+  id: string;
+  slug: string;
+  title: string;
+  subtitle: string | null;
+  shortDescription: string | null;
+  coverPath: string | null;
+  language: string;
+  pageCount: number | null;
+  publicationYear: number | null;
+  featured: boolean;
+  publishedAt: string | null;
+  author: { id: string; slug: string; penName: string };
+  tenant: { slug: string; name: string };
+  category: { id: string; slug: string; name: string } | null;
+  formats: WorkFormat[];
+  priceFrom: string | null;
+}
+
+export interface WorkDetail extends WorkSummary {
+  description: string | null;
+  tableOfContents: string | null;
+  isbn: string | null;
+  edition: string | null;
+  publicationDate: string | null;
+}
+
+export interface AuthorSummary {
+  id: string;
+  slug: string;
+  penName: string;
+  shortBiography: string | null;
+  photoPath: string | null;
+  country: string | null;
+  city: string | null;
+  workCount: number;
+}
+
+export interface AuthorDetail extends AuthorSummary {
+  biography: string | null;
+  socialLinks: Record<string, string> | null;
+}
+
+export interface WorksFilters {
+  q?: string;
+  category?: string;
+  author?: string;
+  /** Slug de tenant (Phase 5, vitrine publique d'un espace). */
+  tenant?: string;
+  format?: string;
+  featured?: boolean;
+  page?: number;
+  perPage?: number;
+}
+
+/**
+ * Le catalogue public change rarement et doit rester rapide : une minute de cache
+ * évite d'interroger l'API à chaque visite sans jamais retarder une publication de
+ * plus d'une minute.
+ */
+const CATALOG_REVALIDATE = 60;
+
+export function fetchWorks(filters: WorksFilters = {}): Promise<Paginated<WorkSummary>> {
+  return apiFetch<Paginated<WorkSummary>>("/works", {
+    query: { ...filters },
+    revalidate: CATALOG_REVALIDATE,
+  });
+}
+
+export function fetchWork(slug: string): Promise<WorkDetail> {
+  return apiFetch<WorkDetail>(`/works/${encodeURIComponent(slug)}`, {
+    revalidate: CATALOG_REVALIDATE,
+  });
+}
+
+export function fetchAuthors(
+  filters: { tenant?: string; q?: string } = {},
+): Promise<AuthorSummary[]> {
+  return apiFetch<AuthorSummary[]>("/authors", {
+    query: { ...filters },
+    revalidate: CATALOG_REVALIDATE,
+  });
+}
+
+export function fetchAuthor(slug: string): Promise<AuthorDetail> {
+  return apiFetch<AuthorDetail>(`/authors/${encodeURIComponent(slug)}`, {
+    revalidate: CATALOG_REVALIDATE,
+  });
+}
+
+export function fetchCategories(): Promise<Category[]> {
+  return apiFetch<Category[]>("/categories", { revalidate: CATALOG_REVALIDATE });
+}

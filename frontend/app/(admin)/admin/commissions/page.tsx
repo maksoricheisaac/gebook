@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 
-import { AdminPageHeader } from "@/src/components/admin/admin-page";
-import { CommissionRuleManager } from "@/src/components/admin/commission-rule-manager";
-import { requireRole } from "@/src/lib/auth";
+import { AdminPageHeader } from "@/src/components/admin/shell/admin-page";
+import { CommissionRuleManager } from "@/src/components/admin/settings/commission-rule-manager";
+import { requireRole } from "@/src/lib/server/auth";
 
 export const dynamic = "force-dynamic";
 

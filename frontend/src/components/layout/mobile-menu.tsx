@@ -7,11 +7,11 @@ import { createPortal } from "react-dom";
 import { BookText, LogOut, Menu, X } from "lucide-react";
 
 import { Button } from "@/src/components/ui/button";
-import { logoutAction } from "@/src/lib/auth-actions";
-import type { CurrentUser } from "@/src/lib/auth-shared";
+import { logoutAction } from "@/src/lib/actions/auth-actions";
+import type { CurrentUser } from "@/src/lib/shared/auth-shared";
 import { isActivePath, MAIN_NAVIGATION, READER_NAVIGATION } from "./navigation";
 import { SearchField } from "./search-field";
-import { cn } from "@/src/lib/utils";
+import { cn } from "@/src/lib/utils/utils";
 
 /*
  * Navigation mobile.

@@ -1,5 +1,5 @@
-import { resolveAssetUrl } from "@/src/lib/assets";
-import { cn } from "@/src/lib/utils";
+import { resolveAssetUrl } from "@/src/lib/utils/assets";
+import { cn } from "@/src/lib/utils/utils";
 import { CoverImage } from "./cover-image";
 
 /*

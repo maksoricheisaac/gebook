@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
-import { AdminPageHeader } from "@/src/components/admin/admin-page";
-import { PayoutsManager } from "@/src/components/admin/payouts-manager";
-import { requireAdminAccess } from "@/src/lib/auth";
+import { AdminPageHeader } from "@/src/components/admin/shell/admin-page";
+import { PayoutsManager } from "@/src/components/admin/payouts/payouts-manager";
+import { requireAdminAccess } from "@/src/lib/server/auth";
 
 export const dynamic = "force-dynamic";
 

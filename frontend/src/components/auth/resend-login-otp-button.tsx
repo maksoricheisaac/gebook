@@ -4,7 +4,7 @@ import { useState, useTransition } from "react";
 import { Check } from "lucide-react";
 
 import { Button } from "@/src/components/ui/button";
-import { resendLoginOtpAction } from "@/src/lib/auth-actions";
+import { resendLoginOtpAction } from "@/src/lib/actions/auth-actions";
 
 /**
  * Toujours un succès visible après l'envoi, que le compte existe ou non

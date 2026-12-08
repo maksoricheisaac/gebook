@@ -2,7 +2,7 @@ import * as React from "react";
 import { AlertCircle } from "lucide-react";
 
 import { Label } from "@/src/components/ui/label";
-import { cn } from "@/src/lib/utils";
+import { cn } from "@/src/lib/utils/utils";
 
 /*
  * Champ de formulaire complet : libellé, aide, saisie, erreur.

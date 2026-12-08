@@ -1,8 +1,8 @@
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 
-import { apiBaseUrl } from "@/src/lib/api";
-import { SESSION_COOKIE_NAME } from "@/src/lib/session-cookie";
+import { apiBaseUrl } from "@/src/lib/server/api";
+import { SESSION_COOKIE_NAME } from "@/src/lib/shared/session-cookie";
 
 /**
  * Relais de la Book Preview Sandbox.

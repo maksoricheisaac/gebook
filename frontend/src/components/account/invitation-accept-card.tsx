@@ -7,9 +7,9 @@ import { FormError } from "@/src/components/ui/field";
 import {
   acceptInvitationAction,
   type AcceptInvitationResult,
-} from "@/src/lib/tenant-actions";
-import { TENANT_TYPE_LABELS } from "@/src/lib/tenant-type";
-import type { TenantMembership } from "@/src/lib/tenant-shared";
+} from "@/src/lib/actions/tenant-actions";
+import { TENANT_TYPE_LABELS } from "@/src/lib/shared/tenant-type";
+import type { TenantMembership } from "@/src/lib/shared/tenant-shared";
 
 const ROLE_LABELS: Record<string, string> = {
   owner: "Propriétaire",

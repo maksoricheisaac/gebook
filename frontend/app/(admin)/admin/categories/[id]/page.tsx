@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { CategoryDetail } from "@/src/components/admin/category-detail";
+import { CategoryDetail } from "@/src/components/admin/categories/category-detail";
 
 export const metadata: Metadata = {
   title: "Détail d’une catégorie",

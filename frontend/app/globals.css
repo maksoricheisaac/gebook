@@ -29,6 +29,10 @@
  */
 
 :root {
+  --font-fraunces: "Fraunces Variable", Georgia, serif;
+  --font-instrument-sans:
+    "Instrument Sans Variable", ui-sans-serif, system-ui, sans-serif;
+
   /* ---------------------------------------------------------------- Primitives */
 
   /* Encre : l'échelle du navy de marque, du texte au fond de section sombre. */

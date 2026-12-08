@@ -13,19 +13,22 @@ import {
 import { Button } from "@/src/components/ui/button";
 import { ConfirmDialog } from "@/src/components/ui/confirm-dialog";
 import { FormError } from "@/src/components/ui/field";
-import { formatDateTime, formatPrice } from "@/src/lib/format";
-import { cancelOrderAction, type CancelOrderFormState } from "@/src/lib/order-actions";
+import { formatDateTime, formatPrice } from "@/src/lib/utils/format";
+import {
+  cancelOrderAction,
+  type CancelOrderFormState,
+} from "@/src/lib/actions/order-actions";
 import {
   simulatePaymentAction,
   startPaymentAction,
   type PaymentFormState,
-} from "@/src/lib/payment-actions";
+} from "@/src/lib/actions/payment-actions";
 import {
   isPaymentInFlight,
   paymentStatusLabel,
   SIMULATION_PROVIDER_CODE,
   type Payment,
-} from "@/src/lib/payment-shared";
+} from "@/src/lib/shared/payment-shared";
 
 const initialState: PaymentFormState = {};
 const initialCancelState: CancelOrderFormState = {};

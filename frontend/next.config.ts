@@ -10,6 +10,7 @@ import type { NextConfig } from "next";
  * `Cross-Origin-Resource-Policy` de celle-ci empêchait de toute façon.
  */
 const nextConfig: NextConfig = {
+  output: "standalone",
   images: {
     // Les couvertures ont un rapport 2/3 : inutile de générer les très grandes
     // largeurs prévues par défaut pour des visuels pleine page.

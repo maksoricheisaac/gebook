@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
-import { AdminPageHeader } from "@/src/components/admin/admin-page";
-import { WorkList } from "@/src/components/admin/work-list";
+import { AdminPageHeader } from "@/src/components/admin/shell/admin-page";
+import { WorkList } from "@/src/components/admin/works/work-list";
 
 export const metadata: Metadata = {
   title: "Œuvres",

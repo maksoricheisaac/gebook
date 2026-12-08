@@ -8,14 +8,14 @@ import { Pagination } from "@/src/components/catalog/pagination";
 import { Badge } from "@/src/components/ui/badge";
 import { Button } from "@/src/components/ui/button";
 import { EmptyState } from "@/src/components/ui/states";
-import { requireUser } from "@/src/lib/auth";
-import { formatDate } from "@/src/lib/format";
+import { requireUser } from "@/src/lib/server/auth";
+import { formatDate } from "@/src/lib/utils/format";
 import {
   canDownload,
   fetchMyLibrary,
   unavailableReason,
   type LibraryEntry,
-} from "@/src/lib/library";
+} from "@/src/lib/server/library";
 
 export const dynamic = "force-dynamic";
 

@@ -5,7 +5,7 @@ import { KeyRound } from "lucide-react";
 import { AuthLayout } from "@/src/components/auth/auth-layout";
 import { LoginOtpForm } from "@/src/components/auth/login-otp-form";
 import { ResendLoginOtpButton } from "@/src/components/auth/resend-login-otp-button";
-import { safeRedirectPath } from "@/src/lib/auth-shared";
+import { safeRedirectPath } from "@/src/lib/shared/auth-shared";
 
 export const dynamic = "force-dynamic";
 

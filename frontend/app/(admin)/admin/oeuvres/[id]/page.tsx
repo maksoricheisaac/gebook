@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { WorkEditor } from "@/src/components/admin/work-editor";
+import { WorkEditor } from "@/src/components/admin/works/work-editor";
 
 export const metadata: Metadata = {
   title: "Modifier une œuvre",

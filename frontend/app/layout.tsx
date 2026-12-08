@@ -1,41 +1,18 @@
+import "@fontsource-variable/fraunces/full-italic.css";
+import "@fontsource-variable/fraunces/full.css";
+import "@fontsource-variable/instrument-sans/index.css";
+import "@fontsource-variable/instrument-sans/wght-italic.css";
 import type { Metadata, Viewport } from "next";
-import { Fraunces, Instrument_Sans } from "next/font/google";
 import "./globals.css";
 
 /*
- * Le couple typographique de GeBook, auto-hébergé par `next/font` : aucun appel
- * à Google depuis le navigateur du visiteur, et aucune bascule de police au
- * chargement.
- *
- * Fraunces remplace DM Serif Display. Le motif n'est pas esthétique mais
- * fonctionnel : DM Serif Display n'existe qu'en 400, sans italique ni taille
- * optique. Impossible d'y construire une hiérarchie — d'où les titres qui se
- * ressemblaient tous. Fraunces est variable (graisse + `opsz` + `SOFT`/`WONK`),
- * ce qui permet à un titre de 64 px et à un titre de 18 px d'avoir le dessin
- * qui convient à leur taille.
- *
- * Instrument Sans remplace Manrope : grotesque neutre et légèrement resserré,
- * il laisse le serif porter la voix éditoriale au lieu de lui faire concurrence.
+ * Le couple typographique de GeBook, auto-hébergé via `@fontsource-variable/*`
+ * plutôt que `next/font/google` : aucun appel à Google ni au build (reproductible
+ * hors-ligne / en CI isolée) ni depuis le navigateur du visiteur, tout en
+ * conservant les sous-ensembles `latin` et `latin-ext` (`unicode-range`) et
+ * tous les axes variables de Fraunces (`opsz`, `SOFT`, `WONK`) exploités par
+ * `font-variation-settings` dans `globals.css`.
  */
-/*
- * `weight` est volontairement absent des deux : c'est ce qui demande à
- * `next/font` de servir la fonte VARIABLE plutôt qu'une série de fichiers
- * statiques. Un seul fichier par famille, toutes les graisses disponibles, et
- * les axes de Fraunces (`opsz`, `SOFT`, `WONK`) réellement pilotables depuis le
- * CSS — ce que `font-variation-settings` exploite dans `globals.css`.
- */
-const fraunces = Fraunces({
-  variable: "--font-fraunces",
-  subsets: ["latin", "latin-ext"],
-  axes: ["SOFT", "WONK", "opsz"],
-  display: "swap",
-});
-
-const instrumentSans = Instrument_Sans({
-  variable: "--font-instrument-sans",
-  subsets: ["latin", "latin-ext"],
-  display: "swap",
-});
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://gebook.com"),
@@ -96,7 +73,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="fr"
-      className={`${instrumentSans.variable} ${fraunces.variable} h-full`}
+      className="h-full"
       /* `data-motion` est posé par le script ci-dessus AVANT l'hydratation :
          React voit donc un attribut qu'il n'a pas rendu. La suppression ne porte
          que sur les attributs de cette balise, jamais sur le contenu de la page. */

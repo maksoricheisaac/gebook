@@ -3,7 +3,7 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useState } from "react";
 
-import { AdminApiError } from "@/src/lib/admin-api";
+import { AdminApiError } from "@/src/lib/api/admin-api";
 
 /**
  * TanStack Query, monté dans le back-office (audit §27) et dans le site public

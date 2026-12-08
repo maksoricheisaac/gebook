@@ -1,6 +1,6 @@
 import { AlertTriangle, BookOpen, type LucideIcon } from "lucide-react";
 
-import { cn } from "@/src/lib/utils";
+import { cn } from "@/src/lib/utils/utils";
 
 /*
  * Les quatre états qu'une page peut afficher à la place de son contenu.

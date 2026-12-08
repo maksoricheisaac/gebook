@@ -8,14 +8,14 @@ import { TenantSwitcher } from "@/src/components/layout/tenant-switcher";
 import { Badge } from "@/src/components/ui/badge";
 import { Button } from "@/src/components/ui/button";
 import { EmptyState } from "@/src/components/ui/states";
-import { requireUser } from "@/src/lib/auth";
+import { requireUser } from "@/src/lib/server/auth";
 import {
   fetchAuthorRevenue,
   fetchAuthorSales,
   PAYOUT_STATUS_LABELS,
   type AuthorSale,
-} from "@/src/lib/commissions";
-import { formatDate, formatPrice } from "@/src/lib/format";
+} from "@/src/lib/server/commissions";
+import { formatDate, formatPrice } from "@/src/lib/utils/format";
 
 export const dynamic = "force-dynamic";
 

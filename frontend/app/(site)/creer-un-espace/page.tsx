@@ -3,12 +3,12 @@ import type { Metadata } from "next";
 
 import { AuthLayout } from "@/src/components/auth/auth-layout";
 import { CreateWorkspaceForm } from "@/src/components/account/create-workspace-form";
-import { requireUser } from "@/src/lib/auth";
+import { requireUser } from "@/src/lib/server/auth";
 import {
   getActiveDistributionTerms,
   type DistributionTerms,
-} from "@/src/lib/distribution-terms";
-import { TENANT_TYPE_OPTIONS } from "@/src/lib/tenant-type";
+} from "@/src/lib/server/distribution-terms";
+import { TENANT_TYPE_OPTIONS } from "@/src/lib/shared/tenant-type";
 
 export const dynamic = "force-dynamic";
 

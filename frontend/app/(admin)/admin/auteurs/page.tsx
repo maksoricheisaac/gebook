@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
-import { AdminPageHeader } from "@/src/components/admin/admin-page";
-import { AuthorManager } from "@/src/components/admin/author-manager";
+import { AdminPageHeader } from "@/src/components/admin/shell/admin-page";
+import { AuthorManager } from "@/src/components/admin/authors/author-manager";
 
 export const metadata: Metadata = {
   title: "Auteurs",

@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 
 import { AuthLayout } from "@/src/components/auth/auth-layout";
 import { SuperadminForm } from "@/src/components/setup/superadmin-form";
-import { getSetupStatus } from "@/src/lib/setup-actions";
+import { getSetupStatus } from "@/src/lib/actions/setup-actions";
 
 export const dynamic = "force-dynamic";
 

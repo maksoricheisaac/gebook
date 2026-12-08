@@ -6,10 +6,11 @@ import { AccountShell } from "@/src/components/account/account-shell";
 import { Pagination } from "@/src/components/catalog/pagination";
 import { Button } from "@/src/components/ui/button";
 import { EmptyState } from "@/src/components/ui/states";
-import { requireUser } from "@/src/lib/auth";
-import { formatDateTime, formatPrice } from "@/src/lib/format";
-import { isPayable, OrderStatusBadge } from "@/src/lib/order-status";
-import { fetchMyOrders, type Order } from "@/src/lib/orders";
+import { requireUser } from "@/src/lib/server/auth";
+import { formatDateTime, formatPrice } from "@/src/lib/utils/format";
+import { OrderStatusBadge } from "@/src/components/orders/order-status-badge";
+import { isPayable } from "@/src/lib/shared/order-transitions";
+import { fetchMyOrders, type Order } from "@/src/lib/server/orders";
 
 export const dynamic = "force-dynamic";
 

@@ -1,7 +1,7 @@
 import sanitizeHtml from "sanitize-html";
 
-import { cn } from "@/src/lib/utils";
-import { normalizeRichText } from "@/src/lib/rich-text";
+import { cn } from "@/src/lib/utils/utils";
+import { normalizeRichText } from "@/src/lib/utils/rich-text";
 
 /**
  * Même liste blanche que `backend/src/common/rich-text.ts` — à garder en

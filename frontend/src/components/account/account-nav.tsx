@@ -11,9 +11,9 @@ import {
   Wallet,
 } from "lucide-react";
 
-import { logoutAction } from "@/src/lib/auth-actions";
+import { logoutAction } from "@/src/lib/actions/auth-actions";
 import { isActivePath } from "@/src/components/layout/navigation";
-import { cn } from "@/src/lib/utils";
+import { cn } from "@/src/lib/utils/utils";
 
 const ITEMS = [
   { href: "/mon-espace", label: "Vue d’ensemble", icon: LayoutDashboard },

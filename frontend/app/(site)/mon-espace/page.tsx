@@ -5,12 +5,13 @@ import { ArrowRight, BookOpen, Library, Rocket } from "lucide-react";
 import { AccountShell } from "@/src/components/account/account-shell";
 import { InvitationAcceptCard } from "@/src/components/account/invitation-accept-card";
 import { Button } from "@/src/components/ui/button";
-import { OrderStatusBadge, isPayable } from "@/src/lib/order-status";
-import { requireRole } from "@/src/lib/auth";
-import { formatDate, formatPrice } from "@/src/lib/format";
-import { canDownload, fetchMyLibrary } from "@/src/lib/library";
-import { fetchMyOrders } from "@/src/lib/orders";
-import { getTenantMemberships } from "@/src/lib/tenant";
+import { OrderStatusBadge } from "@/src/components/orders/order-status-badge";
+import { isPayable } from "@/src/lib/shared/order-transitions";
+import { requireRole } from "@/src/lib/server/auth";
+import { formatDate, formatPrice } from "@/src/lib/utils/format";
+import { canDownload, fetchMyLibrary } from "@/src/lib/server/library";
+import { fetchMyOrders } from "@/src/lib/server/orders";
+import { getTenantMemberships } from "@/src/lib/server/tenant";
 
 export const dynamic = "force-dynamic";
 

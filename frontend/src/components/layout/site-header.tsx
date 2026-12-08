@@ -1,8 +1,8 @@
 import Link from "next/link";
 
 import { Button } from "@/src/components/ui/button";
-import { getCurrentUser, resolveAccountLinks } from "@/src/lib/auth";
-import { resolveActiveTenant } from "@/src/lib/tenant";
+import { getCurrentUser, resolveAccountLinks } from "@/src/lib/server/auth";
+import { resolveActiveTenant } from "@/src/lib/server/tenant";
 import { CartLink } from "./cart-link";
 import { LogoLink } from "./logo";
 import { MainNav } from "./main-nav";

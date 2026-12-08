@@ -6,10 +6,13 @@ import { Button } from "@/src/components/ui/button";
 import { Field, FormError } from "@/src/components/ui/field";
 import { Input, Select } from "@/src/components/ui/input";
 import { RichTextEditor } from "@/src/components/ui/rich-text-editor";
-import { createTenantAction, type CreateTenantFormState } from "@/src/lib/tenant-actions";
-import { slugify } from "@/src/lib/slugify";
-import { TENANT_TYPE_OPTIONS } from "@/src/lib/tenant-type";
-import type { DistributionTerms } from "@/src/lib/distribution-terms";
+import {
+  createTenantAction,
+  type CreateTenantFormState,
+} from "@/src/lib/actions/tenant-actions";
+import { slugify } from "@/src/lib/utils/slugify";
+import { TENANT_TYPE_OPTIONS } from "@/src/lib/shared/tenant-type";
+import type { DistributionTerms } from "@/src/lib/shared/api-types";
 
 const initialState: CreateTenantFormState = {};
 

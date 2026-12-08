@@ -1,6 +1,6 @@
 import { TenantProvider } from "@/src/components/providers/tenant-provider";
-import { requireUser } from "@/src/lib/auth";
-import { resolveActiveTenant } from "@/src/lib/tenant";
+import { requireUser } from "@/src/lib/server/auth";
+import { resolveActiveTenant } from "@/src/lib/server/tenant";
 
 export const dynamic = "force-dynamic";
 

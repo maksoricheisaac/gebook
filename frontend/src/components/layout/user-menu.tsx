@@ -11,9 +11,9 @@ import {
   User,
 } from "lucide-react";
 
-import { logoutAction } from "@/src/lib/auth-actions";
-import type { CurrentUser } from "@/src/lib/auth-shared";
-import { cn } from "@/src/lib/utils";
+import { logoutAction } from "@/src/lib/actions/auth-actions";
+import type { CurrentUser } from "@/src/lib/shared/auth-shared";
+import { cn } from "@/src/lib/utils/utils";
 
 /*
  * Menu du compte, sur grand écran.

@@ -8,15 +8,15 @@ import { BookGrid } from "@/src/components/catalog/book-grid";
 import { ShareButton, WhatsAppShareLink } from "@/src/components/catalog/share-button";
 import { Breadcrumb, Container, SectionHeader } from "@/src/components/layout/page-shell";
 import { RichText } from "@/src/components/ui/rich-text";
-import { ApiError } from "@/src/lib/api";
-import { stripRichText } from "@/src/lib/rich-text";
-import { resolveAssetUrl } from "@/src/lib/assets";
-import { fetchAuthors, fetchWorks } from "@/src/lib/catalog";
+import { ApiError } from "@/src/lib/server/api";
+import { stripRichText } from "@/src/lib/utils/rich-text";
+import { resolveAssetUrl } from "@/src/lib/utils/assets";
+import { fetchAuthors, fetchWorks } from "@/src/lib/server/catalog";
 import {
   fetchTenantPublicProfile,
   type TenantPublicProfile,
-} from "@/src/lib/tenant-public";
-import { TENANT_TYPE_LABELS } from "@/src/lib/tenant-type";
+} from "@/src/lib/server/tenant-public";
+import { TENANT_TYPE_LABELS } from "@/src/lib/shared/tenant-type";
 
 /** Voir la note dans `app/(site)/page.tsx` : la CI construit sans API active. */
 export const dynamic = "force-dynamic";

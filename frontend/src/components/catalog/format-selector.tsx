@@ -17,10 +17,10 @@ import { useCart } from "@/src/components/providers/cart-provider";
 import { Button } from "@/src/components/ui/button";
 import { Field, FormError } from "@/src/components/ui/field";
 import { Input } from "@/src/components/ui/input";
-import { deliveryTypeLabel, formatPrice, formatTypeLabel } from "@/src/lib/format";
-import type { WorkFormat } from "@/src/lib/catalog";
-import { purchaseAction, type PurchaseFormState } from "@/src/lib/order-actions";
-import { cn } from "@/src/lib/utils";
+import { deliveryTypeLabel, formatPrice, formatTypeLabel } from "@/src/lib/utils/format";
+import type { WorkFormat } from "@/src/lib/shared/api-types";
+import { purchaseAction, type PurchaseFormState } from "@/src/lib/actions/order-actions";
+import { cn } from "@/src/lib/utils/utils";
 
 const initialPurchaseState: PurchaseFormState = {};
 

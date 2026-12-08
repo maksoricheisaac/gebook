@@ -7,7 +7,10 @@ import { toast } from "sonner";
 import { Button } from "@/src/components/ui/button";
 import { Field, FormError } from "@/src/components/ui/field";
 import { Input, Select, Textarea } from "@/src/components/ui/input";
-import { submitContactAction, type ContactFormState } from "@/src/lib/contact-actions";
+import {
+  submitContactAction,
+  type ContactFormState,
+} from "@/src/lib/actions/contact-actions";
 
 const SUBJECTS = [
   "Question générale",
