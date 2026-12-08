@@ -30,6 +30,16 @@ Mesures : backend **27 095 LOC** / 243 fichiers TS écrits à la main (hors `src
 
 ## A. Résumé exécutif
 
+> **État au 2026-12-08, après la phase de correction.** Les deux blocages P0 de ce
+> rapport sont corrigés et poussés : **D-01** (428 fichiers en 7 lots, `2d26ebe..0ef7a62`)
+> et **D-02** (`9f02677`). Le diagnostic de D-02 s'est révélé **partiellement faux** à
+> la correction, et le défaut réel était plus grave : voir la rectification en D-02 et
+> le journal §J. Deux constats nouveaux sont nés de ce travail — **D-11** (privilège
+> résiduel du conteneur de migration) et **D-12** (le pipeline de CI n'est exécuté par
+> personne, ce que ce rapport affirmait à tort). Les points 1 et 2 ci-dessous sont donc
+> historiques ; ils sont conservés tels quels, car un rapport qui se réécrit après coup
+> ne vaut plus rien comme trace.
+
 **L'architecture de GeBook est saine et n'a pas besoin d'être restructurée.** Le travail accompli depuis l'audit de novembre est réel et de bonne qualité : les services volumineux ont été scindés (`payments.service.ts` passe de ~950 à 477 lignes, avec `payment-webhook`, `payment-refund` et `payment-notifier` extraits), `src/lib/` du frontend est désormais rangé par frontière d'exécution, les composants d'administration sont regroupés par domaine, les alias de chemins backend ont été posés, et `dependency-cruiser` fige les règles de couches dans la CI. **Aucun fichier écrit à la main ne dépasse 536 lignes. Zéro `TODO`, zéro `any`, zéro `console.log`, zéro dépendance circulaire au niveau fichier.** C'est un niveau de discipline que l'on ne rencontre pas souvent.
 
 Les risques réels ne sont donc pas des risques de conception. Ce sont, par ordre de gravité :
@@ -127,7 +137,7 @@ Ces éléments sont au-dessus du niveau attendu pour un projet à ce stade. Ils 
 - **Pourquoi c'est grave** : trois conséquences distinctes. (a) **Perte** — une seule commande destructive, un `git stash drop`, un reset, et des jours de travail disparaissent sans trace ni description. (b) **Aucune validation** — tout ce qui est vert dans ce rapport est vert *sur cette machine*. La CI n'a jamais exécuté cette architecture ; les 44 fichiers non suivis n'existent, par définition, pour personne d'autre. (c) **Irreprenable** — un développeur qui clone le dépôt aujourd'hui obtient l'architecture *d'avant*, et toute la documentation qu'il lira (`ARCHITECTURE.md` §5, `src/lib/README.md`, ADR 002) décrira une arborescence qu'il n'a pas.
 - **Correction** : commiter avant toute autre action, en lots thématiques et non en un seul commit fourre-tout — par exemple : (1) alias de chemins backend + `scripts/` + configurations Jest ; (2) scission des services backend ; (3) regroupement de `src/lib/` ; (4) regroupement des composants d'administration + hooks colocalisés ; (5) `dependency-cruiser` + CI ; (6) documentation (`docs/adr/`, `ARCHITECTURE.md`, `CONTRIBUTING.md`, `src/lib/README.md`). Puis pousser la branche et laisser le pipeline se prononcer. **Tant que ce n'est pas fait, aucune autre correction de ce rapport ne doit être entreprise** — elle s'ajouterait à un diff déjà ingérable.
 
-### D-02 — P0 — Le seed installe le paiement factice en production, et aucun réglage ne l'évite
+### D-02 — P0 — ✅ **RÉSOLU** (`9f02677`) — Le seed écrasait la configuration administrable à chaque déploiement
 
 - **Où** : `backend/prisma/seed.ts:118-130` (prestataire `fake`), `:279-283` (`default_payment_provider = 'fake'`) ; `docker-compose.yml:114` (`RUN_SEED: ${RUN_SEED:-true}`), `:146` (commande du migrateur).
 - **Problème** : le seed n'a **aucune garde sur `NODE_ENV`** (vérifié : la seule occurrence du mot « production » dans le fichier est dans un texte de commentaire). Il insère `code: 'fake'` avec `status: ProviderStatus.active`, `priority: 1`, `supportsRefund: true`, `supportsPayout: true`, et pose le réglage `default_payment_provider` à `'fake'`. En production, `RUN_SEED` vaut `true` par défaut.
@@ -137,7 +147,20 @@ Ces éléments sont au-dessus du niveau attendu pour un projet à ce stade. Ils 
 
   Le seed mélange trois natures de données que rien n'oblige à voyager ensemble : des **données de référence** indispensables (rôles, catégories), de la **configuration de plateforme** (réglages, catalogue des prestataires) et des **données de démonstration** (tenant, œuvres, pilote `fake`).
 - **Conséquence** : pas une porte dérobée exploitable à distance — `FakePaymentDriver.parseWebhook` exige une signature HMAC valide (`fake-payment.driver.ts:128-131`) et `validateEnvironment` interdit en production le secret de développement, donc un tiers ne peut pas forger un succès. La conséquence réelle est double : **une boutique qui ne peut pas encaisser** (le pilote `fake` n'a pas d'état à interroger, son `verify()` renvoie `failed` en dur, `fake-payment.driver.ts:84-94`), et un **libellé « Paiement simulé (développement) » visible du client**. À quoi s'ajoute le risque d'intégrité le jour où `PAYMENT_WEBHOOK_SECRET` fuite, puisque le pilote reste monté.
-- **Correction** : scinder le seed en trois commandes — `db:seed:reference` (rôles, catégories : **toujours**, production incluse), `db:seed:config` (réglages, prestataires réels uniquement, `default_payment_provider` laissé non défini plutôt que faux), `db:seed:demo` (tenant, catalogue, `fake` — refusé si `NODE_ENV=production`). Puis, dans `PaymentsModule`, ne pas enregistrer `FakePaymentDriver`/`FakePayoutDriver` quand `NODE_ENV=production` (fabrique conditionnelle), ce qui transforme une erreur de configuration en 503 explicite au lieu d'un paiement fictif. Mettre `RUN_SEED` à l'écart de cette décision : le migrateur appelle `reference` inconditionnellement et `demo` selon le drapeau.
+- **⚠️ Rectification du diagnostic ci-dessus, établie à la correction** : deux de ses affirmations étaient fausses, et la correction proposée était inadaptée.
+  - **Le seed ne contient plus aucune donnée de démonstration.** Le commit `41b7489` (« stop seeding a demo tenant ») les avait déjà supprimées, ainsi que la migration `remove_seed_demo_tenant`. Ni « Mampouya Éditions » ni son catalogue n'existent dans le fichier, qui ne compte plus que 407 lignes. **La scission en `reference` / `config` / `demo` n'avait donc plus d'objet** : la faire aurait été exactement le découpage sans justification que la mission interdit. Ce sont les commentaires de `docker-compose.yml` et de `DEPLOYMENT.md`, restés en arrière, qui m'avaient induit en erreur — et c'est le fichier qui fait foi.
+  - **Modifier `PaymentsModule` était inutile.** `PaymentsService.resolveProvider()` (`payments.service.ts:447`) refuse tout prestataire dont le statut n'est pas `active`, y compris lorsqu'un appel le demande explicitement ; et `simulate()` est déjà interdit en production (`:388-393`). Une ligne inactive en base ferme donc la route de bout en bout. Conditionner l'injection du pilote aurait ajouté une fabrique pour un résultat déjà obtenu.
+- **Le défaut réel, plus grave, mis au jour en lisant le fichier** : le seed et le back-office se disputent les **mêmes colonnes**. `update: provider` réécrivait exactement les sept champs que possède `AdminPaymentProvidersService` — `status` (`:213`), `environment`, `supports*`, `priority` (`:139`) — et `update: setting` réécrivait `settingValue`, dont `default_payment_provider` (`:148`). Le service `migrator` rejouant le seed à chaque `up`, **chaque déploiement annulait silencieusement les décisions du Superadmin**. Ce n'était pas un défaut d'hygiène d'amorçage mais une perte de configuration de production récurrente.
+- **Démonstration, sur une base PostgreSQL 17 jetable, en `NODE_ENV=production`** : configuration posée (cinetpay `active`/`production`/priorité 1, `fake` inactif, défaut `cinetpay`, `site_name` personnalisé), puis seed rejoué.
+
+  | | `cinetpay` | `fake` | défaut | `site_name` |
+  |---|---|---|---|---|
+  | Configuration posée | `production`, p.1 | `inactive` | `cinetpay` | `Editions Mampouya` |
+  | Ancien seed rejoué | **`sandbox`, p.5** | **`active`** | **`fake`** | **`GeBook`** |
+  | Nouveau seed rejoué | `production`, p.1 | `inactive` | `cinetpay` | `Editions Mampouya` |
+
+- **Correction appliquée** — une règle unique, documentée en tête de `seed.ts`, qui résout les deux problèmes sans créer un seul fichier : **le seed crée les lignes de référence, mais ne met à jour que les colonnes qu'aucun administrateur ne peut modifier.** L'identité d'un prestataire (`name`, `driver`) et la description d'un réglage (`valueType`, `isPublic`) appartiennent au code ; l'état d'exploitation et la valeur appartiennent au back-office. S'y ajoutent deux gardes de production : `fake` semé `inactive`, et `default_payment_provider` pas semé du tout — tant qu'aucun prestataire n'est désigné, `defaultProviderCode()` lève le 503 explicite déjà écrit, et refuser un paiement vaut mieux que l'encaisser sur un pilote de simulation.
+- **Le dilemme `RUN_SEED` se dissout** : vérifié sur une installation de production neuve, le seed pose ses 3 rôles, 5 catégories et 4 jeux de conditions, laisse `fake` inactif et ne désigne aucun prestataire par défaut. `true` devient la valeur correcte en toutes circonstances, et c'est ainsi que les lignes de référence d'une nouvelle version arrivent en base. `false` n'est plus qu'une sortie de secours.
 
 ### D-03 — P1 — Deux cycles de dépendances au niveau module, non détectés par l'outil en place
 
@@ -184,7 +207,7 @@ Ces éléments sont au-dessus du niveau attendu pour un projet à ce stade. Ils 
 
 - **Où et quoi** :
   - `CONTRIBUTING.md:100` — « Vérifiées à la main aujourd'hui, à figer par `dependency-cruiser` ». L'outil est configuré, branché sur `lint:arch` et **bloquant en CI**. La phrase décourage de s'y fier alors qu'elle est la garantie.
-  - `.gitlab-ci.yml:1-4` — l'en-tête annonce « Pas de build ni de publication d'image », puis le fichier définit `build:backend-image`, `build:frontend-image` et deux analyses Trivy. La partie « ni publication » reste vraie ; « pas de build » est faux.
+  - `.gitlab-ci.yml:1-4` — l'en-tête annonce « Pas de build ni de publication d'image », puis le fichier définit `build:backend-image`, `build:frontend-image` et deux analyses Trivy. La partie « ni publication » reste vraie ; « pas de build » est faux. **Et le fichier entier n'est jamais exécuté** : voir D-12, constat postérieur à ce tableau.
   - `README.md:1` — « GeBook — nouvelle stack » : titre d'époque de migration, pour un projet qui est désormais *la* stack.
   - `docs/ARCHITECTURE.md` — à jour pour le regroupement de `src/lib/` (§5, renvoi au README du dossier), mais muet sur les alias backend (voir D-06).
 - **Pourquoi c'est un problème** : ce dépôt a fait le choix — rare et payant — de documenter ses décisions. Une documentation qui se désynchronise est pire qu'absente : elle fait prendre des décisions fausses avec assurance. Et une règle annoncée comme « à la main » sera traitée comme facultative.
@@ -213,6 +236,22 @@ Ces éléments sont au-dessus du niveau attendu pour un projet à ce stade. Ils 
 | c | `vitest.config.mts` | `jsdom` recréé 13 fois, **76 % des 24,5 s** de la suite — Vitest le signale lui-même. | `pool: 'vmThreads'` (conserve l'isolation par fichier). |
 | d | `.gitattributes` | Ne fige `eol=lf` que pour `*.sh`, `Dockerfile`, `*.yml`. Avec `core.autocrlf=true`, git avertit sur ~90 fichiers TS/TSX. Bénin (le dépôt reste en LF, vérifié : `pagination.tsx` → 1 ligne modifiée, pas de réécriture complète), mais bruyant et dépendant de la configuration locale de chacun. | Ajouter `* text=auto eol=lf` pour rendre le comportement indépendant du poste. |
 | e | `drivers/feexpay-payment.driver.ts:179`, `drivers/openpay-payment.driver.ts:161`, `admin/settings/tenant-dashboard.tsx:71` | Suppressions ESLint nues, sans motif — alors que toutes les autres du dépôt en portent un (bonne pratique tenue partout ailleurs). | Ajouter le motif après `--`, ou retirer la suppression. |
+
+### D-11 — P1 — Le conteneur de migration garde un privilège dont il n'a plus l'usage
+
+- **Où** : `docker-compose.yml:146` — `DATABASE_URL="$ADMIN_DATABASE_URL" pnpm run db:seed`.
+- **Problème** : le seed s'exécute sous le rôle d'administration, celui qui traverse RLS. La justification commentée était valable : il écrivait dans `tenants`, `authors` et `works`, toutes sous `FORCE ROW LEVEL SECURITY`, et la policy `tenants_insert` rejetait l'écriture sous le rôle applicatif. Mais depuis `41b7489`, le seed n'écrit plus que dans `roles`, `categories`, `payment_providers`, `settings`, `commission_rules` et `distribution_terms` — **vérifié : aucune de ces six tables n'est sous RLS** (`grep` sur les 30 tables protégées des migrations). L'élévation est un privilège résiduel.
+- **Pourquoi c'est un problème** : c'est une entorse au moindre privilège sur le chemin de déploiement, et surtout un privilège dont la raison d'être a disparu sans que personne ne s'en aperçoive — le commentaire qui le justifiait décrivait un état du code supprimé trois mois plus tôt. C'est ainsi qu'un privilège temporaire devient permanent.
+- **Conséquence** : limitée aujourd'hui (le conteneur est éphémère et son identifiant n'est jamais transmis à l'API), mais la surface est réelle : un seed compromis ou une future ligne de seed mal placée écrirait dans n'importe quelle table de n'importe quel tenant sans qu'aucune policy ne s'y oppose.
+- **Correction** : faire tourner `db:seed` sous `DATABASE_URL` comme les migrations. Le rôle applicatif est PROPRIÉTAIRE des tables, il a donc les droits d'écriture nécessaires. **À vérifier avant d'appliquer** : un `db:seed` complet sous le rôle applicatif sur une base neuve, car un échec se produirait au pire moment — pendant un déploiement. Non appliqué dans cette passe : cela modifie le chemin de migration en production et mérite sa propre décision.
+
+### D-12 — P1 — Un pipeline de CI complet que rien n'exécute
+
+- **Où** : `.gitlab-ci.yml` (6 559 octets, 11 jobs) ; absence de `.github/workflows/`.
+- **Problème** : le dépôt n'a qu'un seul remote, `origin` → `github.com`. GitHub n'exécute pas `.gitlab-ci.yml`, et il n'existe aucun workflow GitHub Actions. **Les onze jobs — lint, `lint:arch`, typecheck, build, tests unitaires, migrations, seed, e2e, `pnpm audit --prod` bloquant, construction des deux images, deux analyses Trivy — n'ont jamais tourné et ne tourneront pas.**
+- **Pourquoi c'est un problème** : ce rapport comptait la CI parmi les points conformes, et D-01 recommandait de « pousser la branche et laisser le pipeline se prononcer ». Les deux étaient faux. Plus grave que l'absence de CI : la **croyance** en une CI. Un garde-fou que l'on croit en place est un garde-fou que l'on cesse de remplacer par de la vigilance — et toutes les vérifications de cet audit ont dû être exécutées à la main, sur un seul poste Windows, pour cette raison.
+- **Conséquence** : aucune vérification automatique ne s'oppose à une régression. Les seuls filets réels sont le hook pré-commit (lint et formatage des fichiers indexés, sans les tests) et la discipline du développeur.
+- **Correction** : porter les jobs vers `.github/workflows/ci.yml` — la traduction est directe, les onze jobs sont des commandes `pnpm` dans une image Node 24, et le service PostgreSQL devient un `services:` de job. Ou, si GitLab reste prévu à terme, ajouter un remote miroir. Dans les deux cas, cesser de décrire le pipeline comme actif tant qu'il ne l'est pas.
 
 ---
 
@@ -254,10 +293,12 @@ frontend/
                                  À étendre à orders/, team/ et aux 5 composants de settings/.
 
 backend/prisma/
-└── seed/                        ← NOUVEAU (D-02) : scission du seed en trois natures
-    ├── reference.ts             rôles, catégories — TOUJOURS, production incluse
-    ├── config.ts                réglages, prestataires réels ; pas de default_payment_provider faux
-    └── demo.ts                  tenant, catalogue, pilote fake — refusé si NODE_ENV=production
+└── seed.ts                      INCHANGÉ en structure (voir la rectification de D-02 : la
+                                 scission en reference/config/demo proposée ici n'avait plus
+                                 d'objet, les données de démonstration ayant déjà été
+                                 supprimées par 41b7489). Un seul fichier, gouverné par une
+                                 règle explicite : il crée les lignes de référence, et ne met
+                                 à jour que les colonnes qu'aucun administrateur ne possède.
 ```
 
 ---
@@ -299,13 +340,14 @@ backend/prisma/
 | Migrations | **CONFORME** | `migrate deploy` dans un conteneur dédié avant redémarrage de l'API ; discipline Expand/Contract documentée |
 | Sauvegardes / restauration | **CONFORME** | dump et restauration documentés, y compris la recréation du rôle applicatif ; stockage fichiers couvert |
 | Isolation multi-tenant | **CONFORME** | RLS PostgreSQL, rôle applicatif sans `SUPERUSER` ni `BYPASSRLS`, même script en CI et en Compose |
-| CI/CD | **CONFORME** (validation) | lint, lint:arch, typecheck, build, unit, migrate, seed, e2e, `pnpm audit --prod` bloquant, build des images, Trivy |
-| **Initialisation de la base** | **NON CONFORME** | **D-02** : aucune valeur de `RUN_SEED` n'est correcte à la première installation — `true` installe le paiement factice par défaut, `false` casse l'inscription faute de rôles |
-| **Ce qui est déployé** | **NON CONFORME** | **D-01** : l'architecture auditée ici n'est pas celle du dépôt. Un déploiement depuis `develop` livre l'état d'avant la refonte |
+| CI/CD — contenu du pipeline | **CONFORME** | lint, lint:arch, typecheck, build, unit, migrate, seed, e2e, `pnpm audit --prod` bloquant, build des images, Trivy |
+| **CI/CD — exécution du pipeline** | **NON CONFORME** | **D-12** : le dépôt est hébergé sur GitHub et ne contient aucun workflow GitHub Actions. `.gitlab-ci.yml` n'est donc exécuté par personne : tout ce qui précède est du code mort |
+| **Initialisation de la base** | **CONFORME** (D-02 corrigé) | `RUN_SEED=true` est désormais correct en production : le seed pose les données de référence, laisse `fake` inactif, ne désigne aucun prestataire par défaut et ne réécrit aucune colonne administrable. Vérifié sur une base jetable |
+| **Ce qui est déployé** | **CONFORME** (D-01 corrigé) | les 428 fichiers sont commités en 7 lots et poussés sur `origin/develop` (`2d26ebe..0ef7a62`). Le dépôt livre désormais l'architecture décrite par sa documentation |
 | Déploiement automatisé | **À AMÉLIORER** | assumé : déploiement manuel via Dokploy (prod) ou Compose (staging), documenté. Acceptable à ce stade ; les images étant déjà construites et scannées en CI, la publication vers un registre est un petit pas |
 | Vérification locale du build frontend | **À AMÉLIORER** | **D-09** : impossible sur ce poste Windows ; sans effet sur la production (Docker/Linux réussit) |
 
-**Les deux seuls vrais blocages sont D-01 et D-02, et ni l'un ni l'autre n'est architectural** — l'un est un commit, l'autre une scission de script de seed. Tout le reste de la chaîne de déploiement est au niveau professionnel attendu.
+**Les deux blocages identifiés — D-01 et D-02 — sont corrigés.** Il en reste un, découvert pendant la correction et non architectural lui non plus : **D-12**, un pipeline complet que rien n'exécute. Tout le reste de la chaîne de déploiement est au niveau professionnel attendu.
 
 ---
 
@@ -317,8 +359,10 @@ Les efforts sont des ordres de grandeur (±50 %) en jours-ingénieur pour quelqu
 
 | # | Action | Effort | Risque |
 |---|---|---|---|
-| **D-01** | Commiter les 345 fichiers en 6 lots thématiques, pousser, laisser la CI se prononcer. **Rien d'autre ne commence avant.** | 0,5 j | F |
-| **D-02** | Scinder `seed.ts` en `reference` / `config` / `demo` ; ne pas enregistrer les pilotes `fake` si `NODE_ENV=production` ; retirer le `default_payment_provider='fake'` du chemin de production ; adapter le migrateur Compose et la CI. | 1,5 j | M (touche l'amorçage et le choix de prestataire) |
+| ~~**D-01**~~ | ✅ **Fait** — 428 fichiers en 7 lots, poussés (`2d26ebe..0ef7a62`). Les 6 lots prévus sont devenus 7 : la réécriture d'alias touchant 113 des 130 fichiers backend modifiés, « alias » et « scission des services » n'étaient pas séparables sans produire des commits qui ne compilent pas. Le 7ᵉ lot corrige le hook pré-commit, incapable de traiter un gros lot sous Windows. | — | — |
+| ~~**D-02**~~ | ✅ **Fait** (`9f02677`) — mais **pas comme prévu** : voir la rectification en D-02. Ni scission du seed (plus d'objet), ni modification de `PaymentsModule` (inutile). À la place, une règle d'appartenance des colonnes, qui corrige en outre une perte de configuration de production que ce rapport n'avait pas vue. Vérifié sur base jetable. | 0,3 j | F (aucune colonne de moins écrite ; 298 tests verts) |
+| **D-11** | Réduire le privilège du conteneur `migrator` : le seed tourne sous `ADMIN_DATABASE_URL` (rôle traversant RLS) alors qu'aucune table qu'il écrit encore n'est sous RLS. | 0,2 j | M (touche le chemin de migration en production) |
+| **D-12** | Porter `.gitlab-ci.yml` vers GitHub Actions, ou déclarer explicitement que la vérification reste locale. | 0,5 j | F |
 
 ### P1 — avant de poursuivre de nouvelles fonctionnalités
 
@@ -361,8 +405,8 @@ Les efforts sont des ordres de grandeur (±50 %) en jours-ingénieur pour quelqu
 | **Organisation des fichiers et dossiers** | **CONFORME** | Chaque dossier a une responsabilité nommable. `common/` est une feuille vérifiée par outil. `src/lib/` est rangé par frontière d'exécution plutôt que par thème — le bon critère pour Next.js. Aucun fichier écrit à la main au-delà de 536 lignes. Aucun dossier `utils` fourre-tout : `lib/utils/` ne contient que des fonctions pures, et c'est vrai, pas déclaratif. |
 | **Séparation des responsabilités** | **À AMÉLIORER** | Très bonne au backend — contrôleurs minces, services scindés par préoccupation, DTO par module. Deux réserves : `tenant-context.ts` crée deux cycles de modules (D-03), et la convention de séparation du frontend n'est tenue que dans 6 dossiers d'administration sur 9 (D-05). |
 | **Maintenabilité** | **À AMÉLIORER** | Les signaux objectifs sont excellents (0 `any`, 0 `TODO`, 0 cycle de fichiers, 363 tests verts, commentaires qui justifient). Ce qui empêche le CONFORME : les alias qui structurent 243 fichiers ne sont documentés nulle part et déclarés trois fois (D-06), et une règle ESLint utile est désactivée par copie avec un motif erroné (D-05). |
-| **Facilité de reprise** | **À AMÉLIORER** | `ARCHITECTURE.md` (§8 « où ajouter une fonctionnalité », §9 « ce qu'on ne fait pas »), `CONTRIBUTING.md`, 5 ADR et un index `docs/` : c'est beaucoup mieux que la moyenne. Deux obstacles concrets subsistent : un clone ne donne pas l'architecture décrite (D-01), et quelques documents affirment le contraire du code (D-07). |
-| **Préparation au déploiement** | **À AMÉLIORER** | Images construites et vérifiées, non root, healthchecks, migrations en conteneur dédié, Expand/Contract, sauvegardes, RLS, CI complète jusqu'à Trivy. Mais une première mise en production n'a **aucun réglage correct** de `RUN_SEED` (D-02), et ce qui serait déployé aujourd'hui n'est pas ce qui a été audité (D-01). Deux corrections ciblées, pas un chantier. |
+| **Facilité de reprise** | **CONFORME** | `ARCHITECTURE.md` (§8 « où ajouter une fonctionnalité », §9 « ce qu'on ne fait pas »), `CONTRIBUTING.md`, 5 ADR et un index `docs/` : c'est beaucoup mieux que la moyenne. L'obstacle majeur est levé — un clone donne désormais l'architecture décrite (D-01 corrigé). Reste la finition documentaire de D-07, sans gravité pour une reprise. |
+| **Préparation au déploiement** | **À AMÉLIORER** | Images construites et vérifiées, non root, healthchecks, migrations en conteneur dédié, Expand/Contract, sauvegardes, RLS. Les deux blocages sont levés : l'amorçage est désormais correct en production et rejouable sans perte (D-02), et le dépôt livre l'architecture auditée (D-01). Ce qui empêche le CONFORME est un constat né de la correction : le pipeline qui devait tout vérifier n'est exécuté par personne (**D-12**), et le conteneur de migration garde un privilège sans objet (**D-11**). |
 | **Fondations de test** | **À AMÉLIORER** | 298 tests unitaires + 18 suites e2e avec une frontière d'environnement exemplaire, et 65 tests frontend sur les fonctions pures et les schémas : le socle est là et il est sain. Manque la couche où ce frontend échouera réellement — l'état d'interface (D-08). |
 | **Sécurité de conception** | **CONFORME** | Validation stricte des entrées (`whitelist` + `forbidNonWhitelisted`), cookie `httpOnly` jamais exposé au JavaScript navigateur, CORS en liste explicite, corps brut conservé pour les signatures de webhook, chemins du relais BFF encodés, rôle base de données sans `BYPASSRLS`, secrets de développement refusés en production, `pnpm audit --prod` et Trivy bloquants en CI. |
 
@@ -370,11 +414,95 @@ Les efforts sont des ordres de grandeur (±50 %) en jours-ingénieur pour quelqu
 
 GeBook est un projet **bien conçu, construit avec méthode, et dont les fondations techniques n'ont pas besoin d'être refaites**. Le second lot de refonte a réglé la plupart des constats structurels de novembre — scission des services, alias, regroupement de `src/lib/`, barrière architecturale backend, hooks et schémas colocalisés — et l'a fait proprement : tout est vert, mesuré, et les deux images se construisent.
 
-Le paradoxe de cet audit est que **le risque principal n'est pas dans le code mais dans son statut** : la meilleure version de cette architecture n'est ni commitée, ni validée par une CI, ni décrite dans un document. C'est un travail de qualité professionnelle qui tient à un répertoire de travail. Le premier geste à poser n'est pas une correction, c'est un commit.
+Le paradoxe de cet audit est que **le risque principal n'est pas dans le code mais dans son statut** : la meilleure version de cette architecture n'était ni commitée, ni validée, ni descriptible. C'est maintenant fait — 428 fichiers en 7 lots, poussés.
 
-Vient ensuite le seul vrai défaut de conception restant, et il est précis : **le seed mélange données de référence indispensables et données de démonstration**, ce qui rend une première mise en production fausse dans les deux sens. Trois fichiers à écrire.
+La correction a cependant déplacé le diagnostic sur deux points, et il faut le dire franchement. **Le défaut du seed n'était pas celui que ce rapport décrivait.** Je l'avais lu comme un mélange de natures de données à scinder en trois fichiers ; c'était en réalité un conflit de propriété de colonnes entre le seed et le back-office, qui faisait perdre la configuration de production à **chaque** déploiement — un défaut plus grave, et dont la correction ne demandait aucun fichier nouveau. La leçon tient à la mission elle-même : les commentaires et les documents décrivaient un seed supprimé trois mois plus tôt, et c'est en lisant le fichier au moment de le corriger, et non en lisant ce qui l'entoure, que le vrai défaut est apparu.
 
-Le reste — un fichier de 39 lignes à déplacer, un outil à dupliquer côté frontend, une convention à finir d'appliquer, une table d'alias à documenter — relève de la finition, pour environ cinq jours au total.
+**Et la vérification que ce rapport invoquait comme garantie n'existe pas** : le pipeline de onze jobs est écrit pour GitLab, le dépôt est sur GitHub, rien ne l'exécute (D-12). Compter la CI parmi les points conformes était une erreur de cet audit.
+
+Le reste — un fichier de 39 lignes à déplacer, un outil à dupliquer côté frontend, une convention à finir d'appliquer, une table d'alias à documenter, un privilège à réduire — relève de la finition.
+
+---
+
+## J. Journal des corrections
+
+Phase ouverte le 2026-12-08 après validation. Chaque entrée dit ce qui était prévu, ce
+qui a réellement été fait, et où les deux divergent.
+
+### J.1 — D-01 : commiter et pousser la refonte
+
+**Prévu** : 345 fichiers en 6 lots thématiques. **Fait** : 428 fichiers en 7 lots,
+poussés sur `origin/develop` (`2d26ebe..0ef7a62`), `+12 598 / −100 419`.
+
+| Commit | Objet | Fichiers |
+|---|---|---|
+| `deee1c5` | `chore(depot)` — Node 24, désindexation de `graphify-out/` | 9 |
+| `8565006` | `docs` — ARCHITECTURE, CONTRIBUTING, 5 ADR, index, `history/` | 13 |
+| `c56b451` | `docs(reports)` — les quatre audits | 7 |
+| `29f4522` | `ci(build)` — Node 24 dans les images, `lint:arch`, Trivy | 4 |
+| `3d3f77e` | `fix(hooks)` — découpage des listes passées à lint-staged | 1 |
+| `7ebf857` | `refactor(backend)` — alias, scissions, frontières figées | 177 |
+| `0ef7a62` | `refactor(frontend)` — `src/lib` par frontière, back-office regroupé | 217 |
+
+**Deux écarts.** (a) Les six lots prévus séparaient « alias de chemins » et « scission
+des services » : impossible proprement, la réécriture d'alias touchant 113 des 130
+fichiers backend modifiés, et `payments.service.ts` mêlant les deux dans les mêmes
+hunks. Les séparer aurait exigé un découpage à l'intérieur des fichiers, pour des
+commits intermédiaires qui ne compilent pas ; le découpage suit donc les coutures
+réelles du diff. (b) Le 7ᵉ lot n'était pas prévu : le hook pré-commit échouait sur
+« La ligne de commande est trop longue » (169 chemins backend = 7 453 caractères, limite
+`cmd.exe` ≈ 8 191), ce qui rendait la refonte **non commitable** sans désactiver le
+filet — une raison concrète de plus à sa stagnation dans le répertoire de travail.
+Corrigé par un découpage en paquets de 40.
+
+**Vérifié après commit** (nécessaire : le hook a appliqué `prettier --write` à 343
+fichiers, les octets commités diffèrent donc des octets audités) — backend `tsc` 0,
+`pnpm lint` 0, dependency-cruiser 0 violation sur 234 modules, 298 tests / 32 suites ;
+frontend `tsc` 0, ESLint 0, 65 tests / 13 fichiers.
+
+### J.2 — D-02 : l'amorçage de la production
+
+**Prévu** : scinder `seed.ts` en `reference` / `config` / `demo`, et conditionner
+l'injection des pilotes `fake` dans `PaymentsModule`. **Fait** : ni l'un ni l'autre.
+
+Les deux étaient inadaptés, et le dire importe plus que l'avoir proposé :
+- les données de démonstration avaient déjà été supprimées par `41b7489` — la scission
+  n'avait plus d'objet, et la faire aurait été un découpage sans justification ;
+- `resolveProvider()` exigeant déjà `status === active`, une ligne inactive en base
+  suffit à fermer la route ; la fabrique conditionnelle était du code en trop.
+
+Le défaut réel, trouvé en lisant le fichier plutôt que ce qui l'entoure : le seed et le
+back-office se disputaient les mêmes colonnes, et le seed étant rejoué à chaque `up`,
+chaque déploiement annulait la configuration du Superadmin. **Correction** : une règle
+d'appartenance des colonnes (`9f02677`), `fake` semé inactif en production, et
+`default_payment_provider` pas semé du tout.
+
+**Vérifié sur une base PostgreSQL 17 jetable**, montée puis détruite : migrations
+appliquées, seed de développement, configuration d'administrateur posée, seed rejoué en
+`NODE_ENV=production`. L'ancien seed détruisait les quatre valeurs, le nouveau les
+laisse intactes (tableau en D-02). Installation de production neuve : `fake` inactif,
+aucun prestataire par défaut, 3 rôles / 5 catégories / 4 jeux de conditions présents,
+idempotent au second passage. Puis backend `tsc` 0, `pnpm lint` 0, dependency-cruiser
+0 violation, 298 tests / 32 suites.
+
+### J.3 — Constats nés de la correction
+
+- **D-11** — le conteneur `migrator` élève le seed au rôle traversant RLS alors
+  qu'aucune des six tables qu'il écrit encore n'est sous RLS. Signalé, **non appliqué** :
+  cela modifie le chemin de migration en production.
+- **D-12** — `.gitlab-ci.yml` n'est exécuté par personne : le seul remote est GitHub et
+  il n'existe aucun workflow Actions. Ce rapport comptait la CI parmi les points
+  conformes ; c'était faux.
+- **Nit** — `pnpm lint` ne couvre que `{src,test,prisma}/**/*.ts`. Un `eslint .` échoue
+  sur 3 fichiers `.cjs` absents du projet TypeScript (`scripts/register-dist-paths.cjs`
+  entre autres). Préexistant, sans gravité, à ranger avec D-10.
+
+### J.4 — Reste à faire
+
+P1 : D-03 (déplacer `tenant-context.ts`, 21 fichiers, + règle depcruise contre les
+cycles de modules), D-04 (barrière architecturale frontend), D-05 (4 suppressions
+`set-state-in-effect` + extension du motif `use-<x>.ts`), D-11, D-12.
+P2 : D-06 à D-09. P3 : D-10a–e.
 
 ---
 
