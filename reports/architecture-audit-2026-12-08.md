@@ -243,15 +243,21 @@ Ces éléments sont au-dessus du niveau attendu pour un projet à ce stade. Ils 
 - **Problème** : le seed s'exécute sous le rôle d'administration, celui qui traverse RLS. La justification commentée était valable : il écrivait dans `tenants`, `authors` et `works`, toutes sous `FORCE ROW LEVEL SECURITY`, et la policy `tenants_insert` rejetait l'écriture sous le rôle applicatif. Mais depuis `41b7489`, le seed n'écrit plus que dans `roles`, `categories`, `payment_providers`, `settings`, `commission_rules` et `distribution_terms` — **vérifié : aucune de ces six tables n'est sous RLS** (`grep` sur les 30 tables protégées des migrations). L'élévation est un privilège résiduel.
 - **Pourquoi c'est un problème** : c'est une entorse au moindre privilège sur le chemin de déploiement, et surtout un privilège dont la raison d'être a disparu sans que personne ne s'en aperçoive — le commentaire qui le justifiait décrivait un état du code supprimé trois mois plus tôt. C'est ainsi qu'un privilège temporaire devient permanent.
 - **Conséquence** : limitée aujourd'hui (le conteneur est éphémère et son identifiant n'est jamais transmis à l'API), mais la surface est réelle : un seed compromis ou une future ligne de seed mal placée écrirait dans n'importe quelle table de n'importe quel tenant sans qu'aucune policy ne s'y oppose.
-- **Correction** : faire tourner `db:seed` sous `DATABASE_URL` comme les migrations. Le rôle applicatif est PROPRIÉTAIRE des tables, il a donc les droits d'écriture nécessaires. **À vérifier avant d'appliquer** : un `db:seed` complet sous le rôle applicatif sur une base neuve, car un échec se produirait au pire moment — pendant un déploiement. Non appliqué dans cette passe : cela modifie le chemin de migration en production et mérite sa propre décision.
+- **Correction** : faire tourner `db:seed` sous `DATABASE_URL` comme les migrations.
+- **✅ Vérification faite, en marge de D-12** : la reproduction du job de CI a exécuté `prisma migrate deploy` **puis** `prisma db seed` sous le seul rôle `gebook_user` (`NOSUPERUSER`, `NOBYPASSRLS`, créé par le vrai `01-app-role.sh`), sur une base neuve, suivis des 18 suites e2e : **tout passe**. Le privilège d'administration est donc démontré inutile, et c'est déjà ainsi que la CI procède. Reste à appliquer dans `docker-compose.yml` : une seule ligne, mais elle touche le chemin de migration en production et mérite votre décision.
 
-### D-12 — P1 — Un pipeline de CI complet que rien n'exécute
+### D-12 — P1 — ✅ **RÉSOLU** (`49c32f8`) — Un pipeline de CI complet que rien n'exécutait
 
 - **Où** : `.gitlab-ci.yml` (6 559 octets, 11 jobs) ; absence de `.github/workflows/`.
 - **Problème** : le dépôt n'a qu'un seul remote, `origin` → `github.com`. GitHub n'exécute pas `.gitlab-ci.yml`, et il n'existe aucun workflow GitHub Actions. **Les onze jobs — lint, `lint:arch`, typecheck, build, tests unitaires, migrations, seed, e2e, `pnpm audit --prod` bloquant, construction des deux images, deux analyses Trivy — n'ont jamais tourné et ne tourneront pas.**
 - **Pourquoi c'est un problème** : ce rapport comptait la CI parmi les points conformes, et D-01 recommandait de « pousser la branche et laisser le pipeline se prononcer ». Les deux étaient faux. Plus grave que l'absence de CI : la **croyance** en une CI. Un garde-fou que l'on croit en place est un garde-fou que l'on cesse de remplacer par de la vigilance — et toutes les vérifications de cet audit ont dû être exécutées à la main, sur un seul poste Windows, pour cette raison.
 - **Conséquence** : aucune vérification automatique ne s'oppose à une régression. Les seuls filets réels sont le hook pré-commit (lint et formatage des fichiers indexés, sans les tests) et la discipline du développeur.
-- **Correction** : porter les jobs vers `.github/workflows/ci.yml` — la traduction est directe, les onze jobs sont des commandes `pnpm` dans une image Node 24, et le service PostgreSQL devient un `services:` de job. Ou, si GitLab reste prévu à terme, ajouter un remote miroir. Dans les deux cas, cesser de décrire le pipeline comme actif tant qu'il ne l'est pas.
+- **Correction appliquée** : `.github/workflows/ci.yml`, quatre jobs dont deux en matrice — `backend-verify`, `frontend-verify`, `audit` (× backend/frontend), `image` (× backend/frontend, build + Trivy). Validé par `actionlint` : aucun constat.
+- **Le portage n'a pas été une recopie, et c'était justifié** : un pipeline jamais exécuté peut contenir des erreurs qu'on porterait telles quelles. Deux hypothèses d'échec ont été testées avant d'écrire, et **les deux se sont révélées fausses** — ce qui valait mieux que de les contourner par précaution :
+  - `pnpm build` du frontend sans aucune variable `NEXT_PUBLIC_*` : `apiBaseUrl()` (`lib/server/api.ts:56-63`) lève si `NEXT_PUBLIC_API_URL` est absente, et le Dockerfile lui donne une valeur par défaut. Image construite avec `--build-arg NEXT_PUBLIC_API_URL=` : **succès**. Aucune page ne prérend à travers cette fonction. Le job ne fournit donc rien — en fournir laisserait croire que c'est requis à la construction.
+  - la suite e2e sans `backend/.env`, que `ConfigModule` charge localement (`app.module.ts:31`) et qui n'existe pas en CI : craint en échec faute de `PAYMENT_WEBHOOK_SECRET`, `SETUP_TOKEN`, `CREDENTIALS_ENCRYPTION_KEY`. Reproduite à l'identique sur une base jetable montée avec le vrai `01-app-role.sh`, `.env` écarté, avec les trois seules variables du pipeline : **18 suites, 267 tests, tous verts**. `test/support/test-env.ts` et les valeurs par défaut suffisent.
+- **Écarts assumés par rapport au fichier GitLab** : `container: node:24-bookworm` plutôt que `setup-node` (garde le service PostgreSQL joignable sous son nom, donc des URL identiques) ; contrôle de santé sur le service PostgreSQL, que GitHub exige là où GitLab s'en passait ; construction et analyse Trivy réunies par image, pour éviter de faire voyager un `docker save` de plusieurs centaines de mégaoctets entre deux jobs ; déclenchement aussi sur `develop`, branche d'intégration réelle, et `workflow_dispatch` ; `permissions: contents: read`.
+- `.gitlab-ci.yml` est conservé avec une en-tête qui dit qu'il n'est pas exécuté. `README.md` et `CONTRIBUTING.md`, qui désignaient la CI par ce fichier, sont corrigés.
 
 ---
 
@@ -341,13 +347,13 @@ backend/prisma/
 | Sauvegardes / restauration | **CONFORME** | dump et restauration documentés, y compris la recréation du rôle applicatif ; stockage fichiers couvert |
 | Isolation multi-tenant | **CONFORME** | RLS PostgreSQL, rôle applicatif sans `SUPERUSER` ni `BYPASSRLS`, même script en CI et en Compose |
 | CI/CD — contenu du pipeline | **CONFORME** | lint, lint:arch, typecheck, build, unit, migrate, seed, e2e, `pnpm audit --prod` bloquant, build des images, Trivy |
-| **CI/CD — exécution du pipeline** | **NON CONFORME** | **D-12** : le dépôt est hébergé sur GitHub et ne contient aucun workflow GitHub Actions. `.gitlab-ci.yml` n'est donc exécuté par personne : tout ce qui précède est du code mort |
+| CI/CD — exécution du pipeline | **CONFORME** (D-12 corrigé) | `.github/workflows/ci.yml` : quatre jobs (dont deux en matrice) sur PR, poussées vers `main`/`develop`, tags et déclenchement manuel. Validé par `actionlint`, et ses deux jobs les plus risqués reproduits localement avant écriture |
 | **Initialisation de la base** | **CONFORME** (D-02 corrigé) | `RUN_SEED=true` est désormais correct en production : le seed pose les données de référence, laisse `fake` inactif, ne désigne aucun prestataire par défaut et ne réécrit aucune colonne administrable. Vérifié sur une base jetable |
 | **Ce qui est déployé** | **CONFORME** (D-01 corrigé) | les 428 fichiers sont commités en 7 lots et poussés sur `origin/develop` (`2d26ebe..0ef7a62`). Le dépôt livre désormais l'architecture décrite par sa documentation |
 | Déploiement automatisé | **À AMÉLIORER** | assumé : déploiement manuel via Dokploy (prod) ou Compose (staging), documenté. Acceptable à ce stade ; les images étant déjà construites et scannées en CI, la publication vers un registre est un petit pas |
 | Vérification locale du build frontend | **À AMÉLIORER** | **D-09** : impossible sur ce poste Windows ; sans effet sur la production (Docker/Linux réussit) |
 
-**Les deux blocages identifiés — D-01 et D-02 — sont corrigés.** Il en reste un, découvert pendant la correction et non architectural lui non plus : **D-12**, un pipeline complet que rien n'exécute. Tout le reste de la chaîne de déploiement est au niveau professionnel attendu.
+**Les trois blocages — D-01, D-02 et D-12 — sont corrigés.** Il ne reste, sur cet axe, que **D-11** : une ligne de `docker-compose.yml` qui accorde au conteneur de migration un privilège dont la vérification de D-12 a démontré l'inutilité. Tout le reste de la chaîne de déploiement est au niveau professionnel attendu.
 
 ---
 
@@ -361,8 +367,8 @@ Les efforts sont des ordres de grandeur (±50 %) en jours-ingénieur pour quelqu
 |---|---|---|---|
 | ~~**D-01**~~ | ✅ **Fait** — 428 fichiers en 7 lots, poussés (`2d26ebe..0ef7a62`). Les 6 lots prévus sont devenus 7 : la réécriture d'alias touchant 113 des 130 fichiers backend modifiés, « alias » et « scission des services » n'étaient pas séparables sans produire des commits qui ne compilent pas. Le 7ᵉ lot corrige le hook pré-commit, incapable de traiter un gros lot sous Windows. | — | — |
 | ~~**D-02**~~ | ✅ **Fait** (`9f02677`) — mais **pas comme prévu** : voir la rectification en D-02. Ni scission du seed (plus d'objet), ni modification de `PaymentsModule` (inutile). À la place, une règle d'appartenance des colonnes, qui corrige en outre une perte de configuration de production que ce rapport n'avait pas vue. Vérifié sur base jetable. | 0,3 j | F (aucune colonne de moins écrite ; 298 tests verts) |
-| **D-11** | Réduire le privilège du conteneur `migrator` : le seed tourne sous `ADMIN_DATABASE_URL` (rôle traversant RLS) alors qu'aucune table qu'il écrit encore n'est sous RLS. | 0,2 j | M (touche le chemin de migration en production) |
-| **D-12** | Porter `.gitlab-ci.yml` vers GitHub Actions, ou déclarer explicitement que la vérification reste locale. | 0,5 j | F |
+| **D-11** | Réduire le privilège du conteneur `migrator` à `DATABASE_URL`. **Vérification déjà faite** en marge de D-12 : migrations, seed et 18 suites e2e passent sous le seul rôle applicatif. Reste une ligne à changer, et votre accord. | 0,1 j | F (le comportement est mesuré, plus supposé) |
+| ~~**D-12**~~ | ✅ **Fait** (`49c32f8`) — `.github/workflows/ci.yml`. Les deux hypothèses d'échec du pipeline jamais exécuté ont été testées avant écriture, et réfutées toutes les deux. | 0,4 j | F |
 
 ### P1 — avant de poursuivre de nouvelles fonctionnalités
 
@@ -406,7 +412,7 @@ Les efforts sont des ordres de grandeur (±50 %) en jours-ingénieur pour quelqu
 | **Séparation des responsabilités** | **À AMÉLIORER** | Très bonne au backend — contrôleurs minces, services scindés par préoccupation, DTO par module. Deux réserves : `tenant-context.ts` crée deux cycles de modules (D-03), et la convention de séparation du frontend n'est tenue que dans 6 dossiers d'administration sur 9 (D-05). |
 | **Maintenabilité** | **À AMÉLIORER** | Les signaux objectifs sont excellents (0 `any`, 0 `TODO`, 0 cycle de fichiers, 363 tests verts, commentaires qui justifient). Ce qui empêche le CONFORME : les alias qui structurent 243 fichiers ne sont documentés nulle part et déclarés trois fois (D-06), et une règle ESLint utile est désactivée par copie avec un motif erroné (D-05). |
 | **Facilité de reprise** | **CONFORME** | `ARCHITECTURE.md` (§8 « où ajouter une fonctionnalité », §9 « ce qu'on ne fait pas »), `CONTRIBUTING.md`, 5 ADR et un index `docs/` : c'est beaucoup mieux que la moyenne. L'obstacle majeur est levé — un clone donne désormais l'architecture décrite (D-01 corrigé). Reste la finition documentaire de D-07, sans gravité pour une reprise. |
-| **Préparation au déploiement** | **À AMÉLIORER** | Images construites et vérifiées, non root, healthchecks, migrations en conteneur dédié, Expand/Contract, sauvegardes, RLS. Les deux blocages sont levés : l'amorçage est désormais correct en production et rejouable sans perte (D-02), et le dépôt livre l'architecture auditée (D-01). Ce qui empêche le CONFORME est un constat né de la correction : le pipeline qui devait tout vérifier n'est exécuté par personne (**D-12**), et le conteneur de migration garde un privilège sans objet (**D-11**). |
+| **Préparation au déploiement** | **CONFORME** | Images construites et vérifiées, non root, healthchecks, migrations en conteneur dédié, Expand/Contract, sauvegardes, RLS. Les trois blocages sont levés : l'amorçage est correct en production et rejouable sans perte (D-02), le dépôt livre l'architecture auditée (D-01), et un pipeline **réellement exécuté** vérifie désormais lint, archi, types, build, 298 tests unitaires, 267 tests e2e, l'audit des dépendances et les deux images (D-12). Reste **D-11**, une ligne de privilège à réduire, dont la vérification est faite. |
 | **Fondations de test** | **À AMÉLIORER** | 298 tests unitaires + 18 suites e2e avec une frontière d'environnement exemplaire, et 65 tests frontend sur les fonctions pures et les schémas : le socle est là et il est sain. Manque la couche où ce frontend échouera réellement — l'état d'interface (D-08). |
 | **Sécurité de conception** | **CONFORME** | Validation stricte des entrées (`whitelist` + `forbidNonWhitelisted`), cookie `httpOnly` jamais exposé au JavaScript navigateur, CORS en liste explicite, corps brut conservé pour les signatures de webhook, chemins du relais BFF encodés, rôle base de données sans `BYPASSRLS`, secrets de développement refusés en production, `pnpm audit --prod` et Trivy bloquants en CI. |
 
@@ -418,7 +424,7 @@ Le paradoxe de cet audit est que **le risque principal n'est pas dans le code ma
 
 La correction a cependant déplacé le diagnostic sur deux points, et il faut le dire franchement. **Le défaut du seed n'était pas celui que ce rapport décrivait.** Je l'avais lu comme un mélange de natures de données à scinder en trois fichiers ; c'était en réalité un conflit de propriété de colonnes entre le seed et le back-office, qui faisait perdre la configuration de production à **chaque** déploiement — un défaut plus grave, et dont la correction ne demandait aucun fichier nouveau. La leçon tient à la mission elle-même : les commentaires et les documents décrivaient un seed supprimé trois mois plus tôt, et c'est en lisant le fichier au moment de le corriger, et non en lisant ce qui l'entoure, que le vrai défaut est apparu.
 
-**Et la vérification que ce rapport invoquait comme garantie n'existe pas** : le pipeline de onze jobs est écrit pour GitLab, le dépôt est sur GitHub, rien ne l'exécute (D-12). Compter la CI parmi les points conformes était une erreur de cet audit.
+**Et la vérification que ce rapport invoquait comme garantie n'existait pas** : le pipeline était écrit pour GitLab, le dépôt est sur GitHub, rien ne l'exécutait (D-12). Compter la CI parmi les points conformes était une erreur de cet audit. Elle est corrigée, et le portage a valu mieux qu'une recopie : les deux hypothèses d'échec d'un pipeline jamais exécuté ont été testées avant d'être portées, et toutes deux réfutées — dont celle qui aurait fait échouer la suite e2e faute de `.env`, désormais exécutée pour la première fois (267 tests verts).
 
 Le reste — un fichier de 39 lignes à déplacer, un outil à dupliquer côté frontend, une convention à finir d'appliquer, une table d'alias à documenter, un privilège à réduire — relève de la finition.
 
@@ -497,16 +503,47 @@ idempotent au second passage. Puis backend `tsc` 0, `pnpm lint` 0, dependency-cr
   sur 3 fichiers `.cjs` absents du projet TypeScript (`scripts/register-dist-paths.cjs`
   entre autres). Préexistant, sans gravité, à ranger avec D-10.
 
-### J.4 — Reste à faire
+### J.4 — D-12 : porter le pipeline vers la forge qui l'exécute
+
+**Prévu** : porter `.gitlab-ci.yml` vers GitHub Actions. **Fait** : `49c32f8`,
+`.github/workflows/ci.yml`, quatre jobs dont deux en matrice.
+
+Un pipeline jamais exécuté peut contenir des erreurs, et les porter à l'aveugle
+les aurait portées aussi. Deux hypothèses d'échec testées avant écriture, **toutes
+deux réfutées** :
+
+| Hypothèse | Test | Résultat |
+|---|---|---|
+| `next build` échoue sans `NEXT_PUBLIC_API_URL` (`apiBaseUrl()` lève) | image frontend construite avec `--build-arg NEXT_PUBLIC_API_URL=` | **succès** — aucune page ne prérend à travers cette fonction |
+| la suite e2e échoue sans `backend/.env`, absent en CI | job reproduit à l'identique sur base jetable, `.env` écarté, 3 variables | **18 suites / 267 tests verts** |
+
+Le second test a produit deux acquis en passant : la suite e2e est **exécutée pour
+la première fois**, et `migrate deploy` + `db:seed` ont tourné sous le seul rôle
+`gebook_user` — ce qui démontre D-11 au lieu de le supposer.
+
+Écarts assumés : `container:` plutôt que `setup-node` (service PostgreSQL joignable
+par son nom), contrôle de santé sur le service (GitHub l'exige, GitLab s'en
+passait), build et Trivy réunis par image (évite un `docker save` de plusieurs
+centaines de Mo entre deux jobs), déclenchement aussi sur `develop`,
+`permissions: contents: read`. Validé par `actionlint` : aucun constat.
+
+### J.5 — Reste à faire
 
 P1 : D-03 (déplacer `tenant-context.ts`, 21 fichiers, + règle depcruise contre les
 cycles de modules), D-04 (barrière architecturale frontend), D-05 (4 suppressions
-`set-state-in-effect` + extension du motif `use-<x>.ts`), D-11, D-12.
-P2 : D-06 à D-09. P3 : D-10a–e.
+`set-state-in-effect` + extension du motif `use-<x>.ts`), **D-11 (vérifié, une ligne
+à changer)**.
+P2 : D-06 à D-09. P3 : D-10a–e + le périmètre de `pnpm lint` (§J.3).
 
 ---
 
 ## Annexe — Ce que cet audit n'a pas couvert
+
+> **Mise à jour du 2026-12-08 (phase de correction).** Un point de cette annexe
+> est levé : la suite e2e, lue mais non exécutée au moment de l'audit, **a été
+> exécutée** pendant la correction de D-12 — 18 suites, 267 tests, tous verts,
+> sur une base PostgreSQL 17 jetable créée puis détruite. Le reste de l'annexe
+> tient toujours.
 
 - **L'exactitude des flux financiers** (paiements, commandes, commissions, retraits) : traitée par [`software-engineering-audit.md`](software-engineering-audit.md) et [`critical-flows-analysis.md`](critical-flows-analysis.md) du 2026-10-16. **Les corrections U1–U5, U7 et D1–D9 de [`remediation-roadmap.md`](remediation-roadmap.md) restent ouvertes** — j'ai vérifié U6 (paiement factice en production) parce qu'il croise la préparation au déploiement, et il est toujours ouvert. Les autres n'ont pas été re-vérifiés et ne doivent pas être considérés comme réglés.
 - **La suite e2e** n'a pas été exécutée dans le cadre de cet audit (elle écrit en base ; les 18 suites et leur frontière d'environnement ont été lues, pas jouées). Les 298 tests unitaires et les 65 tests frontend, eux, ont été exécutés.
