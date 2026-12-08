@@ -1,10 +1,15 @@
-# CI de validation — lint, typecheck, tests. Pas de build ni de publication
-# d'image : le déploiement reste manuel via Dokploy (prod) ou docker compose
-# (staging), voir docs/DEPLOYMENT.md.
+# CI de validation — lint, typecheck, tests, analyse des vulnérabilités de
+# dépendances. Pas de build ni de publication d'image : le déploiement reste
+# manuel via Dokploy (prod) ou docker compose (staging), voir
+# docs/DEPLOYMENT.md.
 #
 # backend/ et frontend/ sont deux projets pnpm indépendants (chacun son
 # propre pnpm-lock.yaml/pnpm-workspace.yaml, pas de workspace unifié à la
 # racine) : deux jobs distincts, chacun avec son propre cache.
+
+stages:
+  - test
+  - security
 
 workflow:
   rules:
@@ -12,7 +17,7 @@ workflow:
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
     - if: $CI_COMMIT_TAG
 
-image: node:22-bookworm
+image: node:24-bookworm
 
 variables:
   PNPM_STORE_DIR: "$CI_PROJECT_DIR/.pnpm-store"
@@ -57,10 +62,115 @@ backend:verify:
     - pnpm install --frozen-lockfile
     - pnpm exec prisma generate
     - pnpm lint
+    - pnpm run lint:arch
     - pnpm exec tsc --noEmit
+    - pnpm build
     - pnpm test
     - pnpm run db:deploy
+    # Les rôles (`reader`, `author`, `admin`) ne viennent d'aucune migration :
+    # seul `prisma/seed.ts` les crée. Sans ce seed, `POST /auth/register`
+    # répond 500 (« Le rôle lecteur est absent de la base de données ») et la
+    # quasi-totalité de la suite e2e échoue — le pipeline ne pouvait donc pas
+    # passer sur une base fraîche.
+    - pnpm run db:seed
     - pnpm test:e2e
+
+# Analyse des vulnérabilités de dépendances. Son absence est la raison pour
+# laquelle quatre RCE critiques sur Next.js, un avis critique d'usurpation d'IP
+# sur `proxy-addr` et trois dénis de service sur `multer` sont restés dans le
+# dépôt sans que rien ne le signale (voir reports/architecture-audit.md §D-16).
+#
+# `--prod` : seules les dépendances réellement embarquées dans les images comptent.
+# La dette de l'outillage de développement est bruyante et sans effet en
+# production ; la filtrer est ce qui rend ce job tenable comme garde bloquant.
+#
+# `allow_failure: false` dès maintenant : les deux applications sortent à zéro
+# avis `high`/`critical` en production. Ce job est donc un cliquet — il ne
+# rattrape pas une dette, il empêche d'en reprendre.
+.audit_template:
+  stage: test
+  before_script:
+    - !reference [.pnpm_setup, before_script]
+  allow_failure: false
+
+security:backend:
+  extends: .audit_template
+  script:
+    - cd backend
+    - pnpm install --frozen-lockfile --ignore-scripts
+    - pnpm audit --prod --audit-level high
+
+security:frontend:
+  extends: .audit_template
+  script:
+    - cd frontend
+    - pnpm install --frozen-lockfile --ignore-scripts
+    - pnpm audit --prod --audit-level high
+
+# Construction des deux images, sans publication. Objectif : qu'une régression
+# de Dockerfile se découvre ici et non au déploiement (voir
+# reports/architecture-audit.md §D-16). Les images sont jetées à la fin du job.
+#
+# `image: docker` et le service `dind` sont nécessaires : le reste du pipeline
+# tourne sous `node:24-bookworm`, qui n'a pas de client Docker.
+#
+# Aucun secret n'est passé en `--build-arg` : les seuls build-args du Dockerfile
+# frontend sont `NEXT_PUBLIC_*`, publics par nature, et leurs valeurs par défaut
+# suffisent à vérifier que l'image se construit.
+.docker_build_template:
+  stage: test
+  image: docker:29-cli
+  services:
+    - docker:29-dind
+  variables:
+    DOCKER_HOST: tcp://docker:2376
+    DOCKER_TLS_CERTDIR: "/certs"
+    DOCKER_TLS_VERIFY: 1
+    DOCKER_CERT_PATH: "/certs/client"
+
+build:backend-image:
+  extends: .docker_build_template
+  script:
+    - docker build -t gebook-backend:ci-$CI_COMMIT_SHORT_SHA ./backend
+    - docker save gebook-backend:ci-$CI_COMMIT_SHORT_SHA -o gebook-backend.tar
+  artifacts:
+    expire_in: 1 hour
+    paths:
+      - gebook-backend.tar
+
+build:frontend-image:
+  extends: .docker_build_template
+  script:
+    - docker build -t gebook-frontend:ci-$CI_COMMIT_SHORT_SHA ./frontend
+    - docker save gebook-frontend:ci-$CI_COMMIT_SHORT_SHA -o gebook-frontend.tar
+  artifacts:
+    expire_in: 1 hour
+    paths:
+      - gebook-frontend.tar
+
+# Analyse des vulnérabilités OS et paquets dans les images Docker construites.
+# `--ignore-unfixed` évite de bloquer sur des CVE sans correctif amont tout en
+# stoppant toute vulnérabilité HIGH/CRITICAL corrigeable.
+.trivy_scan_template:
+  stage: security
+  image:
+    name: aquasec/trivy:0.60.0
+    entrypoint: [""]
+  allow_failure: false
+
+scan:backend-image:
+  extends: .trivy_scan_template
+  needs:
+    - build:backend-image
+  script:
+    - trivy image --input gebook-backend.tar --exit-code 1 --severity HIGH,CRITICAL --ignore-unfixed --no-progress
+
+scan:frontend-image:
+  extends: .trivy_scan_template
+  needs:
+    - build:frontend-image
+  script:
+    - trivy image --input gebook-frontend.tar --exit-code 1 --severity HIGH,CRITICAL --ignore-unfixed --no-progress
 
 frontend:verify:
   stage: test
@@ -77,4 +187,5 @@ frontend:verify:
     - pnpm install --frozen-lockfile
     - pnpm lint
     - pnpm exec tsc --noEmit
+    - pnpm test
     - pnpm build

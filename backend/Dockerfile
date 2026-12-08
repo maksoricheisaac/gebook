@@ -11,7 +11,7 @@
 #     (`prisma`, `ts-node`). Elles vivent dans l'étape `migrator`, séparée de
 #     l'image d'exécution qui, elle, reste réduite aux dépendances de production.
 
-FROM node:22-bookworm-slim AS base
+FROM node:24-bookworm-slim AS base
 ENV PNPM_HOME=/pnpm
 ENV PATH=$PNPM_HOME:$PATH
 RUN corepack enable
@@ -78,6 +78,6 @@ USER node
 
 EXPOSE 3001
 HEALTHCHECK --interval=10s --timeout=3s --start-period=20s --retries=5 \
-  CMD curl -fsS http://127.0.0.1:3001/health || exit 1
+  CMD curl -fsS http://127.0.0.1:3001/health/ready || exit 1
 
 CMD ["node", "dist/main"]

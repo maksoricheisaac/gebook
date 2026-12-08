@@ -190,7 +190,7 @@ services:
       - internal
       - edge
     # Pas de `healthcheck:` ici : `backend/Dockerfile` en déclare déjà un
-    # (`HEALTHCHECK ... /health`), que Compose utilise nativement pour
+    # (`HEALTHCHECK ... /health/ready`), que Compose utilise nativement pour
     # `condition: service_healthy` — le redéclarer risquerait de diverger en
     # silence de celui réellement packagé dans l'image (même choix que
     # docker-compose.yml).
