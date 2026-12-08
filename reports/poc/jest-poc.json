@@ -1,0 +1,13 @@
+{
+  "moduleFileExtensions": ["js", "json", "ts"],
+  "rootDir": "../../backend",
+  "roots": ["<rootDir>/../reports/poc"],
+  "testEnvironment": "node",
+  "modulePaths": ["<rootDir>/node_modules"],
+  "testRegex": "audit-poc\\.e2e-spec\\.ts$",
+  "transform": {
+    "^.+\\.(t|j)s$": ["ts-jest", { "tsconfig": "<rootDir>/tsconfig.json", "diagnostics": false }]
+  },
+  "testTimeout": 60000,
+  "maxWorkers": 1
+}
