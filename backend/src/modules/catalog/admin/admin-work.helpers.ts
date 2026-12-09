@@ -8,7 +8,7 @@ import type { Work } from '@prisma-client/client';
 import {
   TENANT_CATALOG_WRITE_ROLES,
   type TenantContext,
-} from '@modules/tenants/tenant-context';
+} from '@common/tenancy/tenant-context';
 
 export type WritePermission = 'editorial' | 'author-self';
 

@@ -6,7 +6,7 @@ import type { AuthenticatedUser } from '@modules/auth/auth.types';
 import {
   TENANT_FINANCE_ROLES,
   type TenantContext,
-} from '@modules/tenants/tenant-context';
+} from '@common/tenancy/tenant-context';
 import type { DateRangeQuery } from './dto/date-range.query';
 import type {
   PlatformStatisticsResponse,

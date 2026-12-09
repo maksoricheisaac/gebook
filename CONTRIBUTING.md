@@ -97,14 +97,29 @@ Ces règles viennent du [`README.md`](README.md) et sont tenues sans exception :
 
 ## Règles de dépendance
 
-Vérifiées à la main aujourd'hui, à figer par `dependency-cruiser` :
+Figées par `pnpm run lint:arch`, bloquant en CI — ce ne sont pas des
+conventions de bonne volonté :
 
 ```text
 main.ts → app.module.ts → modules/*
 modules/*  →  common, config, prisma, generated      toujours permis
 modules/*  →  modules/<autre>                         permis, déclaré dans le .module.ts
+modules/A  ↔  modules/B                               INTERDIT (cycle entre modules)
 common, config, prisma  →  modules/*                  INTERDIT
 ```
+
+`lint:arch` enchaîne deux contrôles, parce qu'aucun des deux ne couvre l'autre :
+
+1. `dependency-cruiser` — cycles entre **fichiers**, et l'interdiction faite à
+   `common`/`config`/`prisma` de dépendre d'un module.
+2. `scripts/check-module-cycles.mjs` — cycles entre **dossiers de module**. La
+   règle `no-circular` ne les voit pas : deux modules peuvent se référencer
+   mutuellement sans qu'aucun fichier ne boucle, et c'est exactement ce que le
+   dépôt a connu pendant des mois sous un « 0 violation » rassurant.
+
+Si ce second contrôle échoue, la cause est presque toujours la même : une
+primitive partagée (un type, un jeu de constantes) rangée dans le module qui l'a
+vue naître. Elle appartient à `src/common/`, qui ne dépend d'aucun module.
 
 `src/common/` est une **feuille** : du code dont tout le monde dépend et qui ne
 dépend d'aucun module métier. Si un fichier de `common/` a besoin d'importer

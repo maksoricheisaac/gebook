@@ -13,8 +13,8 @@ import { ActivityLogService } from '@modules/activity-log/activity-log.service';
 import { escapeHtml, renderEmailLayout } from '@modules/mail/email-layout';
 import { MailService, MailUnavailableError } from '@modules/mail/mail.service';
 import type { AuthenticatedUser } from '@modules/auth/auth.types';
-import { TENANT_MANAGEMENT_ROLES } from './tenant-context';
-import type { TenantContext } from './tenant-context';
+import { TENANT_MANAGEMENT_ROLES } from '@common/tenancy/tenant-context';
+import type { TenantContext } from '@common/tenancy/tenant-context';
 import type { InviteMemberDto } from './dto/invite-member.dto';
 import type { UpdateMemberRoleDto } from './dto/update-member-role.dto';
 import {

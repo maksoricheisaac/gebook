@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
 import { SYSTEM_CONTEXT } from '../../prisma/rls-context';
 import type { AuthenticatedUser } from '@modules/auth/auth.types';
-import type { TenantContext } from './tenant-context';
+import type { TenantContext } from '@common/tenancy/tenant-context';
 
 /**
  * Résout le tenant réellement actif pour la requête en cours, à partir du cookie

@@ -99,8 +99,13 @@ backend/src/
 ├── prisma/            Unique point de connexion + propagation du contexte RLS.
 │                      → pas de requête métier ici, elles vivent dans les services.
 ├── common/            Transverse pur, FEUILLE : filtre d'exception, crypto,
-│                      fabrique d'erreurs de validation, rich-text.
+│                      fabrique d'erreurs de validation, rich-text,
+│                      tenancy/ (contexte de tenant d'une requête : le type,
+│                      les jeux de rôles, le décorateur @CurrentTenant).
 │                      → n'importe RIEN depuis modules/.
+│                      Y ranger toute primitive partagée par deux modules :
+│                      la laisser dans celui qui l'a vue naître crée un cycle
+│                      entre modules, que `lint:arch` refuse désormais.
 ├── generated/prisma/  Client Prisma généré. Jamais édité, jamais versionné.
 └── modules/<domaine>/ Un dossier = un domaine métier, lisible seul.
 ```

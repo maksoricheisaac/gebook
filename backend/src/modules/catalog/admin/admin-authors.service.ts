@@ -15,8 +15,8 @@ import { ActivityLogService } from '@modules/activity-log/activity-log.service';
 import {
   TENANT_CATALOG_WRITE_ROLES,
   TENANT_MANAGEMENT_ROLES,
-} from '@modules/tenants/tenant-context';
-import type { TenantContext } from '@modules/tenants/tenant-context';
+} from '@common/tenancy/tenant-context';
+import type { TenantContext } from '@common/tenancy/tenant-context';
 import {
   STORAGE_DRIVER,
   type StorageDriver,

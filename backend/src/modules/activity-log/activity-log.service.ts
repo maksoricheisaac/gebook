@@ -4,8 +4,8 @@ import { Prisma } from '@prisma-client/client';
 import { PrismaService } from '../../prisma/prisma.service';
 import { buildRlsContext } from '../../prisma/rls-context';
 import type { AuthenticatedUser } from '@modules/auth/auth.types';
-import { TENANT_MANAGEMENT_ROLES } from '@modules/tenants/tenant-context';
-import type { TenantContext } from '@modules/tenants/tenant-context';
+import { TENANT_MANAGEMENT_ROLES } from '@common/tenancy/tenant-context';
+import type { TenantContext } from '@common/tenancy/tenant-context';
 import type { ListActivityLogQuery } from './dto/list-activity-log.query';
 import type { PaginatedActivityLogResponse } from './dto/activity-log.response';
 

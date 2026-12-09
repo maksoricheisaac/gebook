@@ -3,7 +3,7 @@ import type {
   WorkStatus,
   WorkVisibility,
 } from '@prisma-client/enums';
-import { TENANT_CATALOG_WRITE_ROLES } from '@modules/tenants/tenant-context';
+import { TENANT_CATALOG_WRITE_ROLES } from '@common/tenancy/tenant-context';
 import type { PreviewSettingsResponse } from '@modules/settings/dto/preview-settings.dto';
 
 export type PreviewMode = 'admin' | 'author' | 'owned' | 'reader' | 'public';

@@ -15,8 +15,8 @@ import {
   EXTENSION_BY_MIME,
   UploadValidatorService,
 } from '@modules/files/upload-validator.service';
-import { TENANT_MANAGEMENT_ROLES } from './tenant-context';
-import type { TenantContext } from './tenant-context';
+import { TENANT_MANAGEMENT_ROLES } from '@common/tenancy/tenant-context';
+import type { TenantContext } from '@common/tenancy/tenant-context';
 import type { UpdateTenantProfileDto } from './dto/update-tenant-profile.dto';
 import {
   toTenantProfileResponse,

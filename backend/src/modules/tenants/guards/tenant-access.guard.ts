@@ -7,7 +7,7 @@ import {
 import type { Request } from 'express';
 import { ACTIVE_TENANT_COOKIE_NAME } from '../active-tenant-cookie';
 import { TenantContextService } from '../tenant-context.service';
-import type { TenantContext } from '../tenant-context';
+import type { TenantContext } from '@common/tenancy/tenant-context';
 import type { AuthenticatedUser } from '@modules/auth/auth.types';
 
 /**

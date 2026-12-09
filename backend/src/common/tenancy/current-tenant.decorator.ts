@@ -1,6 +1,6 @@
 import { createParamDecorator, type ExecutionContext } from '@nestjs/common';
 import type { Request } from 'express';
-import type { TenantContext } from '../tenant-context';
+import type { TenantContext } from '@common/tenancy/tenant-context';
 
 /** Contexte attaché à la requête par `TenantAccessGuard`. N'a de sens que derrière ce guard. */
 export const CurrentTenant = createParamDecorator(

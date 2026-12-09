@@ -22,7 +22,7 @@ import {
   UploadValidatorService,
 } from '@modules/files/upload-validator.service';
 import { PreviewGenerationService } from '@modules/preview/preview-generation.service';
-import type { TenantContext } from '@modules/tenants/tenant-context';
+import type { TenantContext } from '@common/tenancy/tenant-context';
 import {
   assertCanWriteWork,
   getWorkWithAuthorOrThrow,

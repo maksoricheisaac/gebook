@@ -11,8 +11,8 @@ import { ActivityLogService } from '@modules/activity-log/activity-log.service';
 import type { AuthenticatedUser } from '@modules/auth/auth.types';
 import { TransactionalMailService } from '@modules/mail/transactional-mail.service';
 import { EconomicSettingsService } from '@modules/settings/economic-settings.service';
-import { TENANT_FINANCE_ROLES } from '@modules/tenants/tenant-context';
-import type { TenantContext } from '@modules/tenants/tenant-context';
+import { TENANT_FINANCE_ROLES } from '@common/tenancy/tenant-context';
+import type { TenantContext } from '@common/tenancy/tenant-context';
 import {
   PayoutBalanceResponse,
   PayoutResponse,

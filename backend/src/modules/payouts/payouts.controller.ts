@@ -3,9 +3,9 @@ import { ApiTags } from '@nestjs/swagger';
 import { CurrentUser } from '@modules/auth/decorators/current-user.decorator';
 import { AuthGuard } from '@modules/auth/guards/auth.guard';
 import type { AuthenticatedUser } from '@modules/auth/auth.types';
-import { CurrentTenant } from '@modules/tenants/decorators/current-tenant.decorator';
+import { CurrentTenant } from '@common/tenancy/current-tenant.decorator';
 import { TenantAccessGuard } from '@modules/tenants/guards/tenant-access.guard';
-import type { TenantContext } from '@modules/tenants/tenant-context';
+import type { TenantContext } from '@common/tenancy/tenant-context';
 import {
   PayoutBalanceResponse,
   PayoutResponse,

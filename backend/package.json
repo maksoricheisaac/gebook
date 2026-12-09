@@ -15,7 +15,7 @@
     "start:prod": "node dist/main",
     "lint": "eslint \"{src,test,prisma}/**/*.ts\"",
     "lint:fix": "eslint \"{src,test,prisma}/**/*.ts\" --fix",
-    "lint:arch": "depcruise src --config .dependency-cruiser.cjs --output-type err",
+    "lint:arch": "depcruise src --config .dependency-cruiser.cjs --output-type err && depcruise src --config .dependency-cruiser.cjs --collapse \"^src/modules/[^/]+/\" --output-type json | node scripts/check-module-cycles.mjs",
     "typecheck": "tsc --noEmit",
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate dev",
