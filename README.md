@@ -1,7 +1,7 @@
-# GeBook — nouvelle stack
+# GeBook
 
-Reconstruction de GeBook sur Next.js, NestJS et PostgreSQL. Ce document explique
-comment démarrer et travailler sur le projet.
+Plateforme d'édition et de vente d'ouvrages, sur Next.js, NestJS et PostgreSQL.
+Ce document explique comment démarrer et travailler sur le projet.
 
 Pour comprendre l'architecture avant d'y toucher :
 [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md). Pour les conventions de travail :
@@ -252,7 +252,7 @@ qui supprime les dépendances en `ON DELETE RESTRICT` — acceptations de
 conditions, commandes, reversements — avant les comptes eux-mêmes.
 
 Les tests d'API tournent avec un délai de 30 s (`testTimeout` dans
-`test/jest-e2e.json`) et non les 5 s par défaut de Jest : leur mise en place démarre
+`jest-e2e.config.cjs`) et non les 5 s par défaut de Jest : leur mise en place démarre
 l'application puis inscrit plusieurs comptes, et argon2 est lent par conception.
 Avec huit suites en parallèle, le délai par défaut échouait sans qu'aucun code ne
 soit en cause.
@@ -278,6 +278,33 @@ images. Elle tourne sur chaque pull request, sur chaque poussée vers `main` et
 `.gitlab-ci.yml` décrit le même pipeline mais **n'est exécuté par personne** :
 le dépôt est sur GitHub. Il est conservé au cas où GitLab redeviendrait la forge
 (rapport d'audit 2026-12-08, D-12).
+
+### Si `pnpm build` du frontend échoue sous Windows
+
+Sur certains postes Windows, `pnpm build` du frontend échoue de façon
+reproductible, sur une erreur interne de Turbopack qui ne désigne aucun code du
+projet :
+
+```text
+FATAL: An unexpected Turbopack error occurred
+  [project]/app/globals.css [app-client] (css)
+  node process exited before we could connect to it with exit code: 0
+```
+
+**Ce n'est pas une régression du projet, et rien n'est à corriger dans le code** :
+le même build réussit sous Linux. Vérifiez-le par l'image, qui est de toute façon
+ce qui sera déployé :
+
+```bash
+docker build ./frontend
+```
+
+La CI construit les deux images à chaque poussée : une vraie régression de build
+y apparaîtra. Si vous tenez au build local, les pistes utiles sont, dans cet
+ordre : vider `.next/`, essayer `next build --webpack` pour contourner
+Turbopack, et vérifier qu'aucun antivirus ne verrouille le dossier — le dépôt
+connaît déjà des `ERR_PNPM_EPERM` intermittents sous Windows, même famille de
+cause (audit 2026-12-08, D-09).
 
 ### Vulnérabilités de dépendances
 

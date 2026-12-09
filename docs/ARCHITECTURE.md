@@ -110,6 +110,34 @@ backend/src/
 └── modules/<domaine>/ Un dossier = un domaine métier, lisible seul.
 ```
 
+### Les alias de chemins
+
+| Alias | Cible | Pour quoi |
+|---|---|---|
+| `@/*` | `src/*` | rare : préférer un alias plus précis quand il existe |
+| `@common/*` | `src/common/*` | le transverse pur |
+| `@modules/*` | `src/modules/*` | franchir une frontière de module |
+| `@prisma-client` | `src/generated/prisma/client` | le client Prisma |
+| `@prisma-client/*` | `src/generated/prisma/*` | ses enums et types |
+
+**La règle d'usage, qui est la pratique réelle du code** : un alias pour franchir
+une frontière — de module, ou vers le transverse ; un chemin relatif à
+l'intérieur d'un même module. Un `../` qui sort du dossier du module est le
+signe qu'il manque un alias, ou que le fichier visé appartient à `common/`.
+
+**Une seule déclaration, trois usages.** Les alias ne sont écrits qu'une fois,
+dans `tsconfig.json`. Les trois mécanismes qui doivent les résoudre en dérivent :
+
+| Quand | Quoi | Comment |
+|---|---|---|
+| Compilation, tests | `tsc`, `jest.config.cjs`, `jest-e2e.config.cjs` | `pathsToModuleNameMapper` lit `tsconfig.json` |
+| Exécution de `dist/` | `pnpm build` | `tsc-alias` réécrit les chemins dans le JavaScript émis |
+| Exécution en développement | `nest start` | `scripts/register-dist-paths.cjs`, chargé par `--exec` |
+
+Deux mécanismes d'exécution sont nécessaires parce que `tsc-alias` réécrit des
+fichiers déjà émis, ce que `nest start` ne produit pas : il exécute depuis
+`dist/` sans repasser par le build complet.
+
 ### Les 19 modules
 
 | Module | Responsabilité | Préfixes de route |
