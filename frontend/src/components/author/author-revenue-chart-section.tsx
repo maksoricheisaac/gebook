@@ -18,6 +18,17 @@ function buildQuery(range: DateRange): string {
 }
 
 /**
+ * Un seul état pour une seule requête. Trois booléens indépendants
+ * (`isLoading`, `isError`, données à `null`) laissaient exprimer des
+ * combinaisons qui n'arrivent jamais — en erreur *et* en chargement, prêt sans
+ * données — et le rendu devait les écarter à la main (`isError || !timeseries`).
+ */
+type ChartState =
+  | { status: "loading" }
+  | { status: "error" }
+  | { status: "ready"; points: RevenueTimeseriesPoint[] };
+
+/**
  * Courbe de ce qui revient à l'auteur, jour par jour (parité avec le graphe
  * déjà présent sur les tableaux de bord plateforme/espace).
  *
@@ -30,28 +41,33 @@ function buildQuery(range: DateRange): string {
  */
 export function AuthorRevenueChartSection() {
   const [range, setRange] = useState<DateRange>(() => rangeForPreset("30d"));
-  const [timeseries, setTimeseries] = useState<RevenueTimeseriesPoint[] | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
-  const [isError, setIsError] = useState(false);
   const [reloadToken, setReloadToken] = useState(0);
+  const [state, setState] = useState<ChartState>({ status: "loading" });
+
+  // Le retour à l'état « chargement » est posé depuis l'événement qui le
+  // provoque, pas depuis l'effet : changer de période ou réessayer sont des
+  // actions de l'utilisateur, pas une synchronisation avec un système externe.
+  // Le premier chargement n'a rien à poser — c'est l'état initial.
+  function handleRangeChange(next: DateRange): void {
+    setState({ status: "loading" });
+    setRange(next);
+  }
+
+  function handleRetry(): void {
+    setState({ status: "loading" });
+    // `range` n'a pas changé : il faut un jeton pour que l'effet rejoue.
+    setReloadToken((token) => token + 1);
+  }
 
   useEffect(() => {
     let cancelled = false;
-    // Reset avant le rechargement déclenché par un changement de période —
-    // même idiome que `cart-provider.tsx`.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setIsLoading(true);
-    setIsError(false);
 
     authorFetch<RevenueTimeseriesPoint[]>(`/me/sales/timeseries${buildQuery(range)}`)
-      .then((data) => {
-        if (!cancelled) setTimeseries(data);
+      .then((points) => {
+        if (!cancelled) setState({ status: "ready", points });
       })
       .catch(() => {
-        if (!cancelled) setIsError(true);
-      })
-      .finally(() => {
-        if (!cancelled) setIsLoading(false);
+        if (!cancelled) setState({ status: "error" });
       });
 
     return () => {
@@ -68,32 +84,27 @@ export function AuthorRevenueChartSection() {
             Somme de vos ventes, jour par jour, sur la période choisie.
           </p>
         </div>
-        <DateRangePicker value={range} onChange={setRange} />
+        <DateRangePicker value={range} onChange={handleRangeChange} />
       </div>
 
       <div className="border-border bg-card rounded-lg border p-5">
-        {isLoading ? (
+        {state.status === "loading" ? (
           <div className="bg-paper-200 h-64 w-full animate-pulse rounded-md" />
-        ) : isError || !timeseries ? (
+        ) : state.status === "error" ? (
           <ErrorState
             description="Le graphe n’a pas pu être chargé."
             className="border-0 bg-transparent py-8"
           >
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => setReloadToken((token) => token + 1)}
-            >
+            <Button type="button" variant="outline" size="sm" onClick={handleRetry}>
               Réessayer
             </Button>
           </ErrorState>
-        ) : timeseries.every((point) => Number(point.revenueCollected) === 0) ? (
+        ) : state.points.every((point) => Number(point.revenueCollected) === 0) ? (
           <p className="text-muted-foreground py-8 text-center text-sm">
             Aucun montant sur cette période.
           </p>
         ) : (
-          <RevenueChart data={timeseries} label="Vous revient" />
+          <RevenueChart data={state.points} label="Vous revient" />
         )}
       </div>
     </section>

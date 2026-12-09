@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   ArrowDown,
@@ -73,12 +73,19 @@ export function OrderList() {
   const [notice, setNotice] = useState<string | null>(null);
   const [pendingId, setPendingId] = useState<string | null>(null);
 
-  // Un changement de recherche ou de filtre doit revenir à la page 1 : voir
-  // le même raisonnement dans `work-list.tsx`.
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- même idiome que `cart-provider.tsx`
+  // Un changement de recherche ou de filtre doit revenir à la page 1. Les deux
+  // états sont posés depuis l'événement, pas depuis un effet : filtrer est une
+  // action de l'utilisateur, pas une synchronisation avec un système externe.
+  // Même motif que `work-list.tsx`.
+  function handleSearchChange(value: string): void {
+    setSearch(value);
     setPage(1);
-  }, [statusFilter, search]);
+  }
+
+  function handleStatusFilterChange(value: string): void {
+    setStatusFilter(value);
+    setPage(1);
+  }
 
   const toggleSort = (field: SortField): void => {
     if (field === sortBy) {
@@ -195,7 +202,7 @@ export function OrderList() {
                 type="search"
                 placeholder="N° de commande, client…"
                 value={search}
-                onChange={(event) => setSearch(event.target.value)}
+                onChange={(event) => handleSearchChange(event.target.value)}
                 className="h-9 w-full pl-8 sm:w-56"
                 aria-label="Rechercher une commande"
               />
@@ -203,7 +210,7 @@ export function OrderList() {
             <Select
               aria-label="Filtrer par statut"
               value={statusFilter}
-              onChange={(event) => setStatusFilter(event.target.value)}
+              onChange={(event) => handleStatusFilterChange(event.target.value)}
               className="h-9 w-full sm:w-48"
             >
               <option value="">Tous les statuts</option>

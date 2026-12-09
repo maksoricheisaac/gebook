@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Search } from "lucide-react";
 
@@ -44,10 +44,13 @@ export function ActivityLogManager({ isPlatformAdmin }: { isPlatformAdmin: boole
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
 
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- même idiome que `order-list.tsx`
+  // Revenir à la page 1 quand la recherche change, depuis l'événement et non
+  // depuis un effet : chercher est une action de l'utilisateur. Même motif que
+  // `work-list.tsx`.
+  function handleSearchChange(value: string): void {
+    setSearch(value);
     setPage(1);
-  }, [search]);
+  }
 
   const { data, isLoading, isError, error, refetch } = useQuery({
     queryKey: ["admin", "logs", page, search],
@@ -82,7 +85,7 @@ export function ActivityLogManager({ isPlatformAdmin }: { isPlatformAdmin: boole
             type="search"
             placeholder="Rechercher une action…"
             value={search}
-            onChange={(event) => setSearch(event.target.value)}
+            onChange={(event) => handleSearchChange(event.target.value)}
             className="h-9 w-full pl-8 sm:w-56"
             aria-label="Rechercher dans le journal"
           />
