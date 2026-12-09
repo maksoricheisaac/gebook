@@ -158,7 +158,6 @@ export class OpenPayPaymentDriver implements PaymentDriver {
   // signature à vérifier (voir le commentaire de tête).
   async parseWebhook(
     rawBody: Buffer,
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     _headers: Record<string, string | string[] | undefined>,
   ): Promise<WebhookParseResult> {
     const payload = this.parseJson(rawBody);

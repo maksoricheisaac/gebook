@@ -31,6 +31,16 @@ export default tseslint.config(
       // commentaire, jamais un raccourci silencieux.
       '@typescript-eslint/no-explicit-any': 'error',
       '@typescript-eslint/no-floating-promises': 'error',
+      // Un paramètre préfixé d'un `_` est délibérément inutilisé. Le cas se
+      // présente partout où une interface impose une signature plus large que
+      // ce dont une implémentation a besoin — `PaymentDriver.parseWebhook`
+      // reçoit les en-têtes, que les prestataires sans signature à vérifier
+      // ignorent. Sans cette option, chacun de ces paramètres demandait une
+      // suppression locale : la convention vaut mieux que sa répétition.
+      '@typescript-eslint/no-unused-vars': [
+        'error',
+        { argsIgnorePattern: '^_', varsIgnorePattern: '^_' },
+      ],
       '@typescript-eslint/no-unsafe-argument': 'error',
       'prettier/prettier': ['error', { endOfLine: 'auto' }],
     },

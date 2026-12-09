@@ -117,9 +117,12 @@ export class FeexPayPayoutDriver implements PayoutDriver {
     };
   }
 
+  // `_headers` est inutilisé : la signature est imposée par `PayoutDriver`, et
+  // FeexPay ne documente aucune signature d'en-tête à vérifier ici. La
+  // notification est donc rendue avec `signatureValid: false`, à charge pour
+  // l'appelant de ne pas lui faire confiance seule.
   async parseWebhook(
     rawBody: Buffer,
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars -- signature imposée par `PayoutDriver` ; FeexPay ne documente aucune signature d'en-tête à vérifier ici.
     _headers: Record<string, string | string[] | undefined>,
   ): Promise<PayoutWebhookParseResult> {
     const payload = this.parseJson(rawBody);

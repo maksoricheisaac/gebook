@@ -143,7 +143,6 @@ export class PawaPayPaymentDriver implements PaymentDriver {
 
   async parseWebhook(
     rawBody: Buffer,
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars -- signature imposée par `PaymentDriver` ; le corps de la notification PawaPay n'est pas authentifié ici (voir le commentaire de tête).
     _headers: Record<string, string | string[] | undefined>,
   ): Promise<WebhookParseResult> {
     const payload = this.parseJson(rawBody);

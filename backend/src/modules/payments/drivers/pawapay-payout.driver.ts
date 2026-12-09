@@ -120,7 +120,6 @@ export class PawaPayPayoutDriver implements PayoutDriver {
 
   async parseWebhook(
     rawBody: Buffer,
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars -- signature imposée par `PayoutDriver` ; voir le commentaire de tête.
     _headers: Record<string, string | string[] | undefined>,
   ): Promise<PayoutWebhookParseResult> {
     const payload = this.parseJson(rawBody);
