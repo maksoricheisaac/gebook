@@ -68,8 +68,11 @@ export function TenantDashboard({ user }: { user: CurrentUser }) {
       description: "Ajoutez vos auteurs et publiez vos premières œuvres dès maintenant.",
     });
     router.replace("/admin");
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [searchParams]);
+    // `router` est stable d'un rendu à l'autre dans l'App Router : le déclarer
+    // satisfait la règle sans rien changer au comportement, et c'est préférable
+    // à une suppression — une dépendance omise se remarque, une règle éteinte
+    // non.
+  }, [searchParams, router]);
 
   const {
     data: statistics,

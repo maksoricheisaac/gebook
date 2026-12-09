@@ -18,7 +18,17 @@ export interface ProxyToApiOptions {
   includeActiveTenant?: boolean;
   /** Retransmet `Origin` pour les routes protégées par `OriginGuard`. */
   forwardOrigin?: boolean;
-  /** En-têtes de réponse relayés vers le navigateur. */
+  /**
+   * En-têtes de réponse relayés vers le navigateur. Défaut : `content-type`
+   * seul.
+   *
+   * **C'est une liste blanche, et tout le reste est jeté silencieusement** —
+   * y compris `set-cookie` et les en-têtes de cache. Sans effet aujourd'hui,
+   * l'authentification passant par les Server Actions et non par ce relais ;
+   * mais c'est un piège pour la première route proxifiée qui aura besoin d'y
+   * poser un cookie, car l'échec sera muet : la réponse arrivera avec le bon
+   * statut et sans la session (audit 2026-12-08, D-10b).
+   */
   responseHeaders?: readonly string[];
 }
 
