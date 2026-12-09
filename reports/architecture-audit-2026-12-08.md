@@ -36,9 +36,14 @@ Mesures : backend **27 095 LOC** / 243 fichiers TS écrits à la main (hors `src
 > la correction, et le défaut réel était plus grave : voir la rectification en D-02 et
 > le journal §J. Deux constats nouveaux sont nés de ce travail — **D-11** (privilège
 > résiduel du conteneur de migration) et **D-12** (le pipeline de CI n'est exécuté par
-> personne, ce que ce rapport affirmait à tort). Les points 1 et 2 ci-dessous sont donc
-> historiques ; ils sont conservés tels quels, car un rapport qui se réécrit après coup
-> ne vaut plus rien comme trace.
+> personne, ce que ce rapport affirmait à tort) — **tous deux corrigés depuis**, ainsi
+> que **D-03**. Les points 1 à 3 ci-dessous sont donc historiques ; ils sont conservés
+> tels quels, car un rapport qui se réécrit après coup ne vaut plus rien comme trace.
+>
+> **Trois des diagnostics de ce rapport se sont révélés inexacts à la correction**
+> (D-02 sur la nature du défaut, D-03 sur lequel des deux cycles tomberait, D-12 sur
+> l'existence d'une CI active). Chacun porte sa rectification, et le journal §J dit où
+> prévu et réel divergent. C'est la mesure qui a tranché, jamais la relecture.
 
 **L'architecture de GeBook est saine et n'a pas besoin d'être restructurée.** Le travail accompli depuis l'audit de novembre est réel et de bonne qualité : les services volumineux ont été scindés (`payments.service.ts` passe de ~950 à 477 lignes, avec `payment-webhook`, `payment-refund` et `payment-notifier` extraits), `src/lib/` du frontend est désormais rangé par frontière d'exécution, les composants d'administration sont regroupés par domaine, les alias de chemins backend ont été posés, et `dependency-cruiser` fige les règles de couches dans la CI. **Aucun fichier écrit à la main ne dépasse 536 lignes. Zéro `TODO`, zéro `any`, zéro `console.log`, zéro dépendance circulaire au niveau fichier.** C'est un niveau de discipline que l'on ne rencontre pas souvent.
 
@@ -162,13 +167,24 @@ Ces éléments sont au-dessus du niveau attendu pour un projet à ce stade. Ils 
 - **Correction appliquée** — une règle unique, documentée en tête de `seed.ts`, qui résout les deux problèmes sans créer un seul fichier : **le seed crée les lignes de référence, mais ne met à jour que les colonnes qu'aucun administrateur ne peut modifier.** L'identité d'un prestataire (`name`, `driver`) et la description d'un réglage (`valueType`, `isPublic`) appartiennent au code ; l'état d'exploitation et la valeur appartiennent au back-office. S'y ajoutent deux gardes de production : `fake` semé `inactive`, et `default_payment_provider` pas semé du tout — tant qu'aucun prestataire n'est désigné, `defaultProviderCode()` lève le 503 explicite déjà écrit, et refuser un paiement vaut mieux que l'encaisser sur un pilote de simulation.
 - **Le dilemme `RUN_SEED` se dissout** : vérifié sur une installation de production neuve, le seed pose ses 3 rôles, 5 catégories et 4 jeux de conditions, laisse `fake` inactif et ne désigne aucun prestataire par défaut. `true` devient la valeur correcte en toutes circonstances, et c'est ainsi que les lignes de référence d'une nouvelle version arrivent en base. `false` n'est plus qu'une sortie de secours.
 
-### D-03 — P1 — Deux cycles de dépendances au niveau module, non détectés par l'outil en place
+### D-03 — P1 — ✅ **RÉSOLU** (`c75b99b`) — Deux cycles au niveau module, non détectés par l'outil en place
 
 - **Où** : `backend/src/modules/activity-log/activity-log.service.ts:7-8` et `admin-activity-log.controller.ts:7-9` → `@modules/tenants/*` ; `tenants/distribution-terms.service.ts:3`, `team.service.ts:12` → `@modules/activity-log/*`. Et : `tenants/tenant-settings.controller.ts:19-21` → `@modules/commissions/*` ; `commissions/revenue-statistics.service.ts:9` → `@modules/tenants/tenant-context`.
 - **Problème** : `activity-log ↔ tenants` et `commissions ↔ tenants` sont des cycles au niveau des modules. `dependency-cruiser` les laisse passer : sa règle `no-circular` travaille au niveau **fichier**, et les deux cycles passent par des fichiers différents dans chaque sens. La règle `no-infra-to-modules` ne couvre que `common|config|prisma → modules`. **Rien ne contraint `modules/A → modules/B`.**
-- **Cause unique** : `tenant-context.ts` (39 lignes) n'importe que `TenantMemberRole` depuis le client Prisma. Il ne contient qu'une interface et trois tableaux de rôles. Ce n'est pas du domaine « tenants » : c'est une primitive de multi-tenance, importée par **6 modules** (`activity-log`, `catalog`, `commissions`, `payouts`, `preview`, `tenants`) dans 21 fichiers. Elle est rangée dans un module métier, donc tout module qui a besoin du *type* hérite d'une dépendance vers le *domaine*.
+- **« Cause unique » : faux, et c'est la correction qui l'a montré** (voir la rectification en fin de constat). La cause est unique pour `commissions`, pas pour `activity-log`. Le reste du paragraphe est exact : `tenant-context.ts` (39 lignes) n'importe que `TenantMemberRole` depuis le client Prisma. Il ne contient qu'une interface et trois tableaux de rôles. Ce n'est pas du domaine « tenants » : c'est une primitive de multi-tenance, importée par **6 modules** (`activity-log`, `catalog`, `commissions`, `payouts`, `preview`, `tenants`) dans 21 fichiers. Elle est rangée dans un module métier, donc tout module qui a besoin du *type* hérite d'une dépendance vers le *domaine*.
 - **Conséquence** : un cycle de modules bloque l'extraction ou le test isolé de l'un ou l'autre, et c'est le genre de couplage qui se resserre silencieusement. Surtout, il est invisible : l'outil répond « 0 violation » et donne un faux sentiment de sécurité.
-- **Correction** : déplacer `tenant-context.ts` vers `src/common/tenancy/tenant-context.ts` (il est pur, il y a sa place, et `common/` reste une feuille). Déplacer de même `tenants/guards/tenant-access.guard.ts` et `tenants/decorators/current-tenant.decorator.ts` si leur dépendance est du même ordre — à vérifier avant. Le cycle `activity-log ↔ tenants` disparaît entièrement ; `commissions ↔ tenants` se réduit à une direction légitime (`tenants` consomme les statistiques de `commissions`). Puis **ajouter une règle depcruise** qui interdit à un module d'importer un autre module hors de ce qui est déclaré, ou au minimum une règle `no-module-cycles` sur `^src/modules/([^/]+)/` — sans quoi le constat reviendra.
+- **Correction appliquée** : `tenant-context.ts` → `src/common/tenancy/tenant-context.ts`, et `current-tenant.decorator.ts` avec lui — vérifié, il ne dépend que de ce type et de Nest, il suit donc sans frais. 21 fichiers, 31 imports réécrits. `tenant-access.guard.ts` **reste** dans `modules/tenants/` : il injecte `TenantContextService`, qui lit la base ; le déplacer ferait dépendre `common/` d'un module, ce que `no-infra-to-modules` interdit à juste titre.
+- **⚠️ Rectification : ce constat s'est trompé sur les deux cycles, et dans le sens inverse de ce qu'il annonçait.** Il prédisait la disparition d'`activity-log ↔ tenants` et la simple réduction de `commissions ↔ tenants`. Mesuré après correction, c'est l'exact contraire — **2 cycles → 1** :
+
+  | Cycle | Arêtes `→ tenants` avant | Après le déplacement |
+  |---|---|---|
+  | `commissions ↔ tenants` | `tenant-context` seul | **disparu** |
+  | `activity-log ↔ tenants` | `tenant-context` (×4), `current-tenant.decorator`, `tenant-access.guard`, `tenants.module` | **subsiste** (garde + module) |
+
+- **Mais le cycle restant n'est pas de même nature, et le mesurer l'a établi** : les deux sens portent sur des **fichiers disjoints**. `tenants` dépend d'`activity-log.service` pour écrire une entrée d'audit (`team.service.ts`, `distribution-terms.service.ts`) ; en retour, seule la surface de lecture du back-office — `admin-activity-log.{controller,module}` — dépend de `tenants` pour son garde d'accès. `dependency-cruiser` confirme **zéro cycle au niveau fichier**, et Nest n'en voit aucun au démarrage. C'est un artefact de la granularité « dossier », pas un couplage réel. Il est toléré et documenté avec sa raison dans `ALLOWED`, en tête du script de contrôle. Le lever demanderait de sortir la surface d'administration dans son propre dossier de module : deux fichiers à déplacer, décision laissée ouverte.
+- **La règle proposée n'était pas exprimable comme décrite, vérifié** : `no-circular` travaille sur le graphe de fichiers, et `--collapse` est une transformation d'**affichage** appliquée *après* l'évaluation des règles — testé en ligne de commande **et** déclaré dans `options` : dans les deux cas « 0 violation » sur un graphe réduit qui contient pourtant le cycle. D'où `backend/scripts/check-module-cycles.mjs`, enchaîné dans `lint:arch`, qui lit ce graphe réduit sur son entrée standard et le vérifie lui-même. Quelques lignes, aucun couplage à l'API de l'outil (v18 est ESM pur, sans export CJS).
+- **Vérifié dans les deux sens** — un contrôle qui ne déclenche jamais ne prouve rien : il passe sur l'état actuel (54 modules, 1 paire tolérée), et il **échoue** sur un cycle réel injecté volontairement (`files ↔ tenants`), avec un message qui nomme la cause habituelle et où ranger la primitive.
+- `CONTRIBUTING.md` annonçait ces règles « vérifiées à la main aujourd'hui, à figer par `dependency-cruiser` » — ce que D-07 relevait. Elles sont désormais bloquantes, et la section le dit, en expliquant pourquoi `lint:arch` enchaîne deux contrôles dont aucun ne couvre l'autre. `docs/ARCHITECTURE.md` décrit `common/tenancy/` et la règle de rangement des primitives partagées.
 
 ### D-04 — P1 — Le frontend n'a aucune barrière architecturale exécutable
 
@@ -409,7 +425,7 @@ Les efforts sont des ordres de grandeur (±50 %) en jours-ingénieur pour quelqu
 |---|---|---|
 | **Qualité de l'architecture** | **CONFORME** | Découpage modulaire adapté à la taille réelle, flux unidirectionnel sans exception, pilotes de paiement et de stockage réellement ouverts à l'extension (ajouter un prestataire = 1 fichier + 2 entrées), RLS comme autorité d'isolation, configuration qui refuse de démarrer. Aucune couche superflue, et les absences sont argumentées en ADR. Aucune restructuration nécessaire. |
 | **Organisation des fichiers et dossiers** | **CONFORME** | Chaque dossier a une responsabilité nommable. `common/` est une feuille vérifiée par outil. `src/lib/` est rangé par frontière d'exécution plutôt que par thème — le bon critère pour Next.js. Aucun fichier écrit à la main au-delà de 536 lignes. Aucun dossier `utils` fourre-tout : `lib/utils/` ne contient que des fonctions pures, et c'est vrai, pas déclaratif. |
-| **Séparation des responsabilités** | **À AMÉLIORER** | Très bonne au backend — contrôleurs minces, services scindés par préoccupation, DTO par module. Deux réserves : `tenant-context.ts` crée deux cycles de modules (D-03), et la convention de séparation du frontend n'est tenue que dans 6 dossiers d'administration sur 9 (D-05). |
+| **Séparation des responsabilités** | **À AMÉLIORER** | Très bonne au backend — contrôleurs minces, services scindés par préoccupation, DTO par module. La réserve sur `tenant-context.ts` est levée (D-03 corrigé : la primitive est dans `common/tenancy/`, et la règle est désormais exécutable et bloquante). Reste la convention de séparation du frontend, tenue dans 6 dossiers d'administration sur 9 (D-05). |
 | **Maintenabilité** | **À AMÉLIORER** | Les signaux objectifs sont excellents (0 `any`, 0 `TODO`, 0 cycle de fichiers, 363 tests verts, commentaires qui justifient). Ce qui empêche le CONFORME : les alias qui structurent 243 fichiers ne sont documentés nulle part et déclarés trois fois (D-06), et une règle ESLint utile est désactivée par copie avec un motif erroné (D-05). |
 | **Facilité de reprise** | **CONFORME** | `ARCHITECTURE.md` (§8 « où ajouter une fonctionnalité », §9 « ce qu'on ne fait pas »), `CONTRIBUTING.md`, 5 ADR et un index `docs/` : c'est beaucoup mieux que la moyenne. L'obstacle majeur est levé — un clone donne désormais l'architecture décrite (D-01 corrigé). Reste la finition documentaire de D-07, sans gravité pour une reprise. |
 | **Préparation au déploiement** | **CONFORME** | Images construites et vérifiées, non root, healthchecks, migrations en conteneur dédié, Expand/Contract, sauvegardes, RLS. Les trois blocages sont levés : l'amorçage est correct en production et rejouable sans perte (D-02), le dépôt livre l'architecture auditée (D-01), et un pipeline **réellement exécuté** vérifie désormais lint, archi, types, build, 298 tests unitaires, 267 tests e2e, l'audit des dépendances et les deux images (D-12). Reste **D-11**, une ligne de privilège à réduire, dont la vérification est faite. |
@@ -527,13 +543,44 @@ passait), build et Trivy réunis par image (évite un `docker save` de plusieurs
 centaines de Mo entre deux jobs), déclenchement aussi sur `develop`,
 `permissions: contents: read`. Validé par `actionlint` : aucun constat.
 
-### J.5 — Reste à faire
+### J.5 — D-11 puis D-03
 
-P1 : D-03 (déplacer `tenant-context.ts`, 21 fichiers, + règle depcruise contre les
-cycles de modules), D-04 (barrière architecturale frontend), D-05 (4 suppressions
-`set-state-in-effect` + extension du motif `use-<x>.ts`), **D-11 (vérifié, une ligne
-à changer)**.
+**D-11** (`6a541ba`) — le conteneur `migrator` élevait le seed à `ADMIN_DATABASE_URL`.
+La vérification étant déjà faite en §J.4, il ne restait qu'à l'appliquer : commande du
+migrateur dans les deux fichiers Compose, variable supprimée (elle était aussi déclarée
+sans être utilisée dans les deux fichiers de CI), et commentaires remis en accord avec
+le code là où ils décrivaient encore un catalogue de démonstration disparu.
+
+Un incident à consigner, détecté avant commit : mon script d'édition a d'abord écrasé le
+`$$RUN_SEED` des deux commandes Compose en `$RUN_SEED` — `String.replace` interprète
+`$$` comme un `$` littéral dans le texte de remplacement. Compose aurait alors
+interpolé la variable au rendu au lieu de la laisser au shell du conteneur, et la
+condition `RUN_SEED` aurait été inopérante. Réparé, puis les deux fichiers vérifiés par
+`docker compose config` : la commande rendue est exacte.
+
+**D-03** (`c75b99b`) — voir la rectification du constat : **ce rapport s'était trompé sur
+les deux cycles, dans le sens inverse de ce qu'il annonçait**, et la règle qu'il
+proposait n'était pas exprimable comme décrite. Les deux erreurs n'ont été visibles
+qu'en mesurant.
+
+| Mesure | Avant | Après |
+|---|---|---|
+| Cycles entre dossiers de module | 2 | 1, toléré et documenté |
+| Cycles entre fichiers | 0 | 0 |
+| Importeurs de `tenant-context` | 21 fichiers, 6 modules | identiques, via `@common/tenancy` |
+
+Vérifié après commit (le hook a reformaté les 21 fichiers) : `tsc` 0, `pnpm lint` 0,
+`lint:arch` 0, 298 tests / 32 suites.
+
+### J.6 — Reste à faire
+
+P1 : D-04 (barrière architecturale frontend), D-05 (4 suppressions
+`set-state-in-effect` + extension du motif `use-<x>.ts`).
 P2 : D-06 à D-09. P3 : D-10a–e + le périmètre de `pnpm lint` (§J.3).
+Ouvert, sans priorité assignée : sortir `admin-activity-log.{controller,module}` dans
+leur propre dossier de module lèverait la dernière paire tolérée par
+`check-module-cycles`. Deux fichiers déplacés, aucune abstraction ajoutée — mais cela
+fragmente un domaine, d'où la décision laissée ouverte.
 
 ---
 
