@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   ArrowDown,
   ArrowUp,
@@ -13,7 +12,6 @@ import {
   Search,
   XCircle,
 } from "lucide-react";
-import { toast } from "sonner";
 
 import { AdminPagination } from "@/src/components/admin/shell/admin-pagination";
 import {
@@ -27,31 +25,16 @@ import { DataRow, DataRowFull, DataTable } from "@/src/components/ui/data-table"
 import { FormError } from "@/src/components/ui/field";
 import { Input, Select } from "@/src/components/ui/input";
 import { TableSkeleton } from "@/src/components/ui/states";
-import { AdminApiError, adminFetch } from "@/src/lib/api/admin-api";
-import type {
-  AdminOrderSummary as AdminOrder,
-  Paginated,
-} from "@/src/lib/shared/api-types";
 import { formatDateTime, formatPrice } from "@/src/lib/utils/format";
 import { OrderStatusBadge } from "@/src/components/orders/order-status-badge";
-import {
-  ORDER_STATUS_LABELS,
-  orderStatusLabel,
-} from "@/src/lib/shared/order-status-labels";
+import { orderStatusLabel } from "@/src/lib/shared/order-status-labels";
 import { allowedTransitions } from "@/src/lib/shared/order-transitions";
-
-interface OrderStats {
-  total: number;
-  paid: number;
-  pending: number;
-  cancelled: number;
-}
-
-const STATUS_OPTIONS = Object.keys(ORDER_STATUS_LABELS);
-const PER_PAGE = 20;
-
-type SortField = "orderNumber" | "createdAt" | "totalAmount";
-type SortDir = "asc" | "desc";
+import { useOrderList } from "./use-orders";
+import {
+  ORDER_STATUS_OPTIONS,
+  type OrderSortDirection,
+  type OrderSortField,
+} from "./orders.types";
 
 /**
  * Liste des commandes du back-office.
@@ -63,12 +46,11 @@ type SortDir = "asc" | "desc";
  * réelle (`AdminPagination`) en dépend directement.
  */
 export function OrderList() {
-  const queryClient = useQueryClient();
   const [statusFilter, setStatusFilter] = useState("");
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
-  const [sortBy, setSortBy] = useState<SortField>("createdAt");
-  const [sortDir, setSortDir] = useState<SortDir>("desc");
+  const [sortBy, setSortBy] = useState<OrderSortField>("createdAt");
+  const [sortDir, setSortDir] = useState<OrderSortDirection>("desc");
   const [serverError, setServerError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [pendingId, setPendingId] = useState<string | null>(null);
@@ -87,7 +69,7 @@ export function OrderList() {
     setPage(1);
   }
 
-  const toggleSort = (field: SortField): void => {
+  const toggleSort = (field: OrderSortField): void => {
     if (field === sortBy) {
       setSortDir((dir) => (dir === "desc" ? "asc" : "desc"));
     } else {
@@ -96,50 +78,27 @@ export function OrderList() {
     }
   };
 
-  const { data, isLoading, isError, refetch } = useQuery({
-    queryKey: ["admin", "orders", page, statusFilter, search, sortBy, sortDir],
-    queryFn: () =>
-      adminFetch<Paginated<AdminOrder>>(
-        `/orders?page=${page}&perPage=${PER_PAGE}&sortBy=${sortBy}&sortDir=${sortDir}` +
-          (statusFilter ? `&status=${statusFilter}` : "") +
-          (search ? `&q=${encodeURIComponent(search)}` : ""),
-      ),
-  });
-
-  // Chiffres calculés en base, indépendants du filtre de statut appliqué au
-  // tableau — sinon « Payées » tomberait à zéro dès qu'on filtre sur « En
-  // attente » — et non plafonnés à `perPage`, contrairement à une liste.
-  const { data: stats } = useQuery({
-    queryKey: ["admin", "orders", "stats"],
-    queryFn: () => adminFetch<OrderStats>("/orders/stats"),
-  });
-
-  const statusMutation = useMutation({
-    mutationFn: ({ id, status }: { id: string; status: string }) =>
-      adminFetch<AdminOrder>(`/orders/${id}/status`, {
-        method: "PATCH",
-        body: { status },
-      }),
-    onSuccess: async (order) => {
+  const { listQuery, stats, statusMutation } = useOrderList({
+    page,
+    statusFilter,
+    search,
+    sortBy,
+    sortDir,
+    onStatusChanged: (message) => {
       setServerError(null);
-      const message = `Commande ${order.orderNumber} : statut passé à « ${orderStatusLabel(order.status)} ».`;
       setNotice(message);
-      toast.success(message);
-      await queryClient.invalidateQueries({ queryKey: ["admin", "orders"] });
     },
-    onError: (error: unknown) => {
+    onError: (message) => {
       setNotice(null);
-      const message =
-        error instanceof AdminApiError ? error.message : "Une erreur est survenue.";
       setServerError(message);
-      toast.error(message);
     },
     onSettled: () => setPendingId(null),
   });
 
+  const { data, isLoading, isError, refetch } = listQuery;
   const orders = data?.data ?? [];
 
-  const sortIcon = (field: SortField): React.ReactNode => {
+  const sortIcon = (field: OrderSortField): React.ReactNode => {
     if (sortBy !== field) {
       return <ArrowUpDown aria-hidden className="size-3.5 opacity-40" />;
     }
@@ -150,7 +109,7 @@ export function OrderList() {
     );
   };
 
-  const sortableHeader = (field: SortField, label: string): React.ReactNode => (
+  const sortableHeader = (field: OrderSortField, label: string): React.ReactNode => (
     <th scope="col">
       <button
         type="button"
@@ -214,7 +173,7 @@ export function OrderList() {
               className="h-9 w-full sm:w-48"
             >
               <option value="">Tous les statuts</option>
-              {STATUS_OPTIONS.map((status) => (
+              {ORDER_STATUS_OPTIONS.map((status) => (
                 <option key={status} value={status}>
                   {orderStatusLabel(status)}
                 </option>

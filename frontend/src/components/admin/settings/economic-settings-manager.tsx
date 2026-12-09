@@ -1,63 +1,21 @@
 "use client";
 
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { AlertTriangle, Calculator, Save } from "lucide-react";
-import { toast } from "sonner";
 
 import { AdminPanel } from "@/src/components/admin/shell/admin-page";
 import { Button } from "@/src/components/ui/button";
 import { Field, FormError } from "@/src/components/ui/field";
 import { Input, Select } from "@/src/components/ui/input";
 import { Skeleton } from "@/src/components/ui/states";
-import { AdminApiError, adminFetch } from "@/src/lib/api/admin-api";
-
-interface EconomicSettings {
-  payoutMinThreshold: string | null;
-  payoutDelayDays: number | null;
-  payoutFeePercent: string | null;
-  payoutFrequency: "manual" | "weekly" | "biweekly" | "monthly" | null;
-  payoutValidationMode: "manual" | "automatic" | null;
-  payoutCurrency: string | null;
-  simulatorProviderFeePercent: string | null;
-  undefinedKeys: string[];
-}
-
-interface EconomicSettingsFormValues {
-  payoutMinThreshold: string;
-  payoutDelayDays: string;
-  payoutFeePercent: string;
-  payoutFrequency: string;
-  payoutValidationMode: string;
-  payoutCurrency: string;
-  simulatorProviderFeePercent: string;
-}
-
-const FIELD_LABELS: Record<string, string> = {
-  "economic.payout_min_threshold": "Seuil minimum de retrait",
-  "economic.payout_delay_days": "Délai avant disponibilité",
-  "economic.payout_fee_percent": "Commission sur un retrait",
-  "economic.payout_frequency": "Fréquence de traitement",
-  "economic.payout_validation_mode": "Validation des retraits",
-  "economic.payout_currency": "Devise",
-  "economic.simulator_provider_fee_percent": "Frais de paiement estimés (simulateur)",
-};
-
-function toFormValues(settings?: EconomicSettings): EconomicSettingsFormValues {
-  return {
-    payoutMinThreshold: settings?.payoutMinThreshold ?? "",
-    payoutDelayDays:
-      settings?.payoutDelayDays !== undefined && settings?.payoutDelayDays !== null
-        ? String(settings.payoutDelayDays)
-        : "",
-    payoutFeePercent: settings?.payoutFeePercent ?? "",
-    payoutFrequency: settings?.payoutFrequency ?? "",
-    payoutValidationMode: settings?.payoutValidationMode ?? "",
-    payoutCurrency: settings?.payoutCurrency ?? "",
-    simulatorProviderFeePercent: settings?.simulatorProviderFeePercent ?? "",
-  };
-}
+import { useEconomicSettings } from "./use-economic-settings";
+import {
+  ECONOMIC_FIELD_LABELS,
+  simulateRevenueSplit,
+  toEconomicSettingsFormValues,
+  type EconomicSettingsFormValues,
+} from "./economic-settings.schema";
 
 /**
  * Réglages du modèle économique (brief §4) : seuils et délais de retrait,
@@ -73,16 +31,14 @@ function toFormValues(settings?: EconomicSettings): EconomicSettingsFormValues {
  * `useEffect` + `setState` manuel.
  */
 export function EconomicSettingsManager() {
-  const queryClient = useQueryClient();
   const [error, setError] = useState<string | null>(null);
 
-  const { data: settings, isLoading } = useQuery({
-    queryKey: ["admin", "economic-settings"],
-    queryFn: () => adminFetch<EconomicSettings>("/economic-settings"),
+  const { settings, isLoading, saveMutation } = useEconomicSettings({
+    onError: setError,
   });
 
   const { register, handleSubmit, control, reset } = useForm<EconomicSettingsFormValues>({
-    values: toFormValues(settings),
+    values: toEconomicSettingsFormValues(settings),
   });
 
   // `useWatch` plutôt que le `watch()` rendu par `useForm()` : ce dernier est
@@ -94,43 +50,6 @@ export function EconomicSettingsManager() {
   const simulatorProviderFeePercent = useWatch({
     control,
     name: "simulatorProviderFeePercent",
-  });
-
-  const save = useMutation({
-    mutationFn: (values: EconomicSettingsFormValues) =>
-      adminFetch<EconomicSettings>("/economic-settings", {
-        method: "PUT",
-        body: {
-          ...(values.payoutMinThreshold !== "" && {
-            payoutMinThreshold: values.payoutMinThreshold,
-          }),
-          ...(values.payoutDelayDays !== "" && {
-            payoutDelayDays: Number(values.payoutDelayDays),
-          }),
-          ...(values.payoutFeePercent !== "" && {
-            payoutFeePercent: values.payoutFeePercent,
-          }),
-          ...(values.payoutFrequency !== "" && {
-            payoutFrequency: values.payoutFrequency,
-          }),
-          ...(values.payoutValidationMode !== "" && {
-            payoutValidationMode: values.payoutValidationMode,
-          }),
-          ...(values.payoutCurrency !== "" && { payoutCurrency: values.payoutCurrency }),
-          ...(values.simulatorProviderFeePercent !== "" && {
-            simulatorProviderFeePercent: values.simulatorProviderFeePercent,
-          }),
-        },
-      }),
-    onSuccess: async (updated) => {
-      setError(null);
-      reset(toFormValues(updated));
-      toast.success("Réglages enregistrés.");
-      await queryClient.invalidateQueries({ queryKey: ["admin", "economic-settings"] });
-      await queryClient.invalidateQueries({ queryKey: ["admin", "logs"] });
-    },
-    onError: (e: unknown) =>
-      setError(e instanceof AdminApiError ? e.message : "Une erreur est survenue."),
   });
 
   if (isLoading) {
@@ -149,9 +68,11 @@ export function EconomicSettingsManager() {
           <AlertTriangle aria-hidden className="mt-0.5 size-4 shrink-0" />
           <p>
             Pas encore défini :{" "}
-            {settings.undefinedKeys.map((key) => FIELD_LABELS[key] ?? key).join(", ")}.
-            Tant que ces réglages restent vides, aucune valeur par défaut n’est appliquée
-            à leur place.
+            {settings.undefinedKeys
+              .map((key) => ECONOMIC_FIELD_LABELS[key] ?? key)
+              .join(", ")}
+            . Tant que ces réglages restent vides, aucune valeur par défaut n’est
+            appliquée à leur place.
           </p>
         </div>
       )}
@@ -161,7 +82,17 @@ export function EconomicSettingsManager() {
         description="Paramètres appliqués aux demandes de retrait — voir aussi l'écran « Retraits »."
       >
         <form
-          onSubmit={handleSubmit((values) => save.mutate(values))}
+          onSubmit={handleSubmit((values) =>
+            saveMutation.mutate(values, {
+              // Réaligne le formulaire sur ce que le serveur a réellement
+              // enregistré, sans attendre le rechargement : le bouton redevient
+              // inactif et les champs ne mentent pas sur leur état.
+              onSuccess: (updated) => {
+                setError(null);
+                reset(toEconomicSettingsFormValues(updated));
+              },
+            }),
+          )}
           className="space-y-5"
         >
           <FormError message={error ?? undefined} />
@@ -239,8 +170,8 @@ export function EconomicSettingsManager() {
             />
           </Field>
 
-          <Button type="submit" isLoading={save.isPending}>
-            {!save.isPending && <Save aria-hidden />}
+          <Button type="submit" isLoading={saveMutation.isPending}>
+            {!saveMutation.isPending && <Save aria-hidden />}
             Enregistrer
           </Button>
         </form>
@@ -268,11 +199,7 @@ function PriceSimulator({ defaultFeePercent }: { defaultFeePercent: string }) {
   const [feePercent, setFeePercent] = useState(defaultFeePercent);
   const [commissionPercent, setCommissionPercent] = useState("");
 
-  const priceValue = Number(price) || 0;
-  const feeValue = (priceValue * (Number(feePercent) || 0)) / 100;
-  const netAfterFee = Math.max(priceValue - feeValue, 0);
-  const commissionValue = (netAfterFee * (Number(commissionPercent) || 0)) / 100;
-  const authorRevenue = Math.max(netAfterFee - commissionValue, 0);
+  const split = simulateRevenueSplit({ price, feePercent, commissionPercent });
 
   return (
     <AdminPanel
@@ -305,10 +232,10 @@ function PriceSimulator({ defaultFeePercent }: { defaultFeePercent: string }) {
       </div>
 
       <div className="border-border mt-5 divide-y rounded-md border">
-        <SimulatorRow label="Prix du livre" value={priceValue} />
-        <SimulatorRow label="Frais de paiement" value={-feeValue} negative />
-        <SimulatorRow label="Commission GeBook" value={-commissionValue} negative />
-        <SimulatorRow label="Revenu auteur" value={authorRevenue} strong />
+        <SimulatorRow label="Prix du livre" value={split.price} />
+        <SimulatorRow label="Frais de paiement" value={-split.fee} negative />
+        <SimulatorRow label="Commission GeBook" value={-split.commission} negative />
+        <SimulatorRow label="Revenu auteur" value={split.authorRevenue} strong />
       </div>
 
       <p className="type-caption mt-3 flex items-center gap-1.5">

@@ -1,67 +1,25 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
-import { useMutation } from "@tanstack/react-query";
-import { z } from "zod";
 import { KeyRound, ShieldCheck, UserRound } from "lucide-react";
-import { toast } from "sonner";
 
 import { AdminPanel } from "@/src/components/admin/shell/admin-page";
 import { Badge } from "@/src/components/ui/badge";
 import { Button } from "@/src/components/ui/button";
 import { Field, FormError } from "@/src/components/ui/field";
 import { Input } from "@/src/components/ui/input";
-import { AccountApiError, accountFetch } from "@/src/lib/api/account-api";
 import type { CurrentUser } from "@/src/lib/shared/auth-shared";
-
-const ROLE_LABELS: Record<string, string> = {
-  admin: "Administrateur plateforme",
-  reader: "Lecteur",
-  author: "Auteur",
-};
-
-const profileSchema = z.object({
-  firstName: z
-    .string()
-    .trim()
-    .min(2, "Le prénom doit contenir au moins 2 caractères.")
-    .max(80),
-  lastName: z.string().trim().max(80).optional(),
-  email: z
-    .string()
-    .trim()
-    .min(1, "L'adresse e-mail est obligatoire.")
-    .email("Saisissez une adresse e-mail valide."),
-});
-
-type ProfileFormValues = z.infer<typeof profileSchema>;
-
-const passwordSchema = z
-  .object({
-    currentPassword: z.string().min(1, "Le mot de passe actuel est obligatoire."),
-    newPassword: z
-      .string()
-      .regex(
-        /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}$/,
-        "Au moins 8 caractères, avec une majuscule, une minuscule et un chiffre.",
-      ),
-    newPasswordConfirmation: z.string().min(1, "Confirmez le nouveau mot de passe."),
-  })
-  .refine((values) => values.newPassword === values.newPasswordConfirmation, {
-    message: "Les mots de passe ne correspondent pas.",
-    path: ["newPasswordConfirmation"],
-  });
-
-type PasswordFormValues = z.infer<typeof passwordSchema>;
-
-const EMPTY_PASSWORD: PasswordFormValues = {
-  currentPassword: "",
-  newPassword: "",
-  newPasswordConfirmation: "",
-};
+import { useProfile } from "./use-profile";
+import {
+  EMPTY_PASSWORD,
+  PROFILE_ROLE_LABELS,
+  passwordSchema,
+  profileSchema,
+  type PasswordFormValues,
+  type ProfileFormValues,
+} from "./profile.schema";
 
 /**
  * Profil de l'administrateur connecté (brief §8) : ses informations
@@ -73,7 +31,6 @@ const EMPTY_PASSWORD: PasswordFormValues = {
  * ailleurs ne s'applique pas.
  */
 export function ProfileManager({ user }: { user: CurrentUser }) {
-  const router = useRouter();
   const [profileError, setProfileError] = useState<string | null>(null);
   const [passwordError, setPasswordError] = useState<string | null>(null);
 
@@ -91,42 +48,21 @@ export function ProfileManager({ user }: { user: CurrentUser }) {
     defaultValues: EMPTY_PASSWORD,
   });
 
-  const profileMutation = useMutation({
-    mutationFn: (values: ProfileFormValues) =>
-      accountFetch<CurrentUser>("/me", {
-        method: "PATCH",
-        body: {
-          firstName: values.firstName,
-          lastName: values.lastName || undefined,
-          email: values.email,
-        },
-      }),
-    onSuccess: (updated) => {
+  const { profileMutation, passwordMutation } = useProfile({
+    onProfileSaved: (updated) => {
       setProfileError(null);
-      toast.success("Profil mis à jour.");
       profileForm.reset({
         firstName: updated.firstName,
         lastName: updated.lastName ?? "",
         email: updated.email,
       });
-      // La topbar et la barre latérale affichent le prénom depuis le layout
-      // serveur (`requireAdminAccess()`) : sans ce rafraîchissement, elles
-      // continueraient de montrer l'ancien nom jusqu'à la prochaine
-      // navigation complète.
-      router.refresh();
     },
-    onError: (error: unknown) => setProfileError(errorMessage(error)),
-  });
-
-  const passwordMutation = useMutation({
-    mutationFn: (values: PasswordFormValues) =>
-      accountFetch<void>("/me/password", { method: "POST", body: values }),
-    onSuccess: () => {
+    onProfileError: setProfileError,
+    onPasswordChanged: () => {
       setPasswordError(null);
-      toast.success("Mot de passe modifié. Vos autres sessions ont été déconnectées.");
       passwordForm.reset(EMPTY_PASSWORD);
     },
-    onError: (error: unknown) => setPasswordError(errorMessage(error)),
+    onPasswordError: setPasswordError,
   });
 
   return (
@@ -149,7 +85,7 @@ export function ProfileManager({ user }: { user: CurrentUser }) {
             <div className="mt-1 flex flex-wrap gap-1.5">
               {user.roles.map((role) => (
                 <Badge key={role} variant="neutral">
-                  {ROLE_LABELS[role] ?? role}
+                  {PROFILE_ROLE_LABELS[role] ?? role}
                 </Badge>
               ))}
             </div>
@@ -273,11 +209,4 @@ export function ProfileManager({ user }: { user: CurrentUser }) {
       </p>
     </div>
   );
-}
-
-function errorMessage(error: unknown): string {
-  if (error instanceof AccountApiError) {
-    return error.message;
-  }
-  return "Une erreur est survenue. Veuillez réessayer.";
 }

@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
 
 import {
   AdminPageHeader,
@@ -17,31 +16,11 @@ import {
 import { RevenueChart } from "@/src/components/admin/shell/revenue-chart";
 import { Button } from "@/src/components/ui/button";
 import { ErrorState } from "@/src/components/ui/states";
-import { adminFetch } from "@/src/lib/api/admin-api";
-import type {
-  PlatformStatistics,
-  RevenueTimeseriesPoint,
-} from "@/src/lib/shared/api-types";
+import type { PlatformStatistics } from "@/src/lib/shared/api-types";
 import { formatPrice } from "@/src/lib/utils/format";
 import type { CurrentUser } from "@/src/lib/shared/auth-shared";
-
-/**
- * Chiffres de catalogue : des états actuels (combien d'œuvres sont publiées
- * *maintenant*), pas des événements datés — ils ne bougent donc pas avec la
- * période sélectionnée, contrairement aux ventes ci-dessous. Résolus côté
- * serveur (`app/(admin)/admin/page.tsx`) via l'API publique du catalogue,
- * exactement comme avant ce composant.
- */
-export interface CatalogSnapshot {
-  publishedWorks: number;
-  featuredWorks: number;
-  authorsCount: number;
-  emptyCategories: number;
-}
-
-function buildQuery(range: DateRange): string {
-  return `?from=${encodeURIComponent(range.from)}&to=${encodeURIComponent(range.to)}`;
-}
+import { useStatisticsDashboard } from "./use-statistics-dashboard";
+import type { CatalogSnapshot } from "./statistics.schema";
 
 export function PlatformDashboard({
   user,
@@ -52,26 +31,25 @@ export function PlatformDashboard({
 }) {
   const [range, setRange] = useState<DateRange>(() => rangeForPreset("30d"));
 
+  const { summaryQuery, timeseriesQuery } = useStatisticsDashboard<PlatformStatistics>({
+    range,
+    basePath: "/statistics",
+    queryKeyRoot: ["admin", "statistics"],
+  });
+
   const {
     data: statistics,
     isLoading: isStatsLoading,
     isError: isStatsError,
     refetch: refetchStats,
-  } = useQuery({
-    queryKey: ["admin", "statistics", range.from, range.to],
-    queryFn: () => adminFetch<PlatformStatistics>(`/statistics${buildQuery(range)}`),
-  });
+  } = summaryQuery;
 
   const {
     data: timeseries,
     isLoading: isTimeseriesLoading,
     isError: isTimeseriesError,
     refetch: refetchTimeseries,
-  } = useQuery({
-    queryKey: ["admin", "statistics", "timeseries", range.from, range.to],
-    queryFn: () =>
-      adminFetch<RevenueTimeseriesPoint[]>(`/statistics/timeseries${buildQuery(range)}`),
-  });
+  } = timeseriesQuery;
 
   return (
     <>

@@ -1,10 +1,8 @@
 "use client";
 
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useState } from "react";
 import { ArrowLeft, Undo2 } from "lucide-react";
-import { toast } from "sonner";
 
 import { AdminPageHeader, AdminPanel } from "@/src/components/admin/shell/admin-page";
 import { Button } from "@/src/components/ui/button";
@@ -13,12 +11,11 @@ import { DataRow, DataRowFull, DataTable } from "@/src/components/ui/data-table"
 import { FormError } from "@/src/components/ui/field";
 import { Select } from "@/src/components/ui/input";
 import { Skeleton } from "@/src/components/ui/states";
-import { AdminApiError, adminFetch } from "@/src/lib/api/admin-api";
-import type { AdminOrder } from "@/src/lib/shared/api-types";
 import { formatDateTime, formatPrice } from "@/src/lib/utils/format";
 import { OrderStatusBadge } from "@/src/components/orders/order-status-badge";
 import { orderStatusLabel } from "@/src/lib/shared/order-status-labels";
 import { allowedTransitions, canRefund } from "@/src/lib/shared/order-transitions";
+import { useOrderDetail } from "./use-orders";
 
 /**
  * Fiche détaillée d'une commande (brief admin) : articles, livraison et
@@ -27,52 +24,14 @@ import { allowedTransitions, canRefund } from "@/src/lib/shared/order-transition
  * liste — pour qui ouvre déjà la fiche avant de trancher.
  */
 export function OrderDetail({ orderId }: { orderId: string }) {
-  const queryClient = useQueryClient();
   const [serverError, setServerError] = useState<string | null>(null);
   const [refundDialogOpen, setRefundDialogOpen] = useState(false);
 
-  const { data: order, isLoading } = useQuery({
-    queryKey: ["admin", "orders", orderId],
-    queryFn: () => adminFetch<AdminOrder>(`/orders/${orderId}`),
-  });
-
-  const statusMutation = useMutation({
-    mutationFn: (status: string) =>
-      adminFetch<AdminOrder>(`/orders/${orderId}/status`, {
-        method: "PATCH",
-        body: { status },
-      }),
-    onSuccess: async (updated) => {
-      setServerError(null);
-      toast.success(`Statut passé à « ${orderStatusLabel(updated.status)} ».`);
-      await queryClient.invalidateQueries({ queryKey: ["admin", "orders"] });
-    },
-    onError: (error: unknown) => {
-      setServerError(
-        error instanceof AdminApiError ? error.message : "Une erreur est survenue.",
-      );
-    },
-  });
-
-  // Remboursement : action dédiée (Phase 6), pas une transition de statut
-  // parmi d'autres — elle rend les fonds chez le prestataire et révoque
-  // l'accès du lecteur, ce que `PATCH /orders/:id/status` refuse désormais
-  // systématiquement de faire (voir `order-status.tsx`).
-  const refundMutation = useMutation({
-    mutationFn: () =>
-      adminFetch<AdminOrder>(`/orders/${orderId}/refund`, { method: "POST" }),
-    onSuccess: async () => {
-      setServerError(null);
-      setRefundDialogOpen(false);
-      toast.success("Commande remboursée, accès révoqué.");
-      await queryClient.invalidateQueries({ queryKey: ["admin", "orders"] });
-    },
-    onError: (error: unknown) => {
-      setRefundDialogOpen(false);
-      setServerError(
-        error instanceof AdminApiError ? error.message : "Une erreur est survenue.",
-      );
-    },
+  const { order, isLoading, statusMutation, refundMutation } = useOrderDetail({
+    orderId,
+    onError: setServerError,
+    onSucceeded: () => setServerError(null),
+    onRefundSettled: () => setRefundDialogOpen(false),
   });
 
   if (isLoading || !order) {

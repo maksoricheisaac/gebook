@@ -20,19 +20,12 @@ import { RevenueChart } from "@/src/components/admin/shell/revenue-chart";
 import { Button } from "@/src/components/ui/button";
 import { ErrorState } from "@/src/components/ui/states";
 import { adminFetch } from "@/src/lib/api/admin-api";
-import type {
-  AdminTenantProfile,
-  RevenueTimeseriesPoint,
-  TenantStatistics,
-} from "@/src/lib/shared/api-types";
+import type { AdminTenantProfile, TenantStatistics } from "@/src/lib/shared/api-types";
 import { formatPrice } from "@/src/lib/utils/format";
 import type { CurrentUser } from "@/src/lib/shared/auth-shared";
+import { useStatisticsDashboard } from "./use-statistics-dashboard";
 
 type TenantProfile = Pick<AdminTenantProfile, "name">;
-
-function buildQuery(range: DateRange): string {
-  return `?from=${encodeURIComponent(range.from)}&to=${encodeURIComponent(range.to)}`;
-}
 
 /**
  * Tableau de bord d'un espace (brief §7 "Tenant Dashboard").
@@ -74,28 +67,20 @@ export function TenantDashboard({ user }: { user: CurrentUser }) {
     // non.
   }, [searchParams, router]);
 
-  const {
-    data: statistics,
-    isLoading,
-    isError,
-    refetch,
-  } = useQuery({
-    queryKey: ["admin", "tenant-statistics", range.from, range.to],
-    queryFn: () => adminFetch<TenantStatistics>(`/tenant/statistics${buildQuery(range)}`),
+  const { summaryQuery, timeseriesQuery } = useStatisticsDashboard<TenantStatistics>({
+    range,
+    basePath: "/tenant/statistics",
+    queryKeyRoot: ["admin", "tenant-statistics"],
   });
+
+  const { data: statistics, isLoading, isError, refetch } = summaryQuery;
 
   const {
     data: timeseries,
     isLoading: isTimeseriesLoading,
     isError: isTimeseriesError,
     refetch: refetchTimeseries,
-  } = useQuery({
-    queryKey: ["admin", "tenant-statistics", "timeseries", range.from, range.to],
-    queryFn: () =>
-      adminFetch<RevenueTimeseriesPoint[]>(
-        `/tenant/statistics/timeseries${buildQuery(range)}`,
-      ),
-  });
+  } = timeseriesQuery;
 
   return (
     <>

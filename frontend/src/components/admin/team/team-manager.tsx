@@ -1,12 +1,9 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
-import { z } from "zod";
 import { Crown, Shield, Trash2, UserPlus, Users } from "lucide-react";
-import { toast } from "sonner";
 
 import {
   AdminStatCard,
@@ -28,51 +25,15 @@ import {
 import { Field, FormError } from "@/src/components/ui/field";
 import { Input, Select } from "@/src/components/ui/input";
 import { RetryRow, TableSkeleton } from "@/src/components/ui/states";
-import { AdminApiError, adminFetch } from "@/src/lib/api/admin-api";
-
-interface TeamMember {
-  id: string;
-  userId: string;
-  firstName: string;
-  lastName: string | null;
-  email: string;
-  role: string;
-  status: string;
-  memberSince: string;
-}
-
-const ROLES = [
-  "owner",
-  "admin",
-  "editor",
-  "author",
-  "marketing",
-  "finance",
-  "viewer",
-] as const;
-
-const ROLE_LABELS: Record<string, string> = {
-  owner: "Propriétaire",
-  admin: "Administrateur",
-  editor: "Éditeur",
-  author: "Auteur",
-  marketing: "Marketing",
-  finance: "Finance",
-  viewer: "Observateur",
-};
-
-const inviteSchema = z.object({
-  email: z
-    .string()
-    .trim()
-    .min(1, "L'adresse e-mail est obligatoire.")
-    .email("Saisissez une adresse e-mail valide."),
-  role: z.enum(ROLES),
-});
-
-type InviteFormValues = z.infer<typeof inviteSchema>;
-
-const EMPTY: InviteFormValues = { email: "", role: "viewer" };
+import { useTeamManager } from "./use-team";
+import {
+  EMPTY_TEAM_INVITE,
+  TEAM_ROLE_LABELS,
+  TEAM_ROLES,
+  teamInviteSchema,
+  type TeamInviteFormValues,
+  type TeamMember,
+} from "./team.schema";
 
 const EMPTY_MEMBERS: TeamMember[] = [];
 
@@ -88,68 +49,33 @@ const EMPTY_MEMBERS: TeamMember[] = [];
  * s'affiche telle quelle.
  */
 export function TeamManager() {
-  const queryClient = useQueryClient();
   const [serverError, setServerError] = useState<string | null>(null);
   const [isInviteOpen, setIsInviteOpen] = useState(false);
   const [toRemove, setToRemove] = useState<TeamMember | null>(null);
-
-  const { data, isLoading, isError, refetch } = useQuery({
-    queryKey: ["admin", "team"],
-    queryFn: () => adminFetch<TeamMember[]>("/team"),
-  });
 
   const {
     register,
     handleSubmit,
     reset,
     formState: { errors, isSubmitting },
-  } = useForm<InviteFormValues>({
-    resolver: zodResolver(inviteSchema),
-    defaultValues: EMPTY,
+  } = useForm<TeamInviteFormValues>({
+    resolver: zodResolver(teamInviteSchema),
+    defaultValues: EMPTY_TEAM_INVITE,
   });
 
-  const invalidate = (): Promise<void> =>
-    queryClient.invalidateQueries({ queryKey: ["admin", "team"] });
+  const { listQuery, inviteMutation, updateRoleMutation, removeMutation } =
+    useTeamManager({
+      onInvited: () => {
+        reset(EMPTY_TEAM_INVITE);
+        setServerError(null);
+        setIsInviteOpen(false);
+      },
+      onInviteError: setServerError,
+      onRemoveSettled: () => setToRemove(null),
+      removedMemberName: () => toRemove?.firstName,
+    });
 
-  const inviteMutation = useMutation({
-    mutationFn: (values: InviteFormValues) =>
-      adminFetch<TeamMember>("/team", { method: "POST", body: values }),
-    onSuccess: async (member) => {
-      reset(EMPTY);
-      setServerError(null);
-      setIsInviteOpen(false);
-      toast.success(`${member.firstName} a rejoint l'équipe.`);
-      await invalidate();
-    },
-    onError: (error: unknown) => setServerError(errorMessage(error)),
-  });
-
-  const updateRoleMutation = useMutation({
-    mutationFn: ({ id, role }: { id: string; role: string }) =>
-      adminFetch<TeamMember>(`/team/${id}`, { method: "PATCH", body: { role } }),
-    onSuccess: async (member) => {
-      toast.success(
-        `Rôle de ${member.firstName} mis à jour : ${ROLE_LABELS[member.role]}.`,
-      );
-      await invalidate();
-    },
-    onError: (error: unknown) => toast.error(errorMessage(error)),
-  });
-
-  const removeMutation = useMutation({
-    mutationFn: (id: string) => adminFetch<void>(`/team/${id}`, { method: "DELETE" }),
-    onSuccess: async () => {
-      const name = toRemove?.firstName;
-      setToRemove(null);
-      toast.success(name ? `${name} a été retiré de l'équipe.` : "Membre retiré.");
-      await invalidate();
-    },
-    onError: (error: unknown) => {
-      setToRemove(null);
-      toast.error(errorMessage(error));
-    },
-  });
-
+  const { data, isLoading, isError, refetch } = listQuery;
   const members = data ?? EMPTY_MEMBERS;
   const ownerCount = members.filter((member) => member.role === "owner").length;
   const adminCount = members.filter((member) => member.role === "admin").length;
@@ -225,9 +151,9 @@ export function TeamManager() {
                       }
                       className="w-auto"
                     >
-                      {ROLES.map((role) => (
+                      {TEAM_ROLES.map((role) => (
                         <option key={role} value={role}>
-                          {ROLE_LABELS[role]}
+                          {TEAM_ROLE_LABELS[role]}
                         </option>
                       ))}
                     </Select>
@@ -264,7 +190,7 @@ export function TeamManager() {
           setIsInviteOpen(open);
           if (!open) {
             setServerError(null);
-            reset(EMPTY);
+            reset(EMPTY_TEAM_INVITE);
           }
         }}
       >
@@ -293,9 +219,9 @@ export function TeamManager() {
 
               <Field id="team-invite-role" label="Rôle" required>
                 <Select {...register("role")}>
-                  {ROLES.map((role) => (
+                  {TEAM_ROLES.map((role) => (
                     <option key={role} value={role}>
-                      {ROLE_LABELS[role]}
+                      {TEAM_ROLE_LABELS[role]}
                     </option>
                   ))}
                 </Select>
@@ -334,11 +260,4 @@ export function TeamManager() {
       />
     </div>
   );
-}
-
-function errorMessage(error: unknown): string {
-  if (error instanceof AdminApiError) {
-    return error.message;
-  }
-  return "Une erreur est survenue. Veuillez réessayer.";
 }
