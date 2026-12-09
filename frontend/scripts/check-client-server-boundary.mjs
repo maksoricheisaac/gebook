@@ -89,10 +89,10 @@ try {
 }
 
 const edges = new Map();
-for (const module of graph.modules ?? []) {
+for (const entry of graph.modules ?? []) {
   edges.set(
-    module.source,
-    (module.dependencies ?? [])
+    entry.source,
+    (entry.dependencies ?? [])
       .filter((d) => !(d.dependencyTypes ?? []).includes('type-only'))
       .map((d) => d.resolved),
   );
