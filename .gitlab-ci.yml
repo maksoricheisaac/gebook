@@ -194,6 +194,7 @@ frontend:verify:
     - cd frontend
     - pnpm install --frozen-lockfile
     - pnpm lint
+    - pnpm run lint:arch
     - pnpm exec tsc --noEmit
     - pnpm test
     - pnpm build

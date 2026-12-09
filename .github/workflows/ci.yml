@@ -183,6 +183,18 @@ jobs:
         working-directory: frontend
         run: pnpm lint
 
+      - name: Barrière architecturale
+        # Deux contrôles enchaînés, parce qu'aucun ne couvre l'autre :
+        # dependency-cruiser fige les frontières de `src/lib/` (rangé par
+        # frontière d'exécution, pas par thème), puis
+        # check-client-server-boundary vérifie la règle la plus dangereuse du
+        # dossier — aucun composant client n'atteint `src/lib/server/`, même
+        # indirectement. Celle-ci dépend des directives `"use client"` et
+        # `"use server"`, donc du contenu des fichiers : aucun outil qui
+        # raisonne par chemin ne peut l'exprimer.
+        working-directory: frontend
+        run: pnpm run lint:arch
+
       - name: Typecheck
         # `pnpm run typecheck`, et non `tsc --noEmit` nu : le script exécute
         # d'abord `next typegen`, qui génère les types de routes dont dépendent
