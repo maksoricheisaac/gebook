@@ -27,6 +27,11 @@ export default defineConfig({
   },
   test: {
     environment: "jsdom",
+    // Un seul contexte jsdom réutilisé entre les fichiers, au lieu d'un par
+    // fichier : Vitest signalait lui-même que sa création consommait 76 % des
+    // 24,5 s de la suite. `vmThreads` conserve l'isolation par fichier — c'est
+    // le coût d'amorçage qui disparaît, pas la séparation.
+    pool: "vmThreads",
     globals: true,
     setupFiles: ["./vitest.setup.ts"],
     include: ["{app,src}/**/*.test.{ts,tsx}"],
