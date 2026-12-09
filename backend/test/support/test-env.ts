@@ -1,8 +1,9 @@
 /**
  * Frontière d'environnement de la suite de tests.
  *
- * Chargé par `setupFiles` (voir `test/jest-e2e.json` et la section `jest` de
- * `package.json`) : `setupFiles` s'exécute **avant** que le fichier de test
+ * Chargé par `setupFiles` (déclaré dans `jest.config.cjs`, dont
+ * `jest-e2e.config.cjs` hérite : les deux suites passent donc par ici) :
+ * `setupFiles` s'exécute **avant** que le fichier de test
  * n'importe quoi que ce soit, donc avant `AppModule` et avant que
  * `ConfigModule` ne lise `.env.<NODE_ENV>` puis `.env`. C'est le seul moment
  * où l'on peut encore décider ce que l'application verra.
