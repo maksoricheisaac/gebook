@@ -40,10 +40,11 @@ Mesures : backend **27 095 LOC** / 243 fichiers TS écrits à la main (hors `src
 > que **D-03**. Les points 1 à 3 ci-dessous sont donc historiques ; ils sont conservés
 > tels quels, car un rapport qui se réécrit après coup ne vaut plus rien comme trace.
 >
-> **Dix des douze constats sont corrigés** : D-01 à D-04, D-06, D-07, D-09 à D-12.
-> Il reste **D-08** (3 ou 4 tests de composant) et la **seconde moitié de D-05**
-> (extension du motif `use-<x>.ts` à trois dossiers, ~2 700 lignes), délibérément
-> séquencée après D-08 pour ne pas refactoriser sans filet. Voir §J.7.
+> **Les douze constats sont corrigés.** D-05 et D-08 ont été traités dans cet
+> ordre : les 27 tests de composant d'abord, l'extension du motif `use-<x>.ts`
+> ensuite, pour ne pas refactoriser 2 700 lignes sans filet. Le filet a servi —
+> les 12 tests des deux composants refactorisés passent sans modification. Voir
+> §J.7.
 >
 > **Six des diagnostics de ce rapport se sont révélés inexacts à la correction**
 > (D-02 sur la nature du défaut, D-03 sur lequel des deux cycles tomberait, D-12 sur
@@ -204,7 +205,7 @@ Ces éléments sont au-dessus du niveau attendu pour un projet à ce stade. Ils 
   - Chaque contrôle a été vérifié dans les deux sens : passant sur l'arbre réel, et échouant sur une violation injectée volontairement.
   - Les règles sont documentées dans `CONTRIBUTING.md`, qui ne décrivait que le backend.
 
-### D-05 — P1 — 🟡 **Suppressions corrigées (`18b697a`), extension du motif en attente** — Refonte des composants inachevée, et suppressions ESLint à justification erronée
+### D-05 — P1 — ✅ **RÉSOLU** (`18b697a`, puis l'extension du motif) — Refonte des composants inachevée, et suppressions ESLint à justification erronée
 
 - **Où** : `frontend/src/components/admin/orders/` et `team/` (aucun `use-*.ts`, aucun `*.schema.ts`) ; `settings/` (5 composants sur 9 sans hook extrait). Suppressions : `admin/orders/order-list.tsx:76`, `admin/settings/activity-log-manager.tsx:48`, `admin/works/featured-works-manager.tsx:47`, `author/author-revenue-chart-section.tsx:42`.
 - **Problème** : le motif `<domaine>/use-<x>.ts` + `<x>.schema.ts` + composant est établi dans 6 dossiers d'administration sur 9 — c'est une bonne convention, et les schémas extraits sont testés (6 des 13 fichiers de test). Les trois dossiers restés en arrière sont exactement ceux où les suppressions se sont installées. Et la justification de l'une d'elles est fausse :
@@ -223,7 +224,12 @@ Ces éléments sont au-dessus du niveau attendu pour un projet à ce stade. Ils 
 - **Conséquence** : un `setState` dans un effet provoque un second rendu et, ici, une requête réseau jetée à chaque changement de filtre. Plus grave pour la maintenance : la règle qui avait révélé de vrais défauts en novembre est maintenant désactivée par copie, avec un motif qui a l'air sérieux. C'est ainsi qu'une règle utile meurt.
 - **Correction** : appliquer le motif de `work-list.tsx` aux trois suppressions de pagination (`order-list`, `activity-log-manager`, `featured-works-manager`) — poser les deux états depuis l'événement. Examiner `author-revenue-chart-section.tsx:42` séparément (suppression nue, sans motif). Puis étendre le motif `use-<x>.ts` à `orders/`, `team/` et aux cinq composants de `settings/` restants, pour que la convention soit vraie partout plutôt qu'à deux tiers.
 - **Correction appliquée, première moitié** : les quatre suppressions ont disparu. `order-list`, `activity-log-manager` et `featured-works-manager` posent désormais les deux états depuis le gestionnaire d'événement, comme `work-list.tsx`. `author-revenue-chart-section` était un cas différent, examiné séparément comme annoncé : trois états (`isLoading`, `isError`, `timeseries`) qui pouvaient se contredire ont été remplacés par une union discriminée `ChartState`, ce qui supprime la cause au lieu de la suppression.
-- **Seconde moitié en attente, et c'est un choix de séquence** : étendre `use-<x>.ts` + `<x>.schema.ts` à `orders/`, `team/` et aux cinq composants de `settings/` touche environ 2 700 lignes sans aucun test de rendu pour amortir l'erreur. Ce refactor passe donc **après D-08**, pour disposer d'un filet. `shell/` reste hors périmètre : c'est de la mise en page, sans domaine de données, et l'extraction de schéma ne doit pas être appliquée mécaniquement à un tableau de bord en lecture seule.
+- **Seconde moitié, traitée après D-08 — et c'était un choix de séquence, pas un report** : étendre `use-<x>.ts` + `<x>.schema.ts` à `orders/`, `team/` et aux cinq composants de `settings/` touche environ 2 700 lignes. Sans test de rendu, c'eût été une réécriture à l'aveugle. Les tests de D-08 ont servi de filet, et ils ont rempli leur office : `order-list` (4 tests) et `profile-manager` (8 tests) passent sans modification après refactorisation.
+  - **Résultat** : 467 lignes retirées des composants pour 121 ajoutées, le reste parti dans des fichiers testables. `orders/` reçoit un `.types.ts` plutôt qu'un `.schema.ts` — aucun de ses écrans ne porte de formulaire, et c'est le choix qu'avaient déjà fait `payments/` et `payouts/`.
+  - **Deux extractions valent plus que la mise en forme.** Le simulateur de revenus était de l'arithmétique en ligne ; la règle qu'il encode n'est pas commutative — la commission s'applique au net **après** frais de paiement, pas au prix brut. Sur 10 000 FCFA à 3 % et 15 %, l'auteur reçoit 8 245 et non 8 200 : 45 FCFA par vente, dans le mauvais sens pour lui. Un test la fixe désormais, avec l'identité `prix = frais + commission + revenu auteur`. Et `buildEconomicSettingsPayload` porte la règle du brief §4 — un champ vide est omis, jamais envoyé comme chaîne vide ni comme zéro : le test distingue explicitement « 0 jour, décidé » de « pas encore décidé », ce qu'un test de vérité (`if (value)`) aurait silencieusement perdu.
+  - `buildQuery` était recopié à l'identique dans les deux tableaux de bord, pour la même paire de requêtes à un préfixe d'URL près : `useStatisticsDashboard` les réunit.
+  - **`activity-log-manager` est laissé tel quel, et c'est une décision assumée.** Une seule requête, aucun formulaire, et sa seule règle — un 403 n'est pas une erreur de chargement — est déjà explicite et locale. En extraire un hook ajouterait un fichier et une indirection sans rien résoudre. Le contrôle du 403 n'existe qu'ici côté client : en faire un helper partagé serait spéculatif. Appliquer le motif ici aurait été le multiplier, pas l'étendre.
+  - `shell/` reste hors périmètre : c'est de la mise en page, sans domaine de données.
 
 ### D-06 — P2 — ✅ **RÉSOLU** (`80bd0f0`, `c797f06`) — Les alias de chemins sont déclarés dans trois fichiers, en trois syntaxes, et documentés nulle part
 
@@ -245,12 +251,15 @@ Ces éléments sont au-dessus du niveau attendu pour un projet à ce stade. Ils 
 - **Correction** : les quatre retouches sont mécaniques. Faire passer, dans le même geste, le vérificateur de liens relatifs utilisé en novembre (42 liens, 0 cassé à l'époque) ; j'ai vérifié les chemins cités par le README : aucun lien mort, les trois chemins inexistants (`database/schema.sql`, `packages/shared`, `repositories/`) sont des références volontaires à un schéma MySQL historique, à un paquet hypothétique et à une couche explicitement refusée.
 - **Correction appliquée** : `CONTRIBUTING.md:100` ne décrit plus les règles comme vérifiées à la main. L'en-tête de `.gitlab-ci.yml` est rectifié, et le fichier est désormais conservé explicitement comme trace d'une forge inactive (D-12). Le titre du README ne dit plus « nouvelle stack ». `docs/ARCHITECTURE.md` documente les alias. Le quatrième point, la table des alias, relevait de D-06 et est traité avec lui.
 
-### D-08 — P2 — Testing Library est installée et aucun composant n'est rendu
+### D-08 — P2 — ✅ **RÉSOLU** (`f732a38`) — Testing Library est installée et aucun composant n'est rendu
 
 - **Où** : `frontend/` — 13 fichiers de test, 65 tests, **0 import de `@testing-library`** (vérifié).
 - **Problème** : les 65 tests portent sur des fonctions pures et des schémas de validation (`slugify`, `format`, `cart-shared`, `order-transitions`, `bff-proxy`, 6 schémas Zod). C'est le bon endroit pour commencer, et les schémas extraits des composants sont une vraie réussite. Mais `jsdom` et Testing Library ont été installés en novembre « pour qu'un test de composant n'exige plus de retoucher la configuration » — et aucun n'a été écrit. Les ~10 000 lignes du back-office n'ont aucune couverture de rendu ni d'interaction.
 - **Conséquence** : les défauts les plus probables de ce frontend sont des défauts d'état d'interface — un filtre qui ne remet pas la pagination à zéro, un formulaire qui se soumet deux fois, un état d'erreur qui ne s'affiche pas. Aucun test actuel ne peut les voir. D-05 en est l'illustration : c'est ESLint, et non un test, qui a signalé le problème de `order-list`.
 - **Correction** : viser 3 ou 4 tests de composant sur les parcours à état, pas une campagne de couverture — par exemple : `order-list` (changer le filtre remet à la page 1 et ne tire qu'une requête), `payment-panel` (états en attente / échec / succès), `cart-client` (quantités et sous-totaux), `work-editor` (un champ invalide bloque la soumission). Choisir ces quatre-là parce qu'ils encodent des règles, et non parce qu'ils sont gros.
+- **Correction appliquée** : 27 tests sur quatre composants. `order-list` (4) — l'assertion décisive n'est pas « la dernière requête porte `page=1` », qui passait déjà avant la correction de D-05, mais « aucune requête ne porte à la fois l'ancienne page et le nouveau filtre ». `payment-panel` (5) — « Paiement confirmé » ne s'affiche que pour une commande payée, les boutons de simulation seulement pour le prestataire de simulation, et l'avertissement précède le bouton **dans le DOM** : un ordre d'affichage est une décision d'interface, donc vérifiable. `cart-client` (10) — le panier n'est jamais annoncé vide avant la lecture de `localStorage` (défaut réellement constaté en navigateur), et un échec de commande ne vide pas le panier. `profile-manager` (8) — une saisie invalide bloque l'envoi et l'API n'est jamais appelée.
+- **Substitution assumée** : `profile-manager` remplace `work-editor`, pour deux raisons mesurées. Son schéma est déclaré **en ligne**, donc couvert par rien, alors que celui de `work-editor` l'est déjà par `work-editor.schema.test.ts` — le test y aurait doublé une couverture existante. Et `work-editor` embarque TipTap, le chargement de données, le rognage de couverture et le fournisseur de tenant : le coût de son simulacre dépasse la valeur du test, et un test porté par une pile de doubles vérifie surtout les doubles. Ce que ces tests garantissent et qu'aucun test de schéma ne peut garantir : que le résolveur est bien **câblé** au formulaire — un schéma juste mais non branché laisse passer n'importe quelle saisie.
+- **Chaque test a été vérifié dans les deux sens.** Quatre régressions injectées volontairement — la remise à la page 1 retirée, le retour d'hydratation du panier court-circuité, le résolveur zod débranché, « payée » élargi à « échouée » — font échouer exactement les tests prévus. L'assertion d'ordre dans le DOM échoue si on l'inverse. Un test qu'on n'a jamais vu échouer ne prouve rien.
 
 ### D-09 — P2 — ✅ **RÉSOLU** (`c797f06`) — `next build` échoue de façon reproductible sur ce poste Windows
 
@@ -402,7 +411,7 @@ backend/prisma/
 
 Les efforts sont des ordres de grandeur (±50 %) en jours-ingénieur pour quelqu'un qui connaît la base de code. Risque de régression : **F**aible · **M**oyen · **É**levé.
 
-> **Ce plan est conservé dans son état d'origine**, y compris ses estimations, pour qu'on puisse les confronter au travail réellement fait. L'état de chaque ligne se lit en §D et le détail en §J ; seul D-08 et la seconde moitié de D-05 restent ouverts.
+> **Ce plan est conservé dans son état d'origine**, y compris ses estimations, pour qu'on puisse les confronter au travail réellement fait. L'état de chaque ligne se lit en §D et le détail en §J. Les douze lignes sont traitées ; le seul écart au plan est l'ordre de D-05 et D-08, argumenté en §J.7.
 
 ### P0 — à faire avant toute autre chose
 
@@ -452,11 +461,11 @@ Les efforts sont des ordres de grandeur (±50 %) en jours-ingénieur pour quelqu
 |---|---|---|
 | **Qualité de l'architecture** | **CONFORME** | Découpage modulaire adapté à la taille réelle, flux unidirectionnel sans exception, pilotes de paiement et de stockage réellement ouverts à l'extension (ajouter un prestataire = 1 fichier + 2 entrées), RLS comme autorité d'isolation, configuration qui refuse de démarrer. Aucune couche superflue, et les absences sont argumentées en ADR. Aucune restructuration nécessaire. |
 | **Organisation des fichiers et dossiers** | **CONFORME** | Chaque dossier a une responsabilité nommable. `common/` est une feuille vérifiée par outil. `src/lib/` est rangé par frontière d'exécution plutôt que par thème — le bon critère pour Next.js. Aucun fichier écrit à la main au-delà de 536 lignes. Aucun dossier `utils` fourre-tout : `lib/utils/` ne contient que des fonctions pures, et c'est vrai, pas déclaratif. |
-| **Séparation des responsabilités** | **À AMÉLIORER** | Très bonne au backend — contrôleurs minces, services scindés par préoccupation, DTO par module. La réserve sur `tenant-context.ts` est levée (D-03 corrigé : la primitive est dans `common/tenancy/`, et la règle est désormais exécutable et bloquante). Reste la convention de séparation du frontend, tenue dans 6 dossiers d'administration sur 9 (D-05). |
-| **Maintenabilité** | **À AMÉLIORER** | Les signaux objectifs sont excellents (0 `any`, 0 `TODO`, 0 cycle de fichiers, 363 tests verts, commentaires qui justifient). Ce qui empêche le CONFORME : les alias qui structurent 243 fichiers ne sont documentés nulle part et déclarés trois fois (D-06), et une règle ESLint utile est désactivée par copie avec un motif erroné (D-05). |
+| **Séparation des responsabilités** | **CONFORME** *(était À AMÉLIORER)* | Très bonne au backend — contrôleurs minces, services scindés par préoccupation, DTO par module. La réserve sur `tenant-context.ts` est levée (D-03 : la primitive est dans `common/tenancy/`, et la règle est exécutable et bloquante). La convention du frontend est tenue partout où elle apporte quelque chose (D-05), avec une exception argumentée et non une omission : `activity-log-manager`, une requête et aucun formulaire. |
+| **Maintenabilité** | **CONFORME** *(était À AMÉLIORER)* | Les signaux objectifs sont excellents (0 `any`, 0 `TODO`, 0 cycle de fichiers, 410 tests verts, commentaires qui justifient). Les deux réserves sont levées : les alias sont déclarés une seule fois et documentés avec leur règle d'usage (D-06), et la règle ESLint désactivée par copie l'est redevenue par la correction de la cause — les états contradictoires ont disparu, pas seulement les suppressions (D-05). |
 | **Facilité de reprise** | **CONFORME** | `ARCHITECTURE.md` (§8 « où ajouter une fonctionnalité », §9 « ce qu'on ne fait pas »), `CONTRIBUTING.md`, 5 ADR et un index `docs/` : c'est beaucoup mieux que la moyenne. L'obstacle majeur est levé — un clone donne désormais l'architecture décrite (D-01 corrigé). Reste la finition documentaire de D-07, sans gravité pour une reprise. |
-| **Préparation au déploiement** | **CONFORME** | Images construites et vérifiées, non root, healthchecks, migrations en conteneur dédié, Expand/Contract, sauvegardes, RLS. Les trois blocages sont levés : l'amorçage est correct en production et rejouable sans perte (D-02), le dépôt livre l'architecture auditée (D-01), et un pipeline **réellement exécuté** vérifie désormais lint, archi, types, build, 298 tests unitaires, 267 tests e2e, l'audit des dépendances et les deux images (D-12). Reste **D-11**, une ligne de privilège à réduire, dont la vérification est faite. |
-| **Fondations de test** | **À AMÉLIORER** | 298 tests unitaires + 18 suites e2e avec une frontière d'environnement exemplaire, et 65 tests frontend sur les fonctions pures et les schémas : le socle est là et il est sain. Manque la couche où ce frontend échouera réellement — l'état d'interface (D-08). |
+| **Préparation au déploiement** | **CONFORME** | Images construites et vérifiées, non root, healthchecks, migrations en conteneur dédié, Expand/Contract, sauvegardes, RLS. Les trois blocages sont levés : l'amorçage est correct en production et rejouable sans perte (D-02), le dépôt livre l'architecture auditée (D-01), et un pipeline **réellement exécuté** vérifie désormais lint, archi, types, build, 298 tests unitaires, 267 tests e2e, l'audit des dépendances et les deux images (D-12). D-11 est levé : le conteneur de migration n'a plus le privilège dont il n'avait plus l'usage, et le cycle complet a été rejoué sous le seul rôle applicatif. |
+| **Fondations de test** | **CONFORME** *(était À AMÉLIORER)* | 298 tests unitaires et 18 suites e2e (267 tests) avec une frontière d'environnement exemplaire, plus 112 tests frontend. La couche manquante est en place : l'état d'interface est désormais couvert là où ce frontend échouera réellement — pagination remise à zéro, hydratation du panier, panier non vidé sur échec, saisie invalide qui bloque l'envoi (D-08). Et chacun de ces tests a été vu échouer sur une régression injectée. |
 | **Sécurité de conception** | **CONFORME** | Validation stricte des entrées (`whitelist` + `forbidNonWhitelisted`), cookie `httpOnly` jamais exposé au JavaScript navigateur, CORS en liste explicite, corps brut conservé pour les signatures de webhook, chemins du relais BFF encodés, rôle base de données sans `BYPASSRLS`, secrets de développement refusés en production, `pnpm audit --prod` et Trivy bloquants en CI. |
 
 ### Appréciation d'ensemble
@@ -469,7 +478,11 @@ La correction a cependant déplacé le diagnostic sur deux points, et il faut le
 
 **Et la vérification que ce rapport invoquait comme garantie n'existait pas** : le pipeline était écrit pour GitLab, le dépôt est sur GitHub, rien ne l'exécutait (D-12). Compter la CI parmi les points conformes était une erreur de cet audit. Elle est corrigée, et le portage a valu mieux qu'une recopie : les deux hypothèses d'échec d'un pipeline jamais exécuté ont été testées avant d'être portées, et toutes deux réfutées — dont celle qui aurait fait échouer la suite e2e faute de `.env`, désormais exécutée pour la première fois (267 tests verts).
 
-Le reste — un fichier de 39 lignes à déplacer, un outil à dupliquer côté frontend, une convention à finir d'appliquer, une table d'alias à documenter, un privilège à réduire — relève de la finition.
+Le reste — un fichier de 39 lignes à déplacer, un outil à dupliquer côté frontend, une convention à finir d'appliquer, une table d'alias à documenter, un privilège à réduire — relevait de la finition, et c'est fait.
+
+**Ce que la phase de correction a réellement changé, au-delà de la liste des constats.** Trois règles de ce projet n'existaient qu'en prose et sont désormais exécutables et bloquantes : un module ne forme pas de cycle avec un autre, l'isomorphe ne dépend de rien d'orienté, un composant client ne lit pas `lib/server/`. Deux d'entre elles ont demandé une cinquantaine de lignes possédées, parce qu'aucun outil du marché ne sait les exprimer — l'une dépend du contenu d'un fichier, l'autre d'une granularité que `dependency-cruiser` n'évalue pas. Et un pipeline les exécute enfin.
+
+Mais la leçon la plus utile de cette phase ne concerne pas l'outillage. **Six de mes douze diagnostics se sont révélés inexacts, et aucun ne l'a été par relecture** : chacun est tombé en essayant de corriger, sur un conteneur jetable, sur une suite exécutée pour la première fois, sur un contrôle neuf qui a d'abord signalé vingt-et-une violations imaginaires. Un audit qui n'exécute rien produit des constats vraisemblables ; c'est la correction qui les départage. Les six rectifications figurent **à côté** du texte d'origine, jamais à sa place — un rapport qui se réécrit après coup ne vaut plus rien comme trace, et c'est sa valeur de trace qui le rendra utile dans six mois.
 
 ---
 
@@ -633,14 +646,38 @@ est `eslint "{src,test,prisma}/**/*.ts"`, et il passe. L'échec venait de mon pr
 `eslint .`. Les fichiers de configuration CommonJS sont hors périmètre à dessein. Rien
 à corriger — point retiré.
 
-### J.7 — Reste à faire
+### J.7 — D-08 puis D-05, dans cet ordre
 
-P2 : **D-08** (3 ou 4 tests de composant sur les parcours à état).
-P1 : **D-05, seconde moitié** — l'extension du motif `use-<x>.ts` à `orders/`, `team/`
-et aux cinq composants de `settings/`, soit environ 2 700 lignes. Délibérément
-séquencée **après** D-08 : ce refactor sans test de rendu serait une réécriture à
-l'aveugle. C'est le seul point où j'ai changé l'ordre du plan, et non son contenu.
-Ouvert, sans priorité assignée : sortir `admin-activity-log.{controller,module}` dans
+**Le seul point où j'ai changé l'ordre du plan, et non son contenu.** D-08 était
+classé P2 et la seconde moitié de D-05 en P1. Je les ai inversés : refactoriser
+2 700 lignes de composants sans un seul test de rendu, c'est réécrire à l'aveugle
+et appeler ça une amélioration. Les 27 tests d'abord, l'extraction ensuite.
+
+**Le filet a servi, et c'est mesurable.** Après refactorisation de `order-list` et
+`profile-manager`, leurs 12 tests passent sans une modification. Ce n'est pas une
+preuve que le refactor est bon ; c'est la preuve qu'il n'a rien cassé de ce que ces
+écrans promettent — et c'est précisément ce qu'on ne peut pas savoir autrement.
+
+**Deux décisions de ne pas faire**, qui comptent autant que le reste :
+
+- `work-editor` n'a pas été testé, `profile-manager` l'a été à sa place. Le schéma de
+  `work-editor` est déjà couvert, et le composant embarque TipTap, du chargement de
+  données et le rognage de couverture : un test porté par une pile de doubles vérifie
+  surtout les doubles. Celui de `profile-manager` est déclaré en ligne, donc couvert
+  par rien.
+- `activity-log-manager` n'a pas reçu le motif. Une requête, aucun formulaire, une
+  règle locale déjà explicite. Le motif est une convention utile, pas un quota de
+  fichiers à atteindre ; l'appliquer là aurait été le multiplier, pas l'étendre.
+
+**Ce que la phase de correction a coûté et rendu.** Côté frontend, la suite passe de
+65 à 112 tests et de 24,5 s à son état actuel ; 467 lignes ont quitté sept composants
+pour des fichiers testables. Côté backend, 298 tests unitaires et, pour la première
+fois dans l'histoire du dépôt, 267 tests e2e réellement exécutés. Quatre barrières
+exécutables là où il n'y avait que de la prose : les cycles entre dossiers de module,
+les quatre règles de couches du frontend, la frontière client/serveur, et une CI qui
+exécute enfin tout cela.
+
+**Reste ouvert, sans priorité assignée** : sortir `admin-activity-log.{controller,module}` dans
 leur propre dossier de module lèverait la dernière paire tolérée par
 `check-module-cycles`. Deux fichiers déplacés, aucune abstraction ajoutée — mais cela
 fragmente un domaine, d'où la décision laissée ouverte.
@@ -657,6 +694,7 @@ fragmente un domaine, d'où la décision laissée ouverte.
 
 - **L'exactitude des flux financiers** (paiements, commandes, commissions, retraits) : traitée par [`software-engineering-audit.md`](software-engineering-audit.md) et [`critical-flows-analysis.md`](critical-flows-analysis.md) du 2026-10-16. **Les corrections U1–U5, U7 et D1–D9 de [`remediation-roadmap.md`](remediation-roadmap.md) restent ouvertes** — j'ai vérifié U6 (paiement factice en production) parce qu'il croise la préparation au déploiement, et il est toujours ouvert. Les autres n'ont pas été re-vérifiés et ne doivent pas être considérés comme réglés.
 - **La suite e2e** n'a pas été exécutée dans le cadre de cet audit (elle écrit en base ; les 18 suites et leur frontière d'environnement ont été lues, pas jouées). Les 298 tests unitaires et les 65 tests frontend, eux, ont été exécutés.
+  - **Levé depuis** : la correction de D-12 puis de D-06 l'a exécutée, sur conteneur PostgreSQL jetable — 267 tests verts, deux fois. C'était sa **première exécution dans l'histoire du dépôt**, et elle a servi à réfuter deux hypothèses d'échec que je tenais pour probables. Un contrôle qu'on remanie sans l'avoir vu passer une fois n'est pas vérifié.
 - **Les performances** sous charge, et le comportement réel des prestataires de paiement en sandbox.
 - **L'accessibilité** et la revue d'interface du frontend.
 - **Le graphe de connaissance** `graphify-out/` date du 2026-08-25 : périmé pour un dépôt qui a changé de forme deux fois depuis, utilisé seulement pour l'orientation initiale. À régénérer après le commit de D-01.
