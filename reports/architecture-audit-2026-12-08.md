@@ -135,7 +135,7 @@ Ces éléments sont au-dessus du niveau attendu pour un projet à ce stade. Ils 
 
 ## D. Problèmes identifiés
 
-### D-01 — P0 — 345 fichiers de refonte architecturale non commités
+### D-01 — P0 — ✅ **RÉSOLU** (7 commits, `2d26ebe..0ef7a62`) — 345 fichiers de refonte architecturale non commités
 
 - **Où** : racine du dépôt. `git status` : 269 modifiés, 71 supprimés, 5 ajoutés, 44 non suivis. `git diff --shortstat` : 345 fichiers, +3 414 / −16 527.
 - **Problème** : le second lot de refonte (scission des services, alias backend, regroupement de `src/lib/`, regroupement des composants d'administration, `dependency-cruiser`, hooks colocalisés) n'existe que dans le répertoire de travail. Le dernier commit, `2d26ebe`, ne le contient pas. Le journal §J de l'audit de novembre ne le décrit pas non plus : il s'arrête avant.
@@ -219,7 +219,7 @@ Ces éléments sont au-dessus du niveau attendu pour un projet à ce stade. Ils 
 - **Conséquence** : c'est le point de reprise le plus coûteux du dépôt pour un nouveau venu. Il voit `@modules/...` partout, ne trouve pas d'explication, et devra deviner seul la convention, le fait que `tsc-alias` est indispensable au build (sans lui `dist/` ne démarre pas) et pourquoi `start` porte un `-r` que `start:prod` n'a pas.
 - **Correction** : remplacer les deux `moduleNameMapper` manuels par `pathsToModuleNameMapper` de `ts-jest`, alimenté par `tsconfig.json` — une seule source de vérité. Documenter la convention dans `docs/ARCHITECTURE.md` : la table des 5 alias, la règle (`@modules/` pour franchir une frontière de module, relatif à l'intérieur d'un module — c'est la pratique réelle du code), et les deux mécanismes de résolution avec ce que chacun sert.
 
-### D-07 — P2 — Documents désormais en contradiction avec le code
+### D-07 — P2 — 🟡 **2 points sur 4 corrigés** — Documents en contradiction avec le code
 
 - **Où et quoi** :
   - `CONTRIBUTING.md:100` — « Vérifiées à la main aujourd'hui, à figer par `dependency-cruiser` ». L'outil est configuré, branché sur `lint:arch` et **bloquant en CI**. La phrase décourage de s'y fier alors qu'elle est la garantie.
@@ -253,7 +253,7 @@ Ces éléments sont au-dessus du niveau attendu pour un projet à ce stade. Ils 
 | d | `.gitattributes` | Ne fige `eol=lf` que pour `*.sh`, `Dockerfile`, `*.yml`. Avec `core.autocrlf=true`, git avertit sur ~90 fichiers TS/TSX. Bénin (le dépôt reste en LF, vérifié : `pagination.tsx` → 1 ligne modifiée, pas de réécriture complète), mais bruyant et dépendant de la configuration locale de chacun. | Ajouter `* text=auto eol=lf` pour rendre le comportement indépendant du poste. |
 | e | `drivers/feexpay-payment.driver.ts:179`, `drivers/openpay-payment.driver.ts:161`, `admin/settings/tenant-dashboard.tsx:71` | Suppressions ESLint nues, sans motif — alors que toutes les autres du dépôt en portent un (bonne pratique tenue partout ailleurs). | Ajouter le motif après `--`, ou retirer la suppression. |
 
-### D-11 — P1 — Le conteneur de migration garde un privilège dont il n'a plus l'usage
+### D-11 — P1 — ✅ **RÉSOLU** (`6a541ba`) — Le conteneur de migration gardait un privilège dont il n'avait plus l'usage
 
 - **Où** : `docker-compose.yml:146` — `DATABASE_URL="$ADMIN_DATABASE_URL" pnpm run db:seed`.
 - **Problème** : le seed s'exécute sous le rôle d'administration, celui qui traverse RLS. La justification commentée était valable : il écrivait dans `tenants`, `authors` et `works`, toutes sous `FORCE ROW LEVEL SECURITY`, et la policy `tenants_insert` rejetait l'écriture sous le rôle applicatif. Mais depuis `41b7489`, le seed n'écrit plus que dans `roles`, `categories`, `payment_providers`, `settings`, `commission_rules` et `distribution_terms` — **vérifié : aucune de ces six tables n'est sous RLS** (`grep` sur les 30 tables protégées des migrations). L'élévation est un privilège résiduel.
