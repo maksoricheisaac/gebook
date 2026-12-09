@@ -13,6 +13,13 @@ import {
   validateSync,
 } from 'class-validator';
 import { validateFeexPayEnvironment } from './validators/feexpay-env.validator';
+import {
+  DEVELOPMENT_ENCRYPTION_KEY,
+  DEVELOPMENT_SETUP_TOKEN,
+  DEVELOPMENT_TURNSTILE_SECRET_KEY,
+  DEVELOPMENT_WEBHOOK_SECRET,
+  validateProductionSecrets,
+} from './validators/production-secrets.validator';
 
 export enum NodeEnvironment {
   development = 'development',
@@ -42,34 +49,6 @@ export enum StorageDriverType {
   local = 'local',
   r2 = 'r2',
 }
-
-/**
- * Secret de développement, volontairement reconnaissable : il ne protège rien et
- * ne doit jamais servir ailleurs qu'en local ou en intégration continue.
- */
-const DEVELOPMENT_WEBHOOK_SECRET = 'secret-de-developpement-gebook-a-remplacer';
-
-/** Même logique que `DEVELOPMENT_WEBHOOK_SECRET`, pour le jeton de configuration initiale. */
-const DEVELOPMENT_SETUP_TOKEN = 'jeton-de-developpement-gebook-a-remplacer';
-
-/**
- * Même logique que `DEVELOPMENT_WEBHOOK_SECRET`, pour la clé de chiffrement des
- * identifiants de prestataire de paiement (`EncryptionService`). Doit rester une
- * clé AES-256 valide (32 octets hex) même en développement, faute de quoi le
- * chiffrement échouerait dès le premier enregistrement d'identifiants —
- * reconnaissable (`dead` répété) pour qu'elle ne soit jamais confondue avec une
- * vraie clé.
- */
-const DEVELOPMENT_ENCRYPTION_KEY = 'dead'.repeat(16);
-
-/**
- * Clé secrète de test publique documentée par Cloudflare pour Turnstile :
- * toujours acceptée par `siteverify`, jamais liée à un compte réel. Sert de
- * valeur par défaut en développement — même rôle que `DEVELOPMENT_WEBHOOK_SECRET`
- * — et de repère reconnaissable pour interdire le démarrage en production
- * avec cette valeur.
- */
-const DEVELOPMENT_TURNSTILE_SECRET_KEY = '1x0000000000000000000000000000000AA';
 
 /**
  * Variables d'environnement attendues par l'API.
@@ -451,46 +430,7 @@ export function validateEnvironment(raw: Record<string, unknown>): Environment {
     );
   }
 
-  if (
-    environment.NODE_ENV === NodeEnvironment.production &&
-    environment.PAYMENT_WEBHOOK_SECRET === DEVELOPMENT_WEBHOOK_SECRET
-  ) {
-    throw new Error(
-      'Configuration refusée : PAYMENT_WEBHOOK_SECRET a gardé sa valeur de développement. ' +
-        'Une notification de paiement pourrait alors être forgée par quiconque connaît le dépôt.',
-    );
-  }
-
-  if (
-    environment.NODE_ENV === NodeEnvironment.production &&
-    environment.SETUP_TOKEN === DEVELOPMENT_SETUP_TOKEN
-  ) {
-    throw new Error(
-      'Configuration refusée : SETUP_TOKEN a gardé sa valeur de développement. ' +
-        'Quiconque connaît le dépôt pourrait alors créer le compte superadmin de la plateforme.',
-    );
-  }
-
-  if (
-    environment.NODE_ENV === NodeEnvironment.production &&
-    environment.CREDENTIALS_ENCRYPTION_KEY === DEVELOPMENT_ENCRYPTION_KEY
-  ) {
-    throw new Error(
-      'Configuration refusée : CREDENTIALS_ENCRYPTION_KEY a gardé sa valeur de développement. ' +
-        'Les identifiants de prestataire de paiement enregistrés depuis le Superadmin seraient ' +
-        'alors déchiffrables par quiconque connaît le dépôt.',
-    );
-  }
-
-  if (
-    environment.NODE_ENV === NodeEnvironment.production &&
-    environment.TURNSTILE_SECRET_KEY === DEVELOPMENT_TURNSTILE_SECRET_KEY
-  ) {
-    throw new Error(
-      'Configuration refusée : TURNSTILE_SECRET_KEY a gardé la clé de test publique de Cloudflare. ' +
-        "L'inscription et la connexion ne seraient alors protégées par aucun CAPTCHA réel.",
-    );
-  }
+  validateProductionSecrets(environment);
 
   validateFeexPayEnvironment(environment);
 
