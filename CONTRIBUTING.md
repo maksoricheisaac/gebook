@@ -129,6 +129,34 @@ Le dépôt n'a **aucune dépendance circulaire**, dans les deux applications. Si
 import en crée une, la bonne réponse est presque toujours d'extraire le type ou
 la constante partagée dans un fichier feuille, pas d'ajouter une indirection.
 
+### Côté frontend
+
+Le frontend a son propre `pnpm run lint:arch`, également bloquant en CI. Les
+règles suivent le découpage de `src/lib/` par frontière d'exécution, décrit dans
+[`frontend/src/lib/README.md`](frontend/src/lib/README.md) :
+
+```text
+shared/, utils/  →  server/, api/, actions/      INTERDIT (l'isomorphe ne dépend de rien d'orienté)
+utils/           →  shared/                      INTERDIT (la pureté ne remonte pas)
+components/ui/   →  server/, api/, actions/      INTERDIT (une primitive ne connaît pas le réseau)
+server/          →  api/                          INTERDIT (le serveur n'appelle pas le client HTTP du navigateur)
+"use client"     →  server/                       INTERDIT (frontière BFF, ADR 005)
+A                ↔  B                             INTERDIT (cycle, comme côté backend)
+```
+
+La dernière règle est la plus importante et la seule qu'aucun outil du marché ne
+sait exprimer : elle dépend de la directive `"use client"`, c'est-à-dire du
+*contenu* d'un fichier, que ni `dependency-cruiser` ni ESLint ne peuvent lire
+dans une règle de dépendance. `scripts/check-client-server-boundary.mjs` s'en
+charge : il remonte le graphe depuis chaque composant client jusqu'à
+`src/lib/server/`, en s'arrêtant aux fichiers `"use server"` — un composant
+client qui importe une Server Action est normal, le compilateur y substitue un
+appel distant, et c'est donc une coupure légitime du parcours.
+
+Si ce contrôle échoue, la correction n'est jamais d'ajouter `"use server"` pour
+faire taire l'outil : c'est de déplacer la lecture côté serveur, dans une Server
+Action ou une route du relais BFF.
+
 ## Sécurité — règles non négociables
 
 Reprises du [`README.md`](README.md), à ne jamais relâcher :

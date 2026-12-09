@@ -40,10 +40,17 @@ Mesures : backend **27 095 LOC** / 243 fichiers TS écrits à la main (hors `src
 > que **D-03**. Les points 1 à 3 ci-dessous sont donc historiques ; ils sont conservés
 > tels quels, car un rapport qui se réécrit après coup ne vaut plus rien comme trace.
 >
-> **Trois des diagnostics de ce rapport se sont révélés inexacts à la correction**
+> **Dix des douze constats sont corrigés** : D-01 à D-04, D-06, D-07, D-09 à D-12.
+> Il reste **D-08** (3 ou 4 tests de composant) et la **seconde moitié de D-05**
+> (extension du motif `use-<x>.ts` à trois dossiers, ~2 700 lignes), délibérément
+> séquencée après D-08 pour ne pas refactoriser sans filet. Voir §J.7.
+>
+> **Six des diagnostics de ce rapport se sont révélés inexacts à la correction**
 > (D-02 sur la nature du défaut, D-03 sur lequel des deux cycles tomberait, D-12 sur
-> l'existence d'une CI active). Chacun porte sa rectification, et le journal §J dit où
-> prévu et réel divergent. C'est la mesure qui a tranché, jamais la relecture.
+> l'existence d'une CI active, D-04 sur l'expressibilité de la règle, D-10a sur la
+> nature du défaut, D-10e sur son ampleur). Chacun porte sa rectification à côté du
+> texte d'origine, et le journal §J dit où prévu et réel divergent. C'est la mesure qui
+> a tranché, jamais la relecture.
 
 **L'architecture de GeBook est saine et n'a pas besoin d'être restructurée.** Le travail accompli depuis l'audit de novembre est réel et de bonne qualité : les services volumineux ont été scindés (`payments.service.ts` passe de ~950 à 477 lignes, avec `payment-webhook`, `payment-refund` et `payment-notifier` extraits), `src/lib/` du frontend est désormais rangé par frontière d'exécution, les composants d'administration sont regroupés par domaine, les alias de chemins backend ont été posés, et `dependency-cruiser` fige les règles de couches dans la CI. **Aucun fichier écrit à la main ne dépasse 536 lignes. Zéro `TODO`, zéro `any`, zéro `console.log`, zéro dépendance circulaire au niveau fichier.** C'est un niveau de discipline que l'on ne rencontre pas souvent.
 
@@ -186,14 +193,18 @@ Ces éléments sont au-dessus du niveau attendu pour un projet à ce stade. Ils 
 - **Vérifié dans les deux sens** — un contrôle qui ne déclenche jamais ne prouve rien : il passe sur l'état actuel (54 modules, 1 paire tolérée), et il **échoue** sur un cycle réel injecté volontairement (`files ↔ tenants`), avec un message qui nomme la cause habituelle et où ranger la primitive.
 - `CONTRIBUTING.md` annonçait ces règles « vérifiées à la main aujourd'hui, à figer par `dependency-cruiser` » — ce que D-07 relevait. Elles sont désormais bloquantes, et la section le dit, en expliquant pourquoi `lint:arch` enchaîne deux contrôles dont aucun ne couvre l'autre. `docs/ARCHITECTURE.md` décrit `common/tenancy/` et la règle de rangement des primitives partagées.
 
-### D-04 — P1 — Le frontend n'a aucune barrière architecturale exécutable
+### D-04 — P1 — ✅ **RÉSOLU** (`dbc715c`, `4c0f20b`, `c797f06`) — Le frontend n'a aucune barrière architecturale exécutable
 
 - **Où** : `frontend/` — absence de `.dependency-cruiser.cjs` et de script `lint:arch` ; la règle est énoncée dans `frontend/src/lib/README.md` (« **Ne jamais importer depuis un composant client** »).
 - **Problème** : le backend fige ses règles de couches dans un outil branché sur la CI ; le frontend, qui a exactement le même besoin et une règle bien plus dangereuse, ne les énonce qu'en prose. J'ai vérifié les 58 fichiers qui importent `lib/server/` : **aucun n'est un composant client**. La règle est donc tenue — par la discipline seule.
 - **Conséquence** : la première violation est soit une erreur de build obscure (`next/headers` dans un bundle client), soit, si elle passe, un chemin de lecture du cookie de session déplacé du serveur vers le navigateur. C'est précisément la frontière que l'architecture BFF existe pour tenir (ADR 005).
 - **Correction** : ajouter `frontend/.dependency-cruiser.cjs` avec au minimum : `lib/server/ ⇏ depuis un fichier marqué "use client"`, `lib/shared/ et lib/utils/ ⇏ lib/server/ et ⇏ lib/api/` (l'isomorphe ne doit dépendre de rien d'orienté), `lib/utils/ ⇏ lib/shared/` (la pureté ne remonte pas), `components/ui/ ⇏ lib/api/ et ⇏ lib/actions/` (une primitive ne connaît pas le réseau), `no-circular`. Brancher sur `lint:arch` et sur le job `frontend:verify`.
+- **Correction appliquée** : les cinq règles sont en place et bloquantes (254 modules, 1 176 dépendances, 0 violation). **Une rectification au constat ci-dessus** : la règle la plus importante — `"use client" ⇏ lib/server/` — **n'est pas exprimable en `dependency-cruiser`**, ni d'ailleurs en ESLint. Elle dépend de la directive `"use client"`, c'est-à-dire du *contenu* d'un fichier, qu'aucune règle de dépendance ne peut lire. Je l'avais annoncée comme une simple ligne de configuration ; elle a demandé `frontend/scripts/check-client-server-boundary.mjs`, qui remonte le graphe depuis chacun des 91 composants clients.
+  - Ce script a d'abord signalé **21 violations, toutes fausses** : elles passaient par `lib/actions/`. Un composant client qui importe une Server Action est du Next.js correct — le compilateur y substitue un appel distant. Le parcours s'arrête donc aux 6 frontières `"use server"`, et ignore les imports de type, effacés à la compilation.
+  - Chaque contrôle a été vérifié dans les deux sens : passant sur l'arbre réel, et échouant sur une violation injectée volontairement.
+  - Les règles sont documentées dans `CONTRIBUTING.md`, qui ne décrivait que le backend.
 
-### D-05 — P1 — Refonte des composants inachevée, et suppressions ESLint à justification erronée
+### D-05 — P1 — 🟡 **Suppressions corrigées (`18b697a`), extension du motif en attente** — Refonte des composants inachevée, et suppressions ESLint à justification erronée
 
 - **Où** : `frontend/src/components/admin/orders/` et `team/` (aucun `use-*.ts`, aucun `*.schema.ts`) ; `settings/` (5 composants sur 9 sans hook extrait). Suppressions : `admin/orders/order-list.tsx:76`, `admin/settings/activity-log-manager.tsx:48`, `admin/works/featured-works-manager.tsx:47`, `author/author-revenue-chart-section.tsx:42`.
 - **Problème** : le motif `<domaine>/use-<x>.ts` + `<x>.schema.ts` + composant est établi dans 6 dossiers d'administration sur 9 — c'est une bonne convention, et les schémas extraits sont testés (6 des 13 fichiers de test). Les trois dossiers restés en arrière sont exactement ceux où les suppressions se sont installées. Et la justification de l'une d'elles est fausse :
@@ -211,15 +222,19 @@ Ces éléments sont au-dessus du niveau attendu pour un projet à ce stade. Ils 
   `work-list.tsx:75-76` fait **l'inverse** — `setSearch(value); setPage(1);` depuis le gestionnaire d'événement, sans effet et sans suppression. C'est la correction appliquée en novembre (J.3.c), pour la raison énoncée alors : « une recherche est un événement, pas une synchronisation avec un système externe ». Le commentaire invoque donc un raisonnement qui conclut au contraire de ce que le code fait. Et l'idiome cité, `cart-provider.tsx:50-54`, est un cas authentiquement différent : hydratation depuis `localStorage`, c'est-à-dire une vraie synchronisation avec un système externe, le seul endroit où la règle doit céder. La chaîne de justifications se mord la queue : `activity-log-manager` cite `order-list`, qui cite `cart-provider`.
 - **Conséquence** : un `setState` dans un effet provoque un second rendu et, ici, une requête réseau jetée à chaque changement de filtre. Plus grave pour la maintenance : la règle qui avait révélé de vrais défauts en novembre est maintenant désactivée par copie, avec un motif qui a l'air sérieux. C'est ainsi qu'une règle utile meurt.
 - **Correction** : appliquer le motif de `work-list.tsx` aux trois suppressions de pagination (`order-list`, `activity-log-manager`, `featured-works-manager`) — poser les deux états depuis l'événement. Examiner `author-revenue-chart-section.tsx:42` séparément (suppression nue, sans motif). Puis étendre le motif `use-<x>.ts` à `orders/`, `team/` et aux cinq composants de `settings/` restants, pour que la convention soit vraie partout plutôt qu'à deux tiers.
+- **Correction appliquée, première moitié** : les quatre suppressions ont disparu. `order-list`, `activity-log-manager` et `featured-works-manager` posent désormais les deux états depuis le gestionnaire d'événement, comme `work-list.tsx`. `author-revenue-chart-section` était un cas différent, examiné séparément comme annoncé : trois états (`isLoading`, `isError`, `timeseries`) qui pouvaient se contredire ont été remplacés par une union discriminée `ChartState`, ce qui supprime la cause au lieu de la suppression.
+- **Seconde moitié en attente, et c'est un choix de séquence** : étendre `use-<x>.ts` + `<x>.schema.ts` à `orders/`, `team/` et aux cinq composants de `settings/` touche environ 2 700 lignes sans aucun test de rendu pour amortir l'erreur. Ce refactor passe donc **après D-08**, pour disposer d'un filet. `shell/` reste hors périmètre : c'est de la mise en page, sans domaine de données, et l'extraction de schéma ne doit pas être appliquée mécaniquement à un tableau de bord en lecture seule.
 
-### D-06 — P2 — Les alias de chemins sont déclarés dans trois fichiers, en trois syntaxes, et documentés nulle part
+### D-06 — P2 — ✅ **RÉSOLU** (`80bd0f0`, `c797f06`) — Les alias de chemins sont déclarés dans trois fichiers, en trois syntaxes, et documentés nulle part
 
 - **Où** : `backend/tsconfig.json:18-24` (5 alias, cibles `src/*`) ; `backend/package.json` section `jest.moduleNameMapper` (les 5, cibles `<rootDir>/*` avec `rootDir: "src"`) ; `backend/test/jest-e2e.json:7-12` (les 5, cibles `<rootDir>/../src/*`). Plus la résolution d'exécution en deux mécanismes distincts : `tsc-alias` pour `dist/` (build), `scripts/register-dist-paths.cjs` pour `nest start` (dev).
 - **Problème** : ajouter un alias demande trois modifications dans trois syntaxes avec trois racines relatives différentes. Oublier la troisième donne une erreur qui n'apparaît qu'à l'exécution de la suite e2e, et dont le message ne dit pas que la cause est une configuration de Jest. Et surtout : **aucun document ne mentionne `@modules/`, `@common/`, `@prisma-client` ou `@/`** — j'ai cherché dans `README.md`, `CONTRIBUTING.md` et tout `docs/` : zéro occurrence. Ces alias structurent désormais les imports de 243 fichiers.
 - **Conséquence** : c'est le point de reprise le plus coûteux du dépôt pour un nouveau venu. Il voit `@modules/...` partout, ne trouve pas d'explication, et devra deviner seul la convention, le fait que `tsc-alias` est indispensable au build (sans lui `dist/` ne démarre pas) et pourquoi `start` porte un `-r` que `start:prod` n'a pas.
 - **Correction** : remplacer les deux `moduleNameMapper` manuels par `pathsToModuleNameMapper` de `ts-jest`, alimenté par `tsconfig.json` — une seule source de vérité. Documenter la convention dans `docs/ARCHITECTURE.md` : la table des 5 alias, la règle (`@modules/` pour franchir une frontière de module, relatif à l'intérieur d'un module — c'est la pratique réelle du code), et les deux mécanismes de résolution avec ce que chacun sert.
+- **Correction appliquée** : les deux `moduleNameMapper` manuels sont remplacés par `pathsToModuleNameMapper` lisant `tsconfig.json`. `backend/test/jest-e2e.json` est supprimé ; `jest.config.cjs` est la configuration de base et `jest-e2e.config.cjs` n'en redéfinit que ce qui diffère réellement — le `testRegex`, le délai de 30 s, l'exécution en série. La section `jest` de `package.json` disparaît. Les trois déclarations deviennent une. Vérifié : 298 tests unitaires **et les 267 tests e2e** passent sur la configuration dérivée. `docs/ARCHITECTURE.md` porte désormais la table des cinq alias, la règle d'usage et les trois mécanismes de résolution.
+  - **À noter** : cette correction a nécessité d'**exécuter la suite e2e, ce qui ne l'avait jamais été dans l'histoire du dépôt** (voir J.4). Un contrôle qu'on remanie sans l'avoir vu passer une fois n'est pas vérifié.
 
-### D-07 — P2 — 🟡 **2 points sur 4 corrigés** — Documents en contradiction avec le code
+### D-07 — P2 — ✅ **RÉSOLU** (4 points sur 4) — Documents en contradiction avec le code
 
 - **Où et quoi** :
   - `CONTRIBUTING.md:100` — « Vérifiées à la main aujourd'hui, à figer par `dependency-cruiser` ». L'outil est configuré, branché sur `lint:arch` et **bloquant en CI**. La phrase décourage de s'y fier alors qu'elle est la garantie.
@@ -228,6 +243,7 @@ Ces éléments sont au-dessus du niveau attendu pour un projet à ce stade. Ils 
   - `docs/ARCHITECTURE.md` — à jour pour le regroupement de `src/lib/` (§5, renvoi au README du dossier), mais muet sur les alias backend (voir D-06).
 - **Pourquoi c'est un problème** : ce dépôt a fait le choix — rare et payant — de documenter ses décisions. Une documentation qui se désynchronise est pire qu'absente : elle fait prendre des décisions fausses avec assurance. Et une règle annoncée comme « à la main » sera traitée comme facultative.
 - **Correction** : les quatre retouches sont mécaniques. Faire passer, dans le même geste, le vérificateur de liens relatifs utilisé en novembre (42 liens, 0 cassé à l'époque) ; j'ai vérifié les chemins cités par le README : aucun lien mort, les trois chemins inexistants (`database/schema.sql`, `packages/shared`, `repositories/`) sont des références volontaires à un schéma MySQL historique, à un paquet hypothétique et à une couche explicitement refusée.
+- **Correction appliquée** : `CONTRIBUTING.md:100` ne décrit plus les règles comme vérifiées à la main. L'en-tête de `.gitlab-ci.yml` est rectifié, et le fichier est désormais conservé explicitement comme trace d'une forge inactive (D-12). Le titre du README ne dit plus « nouvelle stack ». `docs/ARCHITECTURE.md` documente les alias. Le quatrième point, la table des alias, relevait de D-06 et est traité avec lui.
 
 ### D-08 — P2 — Testing Library est installée et aucun composant n'est rendu
 
@@ -236,14 +252,15 @@ Ces éléments sont au-dessus du niveau attendu pour un projet à ce stade. Ils 
 - **Conséquence** : les défauts les plus probables de ce frontend sont des défauts d'état d'interface — un filtre qui ne remet pas la pagination à zéro, un formulaire qui se soumet deux fois, un état d'erreur qui ne s'affiche pas. Aucun test actuel ne peut les voir. D-05 en est l'illustration : c'est ESLint, et non un test, qui a signalé le problème de `order-list`.
 - **Correction** : viser 3 ou 4 tests de composant sur les parcours à état, pas une campagne de couverture — par exemple : `order-list` (changer le filtre remet à la page 1 et ne tire qu'une requête), `payment-panel` (états en attente / échec / succès), `cart-client` (quantités et sous-totaux), `work-editor` (un champ invalide bloque la soumission). Choisir ces quatre-là parce qu'ils encodent des règles, et non parce qu'ils sont gros.
 
-### D-09 — P2 — `next build` échoue de façon reproductible sur ce poste Windows
+### D-09 — P2 — ✅ **RÉSOLU** (`c797f06`) — `next build` échoue de façon reproductible sur ce poste Windows
 
 - **Où** : `frontend/` — `pnpm run build`, deux exécutions consécutives, même échec. `FATAL: An unexpected Turbopack error occurred` → `[project]/app/globals.css [app-client] (css)` → `evaluate_webpack_loader` → `creating new process` → `node process exited before we could connect to it with exit code: 0`.
 - **Diagnostic** : **ce n'est pas un défaut du code.** Turbopack panique en lançant le sous-processus Node qui exécute le chargeur PostCSS ; l'échec est dans l'outil, pas dans la feuille de style. Je l'ai confirmé par élimination : `docker build ./frontend` — qui exécute le même `next build` sous Linux — **réussit**, et `tsc --noEmit`, `eslint` et les 65 tests passent. J'ai aussi vérifié la piste la plus évidente, l'import `@import "shadcn/tailwind.css"` de `globals.css:3` : il résout correctement (`shadcn@4.17.0` exporte bien `./tailwind.css`, le fichier existe — il était seulement masqué par le lien symbolique pnpm).
 - **Conséquence** : pas de risque de production, puisque le chemin de déploiement réel est l'image Docker et qu'elle se construit. Mais `pnpm build` ne peut pas servir de garde locale sur ce poste, et le symptôme — une panique illisible pointant un fichier CSS sain — fera perdre des heures à qui le rencontrera sans cette note.
 - **Correction** : ne rien changer au code. Consigner le contournement dans `README.md` (section Tests/Qualité) : vérifier le build par `docker build ./frontend`, la CI s'en charge par ailleurs. Si le build local est jugé nécessaire, les pistes utiles sont dans cet ordre — vider `.next/`, essayer `next build --webpack` pour contourner Turbopack, vérifier un verrou d'antivirus sur le dossier (le dépôt note déjà des `ERR_PNPM_EPERM` intermittents sous Windows, même famille de cause).
+- **Correction appliquée** : aucun changement de code, conformément au diagnostic. Le README porte la section « Si `pnpm build` du frontend échoue sous Windows », avec la trace exacte, l'affirmation explicite que ce n'est pas une régression, la vérification par `docker build ./frontend` et les trois pistes dans l'ordre utile. La CI construit les deux images à chaque poussée : une vraie régression de build y apparaîtra, ce qui rend le build local non critique.
 
-### D-10 — P3 — Points mineurs, groupés
+### D-10 — P3 — ✅ **RÉSOLU** (5 points sur 5) — Points mineurs, groupés
 
 | # | Où | Constat | Correction |
 |---|---|---|---|
@@ -252,6 +269,14 @@ Ces éléments sont au-dessus du niveau attendu pour un projet à ce stade. Ils 
 | c | `vitest.config.mts` | `jsdom` recréé 13 fois, **76 % des 24,5 s** de la suite — Vitest le signale lui-même. | `pool: 'vmThreads'` (conserve l'isolation par fichier). |
 | d | `.gitattributes` | Ne fige `eol=lf` que pour `*.sh`, `Dockerfile`, `*.yml`. Avec `core.autocrlf=true`, git avertit sur ~90 fichiers TS/TSX. Bénin (le dépôt reste en LF, vérifié : `pagination.tsx` → 1 ligne modifiée, pas de réécriture complète), mais bruyant et dépendant de la configuration locale de chacun. | Ajouter `* text=auto eol=lf` pour rendre le comportement indépendant du poste. |
 | e | `drivers/feexpay-payment.driver.ts:179`, `drivers/openpay-payment.driver.ts:161`, `admin/settings/tenant-dashboard.tsx:71` | Suppressions ESLint nues, sans motif — alors que toutes les autres du dépôt en portent un (bonne pratique tenue partout ailleurs). | Ajouter le motif après `--`, ou retirer la suppression. |
+
+**Corrections appliquées** (`3e790bf`, `15e0505`, `4756f3c`, `3f3e861`, `e4847ef`) :
+
+- **(a)** `validators/production-secrets.validator.ts` existe. **Rectification au constat** : j'avais écrit « cinq blocs quasi identiques ». Ils sont **quatre** identiques ; le cinquième, `APP_DEBUG`, ne compare pas une valeur de développement mais refuse un mode, et reste donc en place. Le validateur ne se contente pas de dédupliquer : il **héberge aussi les quatre valeurs par défaut de développement**, qui étaient déclarées cinquante lignes plus haut sans rien les relier à leur interdiction. C'était le vrai défaut — on pouvait ajouter une valeur de développement sans son garde-fou, précisément l'oubli que ce contrôle existe pour empêcher. `environment.ts` importe les constantes et appelle le validateur : un seul sens de dépendance, sans cycle. Les messages de refus sont inchangés au caractère près, ce que confirment sans modification les 26 tests de `environment.spec.ts` qui les vérifient.
+- **(b)** La limite de la liste blanche est documentée dans le JSDoc de `ProxyToApiOptions.responseHeaders`, en nommant l'échec qu'elle produira : bon statut, pas de session.
+- **(c)** `pool: 'vmThreads'`. **Mesure** : 24,5 s → 11,91 s, puis 7,41 s après les corrections de D-05, à nombre de tests constant (65).
+- **(d)** `* text=auto eol=lf` ajouté. Vérifié qu'aucun fichier n'est réécrit en entier.
+- **(e)** Traité par la cause plutôt que par le symptôme : plutôt que d'ajouter un motif à chaque suppression, la règle `no-unused-vars` accepte désormais le préfixe `_`, convention que le code suivait déjà. **Rectification** : il y avait **cinq** suppressions de ce type dans les pilotes, pas deux — trois portaient un motif, ce qui les rendait moins visibles au recensement. Les cinq disparaissent. La justification qui n'existait qu'en commentaire de suppression est conservée : en tête de la règle pour la convention, et sur `parseWebhook` de `feexpay-payout`, seul endroit où elle n'était pas redite plus haut dans le fichier. `tenant-dashboard.tsx` relevait d'un cas distinct — une règle de hooks React, non un paramètre inutilisé : `router` est déclaré dans les dépendances au lieu d'éteindre `react-hooks/exhaustive-deps`. L'objet est stable d'un rendu à l'autre dans l'App Router, donc le comportement est identique ; une dépendance omise se remarque, une règle éteinte non.
 
 ### D-11 — P1 — ✅ **RÉSOLU** (`6a541ba`) — Le conteneur de migration gardait un privilège dont il n'avait plus l'usage
 
@@ -376,6 +401,8 @@ backend/prisma/
 ## H. Plan d'amélioration priorisé
 
 Les efforts sont des ordres de grandeur (±50 %) en jours-ingénieur pour quelqu'un qui connaît la base de code. Risque de régression : **F**aible · **M**oyen · **É**levé.
+
+> **Ce plan est conservé dans son état d'origine**, y compris ses estimations, pour qu'on puisse les confronter au travail réellement fait. L'état de chaque ligne se lit en §D et le détail en §J ; seul D-08 et la seconde moitié de D-05 restent ouverts.
 
 ### P0 — à faire avant toute autre chose
 
@@ -572,11 +599,47 @@ qu'en mesurant.
 Vérifié après commit (le hook a reformaté les 21 fichiers) : `tsc` 0, `pnpm lint` 0,
 `lint:arch` 0, 298 tests / 32 suites.
 
-### J.6 — Reste à faire
+### J.6 — D-04 à D-10
 
-P1 : D-04 (barrière architecturale frontend), D-05 (4 suppressions
-`set-state-in-effect` + extension du motif `use-<x>.ts`).
-P2 : D-06 à D-09. P3 : D-10a–e + le périmètre de `pnpm lint` (§J.3).
+Trois enseignements de ce lot, au-delà du détail consigné dans chaque constat.
+
+**a. Une règle peut être juste et inexprimable.** La barrière la plus importante du
+frontend — un composant client ne lit pas `lib/server/` — ne s'écrit ni en
+`dependency-cruiser` ni en ESLint, parce qu'elle dépend de la directive `"use client"`,
+donc du contenu d'un fichier et non de son graphe d'imports. Même constat que pour les
+cycles entre dossiers de module côté backend (§J.5) : l'outil lit le JSON de
+`dependency-cruiser`, et le contrôle qui manque tient en une cinquantaine de lignes
+possédées. Dans les deux cas, l'alternative était d'accepter une règle écrite en prose
+que personne n'exécute.
+
+**b. Le premier état d'un contrôle neuf est le faux positif.** Le contrôle de frontière
+client/serveur a signalé 21 violations, toutes fausses, toutes par `lib/actions/` — un
+composant client qui importe une Server Action est du Next.js correct. Un contrôle qui
+n'a jamais été vu échouer *à tort* n'a pas été compris. Chaque nouveau contrôle de ce
+lot a donc été vérifié dans les deux sens : passant sur l'arbre réel, échouant sur une
+violation injectée volontairement.
+
+**c. Trois des corrections ont rectifié mon propre constat.** D-04 (règle annoncée comme
+une ligne de configuration, en réalité inexprimable), D-10a (quatre blocs identiques et
+non cinq, et le défaut réel n'était pas la duplication mais le lien absent entre une
+valeur de développement et son interdiction en production), D-10e (cinq suppressions et
+non deux ; trois portaient un motif, ce qui les avait rendues invisibles au
+recensement). Avec D-02, D-03 et D-12, cela porte à six les diagnostics corrigés par la
+mesure. Chacun est rectifié **à côté** du texte d'origine, jamais à sa place.
+
+**Le périmètre de `pnpm lint` n'était pas un défaut.** J'avais noté (§J.3) que `eslint`
+échouait sur trois fichiers `.cjs` hors projet TypeScript. Mesure : le script du projet
+est `eslint "{src,test,prisma}/**/*.ts"`, et il passe. L'échec venait de mon propre
+`eslint .`. Les fichiers de configuration CommonJS sont hors périmètre à dessein. Rien
+à corriger — point retiré.
+
+### J.7 — Reste à faire
+
+P2 : **D-08** (3 ou 4 tests de composant sur les parcours à état).
+P1 : **D-05, seconde moitié** — l'extension du motif `use-<x>.ts` à `orders/`, `team/`
+et aux cinq composants de `settings/`, soit environ 2 700 lignes. Délibérément
+séquencée **après** D-08 : ce refactor sans test de rendu serait une réécriture à
+l'aveugle. C'est le seul point où j'ai changé l'ordre du plan, et non son contenu.
 Ouvert, sans priorité assignée : sortir `admin-activity-log.{controller,module}` dans
 leur propre dossier de module lèverait la dernière paire tolérée par
 `check-module-cycles`. Deux fichiers déplacés, aucune abstraction ajoutée — mais cela
