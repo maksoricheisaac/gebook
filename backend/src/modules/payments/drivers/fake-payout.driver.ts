@@ -38,7 +38,7 @@ interface FakePayoutWebhookPayload {
  * de plus, seulement une variable d'environnement de plus à retenir.
  *
  * Permet de tester l'architecture PayoutDriver/PayoutDriverRegistry (Phase 1)
- * sans attendre des identifiants sandbox réels PawaPay/CinetPay/FeexPay.
+ * sans attendre des identifiants sandbox réels chez SasPay.
  */
 @Injectable()
 export class FakePayoutDriver implements PayoutDriver {

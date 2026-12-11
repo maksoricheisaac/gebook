@@ -31,7 +31,7 @@ import {
 } from './dto/payment.response';
 import type { SimulatePaymentDto } from './dto/simulate-payment.dto';
 import { toMinorUnits } from './money';
-import type { WebhookAccepted } from './payment-driver';
+import type { PaymentChannel, WebhookAccepted } from './payment-driver';
 import { PaymentDriverRegistry } from './payment-driver.registry';
 import { PaymentWebhookService } from './payment-webhook.service';
 import {
@@ -88,7 +88,17 @@ export class PaymentsService {
       tx.order.findUnique({
         where: { orderNumber: dto.orderNumber },
         include: {
-          user: { select: { email: true } },
+          user: {
+            select: {
+              email: true,
+              // SasPay exige `first_name`/`last_name` dans l'objet `customer`
+              // de `softpay`, et le numéro enregistré sert de repli quand le
+              // lecteur n'en saisit pas d'autre au moment de payer.
+              firstName: true,
+              lastName: true,
+              phone: true,
+            },
+          },
           items: { select: { tenantId: true } },
         },
       }),
@@ -184,8 +194,12 @@ export class PaymentsService {
         currency: order.currency,
         customerEmail: order.user.email,
         returnUrl: `${this.frontendUrl()}/paiement/${order.orderNumber}`,
-        customerPhone: dto.customerPhone,
+        // Le numéro saisi au moment du paiement l'emporte sur celui du
+        // profil : c'est ce téléphone-là qui recevra le push.
+        customerPhone: dto.customerPhone ?? order.user.phone ?? undefined,
         channel: dto.providerChannel,
+        customerFirstName: order.user.firstName,
+        customerLastName: order.user.lastName ?? undefined,
       });
     } catch (error) {
       if (isUncertainProviderError(error)) {
@@ -433,6 +447,39 @@ export class PaymentsService {
       rawBody,
       this.fakeDriver.signWebhook(rawBody),
     );
+  }
+
+  /**
+   * Canaux de paiement proposables au lecteur chez le prestataire par défaut.
+   *
+   * Le cœur ne sait pas ce qu'est un « réseau Mobile Money » : il demande au
+   * pilote, qui seul connaît son prestataire (règle n° 22). Un prestataire
+   * sans choix de canal (le pilote de simulation) n'implémente pas la méthode
+   * et renvoie donc une liste vide — le frontend n'affiche alors aucun
+   * sélecteur, au lieu d'un menu vide.
+   *
+   * Une panne du prestataire ne doit pas empêcher d'afficher la page de
+   * règlement : l'erreur est journalisée et la liste revient vide, à charge
+   * pour le lecteur de réessayer.
+   */
+  async listChannels(): Promise<PaymentChannel[]> {
+    const provider = await this.resolveProvider();
+    const driver = this.drivers.resolve(provider.code);
+
+    if (!driver.listChannels) return [];
+
+    try {
+      return await driver.listChannels();
+    } catch (error) {
+      this.logger.warn(
+        JSON.stringify({
+          event: 'payment.channels_unavailable',
+          provider: provider.code,
+          error: error instanceof Error ? error.name : 'unknown',
+        }),
+      );
+      return [];
+    }
   }
 
   private async resolveProvider(

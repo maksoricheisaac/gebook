@@ -12,7 +12,8 @@ import {
 
 import { Button } from "@/src/components/ui/button";
 import { ConfirmDialog } from "@/src/components/ui/confirm-dialog";
-import { FormError } from "@/src/components/ui/field";
+import { Field, FormError } from "@/src/components/ui/field";
+import { Input, Select } from "@/src/components/ui/input";
 import { formatDateTime, formatPrice } from "@/src/lib/utils/format";
 import {
   cancelOrderAction,
@@ -28,6 +29,7 @@ import {
   paymentStatusLabel,
   SIMULATION_PROVIDER_CODE,
   type Payment,
+  type PaymentChannel,
 } from "@/src/lib/shared/payment-shared";
 
 const initialState: PaymentFormState = {};
@@ -43,11 +45,18 @@ const PAYABLE_ORDER_STATUSES = ["pending", "awaiting_payment", "failed"];
  * s'affiche que lorsque l'API a confirmé le règlement, à la suite d'une
  * notification signée du prestataire.
  *
- * Tant que le seul prestataire installé est celui de simulation, l'écran le dit
- * explicitement, et le dit AVANT le bouton plutôt qu'après : le visiteur doit
- * savoir ce qui va se passer avant de cliquer, pas le découvrir ensuite. Le
- * bloc de simulation est visuellement traité comme ce qu'il est — un outil de
- * développement, hachuré et à part — pour ne jamais être confondu avec un
+ * Le règlement passe par SasPay : le lecteur choisit son opérateur Mobile
+ * Money, saisit le numéro à débiter, et reçoit une demande de confirmation sur
+ * son téléphone. Le bouton porte le montant, parce qu'un « Payer » seul laisse
+ * le doute sur ce qui va être débité au moment où ce doute coûte le plus cher.
+ *
+ * Rien ici ne conclut qu'un paiement a réussi : ni le retour du formulaire, ni
+ * une redirection. Seul le statut de la commande, confirmé par l'API après une
+ * notification signée du prestataire, fait basculer l'écran en « Paiement
+ * confirmé ».
+ *
+ * Le bloc de simulation reste visuellement traité comme ce qu'il est — un outil
+ * de développement, hachuré et à part — pour ne jamais être confondu avec un
  * moyen de paiement réel.
  */
 export function PaymentPanel({
@@ -56,12 +65,15 @@ export function PaymentPanel({
   totalAmount,
   paidAt,
   payments,
+  channels,
 }: {
   orderNumber: string;
   orderStatus: string;
   totalAmount: string;
   paidAt: string | null;
   payments: Payment[];
+  /** Opérateurs proposés par le prestataire. Vide : aucun choix à faire. */
+  channels: PaymentChannel[];
 }) {
   const [startState, startAction, startPending] = useActionState(
     startPaymentAction,
@@ -131,40 +143,95 @@ export function PaymentPanel({
       </div>
 
       <div className="p-6">
-        {/*
-         * Avertissement affiché AVANT toute action, et non après. Le paiement en
-         * ligne n'est pas raccordé : le dire ici évite qu'un lecteur clique en
-         * croyant régler son achat.
-         */}
-        <div className="border-border-strong bg-paper-100 mb-5 rounded-md border border-dashed p-4">
-          <p className="text-secondary flex items-start gap-2 text-sm font-semibold">
-            <FlaskConical aria-hidden className="text-warning mt-0.5 size-4 shrink-0" />
-            Le paiement en ligne n’est pas encore ouvert
-          </p>
-          <p className="text-muted-foreground mt-2 text-sm leading-relaxed text-pretty">
-            Votre commande est bien enregistrée et vos exemplaires sont réservés. Le
-            raccordement aux prestataires de paiement — Mobile Money d’abord — est en
-            cours. Aucun montant ne peut être débité pour le moment.
-          </p>
-        </div>
-
         {!inFlight && (
-          <form action={startAction}>
+          <form action={startAction} className="space-y-4">
             <input type="hidden" name="orderNumber" value={orderNumber} />
+
+            {channels.length > 0 && (
+              <Field
+                id="providerChannel"
+                label="Opérateur Mobile Money"
+                required
+                error={startState.fieldErrors?.providerChannel}
+              >
+                <Select name="providerChannel" defaultValue="">
+                  <option value="" disabled>
+                    Choisissez votre opérateur
+                  </option>
+                  {channels.map((channel) => (
+                    <option key={channel.code} value={channel.code}>
+                      {channel.label}
+                    </option>
+                  ))}
+                </Select>
+              </Field>
+            )}
+
+            <Field
+              id="customerPhone"
+              label="Numéro à débiter"
+              hint="Au format international, ex. +242 06 660 00 00. C’est ce numéro qui recevra la demande de paiement."
+              required={channels.length > 0}
+              error={startState.fieldErrors?.customerPhone}
+            >
+              <Input
+                type="tel"
+                name="customerPhone"
+                inputMode="tel"
+                autoComplete="tel"
+                placeholder="+242 06 660 00 00"
+              />
+            </Field>
+
+            {/*
+             * Le libellé dit le montant. Un bouton « Payer » seul laisse le
+             * doute sur ce qui va être débité, au moment précis où ce doute
+             * coûte le plus cher.
+             */}
             <Button type="submit" size="lg" isLoading={startPending}>
               {!startPending && <CreditCard aria-hidden />}
-              {startPending ? "Ouverture…" : "Ouvrir une tentative de paiement"}
+              {startPending
+                ? "Envoi de la demande…"
+                : `Payer ${formatPrice(totalAmount)}`}
             </Button>
-            <div className="mt-3">
-              <FormError message={startState.error} />
-            </div>
+
+            <p className="type-caption">
+              Vous recevrez une demande de confirmation sur votre téléphone. Votre
+              commande ne sera réglée qu’une fois cette demande validée.
+            </p>
+
+            <FormError
+              message={
+                startState.error ??
+                startState.fieldErrors?._form ??
+                startState.fieldErrors?.orderNumber
+              }
+            />
           </form>
         )}
 
+        {inFlight && (
+          <div className="border-border bg-paper-100 rounded-md border p-4">
+            <p className="text-secondary text-sm font-semibold">
+              Demande de paiement en cours
+            </p>
+            <p className="text-muted-foreground mt-2 text-sm leading-relaxed text-pretty">
+              {inFlight.checkoutUrl
+                ? "Terminez le paiement chez le prestataire, puis revenez sur cette page."
+                : "Validez la demande reçue sur votre téléphone. Cette page se mettra à jour une fois le paiement confirmé."}
+            </p>
+          </div>
+        )}
+
+        {/*
+         * `checkoutUrl` est vide sur un push direct (MTN Bénin…) mais NON vide
+         * sur Wave, Orange Money, Djamo ou carte : sans cette redirection,
+         * aucun paiement n'a lieu sur ces canaux.
+         */}
         {inFlight?.checkoutUrl && (
           <a
             href={inFlight.checkoutUrl}
-            className="text-primary inline-flex items-center gap-2 text-sm font-semibold hover:underline"
+            className="text-primary mt-4 inline-flex items-center gap-2 text-sm font-semibold hover:underline"
           >
             <ExternalLink aria-hidden className="size-4" />
             Reprendre le paiement chez le prestataire
@@ -208,7 +275,13 @@ export function PaymentPanel({
               </Button>
             </form>
             <div className="mt-3">
-              <FormError message={simulateState.error} />
+              <FormError
+                message={
+                  simulateState.error ??
+                  simulateState.fieldErrors?._form ??
+                  simulateState.fieldErrors?.outcome
+                }
+              />
             </div>
           </div>
         )}
@@ -231,7 +304,13 @@ export function PaymentPanel({
             Annuler la commande
           </Button>
           <div className="mt-2">
-            <FormError message={cancelState.error} />
+            <FormError
+              message={
+                cancelState.error ??
+                cancelState.fieldErrors?._form ??
+                cancelState.fieldErrors?.orderNumber
+              }
+            />
           </div>
         </div>
 

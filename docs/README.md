@@ -24,7 +24,7 @@ conventions et règles de sécurité non négociables.
 | [`ARCHITECTURE.md`](ARCHITECTURE.md) | Comment les données circulent, qui dépend de qui, et **où ajouter une fonctionnalité**. Le document à lire avant de toucher au code. | Vous arrivez sur le projet, ou vous ajoutez quoi que ce soit. |
 | [`DEPLOYMENT.md`](DEPLOYMENT.md) | Les deux piles Docker Compose : production (Dokploy) et staging. | Vous déployez, ou vous changez quelque chose au `docker-compose`. |
 | [`STORAGE_R2_SETUP.md`](STORAGE_R2_SETUP.md) | Cloudflare R2, pilote de stockage **par défaut** des piles Docker. Sans ses quatre identifiants, le conteneur `backend` refuse de démarrer. | Vous montez un environnement, ou un téléversement échoue. |
-| [`FEEXPAY.md`](FEEXPAY.md) | Le pilote de paiement FeexPay (Mobile Money) et son insertion dans `PaymentsController → PaymentsService → PaymentDriver`. | Vous touchez aux paiements ou ajoutez un prestataire. |
+| [`SASPAY.md`](SASPAY.md) | SasPay, seul prestataire de paiement de la plateforme (encaissement, reversement, webhooks signés), et son insertion dans `PaymentsController → PaymentsService → PaymentDriver`. | Vous touchez aux paiements. |
 | [`AUDIT_V2_MULTI_TENANT.md`](AUDIT_V2_MULTI_TENANT.md) | Le **pourquoi** du modèle multi-tenant : écart avec le brief V2, modèle retenu, plan par phases. Cité par les migrations RLS et par `schema.prisma`. | Vous travaillez sur les tenants, les rôles ou les policies RLS. |
 | [`GEBOOK_PROJECT_STATUS.md`](GEBOOK_PROJECT_STATUS.md) | L'état d'avancement fonctionnel du projet. **Document d'état de référence** (dernière mise à jour : 14 octobre 2026). | Vous voulez savoir ce qui est fait et ce qui reste. |
 

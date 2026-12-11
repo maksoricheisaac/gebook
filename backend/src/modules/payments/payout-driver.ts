@@ -10,7 +10,7 @@ import type { ConnectionTestResult } from './payment-driver';
  * pilote concret appelé directement).
  *
  * PAY-IN et PAYOUT restent deux abstractions indépendantes (brief §1) : un
- * même prestataire (PawaPay, CinetPay, FeexPay) peut implémenter l'une, l'autre,
+ * même prestataire (SasPay) peut implémenter l'une, l'autre,
  * les deux, ou aucune — `PaymentProvider.supportsPayout` porte cette capacité
  * séparément de `supportsMobileMoney`/`supportsCard`.
  */
@@ -38,7 +38,7 @@ export interface PayoutInitRequest {
   method: string;
   /**
    * Facultatif : code de canal propre au prestataire (ex. `mtn_cg` pour
-   * FeexPay), quand son API distingue les opérateurs/pays par point
+   * SasPay), quand son API distingue les opérateurs/pays par point
    * d'entrée. Un pilote qui n'en a pas besoin (Fake) l'ignore simplement.
    */
   channel?: string;
@@ -106,7 +106,7 @@ export interface PayoutDriver {
    * sur les octets exacts reçus, pas sur une reconstruction JSON.
    *
    * Asynchrone, même raison que `PaymentDriver.parseWebhook()` (Phase 4) :
-   * certains prestataires (FeexPay) exigent explicitement un rappel
+   * certains prestataires (SasPay) exigent explicitement un rappel
    * serveur-à-serveur pour confirmer le statut définitif d'un reversement
    * avant de le considérer acquis (« Status verification is mandatory for
    * payouts »). Un pilote qui n'en a pas besoin (Fake) retourne simplement

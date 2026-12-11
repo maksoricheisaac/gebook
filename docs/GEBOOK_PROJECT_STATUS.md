@@ -1,5 +1,13 @@
 # GeBook — Rapport d'état du projet
 
+> ⚠ **Périmé sur les paiements depuis le 2026-12-11.** Ce rapport décrit un état
+> daté, volontairement conservé tel quel : le réécrire falsifierait le constat.
+> Depuis, les pilotes CinetPay, FeexPay, OpenPay et PawaPay ont été **retirés**
+> au profit de **SasPay**, seul prestataire de la plateforme. Tout ce que les
+> sections ci-dessous affirment sur ces quatre prestataires — code, tests,
+> webhooks non signés, comparatif du § 10 — ne décrit plus le dépôt. Pour
+> l'état courant : [`SASPAY.md`](SASPAY.md).
+
 ## 1. Date et périmètre de l'audit
 
 | Élément | Valeur |

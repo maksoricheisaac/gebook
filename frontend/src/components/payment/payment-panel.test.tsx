@@ -1,7 +1,7 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-import type { Payment } from "@/src/lib/shared/payment-shared";
+import type { Payment, PaymentChannel } from "@/src/lib/shared/payment-shared";
 
 /**
  * Les Server Actions ne peuvent pas s'exécuter dans jsdom : il n'y a pas de
@@ -35,6 +35,12 @@ function payment(overrides: Partial<Payment> = {}): Payment {
   };
 }
 
+/** Opérateurs tels que l'API les remonte depuis le prestataire. */
+const CHANNELS: PaymentChannel[] = [
+  { code: "mtn_cg", label: "MTN Mobile Money" },
+  { code: "airtel_cg", label: "Airtel Money" },
+];
+
 function renderPanel(props: Partial<Parameters<typeof PaymentPanel>[0]> = {}) {
   return render(
     <PaymentPanel
@@ -43,6 +49,7 @@ function renderPanel(props: Partial<Parameters<typeof PaymentPanel>[0]> = {}) {
       totalAmount="12000"
       paidAt={null}
       payments={[]}
+      channels={CHANNELS}
       {...props}
     />,
   );
@@ -63,9 +70,7 @@ describe("<PaymentPanel />", () => {
 
     expect(screen.getByText("Paiement confirmé")).toBeVisible();
     // Rien à régler : le bouton de paiement ne doit même pas exister.
-    expect(
-      screen.queryByRole("button", { name: /Ouvrir une tentative de paiement/ }),
-    ).toBeNull();
+    expect(screen.queryByRole("button", { name: /^Payer/ })).toBeNull();
     unmount();
 
     for (const status of ["pending", "awaiting_payment", "failed"]) {
@@ -79,29 +84,95 @@ describe("<PaymentPanel />", () => {
     renderPanel({ orderStatus: "cancelled" });
 
     expect(screen.getByText(/Cette commande n’attend plus de paiement/)).toBeVisible();
-    expect(
-      screen.queryByRole("button", { name: /Ouvrir une tentative de paiement/ }),
-    ).toBeNull();
+    expect(screen.queryByRole("button", { name: /^Payer/ })).toBeNull();
   });
 
   /**
-   * L'avertissement doit précéder le bouton, et non le suivre : « le visiteur
-   * doit savoir ce qui va se passer avant de cliquer, pas le découvrir
-   * ensuite ». Un ordre dans le DOM est une décision d'interface, donc
-   * vérifiable — une reprise de maquette peut le casser sans rien changer au
-   * texte.
+   * Le montant figure sur le bouton lui-même. Un « Payer » seul laisse le
+   * doute sur ce qui va être débité, au moment précis où ce doute coûte le
+   * plus cher — c'est une décision d'interface, donc vérifiable.
    */
-  it("avertit que le paiement n'est pas ouvert AVANT le bouton, pas après", () => {
+  it("annonce le montant sur le bouton de règlement", () => {
+    renderPanel({ orderStatus: "pending", totalAmount: "12000" });
+
+    const button = screen.getByRole("button", { name: /^Payer/ });
+    expect(button).toBeVisible();
+    expect(button.textContent).toMatch(/12\s?000/);
+  });
+
+  /**
+   * Aucun code d'opérateur n'est écrit en dur dans le frontend : la liste
+   * vient de l'API, qui la tient du prestataire. Ce test vérifie que l'écran
+   * affiche ce qu'on lui donne, et rien de plus.
+   */
+  it("propose les opérateurs remontés par l'API, et aucun autre", () => {
     renderPanel({ orderStatus: "pending" });
 
-    const warning = screen.getByText("Le paiement en ligne n’est pas encore ouvert");
-    const button = screen.getByRole("button", {
-      name: /Ouvrir une tentative de paiement/,
+    const select = screen.getByLabelText(/Opérateur Mobile Money/);
+    const options = Array.from(select.querySelectorAll("option"))
+      .map((option) => option.getAttribute("value"))
+      .filter((value) => value !== "");
+
+    expect(options).toEqual(["mtn_cg", "airtel_cg"]);
+  });
+
+  /**
+   * Un prestataire sans choix d'opérateur (la simulation) ne doit pas afficher
+   * une liste déroulante vide.
+   */
+  it("n'affiche pas de sélecteur quand le prestataire n'offre aucun choix", () => {
+    renderPanel({ orderStatus: "pending", channels: [] });
+
+    expect(screen.queryByLabelText(/Opérateur Mobile Money/)).toBeNull();
+    expect(screen.getByRole("button", { name: /^Payer/ })).toBeVisible();
+  });
+
+  /**
+   * Le numéro débité est demandé explicitement : c'est lui qui recevra la
+   * demande de confirmation, et le lecteur doit pouvoir le vérifier avant de
+   * valider.
+   */
+  it("demande le numéro à débiter", () => {
+    renderPanel({ orderStatus: "pending" });
+
+    const phone = screen.getByLabelText(/Numéro à débiter/);
+    expect(phone).toBeVisible();
+    expect(phone).toHaveAttribute("name", "customerPhone");
+  });
+
+  /**
+   * Le texte ne doit jamais laisser croire que cliquer suffit à régler : la
+   * validation se fait sur le téléphone.
+   */
+  it("dit que la confirmation se fait sur le téléphone", () => {
+    renderPanel({ orderStatus: "pending" });
+
+    expect(screen.getByText(/demande de confirmation sur votre téléphone/)).toBeVisible();
+  });
+
+  /**
+   * Les messages de zod doivent atterrir à côté du champ fautif, pas en bloc
+   * au-dessus du formulaire : c'est tout l'intérêt de valider par champ.
+   */
+  it("affiche l'erreur de validation à côté du champ concerné", async () => {
+    const { startPaymentAction } = await import("@/src/lib/actions/payment-actions");
+    vi.mocked(startPaymentAction).mockResolvedValueOnce({
+      fieldErrors: { customerPhone: "Numéro invalide pour le test." },
     });
 
-    expect(
-      warning.compareDocumentPosition(button) & Node.DOCUMENT_POSITION_FOLLOWING,
-    ).toBeTruthy();
+    renderPanel({ orderStatus: "pending" });
+
+    const form = screen.getByRole("button", { name: /^Payer/ }).closest("form");
+    expect(form).not.toBeNull();
+    fireEvent.submit(form!);
+
+    const message = await screen.findByText("Numéro invalide pour le test.");
+    expect(message).toBeVisible();
+
+    // Relié au champ, et pas seulement présent quelque part dans le DOM.
+    const phone = screen.getByLabelText(/Numéro à débiter/);
+    expect(phone).toHaveAttribute("aria-invalid", "true");
+    expect(phone.getAttribute("aria-describedby")).toContain(message.id);
   });
 
   it("n'offre les boutons de simulation que pour le prestataire de simulation", () => {
@@ -118,7 +189,7 @@ describe("<PaymentPanel />", () => {
     renderPanel({
       payments: [
         payment({
-          providerCode: "feexpay",
+          providerCode: "saspay",
           status: "pending",
           checkoutUrl: "https://paiement.example.test/abc",
         }),
@@ -138,9 +209,8 @@ describe("<PaymentPanel />", () => {
   it("ne propose pas d'ouvrir une seconde tentative quand une tentative est en cours", () => {
     renderPanel({ payments: [payment({ status: "initialized" })] });
 
-    expect(
-      screen.queryByRole("button", { name: /Ouvrir une tentative de paiement/ }),
-    ).toBeNull();
+    expect(screen.queryByRole("button", { name: /^Payer/ })).toBeNull();
     expect(screen.getByText(/Dernière tentative : Initialisée\./)).toBeVisible();
+    expect(screen.getByText("Demande de paiement en cours")).toBeVisible();
   });
 });

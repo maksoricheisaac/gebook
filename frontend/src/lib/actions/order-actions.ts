@@ -5,6 +5,8 @@ import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { apiBaseUrl } from "@/src/lib/server/api";
 import { SESSION_COOKIE_NAME } from "@/src/lib/shared/session-cookie";
+import { parseFormData } from "@/src/lib/actions/form-validation";
+import { cancelOrderSchema } from "@/src/lib/actions/payment.schema";
 
 export interface PurchaseFormState {
   error?: string;
@@ -14,6 +16,8 @@ export interface PurchaseFormState {
 
 export interface CancelOrderFormState {
   error?: string;
+  /** Erreur de saisie par champ — ici seulement `orderNumber`. */
+  fieldErrors?: Record<string, string>;
 }
 
 /**
@@ -28,10 +32,12 @@ export async function cancelOrderAction(
   _previous: CancelOrderFormState,
   formData: FormData,
 ): Promise<CancelOrderFormState> {
-  const orderNumber = formData.get("orderNumber");
-  if (typeof orderNumber !== "string" || !orderNumber) {
-    return { error: "Commande introuvable." };
+  const parsed = parseFormData(cancelOrderSchema, formData);
+  if (!parsed.ok) {
+    return { fieldErrors: parsed.fieldErrors };
   }
+
+  const { orderNumber } = parsed.data;
 
   const token = (await cookies()).get(SESSION_COOKIE_NAME)?.value;
   if (!token) {

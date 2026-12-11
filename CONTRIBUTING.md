@@ -58,7 +58,7 @@ pull request vers `develop`. `main` ne reçoit que des fusions depuis `develop`.
 Conventional Commits, avec une portée quand elle est évidente :
 
 ```text
-feat(payments): ajouter le pilote pay-in OpenPay (Mobile Money MTN/Airtel)
+feat(payments): ajouter le pilote pay-in SasPay (Mobile Money et carte)
 fix(payouts): corriger la course sur la reservation de solde et le mode manuel
 chore: mettre a jour le favicon et ajouter le statut du projet
 ```

@@ -72,18 +72,16 @@ neutralize('CLAMAV_HOST');
 // de la base (`Setting.default_payment_provider`), pas de l'environnement :
 // les specs installent elles-mêmes le pilote `fake`. Vider les identifiants de
 // repli rend en prime `admin-payment-providers.e2e-spec.ts` déterministe — il
-// affirme `configured: false` pour `pawapay`, ce qui ne tenait jusqu'ici que
-// parce que le `.env` du développeur se trouvait ne pas définir
-// `PAWAPAY_API_TOKEN`.
+// affirme `configured: false` pour `saspay`, ce qui ne tenait jusqu'ici que
+// parce que le `.env` du développeur se trouvait ne pas définir ses
+// identifiants.
 process.env.PAYMENT_ENV = 'sandbox';
 neutralize(
-  'PAWAPAY_API_TOKEN',
-  'CINETPAY_API_KEY',
-  'CINETPAY_SECRET_KEY',
-  'CINETPAY_SITE_ID',
-  'FEEXPAY_API_KEY',
-  'FEEXPAY_SHOP_ID',
-  'OPENPAY_API_KEY',
+  'SASPAY_API_KEY',
+  'SASPAY_WEBHOOK_SECRET',
+  'SASPAY_COUNTRY',
+  'SASPAY_NETWORK',
+  'SASPAY_FEE_CHARGE_MODE',
 );
 
 // `TurnstileGuard` court-circuite déjà sa vérification en `NODE_ENV=test`, donc

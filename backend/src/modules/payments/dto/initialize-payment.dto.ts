@@ -23,10 +23,9 @@ export class InitializePaymentDto {
 
   /**
    * Requis par les prestataires qui déclenchent eux-mêmes le paiement
-   * (FeexPay : « request to pay » push USSD), au format international sans
-   * signe « + » (ex. `242676600000000`) — jamais validé par des prestataires
-   * qui exposent une page de paiement hébergée (Fake, CinetPay), qui
-   * l'ignorent simplement s'il est fourni.
+   * (SasPay : « softpay », un push envoyé sur le téléphone du lecteur), au
+   * format international sans signe « + » (ex. `242066600000`). À défaut, le
+   * numéro enregistré sur le compte du lecteur s'applique.
    */
   @IsOptional()
   @IsString()
@@ -41,8 +40,9 @@ export class InitializePaymentDto {
   customerPhone?: string;
 
   /**
-   * Code de canal propre au prestataire (ex. `mtn_cg` pour FeexPay) —
-   * identifie l'opérateur et le pays choisis par le lecteur. Ignoré par les
+   * Code de réseau propre au prestataire (ex. `mtn_cg` pour SasPay) —
+   * identifie l'opérateur Mobile Money choisi par le lecteur, parmi ceux que
+   * `GET /payments/networks` remonte depuis le prestataire. Ignoré par les
    * prestataires qui n'en ont pas besoin.
    */
   @IsOptional()

@@ -13,6 +13,18 @@ import { verifyAndLogin } from './support/verify-and-login';
 import { resetTestUsers } from './support/reset-test-users';
 
 const ORIGIN = 'http://localhost:3000';
+
+/**
+ * Prestataire sans pilote installé, créé et détruit par cette suite.
+ *
+ * Le catalogue ne contient plus que « fake » et « saspay », tous deux pourvus
+ * d'un pilote : le cas « annoncé en base, absent du code » n'a plus de fixture
+ * dans le seed. Il reste pourtant le plus important à vérifier — c'est lui qui
+ * garantit qu'un prestataire sans pilote est signalé honnêtement plutôt que
+ * présenté comme utilisable. La suite s'en fabrique donc un, au lieu de
+ * dépendre d'un reliquat du seed.
+ */
+const NO_DRIVER_CODE = 'e2e_no_driver';
 const EMAIL_DOMAIN = '@paymentproviders.e2e.test';
 
 /**
@@ -88,6 +100,17 @@ describe('Superadmin — Prestataires de paiement (e2e)', () => {
     await prisma.userRole.create({
       data: { userId: adminUser.id, roleId: adminRole.id },
     });
+
+    await prisma.paymentProvider.upsert({
+      where: { code: NO_DRIVER_CODE },
+      update: { deletedAt: null, status: 'inactive' },
+      create: {
+        code: NO_DRIVER_CODE,
+        name: 'Prestataire sans pilote (e2e)',
+        driver: 'DriverQuiNExistePas',
+        status: 'inactive',
+      },
+    });
   });
 
   afterAll(async () => {
@@ -97,7 +120,7 @@ describe('Superadmin — Prestataires de paiement (e2e)', () => {
     // suite) : on efface ce qu'ils y ont laissé pour que la suite reste
     // rejouable sans dérive d'un run à l'autre.
     await prisma.paymentProviderCredential.deleteMany({
-      where: { provider: { code: 'pawapay' } },
+      where: { provider: { code: 'saspay' } },
     });
     await prisma.setting
       .update({
@@ -106,7 +129,7 @@ describe('Superadmin — Prestataires de paiement (e2e)', () => {
       })
       .catch(() => undefined);
     await prisma.paymentProvider
-      .update({ where: { code: 'chariow' }, data: { deletedAt: null } })
+      .delete({ where: { code: NO_DRIVER_CODE } })
       .catch(() => undefined);
     await app.close();
   });
@@ -177,23 +200,23 @@ describe('Superadmin — Prestataires de paiement (e2e)', () => {
       credentialFields: [],
     });
 
-    // Un vrai pilote existe désormais (PawaPayPaymentDriver/PawaPayPayoutDriver) :
-    // installé, mais toujours incomplet tant qu'aucun identifiant (base ou
-    // repli PAWAPAY_API_TOKEN) n'a été fourni dans cet environnement de test.
-    const pawapay = providers.find((p) => p.code === 'pawapay');
-    expect(pawapay).toMatchObject({
+    // Les deux pilotes SasPay sont installés, mais le prestataire reste
+    // incomplet tant qu'aucun identifiant n'a été fourni dans cet
+    // environnement de test (`test-env.ts` neutralise les replis `.env`).
+    const saspay = providers.find((p) => p.code === 'saspay');
+    expect(saspay).toMatchObject({
       status: 'active',
       payinDriverInstalled: true,
       payoutDriverInstalled: true,
       configured: false,
     });
-    expect(pawapay?.missingFields).toEqual(
-      expect.arrayContaining(['Jeton API']),
+    expect(saspay?.missingFields).toEqual(
+      expect.arrayContaining(['Clé API (sk_test_... ou sk_live_...)']),
     );
 
-    // Chariow n'a aucun pilote réel : honnêtement signalé, jamais fabriqué.
-    const chariow = providers.find((p) => p.code === 'chariow');
-    expect(chariow).toMatchObject({
+    // Un prestataire sans pilote est signalé comme tel, jamais fabriqué.
+    const noDriver = providers.find((p) => p.code === NO_DRIVER_CODE);
+    expect(noDriver).toMatchObject({
       status: 'inactive',
       payinDriverInstalled: false,
       credentialFields: [],
@@ -215,7 +238,7 @@ describe('Superadmin — Prestataires de paiement (e2e)', () => {
 
   it('rapporte honnêtement l’absence de pilote pour un prestataire non implémenté', async () => {
     const response = await adminAgent
-      .post('/admin/payment-providers/chariow/test-connection')
+      .post(`/admin/payment-providers/${NO_DRIVER_CODE}/test-connection`)
       .set('Origin', ORIGIN)
       .expect(200);
 
@@ -235,16 +258,21 @@ describe('Superadmin — Prestataires de paiement (e2e)', () => {
 
   it('enregistre des identifiants chiffrés sans jamais les renvoyer en clair, et n’efface pas un champ laissé vide', async () => {
     const first = await adminAgent
-      .put('/admin/payment-providers/pawapay/configuration')
+      .put('/admin/payment-providers/saspay/configuration')
       .set('Origin', ORIGIN)
       .send({
-        credentials: { apiToken: 'jeton-de-test-e2e' },
+        credentials: {
+          apiKey: 'sk_test_jeton-de-test-e2e',
+          webhookSecret: 'whsec-de-test-e2e',
+          country: 'CG',
+        },
         priority: 9,
         environment: 'production',
       })
       .expect(200);
 
     expect(JSON.stringify(first.body)).not.toContain('jeton-de-test-e2e');
+    expect(JSON.stringify(first.body)).not.toContain('whsec-de-test-e2e');
     expect(first.body).toMatchObject({
       configured: true,
       priority: 9,
@@ -252,7 +280,7 @@ describe('Superadmin — Prestataires de paiement (e2e)', () => {
     });
 
     const stored = await prisma.paymentProviderCredential.findFirstOrThrow({
-      where: { provider: { code: 'pawapay' }, key: 'apiToken' },
+      where: { provider: { code: 'saspay' }, key: 'apiKey' },
     });
     expect(stored.valueEncrypted).not.toContain('jeton-de-test-e2e');
 
@@ -260,7 +288,7 @@ describe('Superadmin — Prestataires de paiement (e2e)', () => {
     // l'environnement existants intacts — jamais réinitialisés faute d'être
     // jamais réaffichés/renvoyés dans le corps de cette seconde requête.
     const second = await adminAgent
-      .put('/admin/payment-providers/pawapay/configuration')
+      .put('/admin/payment-providers/saspay/configuration')
       .set('Origin', ORIGIN)
       .send({ priority: 4 })
       .expect(200);
@@ -274,7 +302,7 @@ describe('Superadmin — Prestataires de paiement (e2e)', () => {
     // Repli explicite sur sandbox pour laisser la base de développement
     // partagée dans le même état qu'avant ce test (voir afterAll).
     await adminAgent
-      .put('/admin/payment-providers/pawapay/configuration')
+      .put('/admin/payment-providers/saspay/configuration')
       .set('Origin', ORIGIN)
       .send({ environment: 'sandbox' })
       .expect(200);
@@ -282,16 +310,16 @@ describe('Superadmin — Prestataires de paiement (e2e)', () => {
 
   it('désigne un prestataire configuré par défaut, et refuse celui qui ne l’est pas', async () => {
     await adminAgent
-      .put('/admin/payment-providers/chariow/default')
+      .put(`/admin/payment-providers/${NO_DRIVER_CODE}/default`)
       .set('Origin', ORIGIN)
       .expect(400);
 
     const response = await adminAgent
-      .put('/admin/payment-providers/pawapay/default')
+      .put('/admin/payment-providers/saspay/default')
       .set('Origin', ORIGIN)
       .expect(200);
 
-    expect(response.body).toMatchObject({ code: 'pawapay', isDefault: true });
+    expect(response.body).toMatchObject({ code: 'saspay', isDefault: true });
 
     const list = await adminAgent
       .get('/admin/payment-providers')
@@ -299,25 +327,25 @@ describe('Superadmin — Prestataires de paiement (e2e)', () => {
       .expect(200);
     const providers = list.body as Array<{ code: string; isDefault: boolean }>;
     expect(providers.find((p) => p.code === 'fake')?.isDefault).toBe(false);
-    expect(providers.find((p) => p.code === 'pawapay')?.isDefault).toBe(true);
+    expect(providers.find((p) => p.code === 'saspay')?.isDefault).toBe(true);
   });
 
   it('refuse de supprimer le prestataire actuellement par défaut', async () => {
-    // « pawapay » est devenu le prestataire par défaut au test précédent.
+    // « saspay » est devenu le prestataire par défaut au test précédent.
     await adminAgent
-      .delete('/admin/payment-providers/pawapay')
+      .delete('/admin/payment-providers/saspay')
       .set('Origin', ORIGIN)
       .expect(400);
   });
 
   it('supprime un prestataire en douceur : retiré de la liste, jamais un vrai DELETE', async () => {
     await adminAgent
-      .delete('/admin/payment-providers/chariow')
+      .delete(`/admin/payment-providers/${NO_DRIVER_CODE}`)
       .set('Origin', ORIGIN)
       .expect(204);
 
     const stored = await prisma.paymentProvider.findUniqueOrThrow({
-      where: { code: 'chariow' },
+      where: { code: NO_DRIVER_CODE },
     });
     expect(stored.deletedAt).not.toBeNull();
 
@@ -326,12 +354,12 @@ describe('Superadmin — Prestataires de paiement (e2e)', () => {
       .set('Origin', ORIGIN)
       .expect(200);
     const providers = list.body as Array<{ code: string }>;
-    expect(providers.some((p) => p.code === 'chariow')).toBe(false);
+    expect(providers.some((p) => p.code === NO_DRIVER_CODE)).toBe(false);
 
     // Toute action admin sur un prestataire supprimé se comporte comme s'il
     // n'existait plus — même filtre `deletedAt: null` que `list()`.
     await adminAgent
-      .patch('/admin/payment-providers/chariow/status')
+      .patch(`/admin/payment-providers/${NO_DRIVER_CODE}/status`)
       .set('Origin', ORIGIN)
       .send({ status: 'active' })
       .expect(404);
@@ -339,7 +367,7 @@ describe('Superadmin — Prestataires de paiement (e2e)', () => {
 
   it('renvoie 404 en supprimant un prestataire déjà supprimé ou inconnu', async () => {
     await adminAgent
-      .delete('/admin/payment-providers/chariow')
+      .delete(`/admin/payment-providers/${NO_DRIVER_CODE}`)
       .set('Origin', ORIGIN)
       .expect(404);
 

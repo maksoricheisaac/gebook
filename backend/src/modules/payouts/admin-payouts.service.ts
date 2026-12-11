@@ -54,7 +54,7 @@ function toResponse(payout: {
 /**
  * Traitement des demandes de retrait par l'administration plateforme —
  * mode manuel uniquement pour cette V1 (brief §23) : aucun appel à un pilote
- * de reversement (FeexPay…) n'est déclenché automatiquement ici, cohérent
+ * de reversement (SasPay) n'est déclenché automatiquement ici, cohérent
  * avec le paiement entrant lui-même pas encore ouvert en production. Marquer
  * un retrait « payé » enregistre qu'un versement a réellement eu lieu
  * (virement, dépôt Mobile Money…) effectué hors plateforme par l'équipe

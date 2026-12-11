@@ -194,9 +194,10 @@ l'`AuthenticatedUser` et le `TenantContext` dans la signature de la méthode.
 
 ### Pilotes : prestataires de paiement et stockage
 
-`payments/drivers/` contient un adaptateur par prestataire (FeexPay, OpenPay,
-CinetPay, PawaPay, plus un `fake` pour les tests), chacun avec son `.spec.ts`,
-derrière les interfaces `PaymentDriver` et `PayoutDriver` et leurs registres.
+`payments/drivers/` contient un adaptateur par prestataire — aujourd'hui
+SasPay (pay-in et payout), plus un `fake` pour le développement et les tests —
+chacun avec son `.spec.ts`, derrière les interfaces `PaymentDriver` et
+`PayoutDriver` et leurs registres.
 Le reste de l'application **ne sait jamais** quel prestataire est actif : le code
 du prestataire vient de la base (`Setting.default_payment_provider`), pas d'un
 `if` dans un service.
@@ -255,7 +256,8 @@ environnement, et `validateEnvironment()` **refuse le démarrage** si :
 - un secret a gardé sa valeur de développement (webhook de paiement, jeton
   d'installation, clé de chiffrement, clé Turnstile) ;
 - `CREDENTIALS_ENCRYPTION_KEY` ne représente pas exactement 32 octets ;
-- `FEEXPAY_API_URL` n'est pas en HTTPS en production ;
+- `SASPAY_API_URL` n'est pas en HTTPS en production ;
+- `SASPAY_API_KEY` est une clé de production (`sk_live_`) hors production ;
 - `STORAGE_DRIVER=r2` sans les quatre identifiants Cloudflare.
 
 `PAYMENT_ENV` est **indépendant** de `NODE_ENV` : un serveur en production peut
@@ -333,10 +335,10 @@ dans `app.module.ts`, et n'importer que ce dont il a besoin.
    `PayoutDriver`, avec son `*-errors.ts` si ses codes d'erreur méritent une
    traduction.
 2. L'enregistrer dans le registre correspondant.
-3. Son `.spec.ts` — les quatre pilotes existants en ont un.
+3. Son `.spec.ts` — les pilotes existants en ont un.
 4. Aucune autre partie de l'application ne doit avoir à changer. Si c'est le
    cas, c'est que de la logique de prestataire a fui hors du pilote.
-5. Documenter l'intégration dans `docs/`, comme [`FEEXPAY.md`](FEEXPAY.md).
+5. Documenter l'intégration dans `docs/`, comme [`SASPAY.md`](SASPAY.md).
 
 ### Un nouvel écran de back-office
 

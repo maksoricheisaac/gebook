@@ -13,6 +13,7 @@ import { ApiTags } from '@nestjs/swagger';
 import { CurrentUser } from '@modules/auth/decorators/current-user.decorator';
 import { AuthGuard } from '@modules/auth/guards/auth.guard';
 import type { AuthenticatedUser } from '@modules/auth/auth.types';
+import type { PaymentChannel } from './payment-driver';
 import { InitializePaymentDto } from './dto/initialize-payment.dto';
 import type { PaymentResponse } from './dto/payment.response';
 import { SimulatePaymentDto } from './dto/simulate-payment.dto';
@@ -48,6 +49,16 @@ export class PaymentsController {
     @CurrentUser() user: AuthenticatedUser,
   ): Promise<PaymentResponse> {
     return this.payments.syncStatus(id, user);
+  }
+
+  /**
+   * Canaux de paiement (opérateurs Mobile Money) proposables pour cette
+   * commande, tels que le prestataire les déclare — jamais une liste écrite en
+   * dur côté GeBook, qui dépendrait du compte marchand et des pays ouverts.
+   */
+  @Get('payments/channels')
+  listChannels(): Promise<PaymentChannel[]> {
+    return this.payments.listChannels();
   }
 
   @Get('orders/:orderNumber/payments')

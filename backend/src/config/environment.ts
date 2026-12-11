@@ -12,7 +12,7 @@ import {
   MinLength,
   validateSync,
 } from 'class-validator';
-import { validateFeexPayEnvironment } from './validators/feexpay-env.validator';
+import { validateSasPayEnvironment } from './validators/saspay-env.validator';
 import {
   DEVELOPMENT_ENCRYPTION_KEY,
   DEVELOPMENT_SETUP_TOKEN,
@@ -161,7 +161,7 @@ export class Environment {
   })
   PAYMENT_ENV: PaymentEnvironment = PaymentEnvironment.sandbox;
 
-  /** Code `payment_providers.code` du pilote pay-in par défaut (ex. `fake`, `pawapay`). */
+  /** Code `payment_providers.code` du pilote pay-in par défaut (ex. `fake`, `saspay`). */
   @IsOptional()
   @IsString()
   PAYIN_PROVIDER?: string;
@@ -173,88 +173,48 @@ export class Environment {
 
   @IsOptional()
   @IsString()
-  PAWAPAY_API_URL?: string;
+  SASPAY_API_URL?: string;
 
-  /** Jamais journalisée, jamais renvoyée par une route Superadmin — brief : « ne jamais exposer les secrets ». */
+  /** Clé API SasPay (`sk_test_...` ou `sk_live_...`). Jamais journalisée,
+   * jamais renvoyée par une route Superadmin — brief : « ne jamais exposer les
+   * secrets ». */
   @IsOptional()
   @IsString()
-  PAWAPAY_API_TOKEN?: string;
+  SASPAY_API_KEY?: string;
 
+  /** Secret de signature des notifications, distinct de la clé d'API : il ne
+   * sert qu'à recalculer le HMAC de `X-Webhook-Signature`, jamais aux appels
+   * sortants. SasPay ne l'affiche qu'une fois, à la création du webhook. */
   @IsOptional()
   @IsString()
-  CINETPAY_API_URL?: string;
+  SASPAY_WEBHOOK_SECRET?: string;
 
+  /** Pays du compte marchand, ISO 3166-1 alpha-2 (ex. `CG`). Requis par
+   * `softpay`. Format vérifié au démarrage (`validateEnvironment`). */
   @IsOptional()
   @IsString()
-  CINETPAY_API_KEY?: string;
+  SASPAY_COUNTRY?: string;
 
+  /** Réseau SasPay par défaut (ex. `mtn_cg`), utilisé quand la requête n'en
+   * précise pas. Format vérifié au démarrage. */
   @IsOptional()
   @IsString()
-  CINETPAY_SITE_ID?: string;
+  SASPAY_NETWORK?: string;
 
-  /** Distincte de `CINETPAY_API_KEY` — sert uniquement à vérifier le X-TOKEN
-   * HMAC des notifications, jamais aux appels d'API sortants. */
+  /** `ADD_ON` (le payeur paie les frais en plus) ou `DEDUCTED` (prélevés sur
+   * le montant). Absent : la configuration du marchand chez SasPay s'applique. */
   @IsOptional()
   @IsString()
-  CINETPAY_SECRET_KEY?: string;
-
-  @IsOptional()
-  @IsString()
-  FEEXPAY_API_URL?: string;
-
-  @IsOptional()
-  @IsString()
-  FEEXPAY_API_KEY?: string;
-
-  /** Identifiant de boutique FeexPay (menu Développeurs), distinct de la clé
-   * d'API — exigé dans le corps de chaque appel payin/payout. */
-  @IsOptional()
-  @IsString()
-  FEEXPAY_SHOP_ID?: string;
-
-  /** Canal FeexPay par défaut (ex. `mtn_cg`), utilisé quand la requête n'en
-   * précise pas. Format vérifié au démarrage (`validateEnvironment`). */
-  @IsOptional()
-  @IsString()
-  FEEXPAY_NETWORK?: string;
-
-  /** Bornes de montant (unités majeures) ; défauts 100 / 2 000 000 côté pilote. */
-  @IsOptional()
-  @IsString()
-  FEEXPAY_MIN_AMOUNT?: string;
-
-  @IsOptional()
-  @IsString()
-  FEEXPAY_MAX_AMOUNT?: string;
-
-  @IsOptional()
-  @IsString()
-  OPENPAY_API_URL?: string;
-
-  @IsOptional()
-  @IsString()
-  OPENPAY_API_KEY?: string;
-
-  /** Canal OpenPay par défaut : `mtn` ou `airtel`. */
-  @IsOptional()
-  @IsString()
-  OPENPAY_NETWORK?: string;
-
-  @IsOptional()
-  @IsString()
-  OPENPAY_MIN_AMOUNT?: string;
-
-  @IsOptional()
-  @IsString()
-  OPENPAY_MAX_AMOUNT?: string;
+  SASPAY_FEE_CHARGE_MODE?: string;
 
   /**
    * URL publique de CETTE API (pas celle du frontend — voir `CORS_ORIGINS`
    * pour ça), utilisée pour construire les `notify_url` que certains
-   * prestataires (CinetPay) exigent explicitement à l'initialisation d'un
-   * paiement. Optionnelle : sans elle, un prestataire qui en a besoin reste
-   * simplement indisponible plutôt que de recevoir une URL locale
-   * injoignable en silence.
+   * prestataires exigent explicitement à l'initialisation d'un paiement.
+   * Optionnelle, et inutilisée par SasPay : son URL de notification se
+   * déclare dans le tableau de bord SasPay, pas à chaque appel. Sans elle, un
+   * prestataire qui en aurait besoin reste simplement indisponible plutôt que
+   * de recevoir une URL locale injoignable en silence.
    */
   @IsOptional()
   @IsString()
@@ -432,7 +392,7 @@ export function validateEnvironment(raw: Record<string, unknown>): Environment {
 
   validateProductionSecrets(environment);
 
-  validateFeexPayEnvironment(environment);
+  validateSasPayEnvironment(environment);
 
   if (
     !/^[0-9a-fA-F]{64}$/.test(environment.CREDENTIALS_ENCRYPTION_KEY) &&

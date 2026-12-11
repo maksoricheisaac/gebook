@@ -10,7 +10,7 @@ import { requireUser } from "@/src/lib/server/auth";
 import { formatDateTime, formatPrice, formatTypeLabel } from "@/src/lib/utils/format";
 import { OrderStatusBadge } from "@/src/components/orders/order-status-badge";
 import { fetchOrder, type Order } from "@/src/lib/server/orders";
-import { fetchOrderPayments } from "@/src/lib/server/payments";
+import { fetchOrderPayments, fetchPaymentChannels } from "@/src/lib/server/payments";
 
 export const dynamic = "force-dynamic";
 
@@ -49,7 +49,12 @@ export default async function OrderConfirmationPage(
   await requireUser(`/paiement/${orderNumber}`);
 
   const order = await loadOrder(orderNumber);
-  const payments = await fetchOrderPayments(order.orderNumber);
+  // Les deux appels sont indépendants : les enchaîner ferait attendre la page
+  // pour rien.
+  const [payments, channels] = await Promise.all([
+    fetchOrderPayments(order.orderNumber),
+    fetchPaymentChannels(),
+  ]);
 
   const hasDeliveryDetails = Boolean(order.recipientName);
 
@@ -177,6 +182,7 @@ export default async function OrderConfirmationPage(
             totalAmount={order.totalAmount}
             paidAt={order.paidAt}
             payments={payments}
+            channels={channels}
           />
         </aside>
       </div>

@@ -13,10 +13,10 @@ function service(key: string = KEY_HEX): EncryptionService {
 describe('EncryptionService', () => {
   it('déchiffre exactement ce qui a été chiffré', () => {
     const svc = service();
-    const ciphertext = svc.encrypt('CINETPAY_API_KEY=super-secret');
+    const ciphertext = svc.encrypt('SASPAY_API_KEY=super-secret');
 
     expect(ciphertext).not.toContain('super-secret');
-    expect(svc.decrypt(ciphertext)).toBe('CINETPAY_API_KEY=super-secret');
+    expect(svc.decrypt(ciphertext)).toBe('SASPAY_API_KEY=super-secret');
   });
 
   it('produit un texte chiffré différent à chaque appel (IV aléatoire)', () => {

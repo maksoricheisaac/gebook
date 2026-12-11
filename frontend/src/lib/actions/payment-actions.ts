@@ -5,9 +5,21 @@ import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { apiBaseUrl } from "@/src/lib/server/api";
 import { SESSION_COOKIE_NAME } from "@/src/lib/shared/session-cookie";
+import { parseFormData } from "@/src/lib/actions/form-validation";
+import {
+  simulatePaymentSchema,
+  startPaymentSchema,
+} from "@/src/lib/actions/payment.schema";
 
 export interface PaymentFormState {
+  /** Erreur globale : refus de l'API, session expirée, panne réseau. */
   error?: string;
+  /**
+   * Erreur par nom de champ (`customerPhone`, `providerChannel`), affichée
+   * à côté du champ fautif plutôt qu'en bloc au-dessus du formulaire. La clé
+   * `_form` porte une erreur de saisie qui ne vise aucun champ précis.
+   */
+  fieldErrors?: Record<string, string>;
 }
 
 /**
@@ -53,17 +65,35 @@ async function postToApi(
   return { ok: true, data: payload };
 }
 
-/** Ouvre une tentative de paiement pour une commande. */
+/**
+ * Ouvre une tentative de paiement pour une commande.
+ *
+ * La saisie est validée par `startPaymentSchema` (zod) avant tout appel
+ * réseau : un numéro manifestement invalide reçoit un message à côté du champ,
+ * sans aller-retour. Cette validation ne remplace pas celle de l'API — le
+ * montant, la propriété de la commande et l'existence du réseau chez le
+ * prestataire restent tranchés côté serveur.
+ *
+ * Un champ vide n'est pas envoyé du tout, plutôt qu'envoyé vide : l'API
+ * applique alors son propre repli (le numéro enregistré sur le compte du
+ * lecteur) au lieu de refuser une chaîne vide.
+ */
 export async function startPaymentAction(
   _previous: PaymentFormState,
   formData: FormData,
 ): Promise<PaymentFormState> {
-  const orderNumber = formData.get("orderNumber");
-  if (typeof orderNumber !== "string" || !orderNumber) {
-    return { error: "Commande introuvable." };
+  const parsed = parseFormData(startPaymentSchema, formData);
+  if (!parsed.ok) {
+    return { fieldErrors: parsed.fieldErrors };
   }
 
-  const result = await postToApi("/payments", { orderNumber });
+  const { orderNumber, customerPhone, providerChannel } = parsed.data;
+
+  const result = await postToApi("/payments", {
+    orderNumber,
+    ...(customerPhone ? { customerPhone } : {}),
+    ...(providerChannel ? { providerChannel } : {}),
+  });
   if (!result.ok) {
     return { error: result.message };
   }
@@ -91,17 +121,12 @@ export async function simulatePaymentAction(
   _previous: PaymentFormState,
   formData: FormData,
 ): Promise<PaymentFormState> {
-  const paymentId = formData.get("paymentId");
-  const orderNumber = formData.get("orderNumber");
-  const outcome = formData.get("outcome");
-
-  if (
-    typeof paymentId !== "string" ||
-    typeof orderNumber !== "string" ||
-    typeof outcome !== "string"
-  ) {
-    return { error: "Simulation impossible : informations manquantes." };
+  const parsed = parseFormData(simulatePaymentSchema, formData);
+  if (!parsed.ok) {
+    return { fieldErrors: parsed.fieldErrors };
   }
+
+  const { paymentId, orderNumber, outcome } = parsed.data;
 
   const result = await postToApi(`/payments/${paymentId}/simulate`, { outcome });
   if (!result.ok) {

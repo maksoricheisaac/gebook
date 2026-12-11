@@ -7,14 +7,10 @@ import { MailModule } from '@modules/mail/mail.module';
 import { AdminPaymentProvidersController } from './admin-payment-providers.controller';
 import { AdminPaymentProvidersService } from './admin-payment-providers.service';
 import { AdminPaymentsController } from './admin-payments.controller';
-import { CinetPayPaymentDriver } from './drivers/cinetpay-payment.driver';
 import { FakePaymentDriver } from './drivers/fake-payment.driver';
 import { FakePayoutDriver } from './drivers/fake-payout.driver';
-import { FeexPayPaymentDriver } from './drivers/feexpay-payment.driver';
-import { FeexPayPayoutDriver } from './drivers/feexpay-payout.driver';
-import { OpenPayPaymentDriver } from './drivers/openpay-payment.driver';
-import { PawaPayPaymentDriver } from './drivers/pawapay-payment.driver';
-import { PawaPayPayoutDriver } from './drivers/pawapay-payout.driver';
+import { SasPayPaymentDriver } from './drivers/saspay-payment.driver';
+import { SasPayPayoutDriver } from './drivers/saspay-payout.driver';
 import { PAYMENT_DRIVER } from './payment-driver';
 import { PaymentDriverRegistry } from './payment-driver.registry';
 import { PaymentNotifierService } from './payment-notifier.service';
@@ -59,37 +55,23 @@ import { WebhooksController } from './webhooks.controller';
     ProviderConfigService,
     FakePaymentDriver,
     FakePayoutDriver,
-    CinetPayPaymentDriver,
-    FeexPayPaymentDriver,
-    FeexPayPayoutDriver,
-    OpenPayPaymentDriver,
-    PawaPayPaymentDriver,
-    PawaPayPayoutDriver,
+    SasPayPaymentDriver,
+    SasPayPayoutDriver,
     {
       provide: PAYMENT_DRIVER,
-      useFactory: (
-        fake: FakePaymentDriver,
-        cinetpay: CinetPayPaymentDriver,
-        feexpay: FeexPayPaymentDriver,
-        openpay: OpenPayPaymentDriver,
-        pawapay: PawaPayPaymentDriver,
-      ) => [fake, cinetpay, feexpay, openpay, pawapay],
-      inject: [
-        FakePaymentDriver,
-        CinetPayPaymentDriver,
-        FeexPayPaymentDriver,
-        OpenPayPaymentDriver,
-        PawaPayPaymentDriver,
+      useFactory: (fake: FakePaymentDriver, saspay: SasPayPaymentDriver) => [
+        fake,
+        saspay,
       ],
+      inject: [FakePaymentDriver, SasPayPaymentDriver],
     },
     {
       provide: PAYOUT_DRIVER,
-      useFactory: (
-        fake: FakePayoutDriver,
-        feexpay: FeexPayPayoutDriver,
-        pawapay: PawaPayPayoutDriver,
-      ) => [fake, feexpay, pawapay],
-      inject: [FakePayoutDriver, FeexPayPayoutDriver, PawaPayPayoutDriver],
+      useFactory: (fake: FakePayoutDriver, saspay: SasPayPayoutDriver) => [
+        fake,
+        saspay,
+      ],
+      inject: [FakePayoutDriver, SasPayPayoutDriver],
     },
   ],
   exports: [PayoutDriverRegistry, ProviderConfigService],

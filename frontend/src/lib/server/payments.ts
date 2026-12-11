@@ -1,6 +1,6 @@
 import { cookies } from "next/headers";
 import { apiFetch } from "@/src/lib/server/api";
-import type { Payment } from "@/src/lib/shared/payment-shared";
+import type { PaymentChannel, Payment } from "@/src/lib/shared/payment-shared";
 import { SESSION_COOKIE_NAME } from "@/src/lib/shared/session-cookie";
 
 /**
@@ -15,6 +15,7 @@ export {
   paymentStatusLabel,
   SIMULATION_PROVIDER_CODE,
   type Payment,
+  type PaymentChannel,
 } from "@/src/lib/shared/payment-shared";
 
 export async function fetchOrderPayments(orderNumber: string): Promise<Payment[]> {
@@ -24,4 +25,24 @@ export async function fetchOrderPayments(orderNumber: string): Promise<Payment[]
     headers: token ? { cookie: `${SESSION_COOKIE_NAME}=${token}` } : {},
     revalidate: 0,
   });
+}
+
+/**
+ * Opérateurs Mobile Money proposables, tels que le prestataire les déclare.
+ *
+ * Une panne du prestataire ne doit pas empêcher d'afficher la page de
+ * règlement : la liste revient alors vide et l'écran le dit, au lieu de faire
+ * échouer le rendu complet de la commande.
+ */
+export async function fetchPaymentChannels(): Promise<PaymentChannel[]> {
+  const token = (await cookies()).get(SESSION_COOKIE_NAME)?.value;
+
+  try {
+    return await apiFetch<PaymentChannel[]>(`/payments/channels`, {
+      headers: token ? { cookie: `${SESSION_COOKIE_NAME}=${token}` } : {},
+      revalidate: 0,
+    });
+  } catch {
+    return [];
+  }
 }

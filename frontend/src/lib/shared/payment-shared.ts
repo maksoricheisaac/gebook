@@ -37,3 +37,15 @@ export function paymentStatusLabel(status: string): string {
 export function isPaymentInFlight(payment: Payment): boolean {
   return payment.status === "initialized" || payment.status === "pending";
 }
+
+/**
+ * Canal de paiement proposé par le prestataire : un opérateur Mobile Money.
+ *
+ * La liste vient toujours de l'API, qui la tient du prestataire — aucun code
+ * d'opérateur n'est écrit en dur côté frontend, puisqu'il dépend du compte
+ * marchand et des pays réellement ouverts.
+ */
+export interface PaymentChannel {
+  code: string;
+  label: string;
+}

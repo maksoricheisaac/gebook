@@ -208,17 +208,14 @@ services:
       PAYOUT_PROVIDER: ${PAYOUT_PROVIDER:-fake}
       # Toutes optionnelles : un prestataire sans identifiants reste
       # simplement indisponible (503), le démarrage n'est jamais bloqué.
-      PAWAPAY_API_URL: ${PAWAPAY_API_URL:-}
-      PAWAPAY_API_TOKEN: ${PAWAPAY_API_TOKEN:-}
-      CINETPAY_API_URL: ${CINETPAY_API_URL:-}
-      CINETPAY_API_KEY: ${CINETPAY_API_KEY:-}
-      CINETPAY_SITE_ID: ${CINETPAY_SITE_ID:-}
-      CINETPAY_SECRET_KEY: ${CINETPAY_SECRET_KEY:-}
-      FEEXPAY_API_URL: ${FEEXPAY_API_URL:-}
-      FEEXPAY_API_KEY: ${FEEXPAY_API_KEY:-}
-      FEEXPAY_SHOP_ID: ${FEEXPAY_SHOP_ID:-}
+      SASPAY_API_URL: ${SASPAY_API_URL:-}
+      SASPAY_API_KEY: ${SASPAY_API_KEY:-}
+      SASPAY_WEBHOOK_SECRET: ${SASPAY_WEBHOOK_SECRET:-}
+      SASPAY_COUNTRY: ${SASPAY_COUNTRY:-}
+      SASPAY_NETWORK: ${SASPAY_NETWORK:-}
+      SASPAY_FEE_CHARGE_MODE: ${SASPAY_FEE_CHARGE_MODE:-}
       # URL publique de CETTE API (BACKEND_DOMAIN, jamais INTERNAL_API_URL) :
-      # les notifications de paiement (CinetPay, FeexPay) doivent l'atteindre
+      # les notifications de paiement SasPay doivent l'atteindre
       # depuis Internet, pas depuis le réseau interne — contrairement à
       # NEXT_PUBLIC_API_URL côté frontend, qui vise volontairement le réseau
       # interne. Calculée par défaut depuis BACKEND_DOMAIN, déjà obligatoire

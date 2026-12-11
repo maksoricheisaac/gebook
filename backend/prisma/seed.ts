@@ -155,96 +155,29 @@ async function seedPaymentProviders(): Promise<void> {
       supportsPayout: true,
       priority: 1,
     },
-    // Catalogue des prestataires de la plateforme de paiement (mission dédiée,
-    // `docs/history/PAYMENT_PLATFORM_PROGRESS.md`). `inactive` tant qu'aucun pilote
-    // réel n'est écrit : la table décrit ce qui existera, le code exécute ce
-    // qui existe vraiment — même règle que pour `chariow`/`mtn_momo`
-    // ci-dessous. Les capacités cochées ne reprennent que ce que la
-    // documentation officielle du prestataire confirme explicitement.
+    // SasPay est le seul prestataire réel de la plateforme : l'intégration a
+    // été ramenée à lui seul (CinetPay, FeexPay, OpenPay et PawaPay retirés).
+    // Les capacités cochées ne reprennent que ce que la spécification OpenAPI
+    // de SasPay confirme explicitement, endpoint par endpoint — et non ce
+    // qu'une page de documentation laisse entendre.
     {
-      code: 'pawapay',
-      name: 'PawaPay',
-      driver: 'PawaPayPaymentDriver',
+      code: 'saspay',
+      name: 'SasPay',
+      driver: 'SasPayPaymentDriver',
       environment: ProviderEnvironment.sandbox,
-      // Actif : un vrai pilote existe désormais (PawaPayPaymentDriver /
-      // PawaPayPayoutDriver, vérifiés contre docs.pawapay.io). Reste
-      // indisponible tant qu'aucun identifiant (base ou repli
-      // PAWAPAY_API_TOKEN) n'a été renseigné — `ProviderConfigService`
-      // renvoie alors une erreur explicite, jamais un envoi silencieux.
+      // Actif : les pilotes existent réellement (SasPayPaymentDriver et
+      // SasPayPayoutDriver). Reste indisponible tant qu'aucun identifiant
+      // (base ou repli `SASPAY_API_KEY` / `SASPAY_WEBHOOK_SECRET` /
+      // `SASPAY_COUNTRY`) n'a été renseigné — `ProviderConfigService` renvoie
+      // alors une erreur explicite, jamais un envoi silencieux.
       status: ProviderStatus.active,
       supportsMobileMoney: true,
-      supportsCard: false,
+      // `checkout_url` non vide sur le canal carte de la page hébergée.
+      supportsCard: true,
+      // Aucune route de remboursement dans la spécification OpenAPI.
       supportsRefund: false,
       supportsPayout: true,
-      priority: 4,
-    },
-    {
-      code: 'cinetpay',
-      name: 'CinetPay',
-      driver: 'CinetPayDriver',
-      environment: ProviderEnvironment.sandbox,
-      // Actif : un vrai pilote existe désormais (CinetPayPaymentDriver,
-      // Phase 4) — même règle que les autres lignes de cette table, « un
-      // prestataire n'est actif que si son pilote existe réellement ».
-      // Reste indisponible tant que CINETPAY_API_KEY/SITE_ID/SECRET_KEY ne
-      // sont pas renseignées dans l'environnement (`PaymentDriverRegistry`
-      // renvoie alors 503, jamais une erreur de configuration silencieuse).
-      status: ProviderStatus.active,
-      supportsMobileMoney: false,
-      supportsCard: true,
-      supportsRefund: false,
-      supportsPayout: false,
-      priority: 5,
-    },
-    {
-      code: 'feexpay',
-      name: 'FeexPay',
-      driver: 'FeexPayDriver',
-      environment: ProviderEnvironment.sandbox,
-      // Actif côté pay-in : FeexPayPaymentDriver existe désormais. Le
-      // payout FeexPay (supportsPayout ci-dessous) reste un axe distinct,
-      // pas encore couvert par un pilote payout réel (à venir).
-      status: ProviderStatus.active,
-      supportsMobileMoney: true,
-      supportsCard: false,
-      supportsRefund: false,
-      supportsPayout: true,
-      priority: 6,
-    },
-    {
-      code: 'openpay',
-      name: 'OpenPay',
-      driver: 'OpenPayPaymentDriver',
-      environment: ProviderEnvironment.sandbox,
-      // Pay-in uniquement : aucun pilote payout OpenPay n'existe.
-      status: ProviderStatus.active,
-      supportsMobileMoney: true,
-      supportsCard: false,
-      supportsRefund: false,
-      supportsPayout: false,
-      priority: 7,
-    },
-    {
-      code: 'chariow',
-      name: 'Chariow',
-      driver: 'ChariowPaymentDriver',
-      environment: ProviderEnvironment.sandbox,
-      status: ProviderStatus.inactive,
-      supportsMobileMoney: true,
-      supportsCard: true,
-      supportsRefund: true,
       priority: 2,
-    },
-    {
-      code: 'mtn_momo',
-      name: 'MTN Mobile Money',
-      driver: 'MtnMomoPaymentDriver',
-      environment: ProviderEnvironment.sandbox,
-      status: ProviderStatus.inactive,
-      supportsMobileMoney: true,
-      supportsCard: false,
-      supportsRefund: false,
-      priority: 3,
     },
   ];
 

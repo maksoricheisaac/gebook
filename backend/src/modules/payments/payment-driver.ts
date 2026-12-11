@@ -35,14 +35,24 @@ export interface PaymentInitRequest {
   /** Page vers laquelle le prestataire renvoie le lecteur une fois l'opération finie. */
   returnUrl: string;
   /**
-   * Facultatifs : certains prestataires (FeexPay) déclenchent le paiement
-   * eux-mêmes (« request to pay » push USSD) au lieu d'exposer une page de
-   * paiement hébergée — sans numéro de téléphone ni canal (opérateur/pays),
-   * ils ne peuvent rien initier. Un pilote qui n'en a pas besoin (Fake,
-   * CinetPay) les ignore simplement.
+   * Facultatifs : certains prestataires (SasPay) déclenchent le paiement
+   * eux-mêmes (« softpay », un push envoyé sur le téléphone du lecteur) au
+   * lieu d'exposer seulement une page de paiement hébergée — sans numéro de
+   * téléphone ni canal (réseau Mobile Money), ils ne peuvent rien initier. Un
+   * pilote qui n'en a pas besoin (Fake) les ignore simplement.
    */
   customerPhone?: string;
   channel?: string;
+  /**
+   * Facultatifs ici, requis par certains prestataires : SasPay exige
+   * `first_name` et `last_name` dans l'objet `customer` de
+   * `POST /payments/softpay/`. Transmis depuis le compte du lecteur, jamais
+   * fabriqués — un pilote qui en a besoin et ne les reçoit pas refuse la
+   * demande avec un message explicite plutôt que d'inventer un nom, qui se
+   * retrouverait ensuite dans un rapprochement bancaire.
+   */
+  customerFirstName?: string;
+  customerLastName?: string;
 }
 
 export interface PaymentInitResult {
@@ -111,6 +121,18 @@ export interface ConnectionTestResult {
   detail: string;
 }
 
+/**
+ * Canal de paiement proposable au lecteur : un opérateur Mobile Money chez les
+ * prestataires qui en distinguent plusieurs (`network` chez SasPay).
+ *
+ * `code` part tel quel dans `PaymentInitRequest.channel` ; `label` est le seul
+ * texte affiché.
+ */
+export interface PaymentChannel {
+  code: string;
+  label: string;
+}
+
 export interface PaymentDriver {
   /** Doit correspondre à `payment_providers.code`. */
   readonly code: string;
@@ -125,14 +147,14 @@ export interface PaymentDriver {
    * signature HMAC ne pourrait être recalculée : `JSON.parse` puis `JSON.stringify`
    * ne redonne pas octet pour octet le message signé par le prestataire.
    *
-   * Asynchrone : certains prestataires (CinetPay) ne mettent jamais le
+   * Asynchrone : certains prestataires ne mettent jamais le
    * véritable statut dans le corps de la notification, précisément pour
    * empêcher une notification forgée de suffire — le pilote doit alors
    * rappeler l'API de vérification du prestataire *depuis cette méthode*
    * avant de savoir quel `outcome` renvoyer (brief : « ne jamais faire
    * confiance au seul corps brut du webhook si une API de vérification
    * serveur-à-serveur existe »). Un pilote qui n'en a pas besoin (Fake,
-   * PawaPay) retourne simplement une valeur déjà résolue.
+   * retourne simplement une valeur déjà résolue.
    *
    * Ne lève jamais : une notification illisible doit pouvoir être enregistrée.
    */
@@ -142,6 +164,18 @@ export interface PaymentDriver {
   ): Promise<WebhookParseResult>;
 
   refund(transactionId: string, amountMinor: number): Promise<RefundResult>;
+
+  /**
+   * Canaux réellement disponibles chez le prestataire, pour que le lecteur
+   * choisisse son opérateur avant de payer.
+   *
+   * Optionnel, et c'est tout l'intérêt : un prestataire qui n'a qu'un seul
+   * canal (Fake) ne l'implémente pas, et le cœur de GeBook n'a pas à savoir
+   * lequel fait quoi. La liste vient toujours du prestataire — aucun code
+   * d'opérateur n'est écrit en dur côté GeBook, puisqu'il dépend du compte
+   * marchand et des pays réellement ouverts.
+   */
+  listChannels?(): Promise<PaymentChannel[]>;
 
   /**
    * Test de connectivité réel pour le bouton Superadmin « Tester la

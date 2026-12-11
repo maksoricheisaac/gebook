@@ -185,15 +185,16 @@ describe('validateEnvironment', () => {
   });
 });
 
-describe('validateEnvironment — FeexPay', () => {
-  it('accepte une configuration FeexPay valide', () => {
+describe('validateEnvironment — SasPay', () => {
+  it('accepte une configuration SasPay valide', () => {
     expect(() =>
       validateEnvironment({
         ...baseEnvironment,
-        FEEXPAY_API_URL: 'https://api-v2.feexpay.me',
-        FEEXPAY_NETWORK: 'mtn_cg',
-        FEEXPAY_MIN_AMOUNT: '100',
-        FEEXPAY_MAX_AMOUNT: '2000000',
+        SASPAY_API_URL: 'https://api.saspay.me/api/v1',
+        SASPAY_API_KEY: 'sk_test_abcdef123456',
+        SASPAY_COUNTRY: 'CG',
+        SASPAY_NETWORK: 'mtn_cg',
+        SASPAY_FEE_CHARGE_MODE: 'ADD_ON',
       }),
     ).not.toThrow();
   });
@@ -202,29 +203,39 @@ describe('validateEnvironment — FeexPay', () => {
     expect(() =>
       validateEnvironment({
         ...baseEnvironment,
-        FEEXPAY_API_URL: '',
-        FEEXPAY_NETWORK: '',
-        FEEXPAY_MIN_AMOUNT: '',
+        SASPAY_API_URL: '',
+        SASPAY_API_KEY: '',
+        SASPAY_COUNTRY: '',
+        SASPAY_NETWORK: '',
+        SASPAY_FEE_CHARGE_MODE: '',
       }),
     ).not.toThrow();
   });
 
   it.each([
-    [{ FEEXPAY_API_URL: 'pas une url' }, /FEEXPAY_API_URL/],
-    [{ FEEXPAY_NETWORK: 'MTN CG' }, /FEEXPAY_NETWORK/],
-    [{ FEEXPAY_MIN_AMOUNT: '-5' }, /FEEXPAY_MIN_AMOUNT/],
-    [{ FEEXPAY_MAX_AMOUNT: '10.5' }, /FEEXPAY_MAX_AMOUNT/],
-    [
-      { FEEXPAY_MIN_AMOUNT: '500', FEEXPAY_MAX_AMOUNT: '100' },
-      /ne peut pas dépasser/,
-    ],
+    [{ SASPAY_API_URL: 'pas une url' }, /SASPAY_API_URL/],
+    [{ SASPAY_API_KEY: 'pk_test_123' }, /SASPAY_API_KEY/],
+    [{ SASPAY_COUNTRY: 'CGO' }, /SASPAY_COUNTRY/],
+    [{ SASPAY_NETWORK: 'MTN CG' }, /SASPAY_NETWORK/],
+    [{ SASPAY_FEE_CHARGE_MODE: 'GRATUIT' }, /SASPAY_FEE_CHARGE_MODE/],
   ])('refuse %j au démarrage', (extra, message) => {
     expect(() => validateEnvironment({ ...baseEnvironment, ...extra })).toThrow(
       message,
     );
   });
 
-  it('refuse une URL FeexPay en clair (http) en production', () => {
+  // Le garde-fou qui compte le plus : une clé de production branchée sur une
+  // installation de développement encaisserait de vrais paiements.
+  it('refuse une clé « sk_live_ » hors production', () => {
+    expect(() =>
+      validateEnvironment({
+        ...baseEnvironment,
+        SASPAY_API_KEY: 'sk_live_abcdef123456',
+      }),
+    ).toThrow(/hors production/);
+  });
+
+  it('accepte une clé « sk_live_ » en production', () => {
     expect(() =>
       validateEnvironment({
         ...baseEnvironment,
@@ -234,7 +245,22 @@ describe('validateEnvironment — FeexPay', () => {
         SETUP_TOKEN: PRODUCTION_SETUP_TOKEN,
         CREDENTIALS_ENCRYPTION_KEY: PRODUCTION_ENCRYPTION_KEY,
         TURNSTILE_SECRET_KEY: PRODUCTION_TURNSTILE_SECRET_KEY,
-        FEEXPAY_API_URL: 'http://api-v2.feexpay.me',
+        SASPAY_API_KEY: 'sk_live_abcdef123456',
+      }),
+    ).not.toThrow();
+  });
+
+  it('refuse une URL SasPay en clair (http) en production', () => {
+    expect(() =>
+      validateEnvironment({
+        ...baseEnvironment,
+        NODE_ENV: 'production',
+        APP_DEBUG: 'false',
+        PAYMENT_WEBHOOK_SECRET: PRODUCTION_WEBHOOK_SECRET,
+        SETUP_TOKEN: PRODUCTION_SETUP_TOKEN,
+        CREDENTIALS_ENCRYPTION_KEY: PRODUCTION_ENCRYPTION_KEY,
+        TURNSTILE_SECRET_KEY: PRODUCTION_TURNSTILE_SECRET_KEY,
+        SASPAY_API_URL: 'http://api.saspay.me/api/v1',
       }),
     ).toThrow(/HTTPS/);
   });
