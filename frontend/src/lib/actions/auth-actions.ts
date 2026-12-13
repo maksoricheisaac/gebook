@@ -9,6 +9,20 @@ import {
   PENDING_LOGIN_COOKIE_NAME,
   SESSION_COOKIE_NAME,
 } from "@/src/lib/shared/session-cookie";
+import {
+  emailArgumentSchema,
+  loginSchema,
+  registerSchema,
+  verifyEmailSchema,
+  verifyLoginOtpSchema,
+  verifyRecoveryCodeSchema,
+  verifyTotpSchema,
+} from "@/src/lib/actions/auth.schema";
+import {
+  parseFormData,
+  parseInput,
+  toApiFieldErrors,
+} from "@/src/lib/actions/form-validation";
 
 export interface AuthFormState {
   error?: string;
@@ -148,15 +162,12 @@ export async function registerAction(
   _previous: AuthFormState,
   formData: FormData,
 ): Promise<AuthFormState> {
-  const result = await proxyAuthRequest("/auth/register", {
-    firstName: formData.get("firstName"),
-    lastName: formData.get("lastName"),
-    email: formData.get("email"),
-    password: formData.get("password"),
-    passwordConfirmation: formData.get("passwordConfirmation"),
-    acceptTerms: formData.get("acceptTerms") === "on",
-    turnstileToken: formData.get("turnstileToken"),
-  });
+  const parsed = parseFormData(registerSchema, formData);
+  if (!parsed.ok) {
+    return toApiFieldErrors(parsed.fieldErrors);
+  }
+
+  const result = await proxyAuthRequest("/auth/register", parsed.data);
 
   if ("formState" in result) {
     return result.formState;
@@ -185,11 +196,12 @@ export async function loginAction(
   _previous: AuthFormState,
   formData: FormData,
 ): Promise<AuthFormState> {
-  const result = await proxyAuthRequest("/auth/login", {
-    email: formData.get("email"),
-    password: formData.get("password"),
-    turnstileToken: formData.get("turnstileToken"),
-  });
+  const parsed = parseFormData(loginSchema, formData);
+  if (!parsed.ok) {
+    return toApiFieldErrors(parsed.fieldErrors);
+  }
+
+  const result = await proxyAuthRequest("/auth/login", parsed.data);
 
   if ("formState" in result) {
     return result.formState;
@@ -232,13 +244,17 @@ export async function verifyEmailAction(
   _previous: AuthFormState,
   formData: FormData,
 ): Promise<AuthFormState> {
-  const token = formData.get("token");
+  const parsed = parseFormData(verifyEmailSchema, formData);
+  if (!parsed.ok) {
+    return toApiFieldErrors(parsed.fieldErrors);
+  }
+
   const origin = (await headers()).get("origin") ?? "";
 
   const response = await fetch(`${apiBaseUrl()}/auth/verify-email`, {
     method: "POST",
     headers: { "Content-Type": "application/json", Origin: origin },
-    body: JSON.stringify({ token }),
+    body: JSON.stringify(parsed.data),
   });
 
   const payload = (await response.json().catch(() => null)) as
@@ -263,12 +279,19 @@ export async function verifyEmailAction(
  * voir `AuthService.resendVerification()` côté backend.
  */
 export async function resendVerificationAction(email: string): Promise<void> {
+  // Même silence qu'en cas d'adresse inconnue : une adresse mal formée n'a pas
+  // à produire un message distinct, qui dirait au passage ce que l'API accepte.
+  const parsed = parseInput(emailArgumentSchema, email);
+  if (!parsed.ok) {
+    return;
+  }
+
   const origin = (await headers()).get("origin") ?? "";
 
   await fetch(`${apiBaseUrl()}/auth/verify-email/resend`, {
     method: "POST",
     headers: { "Content-Type": "application/json", Origin: origin },
-    body: JSON.stringify({ email }),
+    body: JSON.stringify({ email: parsed.data }),
   }).catch(() => undefined);
 }
 
@@ -281,14 +304,17 @@ export async function verifyLoginOtpAction(
   _previous: AuthFormState,
   formData: FormData,
 ): Promise<AuthFormState> {
-  const email = formData.get("email");
-  const code = formData.get("code");
+  const parsed = parseFormData(verifyLoginOtpSchema, formData);
+  if (!parsed.ok) {
+    return toApiFieldErrors(parsed.fieldErrors);
+  }
+
   const origin = (await headers()).get("origin") ?? "";
 
   const response = await fetch(`${apiBaseUrl()}/auth/login/otp`, {
     method: "POST",
     headers: { "Content-Type": "application/json", Origin: origin },
-    body: JSON.stringify({ email, code }),
+    body: JSON.stringify(parsed.data),
   });
 
   const payload = (await response.json().catch(() => null)) as
@@ -311,12 +337,17 @@ export async function verifyLoginOtpAction(
  * `AuthService.resendLoginOtp()` côté backend.
  */
 export async function resendLoginOtpAction(email: string): Promise<void> {
+  const parsed = parseInput(emailArgumentSchema, email);
+  if (!parsed.ok) {
+    return;
+  }
+
   const origin = (await headers()).get("origin") ?? "";
 
   await fetch(`${apiBaseUrl()}/auth/login/otp/resend`, {
     method: "POST",
     headers: { "Content-Type": "application/json", Origin: origin },
-    body: JSON.stringify({ email }),
+    body: JSON.stringify({ email: parsed.data }),
   }).catch(() => undefined);
 }
 
@@ -334,9 +365,12 @@ export async function verifyTotpAction(
   _previous: AuthFormState,
   formData: FormData,
 ): Promise<AuthFormState> {
-  return completeSecondFactor("/auth/login/totp", formData, {
-    code: formData.get("code"),
-  });
+  const parsed = parseFormData(verifyTotpSchema, formData);
+  if (!parsed.ok) {
+    return toApiFieldErrors(parsed.fieldErrors);
+  }
+
+  return completeSecondFactor("/auth/login/totp", formData, parsed.data);
 }
 
 /**
@@ -347,9 +381,12 @@ export async function verifyRecoveryCodeAction(
   _previous: AuthFormState,
   formData: FormData,
 ): Promise<AuthFormState> {
-  return completeSecondFactor("/auth/login/recovery-code", formData, {
-    code: formData.get("code"),
-  });
+  const parsed = parseFormData(verifyRecoveryCodeSchema, formData);
+  if (!parsed.ok) {
+    return toApiFieldErrors(parsed.fieldErrors);
+  }
+
+  return completeSecondFactor("/auth/login/recovery-code", formData, parsed.data);
 }
 
 /** Tronc commun des deux actions ci-dessus. */

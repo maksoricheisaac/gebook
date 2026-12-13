@@ -11,13 +11,7 @@ import {
   submitContactAction,
   type ContactFormState,
 } from "@/src/lib/actions/contact-actions";
-
-const SUBJECTS = [
-  "Question générale",
-  "Aide avec une commande",
-  "Proposition éditoriale",
-  "Autre demande",
-];
+import { CONTACT_SUBJECTS } from "@/src/lib/actions/contact.schema";
 
 const initialState: ContactFormState = {};
 
@@ -73,8 +67,8 @@ export function ContactForm() {
       </div>
 
       <Field id="subject" label="Sujet" error={state.fieldErrors?.subject?.[0]}>
-        <Select name="subject" defaultValue={SUBJECTS[0]}>
-          {SUBJECTS.map((subject) => (
+        <Select name="subject" defaultValue={CONTACT_SUBJECTS[0]}>
+          {CONTACT_SUBJECTS.map((subject) => (
             <option key={subject}>{subject}</option>
           ))}
         </Select>

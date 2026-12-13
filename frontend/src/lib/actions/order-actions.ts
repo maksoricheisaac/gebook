@@ -5,7 +5,16 @@ import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { apiBaseUrl } from "@/src/lib/server/api";
 import { SESSION_COOKIE_NAME } from "@/src/lib/shared/session-cookie";
-import { parseFormData } from "@/src/lib/actions/form-validation";
+import {
+  parseFormData,
+  parseInput,
+  toApiFieldErrors,
+} from "@/src/lib/actions/form-validation";
+import {
+  checkoutCartSchema,
+  DELIVERY_FIELDS,
+  purchaseSchema,
+} from "@/src/lib/actions/order.schema";
 import { cancelOrderSchema } from "@/src/lib/actions/payment.schema";
 
 export interface PurchaseFormState {
@@ -73,20 +82,26 @@ export async function cancelOrderAction(
 }
 
 /**
- * Champs de remise acceptés par `POST /orders`.
+ * Ne garde que les champs de remise renseignés.
  *
- * Ils ne sont transmis que s'ils sont renseignés : envoyer une adresse vide sur
- * une commande purement numérique la ferait rejeter par la validation de l'API.
+ * Le schéma ramène déjà un champ vide à `undefined` ; les retirer de l'objet
+ * envoyé évite qu'une clé à `undefined` devienne `null` en JSON et fasse
+ * rejeter une commande purement numérique, pour laquelle l'API n'attend aucune
+ * adresse. Ce n'est pas cette fonction qui décide si une adresse est requise :
+ * c'est `OrdersService`, selon le mode de remise du format commandé.
  */
-const DELIVERY_FIELDS = [
-  "recipientName",
-  "deliveryPhone",
-  "deliveryCountry",
-  "deliveryCity",
-  "deliveryDistrict",
-  "deliveryAddress",
-  "deliveryLandmark",
-] as const;
+function onlyFilled(
+  delivery: Partial<Record<(typeof DELIVERY_FIELDS)[number], string | undefined>>,
+): Record<string, string> {
+  const filled: Record<string, string> = {};
+  for (const field of DELIVERY_FIELDS) {
+    const value = delivery[field];
+    if (value !== undefined) {
+      filled[field] = value;
+    }
+  }
+  return filled;
+}
 
 /**
  * Achat immédiat d'un format, en Server Action — même raisonnement que la
@@ -102,12 +117,24 @@ export async function purchaseAction(
   _previous: PurchaseFormState,
   formData: FormData,
 ): Promise<PurchaseFormState> {
-  const workFormatId = formData.get("workFormatId");
-  const workSlug = formData.get("workSlug");
-
-  if (typeof workFormatId !== "string" || !workFormatId) {
-    return { error: "Veuillez choisir un format." };
+  const parsed = parseFormData(purchaseSchema, formData);
+  if (!parsed.ok) {
+    // `workFormatId` et `workSlug` ne correspondent à aucun champ visible : le
+    // format se choisit dans une liste, le slug est caché. Leur message doit
+    // donc s'afficher en tête de formulaire, pas à côté d'un champ absent.
+    const {
+      workFormatId: formatError,
+      workSlug: slugError,
+      ...fields
+    } = parsed.fieldErrors;
+    const mapped = toApiFieldErrors(fields);
+    return {
+      ...mapped,
+      error: formatError ?? slugError ?? mapped.error,
+    };
   }
+
+  const { workFormatId, workSlug, ...delivery } = parsed.data;
 
   const token = (await cookies()).get(SESSION_COOKIE_NAME)?.value;
   if (!token) {
@@ -115,18 +142,10 @@ export async function purchaseAction(
     // et le clic. Le format choisi voyage jusqu'à la connexion, comme au premier
     // essai.
     redirect(
-      typeof workSlug === "string"
+      workSlug
         ? `/connexion?retour=${encodeURIComponent(`/livres/${workSlug}?format=${workFormatId}`)}`
         : "/connexion",
     );
-  }
-
-  const delivery: Record<string, string> = {};
-  for (const field of DELIVERY_FIELDS) {
-    const value = formData.get(field);
-    if (typeof value === "string" && value.trim() !== "") {
-      delivery[field] = value.trim();
-    }
   }
 
   const origin = (await headers()).get("origin") ?? "";
@@ -140,7 +159,7 @@ export async function purchaseAction(
     },
     body: JSON.stringify({
       items: [{ workFormatId, quantity: 1 }],
-      ...delivery,
+      ...onlyFilled(delivery),
     }),
   });
 
@@ -181,18 +200,19 @@ export async function checkoutCartAction(
   items: { workFormatId: string; quantity: number }[],
   delivery: Record<string, string>,
 ): Promise<CheckoutCartResult> {
+  // Le panier vit en `localStorage`, côté client : son contenu arrive par le
+  // réseau au même titre qu'un `FormData`, et se forge aussi facilement.
+  const parsed = parseInput(checkoutCartSchema, { items, delivery });
+  if (!parsed.ok) {
+    return { error: parsed.message };
+  }
+
   const token = (await cookies()).get(SESSION_COOKIE_NAME)?.value;
   if (!token) {
     return { error: "Vous devez être connecté pour finaliser votre commande." };
   }
 
-  const cleanDelivery: Record<string, string> = {};
-  for (const field of DELIVERY_FIELDS) {
-    const value = delivery[field];
-    if (typeof value === "string" && value.trim() !== "") {
-      cleanDelivery[field] = value.trim();
-    }
-  }
+  const cleanDelivery = onlyFilled(parsed.data.delivery);
 
   const origin = (await headers()).get("origin") ?? "";
 
@@ -203,7 +223,7 @@ export async function checkoutCartAction(
       Origin: origin,
       cookie: `${SESSION_COOKIE_NAME}=${token}`,
     },
-    body: JSON.stringify({ items, ...cleanDelivery }),
+    body: JSON.stringify({ items: parsed.data.items, ...cleanDelivery }),
   });
 
   const payload = (await response.json().catch(() => null)) as {

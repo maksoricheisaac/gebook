@@ -8,6 +8,12 @@ import {
   ACTIVE_TENANT_COOKIE_NAME,
   type TenantMembership,
 } from "@/src/lib/shared/tenant-shared";
+import {
+  parseFormData,
+  parseInput,
+  toApiFieldErrors,
+} from "@/src/lib/actions/form-validation";
+import { createTenantSchema, tenantIdSchema } from "@/src/lib/actions/tenant.schema";
 
 export interface SetActiveTenantResult {
   membership?: TenantMembership;
@@ -32,6 +38,11 @@ export async function createTenantAction(
   _previous: CreateTenantFormState,
   formData: FormData,
 ): Promise<CreateTenantFormState> {
+  const parsed = parseFormData(createTenantSchema, formData);
+  if (!parsed.ok) {
+    return toApiFieldErrors(parsed.fieldErrors);
+  }
+
   const token = (await cookies()).get(SESSION_COOKIE_NAME)?.value;
   if (!token) {
     return { error: "Vous devez être connecté." };
@@ -46,13 +57,7 @@ export async function createTenantAction(
       Origin: origin,
       cookie: `${SESSION_COOKIE_NAME}=${token}`,
     },
-    body: JSON.stringify({
-      name: formData.get("name"),
-      slug: formData.get("slug"),
-      type: formData.get("type"),
-      description: formData.get("description") || undefined,
-      acceptTerms: formData.get("acceptTerms") === "on",
-    }),
+    body: JSON.stringify(parsed.data),
   });
 
   const payload = (await response.json().catch(() => null)) as
@@ -102,6 +107,11 @@ export async function createTenantAction(
 export async function setActiveTenantAction(
   tenantId: string,
 ): Promise<SetActiveTenantResult> {
+  const parsed = parseInput(tenantIdSchema, tenantId);
+  if (!parsed.ok) {
+    return { error: parsed.message };
+  }
+
   const token = (await cookies()).get(SESSION_COOKIE_NAME)?.value;
   if (!token) {
     return { error: "Vous devez être connecté." };
@@ -116,7 +126,7 @@ export async function setActiveTenantAction(
       Origin: origin,
       cookie: `${SESSION_COOKIE_NAME}=${token}`,
     },
-    body: JSON.stringify({ tenantId }),
+    body: JSON.stringify({ tenantId: parsed.data }),
   });
 
   const payload = (await response.json().catch(() => null)) as
@@ -169,6 +179,13 @@ export async function acceptInvitationAction(
   _previous: AcceptInvitationResult,
   tenantId: string,
 ): Promise<AcceptInvitationResult> {
+  // Cet identifiant part dans le chemin de l'URL appelée : en vérifier la
+  // forme évite qu'une valeur forgée aille s'y concaténer.
+  const parsed = parseInput(tenantIdSchema, tenantId);
+  if (!parsed.ok) {
+    return { error: parsed.message };
+  }
+
   const token = (await cookies()).get(SESSION_COOKIE_NAME)?.value;
   if (!token) {
     return { error: "Vous devez être connecté." };
@@ -176,13 +193,16 @@ export async function acceptInvitationAction(
 
   const origin = (await headers()).get("origin") ?? "";
 
-  const response = await fetch(`${apiBaseUrl()}/tenants/${tenantId}/accept`, {
-    method: "POST",
-    headers: {
-      Origin: origin,
-      cookie: `${SESSION_COOKIE_NAME}=${token}`,
+  const response = await fetch(
+    `${apiBaseUrl()}/tenants/${encodeURIComponent(parsed.data)}/accept`,
+    {
+      method: "POST",
+      headers: {
+        Origin: origin,
+        cookie: `${SESSION_COOKIE_NAME}=${token}`,
+      },
     },
-  });
+  );
 
   const payload = (await response.json().catch(() => null)) as
     (TenantMembership & Record<string, unknown>) | { message?: string } | null;

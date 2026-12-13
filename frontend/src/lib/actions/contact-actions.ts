@@ -2,6 +2,8 @@
 
 import { headers } from "next/headers";
 import { apiBaseUrl } from "@/src/lib/server/api";
+import { contactSchema } from "@/src/lib/actions/contact.schema";
+import { parseFormData, toApiFieldErrors } from "@/src/lib/actions/form-validation";
 
 export interface ContactFormState {
   error?: string;
@@ -26,17 +28,17 @@ export async function submitContactAction(
   _previous: ContactFormState,
   formData: FormData,
 ): Promise<ContactFormState> {
+  const parsed = parseFormData(contactSchema, formData);
+  if (!parsed.ok) {
+    return toApiFieldErrors(parsed.fieldErrors);
+  }
+
   const origin = (await headers()).get("origin") ?? "";
 
   const response = await fetch(`${apiBaseUrl()}/contact`, {
     method: "POST",
     headers: { "Content-Type": "application/json", Origin: origin },
-    body: JSON.stringify({
-      name: formData.get("name"),
-      email: formData.get("email"),
-      subject: formData.get("subject"),
-      message: formData.get("message"),
-    }),
+    body: JSON.stringify(parsed.data),
   });
 
   if (!response.ok) {
