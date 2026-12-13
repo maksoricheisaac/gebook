@@ -25,6 +25,51 @@ export const WEBHOOK_MAX_AGE_SECONDS = 300;
 /** `SUCCESS` seul autorise une livraison (documentation SasPay, §4). */
 export type SasPayStatus = 'PENDING' | 'SUCCESS' | 'FAILED' | 'CANCELLED';
 
+/** Durée de vie du cache des tarifs : assez courte pour suivre une ouverture de
+ * pays, assez longue pour ne pas appeler SasPay à chaque paiement. */
+const RATES_TTL_MS = 5 * 60 * 1000;
+
+/**
+ * Un couple (pays, réseau) tel que `GET /pricing/my-rates/` le décrit, ramené
+ * au vocabulaire de GeBook.
+ */
+export interface SasPayRate {
+  networkCode: string;
+  networkName: string;
+  /** ISO 3166-1 alpha-2, ex. `CG`. */
+  countryCode: string;
+  countryName: string;
+  currency: string;
+  payinAvailable: boolean;
+  payoutAvailable: boolean;
+  /** Le réseau exige un code généré par le client **avant** le paiement. */
+  otpRequired: boolean;
+  /** Marche à suivre pour obtenir ce code, telle que SasPay la rédige. */
+  otpInstructions: string;
+}
+
+/** Forme brute de `GET /pricing/my-rates/`, reprise de la spécification. */
+interface SasPayRateResponse {
+  country_code?: string;
+  country_name?: string;
+  currency?: string;
+  network_code?: string;
+  network_name?: string;
+  payin?: {
+    available?: boolean;
+    otp_required?: boolean;
+    otp_instructions?: string;
+  };
+  payout?: { available?: boolean };
+}
+
+/**
+ * Cache partagé par toutes les instances du client : la grille tarifaire
+ * appartient au compte marchand, pas à un pilote. Le pilote pay-in et le pilote
+ * payout parlent au même compte et profitent donc du même cache.
+ */
+let ratesCache: { rates: SasPayRate[]; fetchedAt: number } | null = null;
+
 /**
  * Transaction SasPay telle que la renvoient `GET /payments/{id}/verify/` et
  * `GET /payouts/{id}/verify/` — champs repris de l'exemple de réponse de la
@@ -88,11 +133,91 @@ export class SasPayHttpClient {
     return this.providerConfig.get(SASPAY_PROVIDER_CODE, 'webhookSecret');
   }
 
-  /** Pays ISO-2 du compte marchand : requis par `softpay` et `payouts`. */
-  async country(): Promise<string> {
-    return (
-      await this.providerConfig.get(SASPAY_PROVIDER_CODE, 'country')
-    ).toUpperCase();
+  /**
+   * Pays ISO-2 de **repli**, quand le couple (pays, réseau) n'a pas pu être lu
+   * chez SasPay. Facultatif : le pays d'un paiement est celui du réseau choisi,
+   * pas une constante du déploiement — voir `fetchRates()`.
+   */
+  async fallbackCountry(): Promise<string | undefined> {
+    const value = await this.providerConfig.getOptional(
+      SASPAY_PROVIDER_CODE,
+      'country',
+    );
+    return value?.trim().toUpperCase() || undefined;
+  }
+
+  /**
+   * Couples (pays, réseau) réellement ouverts sur **ce** compte marchand, lus
+   * dans `GET /pricing/my-rates/`.
+   *
+   * C'est la seule source qui dise à la fois quel réseau est disponible, dans
+   * quel pays, dans quelle devise, et s'il exige un code OTP avant paiement.
+   * `GET /networks/` ne convient pas : il liste le catalogue de la plateforme
+   * entière, réseaux non activés pour ce marchand compris — proposer au lecteur
+   * un opérateur qui échouera au moment de payer.
+   *
+   * SasPay couvre plusieurs pays (Bénin, Congo, Côte d'Ivoire, Sénégal…) et un
+   * même marchand peut en servir plusieurs : le pays accompagne donc chaque
+   * réseau, il n'est jamais supposé.
+   *
+   * Mise en cache courte, pour ne pas interroger SasPay à chaque paiement — ces
+   * tarifs changent rarement. En cas d'échec de rafraîchissement, la **dernière
+   * valeur connue est conservée même périmée** : préférer une grille d'hier à
+   * l'impossibilité d'encaisser.
+   */
+  async fetchRates(): Promise<SasPayRate[]> {
+    const now = Date.now();
+    if (ratesCache && now - ratesCache.fetchedAt < RATES_TTL_MS) {
+      return ratesCache.rates;
+    }
+
+    let payload: SasPayRateResponse[];
+    try {
+      payload = await this.get<SasPayRateResponse[]>(
+        'pricing.my-rates',
+        '/pricing/my-rates/',
+      );
+    } catch (error) {
+      if (ratesCache) {
+        this.logger.warn(
+          JSON.stringify({
+            event: 'saspay.rates_stale',
+            ageMs: now - ratesCache.fetchedAt,
+            error: error instanceof Error ? error.name : 'unknown',
+          }),
+        );
+        return ratesCache.rates;
+      }
+      throw error;
+    }
+
+    const rates = (Array.isArray(payload) ? payload : [])
+      .filter(
+        (rate): rate is SasPayRateResponse =>
+          typeof rate?.network_code === 'string' &&
+          typeof rate?.country_code === 'string',
+      )
+      .map((rate) => ({
+        networkCode: rate.network_code!.trim(),
+        networkName: rate.network_name?.trim() || rate.network_code!.trim(),
+        countryCode: rate.country_code!.trim().toUpperCase(),
+        countryName: rate.country_name?.trim() || '',
+        currency: rate.currency?.trim().toUpperCase() || '',
+        // `available` absent est traité comme indisponible : annoncer un canal
+        // qui n'existe peut-être pas est pire que d'en proposer un de moins.
+        payinAvailable: rate.payin?.available === true,
+        payoutAvailable: rate.payout?.available === true,
+        otpRequired: rate.payin?.otp_required === true,
+        otpInstructions: rate.payin?.otp_instructions?.trim() || '',
+      }));
+
+    ratesCache = { rates, fetchedAt: now };
+    return rates;
+  }
+
+  /** Vide le cache des tarifs — réservé aux tests. */
+  static resetRatesCache(): void {
+    ratesCache = null;
   }
 
   async defaultNetwork(): Promise<string | undefined> {

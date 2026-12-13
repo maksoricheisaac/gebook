@@ -87,12 +87,13 @@ export async function startPaymentAction(
     return { fieldErrors: parsed.fieldErrors };
   }
 
-  const { orderNumber, customerPhone, providerChannel } = parsed.data;
+  const { orderNumber, customerPhone, providerChannel, otp } = parsed.data;
 
   const result = await postToApi("/payments", {
     orderNumber,
     ...(customerPhone ? { customerPhone } : {}),
     ...(providerChannel ? { providerChannel } : {}),
+    ...(otp ? { otp } : {}),
   });
   if (!result.ok) {
     return { error: result.message };

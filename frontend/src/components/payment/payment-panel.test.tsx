@@ -1,4 +1,5 @@
 import { fireEvent, render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 
 import type { Payment, PaymentChannel } from "@/src/lib/shared/payment-shared";
@@ -35,10 +36,40 @@ function payment(overrides: Partial<Payment> = {}): Payment {
   };
 }
 
-/** Opérateurs tels que l'API les remonte depuis le prestataire. */
+/**
+ * Opérateurs tels que l'API les remonte depuis le prestataire.
+ *
+ * Volontairement sur deux pays : le prestataire dessert plusieurs pays
+ * d'Afrique, et un même compte marchand peut encaisser dans chacun.
+ */
 const CHANNELS: PaymentChannel[] = [
-  { code: "mtn_cg", label: "MTN Mobile Money" },
-  { code: "airtel_cg", label: "Airtel Money" },
+  {
+    code: "mtn_cg",
+    label: "MTN Mobile Money",
+    country: "CG",
+    countryName: "Congo",
+    currency: "XAF",
+    otpRequired: false,
+    otpInstructions: "",
+  },
+  {
+    code: "airtel_cg",
+    label: "Airtel Money",
+    country: "CG",
+    countryName: "Congo",
+    currency: "XAF",
+    otpRequired: false,
+    otpInstructions: "",
+  },
+  {
+    code: "wave_sn",
+    label: "Wave",
+    country: "SN",
+    countryName: "Sénégal",
+    currency: "XOF",
+    otpRequired: true,
+    otpInstructions: "Composez #144# puis choisissez « Paiement ».",
+  },
 ];
 
 function renderPanel(props: Partial<Parameters<typeof PaymentPanel>[0]> = {}) {
@@ -113,7 +144,43 @@ describe("<PaymentPanel />", () => {
       .map((option) => option.getAttribute("value"))
       .filter((value) => value !== "");
 
-    expect(options).toEqual(["mtn_cg", "airtel_cg"]);
+    expect(options).toEqual(["mtn_cg", "airtel_cg", "wave_sn"]);
+  });
+
+  /**
+   * Le prestataire dessert plusieurs pays d'Afrique. Deux opérateurs peuvent
+   * donc porter le même nom commercial dans deux pays : sans le pays, le
+   * lecteur ne sait pas lequel choisir.
+   */
+  it("regroupe les opérateurs par pays", () => {
+    renderPanel({ orderStatus: "pending" });
+
+    const select = screen.getByLabelText(/Opérateur Mobile Money/);
+    const groups = Array.from(select.querySelectorAll("optgroup")).map((group) =>
+      group.getAttribute("label"),
+    );
+
+    expect(groups).toEqual(["Congo", "Sénégal"]);
+  });
+
+  /**
+   * Certains réseaux exigent un code généré par le lecteur avant le paiement,
+   * d'autres non. Le demander à tout le monde ferait échouer les seconds.
+   */
+  it("ne demande un code de confirmation que pour les réseaux qui l'exigent", async () => {
+    const user = userEvent.setup();
+    renderPanel({ orderStatus: "pending" });
+
+    expect(screen.queryByLabelText(/Code de confirmation/)).toBeNull();
+
+    await user.selectOptions(screen.getByLabelText(/Opérateur Mobile Money/), "wave_sn");
+
+    expect(screen.getByLabelText(/Code de confirmation/)).toBeVisible();
+    expect(screen.getByText(/#144#/)).toBeVisible();
+
+    await user.selectOptions(screen.getByLabelText(/Opérateur Mobile Money/), "mtn_cg");
+
+    expect(screen.queryByLabelText(/Code de confirmation/)).toBeNull();
   });
 
   /**

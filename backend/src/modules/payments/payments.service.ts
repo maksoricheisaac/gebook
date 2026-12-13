@@ -200,6 +200,7 @@ export class PaymentsService {
         channel: dto.providerChannel,
         customerFirstName: order.user.firstName,
         customerLastName: order.user.lastName ?? undefined,
+        otp: dto.otp,
       });
     } catch (error) {
       if (isUncertainProviderError(error)) {

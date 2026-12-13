@@ -42,8 +42,8 @@ export class InitializePaymentDto {
   /**
    * Code de réseau propre au prestataire (ex. `mtn_cg` pour SasPay) —
    * identifie l'opérateur Mobile Money choisi par le lecteur, parmi ceux que
-   * `GET /payments/networks` remonte depuis le prestataire. Ignoré par les
-   * prestataires qui n'en ont pas besoin.
+   * `GET /payments/channels` remonte depuis le prestataire. Le pays du paiement
+   * se déduit de ce code : il n'est jamais transmis par le client.
    */
   @IsOptional()
   @IsString()
@@ -52,4 +52,22 @@ export class InitializePaymentDto {
     message: 'Le code de canal est invalide.',
   })
   providerChannel?: string;
+
+  /**
+   * Code obtenu par le lecteur sur son téléphone **avant** le paiement, exigé
+   * par certains réseaux seulement (`otpRequired` sur le canal renvoyé par
+   * `GET /payments/channels`).
+   *
+   * Jamais journalisé : c'est un secret à usage unique qui autorise un débit.
+   */
+  @IsOptional()
+  @IsString()
+  @MaxLength(20)
+  @Matches(/^[A-Za-z0-9]+$/, {
+    message: 'Le code de confirmation est invalide.',
+  })
+  @Transform(({ value }): unknown =>
+    typeof value === 'string' ? value.trim() : value,
+  )
+  otp?: string;
 }

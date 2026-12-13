@@ -35,31 +35,25 @@ interface SasPaySoftPayResponse {
   checkout_url?: string;
 }
 
-/** `GET /networks/` — liste paginée, forme reprise de la spécification. */
-interface SasPayNetworksResponse {
-  count?: number;
-  results?: Array<{
-    id?: string;
-    code?: string;
-    name?: string;
-    is_active?: boolean;
-  }>;
-}
-
 /**
  * Pilote pay-in SasPay (Mobile Money et carte, Afrique de l'Ouest et
  * centrale).
  *
  * SasPay déclenche lui-même le paiement (`POST /payments/softpay/`, un push
  * envoyé sur le téléphone du lecteur) : `initialize()` exige donc un numéro
- * de téléphone et un réseau (`network`), en plus du pays du compte marchand.
+ * de téléphone et un réseau (`network`), plus le pays de ce réseau.
+ *
+ * **Multi-pays par construction.** SasPay couvre plusieurs pays d'Afrique
+ * (Bénin, Congo, Côte d'Ivoire, Sénégal…) et un même compte marchand peut en
+ * servir plusieurs. Le pays envoyé est donc celui du réseau choisi, lu dans
+ * `GET /pricing/my-rates/` — jamais une constante du déploiement : `mtn_bj`
+ * avec `country: "CG"` n'est pas un paiement congolais, c'est une demande
+ * incohérente.
  *
  * **Aucun code de réseau n'est codé en dur.** La liste vient de SasPay
- * (`GET /networks/`, méthode `listNetworks()` ci-dessous) et alimente le
- * choix proposé au lecteur : deviner `mtn_bj`, `orange_sn` ou `wave_ci`
- * reviendrait à inventer ce que la spécification ne garantit pas pour *ce*
- * compte marchand. Un code invalide est de toute façon refusé par SasPay
- * lui-même (`422 invalid_method`), seule source de vérité fiable.
+ * (`listChannels()` ci-dessous) et alimente le choix proposé au lecteur :
+ * deviner `mtn_bj`, `orange_sn` ou `wave_ci` reviendrait à inventer ce que
+ * la spécification ne garantit pas pour *ce* compte marchand.
  *
  * **`checkout_url` n'est pas décorative.** Elle est vide sur un push direct
  * (MTN Bénin…) mais **non vide** sur Wave, Orange Money, Djamo ou carte : il
@@ -105,6 +99,7 @@ export class SasPayPaymentDriver implements PaymentDriver {
       throw rejection(this.code, 'ERR_MISSING_METHOD');
     }
 
+    const country = await this.resolveCountry(network);
     const phone = this.validatePhone(request.customerPhone);
     const customer = this.buildCustomer(request, phone);
     const feeChargeMode = await this.http.feeChargeMode();
@@ -116,7 +111,7 @@ export class SasPayPaymentDriver implements PaymentDriver {
       {
         amount: SasPayHttpClient.decimalAmount(request.amountMinor),
         currency: request.currency,
-        country: await this.http.country(),
+        country,
         network,
         description: this.sanitizeText(
           `Commande GeBook ${request.orderNumber}`,
@@ -125,6 +120,11 @@ export class SasPayPaymentDriver implements PaymentDriver {
         // Référence métier non sensible : jamais de donnée personnelle ici.
         metadata: { order_number: request.orderNumber },
         ...(feeChargeMode ? { fee_charge_mode: feeChargeMode } : {}),
+        // Exigé avant paiement par certains réseaux (`otp_required`). Omis
+        // quand le lecteur n'en a pas saisi : SasPay répond alors
+        // `422 prepayment_otp_missing`, que `saspay-errors.ts` traduit en une
+        // consigne lisible plutôt qu'en « demande refusée ».
+        ...(request.otp ? { otp: request.otp } : {}),
       },
       // Idempotence obligatoire en pratique sur cette route : une même clé
       // rejouée renvoie la réponse d'origine au lieu de pousser un second
@@ -144,6 +144,7 @@ export class SasPayPaymentDriver implements PaymentDriver {
         event: 'payment.initiated',
         provider: this.code,
         network,
+        country,
         providerTransactionId: response.id,
         status: response.status,
         // Dit si le lecteur doit être redirigé — l'URL elle-même n'est pas
@@ -190,12 +191,30 @@ export class SasPayPaymentDriver implements PaymentDriver {
     const payload = this.parseJson(rawBody);
     const eventType = readHeader(headers, 'x-webhook-event') ?? null;
 
-    const rejected = (reason: string): WebhookParseResult => ({
-      signatureValid: false,
-      reason,
+    const trace = () => ({
       eventId: null,
       eventType,
       payload: payload ?? { raw: rawBody.toString('utf8').slice(0, 1000) },
+    });
+
+    /** Émetteur non établi ou contenu inexploitable : le prestataire réessaiera. */
+    const rejected = (reason: string): WebhookParseResult => ({
+      signatureValid: false,
+      reason,
+      ...trace(),
+    });
+
+    /**
+     * Notification authentique, mais sans issue de paiement à appliquer :
+     * accusé de réception, et la trace reste dans `payment_events`. Sans cette
+     * distinction, le `webhook.test` du tableau de bord et chaque
+     * `transaction.created` repartaient en erreur, donc en cinq réessais.
+     */
+    const ignored = (reason: string): WebhookParseResult => ({
+      signatureValid: true,
+      outcome: null,
+      reason,
+      ...trace(),
     });
 
     // 1. Âge puis signature, sur le corps brut, avant toute lecture du contenu.
@@ -218,7 +237,7 @@ export class SasPayPaymentDriver implements PaymentDriver {
     //    `payment_events.error_message`, plutôt que traité à tort.
     const kind = this.readEventKind(payload, eventType);
     if (kind && kind !== 'transaction') {
-      return rejected(
+      return ignored(
         `Événement « ${kind} » hors du flux d'encaissement : enregistré, non traité.`,
       );
     }
@@ -244,7 +263,10 @@ export class SasPayPaymentDriver implements PaymentDriver {
 
     const outcome = this.mapStatus(transaction.status);
     if (outcome === null) {
-      return rejected(
+      // `transaction.created` arrive en `PENDING` : c'est le cours normal d'un
+      // paiement, pas une anomalie. Accusé de réception, et `transaction.success`
+      // ou `transaction.failed` tranchera.
+      return ignored(
         `Statut non définitif (${transaction.status ?? 'inconnu'}) — en attente de résolution.`,
       );
     }
@@ -288,30 +310,86 @@ export class SasPayPaymentDriver implements PaymentDriver {
   }
 
   /**
-   * Réseaux Mobile Money réellement actifs chez SasPay (`GET /networks/`),
-   * pour peupler le choix proposé au lecteur.
+   * Opérateurs proposables au lecteur : les couples (pays, réseau) ouverts sur
+   * ce compte marchand **et** disponibles à l'encaissement.
    *
-   * Les réseaux explicitement inactifs sont écartés, et un code qui ne
-   * ressemble pas à un code de réseau est ignoré plutôt que proposé : mieux
-   * vaut un choix plus court qu'une option qui échouera au moment de payer.
+   * Lu dans `GET /pricing/my-rates/` et non dans `GET /networks/` : ce dernier
+   * liste le catalogue de la plateforme entière, réseaux non activés pour ce
+   * marchand compris, et proposerait donc des opérateurs qui échoueraient au
+   * moment de payer.
+   *
+   * SasPay couvre plusieurs pays : chaque canal porte le sien, ce qui permet à
+   * l'écran de les regrouper et au pilote de router le paiement sans jamais
+   * supposer un pays unique.
    */
   async listChannels(): Promise<PaymentChannel[]> {
-    const response = await this.http.get<SasPayNetworksResponse>(
-      'networks.list',
-      '/networks/',
-    );
+    const rates = await this.http.fetchRates();
 
-    return (response.results ?? [])
+    return rates
       .filter(
-        (network): network is { code: string; name?: string } =>
-          typeof network.code === 'string' &&
-          NETWORK_CODE.test(network.code) &&
-          network.is_active !== false,
+        (rate) => rate.payinAvailable && NETWORK_CODE.test(rate.networkCode),
       )
-      .map((network) => ({
-        code: network.code,
-        label: network.name?.trim() || network.code,
+      .map((rate) => ({
+        code: rate.networkCode,
+        label: rate.networkName,
+        country: rate.countryCode,
+        countryName: rate.countryName,
+        currency: rate.currency,
+        otpRequired: rate.otpRequired,
+        otpInstructions: rate.otpInstructions,
       }));
+  }
+
+  /**
+   * Pays du réseau choisi — jamais une constante du déploiement.
+   *
+   * SasPay exige `country` en plus de `network`, et les deux doivent
+   * concorder : `mtn_bj` avec `country: "CG"` n'est pas un paiement congolais,
+   * c'est une demande incohérente que SasPay refuse. Comme un même marchand
+   * peut servir plusieurs pays, le pays se déduit du réseau.
+   *
+   * Un réseau absent de la grille n'est pas ouvert sur ce compte : la demande
+   * est refusée ici, avant tout appel, plutôt qu'envoyée pour être rejetée.
+   *
+   * Le repli `country` de la configuration ne sert que si la grille est
+   * illisible — sans lui, une panne de `my-rates` bloquerait tout encaissement.
+   */
+  private async resolveCountry(network: string): Promise<string> {
+    let rates: Awaited<ReturnType<SasPayHttpClient['fetchRates']>> = [];
+    try {
+      rates = await this.http.fetchRates();
+    } catch {
+      rates = [];
+    }
+
+    const rate = rates.find((candidate) => candidate.networkCode === network);
+
+    if (rate) {
+      if (!rate.payinAvailable) {
+        throw rejection(this.code, 'ERR_INVALID_METHOD');
+      }
+      return rate.countryCode;
+    }
+
+    if (rates.length > 0) {
+      // La grille a bien été lue, et ce réseau n'y est pas : il n'est pas
+      // ouvert sur ce compte.
+      throw rejection(this.code, 'ERR_INVALID_METHOD');
+    }
+
+    const fallback = await this.http.fallbackCountry();
+    if (!fallback) {
+      throw rejection(this.code, 'ERR_INVALID_COUNTRY');
+    }
+    this.logger.warn(
+      JSON.stringify({
+        event: 'payment.country_fallback',
+        provider: this.code,
+        network,
+        country: fallback,
+      }),
+    );
+    return fallback;
   }
 
   /**

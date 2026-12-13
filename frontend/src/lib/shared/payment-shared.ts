@@ -48,4 +48,21 @@ export function isPaymentInFlight(payment: Payment): boolean {
 export interface PaymentChannel {
   code: string;
   label: string;
+  /**
+   * Pays du réseau (ISO 3166-1 alpha-2, ex. `CG`). Le prestataire couvre
+   * plusieurs pays d'Afrique et un même compte marchand peut en servir
+   * plusieurs : chaque canal porte donc le sien, et le pays du paiement se
+   * déduit de l'opérateur choisi — il n'est jamais saisi ni supposé.
+   */
+  country: string;
+  countryName: string;
+  /** Devise de ce couple (pays, réseau), ex. `XAF` au Congo. */
+  currency: string;
+  /**
+   * Le réseau exige un code que le lecteur obtient sur son téléphone **avant**
+   * de payer (USSD). Sans ce code, le prestataire refuse l'initiation.
+   */
+  otpRequired: boolean;
+  /** Marche à suivre pour obtenir ce code, telle que le prestataire la rédige. */
+  otpInstructions: string;
 }

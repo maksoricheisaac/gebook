@@ -1,5 +1,6 @@
 import { createHmac } from 'node:crypto';
 import { PaymentRejectedByProvider } from '../provider-errors';
+import { SasPayHttpClient } from './saspay-http';
 import { SasPayPaymentDriver } from './saspay-payment.driver';
 import { fakeProviderConfig } from './test-support/fake-provider-config';
 
@@ -27,6 +28,97 @@ function jsonResponse(body: unknown, ok = true, status = 200): Response {
     status,
     json: () => Promise.resolve(body),
   } as Response;
+}
+
+/**
+ * Grille `GET /pricing/my-rates/` telle que SasPay la renvoie : un objet par
+ * couple (pays, réseau). Volontairement multi-pays — c'est ce qui permet de
+ * prouver que le pays envoyé suit le réseau choisi et non la configuration.
+ */
+const RATES = [
+  {
+    country_code: 'CG',
+    country_name: 'Congo',
+    currency: 'XAF',
+    network_code: 'mtn_cg',
+    network_name: 'MTN Mobile Money',
+    payin: { available: true, otp_required: false },
+    payout: { available: true },
+  },
+  {
+    country_code: 'BJ',
+    country_name: 'Bénin',
+    currency: 'XOF',
+    network_code: 'mtn_bj',
+    network_name: 'MTN Bénin',
+    payin: { available: true, otp_required: false },
+    payout: { available: true },
+  },
+  {
+    country_code: 'SN',
+    country_name: 'Sénégal',
+    currency: 'XOF',
+    network_code: 'wave_sn',
+    network_name: 'Wave',
+    payin: {
+      available: true,
+      otp_required: true,
+      otp_instructions: 'Composez #144# puis choisissez « Paiement ».',
+    },
+    payout: { available: false },
+  },
+  {
+    country_code: 'CI',
+    country_name: "Côte d'Ivoire",
+    currency: 'XOF',
+    network_code: 'moov_ci',
+    network_name: 'Moov Money',
+    // Ouvert au payout seulement : ne doit jamais être proposé à l'encaissement.
+    payin: { available: false },
+    payout: { available: true },
+  },
+];
+
+/**
+ * Sert la grille tarifaire sur `/pricing/my-rates/` et `response` partout
+ * ailleurs. Sans cela, le premier `fetch` d'un `initialize()` serait celui
+ * des tarifs et chaque test lirait la mauvaise requête.
+ */
+function mockFetch(response: Response): jest.SpyInstance {
+  return jest
+    .spyOn(global, 'fetch')
+    .mockImplementation((input: RequestInfo | URL) =>
+      Promise.resolve(
+        requestUrl(input).includes('/pricing/my-rates/')
+          ? jsonResponse(RATES)
+          : response,
+      ),
+    );
+}
+
+/** Ces pilotes n'appellent `fetch` qu'avec une URL en chaîne. */
+function requestUrl(input: RequestInfo | URL): string {
+  if (typeof input === 'string') return input;
+  return input instanceof URL ? input.href : input.url;
+}
+
+/** Les appels enregistrés, typés : `mock.calls` est un tableau de `any`. */
+function fetchCalls(spy: jest.SpyInstance): [string, RequestInitWithBody][] {
+  return spy.mock.calls as [string, RequestInitWithBody][];
+}
+
+/** Les appels à la route d'encaissement, repérés par leur route. */
+function softPayCalls(spy: jest.SpyInstance): [string, RequestInitWithBody][] {
+  return fetchCalls(spy).filter(([url]) => url.endsWith('/payments/softpay/'));
+}
+
+/** La requête d'encaissement, repérée par sa route plutôt que par son rang. */
+function softPayCall(spy: jest.SpyInstance): [string, RequestInitWithBody] {
+  const call = softPayCalls(spy)[0];
+  if (!call) {
+    throw new Error('aucun appel à /payments/softpay/');
+  }
+  return call;
 }
 
 /** Requête d'initialisation minimale et valide, surchargée au cas par cas. */
@@ -83,6 +175,12 @@ function signedHeaders(
 describe('SasPayPaymentDriver', () => {
   let fetchSpy: jest.SpyInstance;
 
+  beforeEach(() => {
+    // Le cache est partagé par toutes les instances : sans remise à zéro, un
+    // test hériterait de la grille lue par le précédent.
+    SasPayHttpClient.resetRatesCache();
+  });
+
   afterEach(() => {
     fetchSpy?.mockRestore();
   });
@@ -109,18 +207,13 @@ describe('SasPayPaymentDriver', () => {
     });
 
     it('envoie un montant décimal en chaîne, jamais un flottant', async () => {
-      fetchSpy = jest
-        .spyOn(global, 'fetch')
-        .mockResolvedValue(
-          jsonResponse({ id: 'tx-1', status: 'PENDING', checkout_url: '' }),
-        );
+      fetchSpy = mockFetch(
+        jsonResponse({ id: 'tx-1', status: 'PENDING', checkout_url: '' }),
+      );
 
       await driver().initialize(initRequest());
 
-      const [url, init] = fetchSpy.mock.calls[0] as [
-        string,
-        RequestInitWithBody,
-      ];
+      const [url, init] = softPayCall(fetchSpy);
       expect(url).toBe('https://saspay.test/api/v1/payments/softpay/');
 
       const body = JSON.parse(init.body ?? '') as Record<string, unknown>;
@@ -139,20 +232,18 @@ describe('SasPayPaymentDriver', () => {
     // Sans cet en-tête, une nouvelle tentative réseau pousse un second
     // paiement sur le téléphone du lecteur.
     it('transmet la clé d’idempotence de GeBook', async () => {
-      fetchSpy = jest
-        .spyOn(global, 'fetch')
-        .mockResolvedValue(jsonResponse({ id: 'tx-1', status: 'PENDING' }));
+      fetchSpy = mockFetch(jsonResponse({ id: 'tx-1', status: 'PENDING' }));
 
       await driver().initialize(initRequest());
 
-      const [, init] = fetchSpy.mock.calls[0] as [string, RequestInitWithBody];
+      const [, init] = softPayCall(fetchSpy);
       const headers = init.headers as Record<string, string>;
       expect(headers['Idempotency-Key']).toBe('gb-tx-1');
       expect(headers.Authorization).toBe('Bearer sk_test_de-test');
     });
 
     it('remonte une checkout_url non vide (Wave, Orange, carte)', async () => {
-      fetchSpy = jest.spyOn(global, 'fetch').mockResolvedValue(
+      fetchSpy = mockFetch(
         jsonResponse({
           id: 'tx-1',
           status: 'PENDING',
@@ -167,11 +258,9 @@ describe('SasPayPaymentDriver', () => {
     // Une chaîne vide affichée telle quelle donnerait un lien « Reprendre le
     // paiement » qui ne mène nulle part.
     it('ramène une checkout_url vide à null (push direct)', async () => {
-      fetchSpy = jest
-        .spyOn(global, 'fetch')
-        .mockResolvedValue(
-          jsonResponse({ id: 'tx-1', status: 'PENDING', checkout_url: '' }),
-        );
+      fetchSpy = mockFetch(
+        jsonResponse({ id: 'tx-1', status: 'PENDING', checkout_url: '' }),
+      );
 
       const result = await driver().initialize(initRequest());
       expect(result.checkoutUrl).toBeNull();
@@ -179,23 +268,19 @@ describe('SasPayPaymentDriver', () => {
     });
 
     it('refuse une réponse sans identifiant de transaction', async () => {
-      fetchSpy = jest
-        .spyOn(global, 'fetch')
-        .mockResolvedValue(jsonResponse({ status: 'PENDING' }));
+      fetchSpy = mockFetch(jsonResponse({ status: 'PENDING' }));
 
       await expect(driver().initialize(initRequest())).rejects.toThrow();
     });
 
     it('traduit un 422 invalid_method en refus définitif', async () => {
-      fetchSpy = jest
-        .spyOn(global, 'fetch')
-        .mockResolvedValue(
-          jsonResponse(
-            { message: "Réseau inconnu : 'mtn_xx'.", code: 'invalid_method' },
-            false,
-            422,
-          ),
-        );
+      fetchSpy = mockFetch(
+        jsonResponse(
+          { message: "Réseau inconnu : 'mtn_xx'.", code: 'invalid_method' },
+          false,
+          422,
+        ),
+      );
 
       await expect(driver().initialize(initRequest())).rejects.toMatchObject({
         name: 'PaymentRejectedByProvider',
@@ -206,7 +291,7 @@ describe('SasPayPaymentDriver', () => {
     // Le texte du prestataire nomme la configuration du marchand : il ne doit
     // jamais atteindre un navigateur.
     it('ne relaie jamais le message brut du prestataire', async () => {
-      fetchSpy = jest.spyOn(global, 'fetch').mockResolvedValue(
+      fetchSpy = mockFetch(
         jsonResponse(
           {
             message: 'La devise XOF ne correspond pas au pays CM.',
@@ -230,11 +315,9 @@ describe('SasPayPaymentDriver', () => {
     // Issue incertaine : la demande a pu aboutir, la marquer en échec serait
     // faux et la rejouer pourrait débiter deux fois.
     it('traite un 409 d’idempotence comme une issue incertaine', async () => {
-      fetchSpy = jest
-        .spyOn(global, 'fetch')
-        .mockResolvedValue(
-          jsonResponse({ code: 'idempotency_conflict' }, false, 409),
-        );
+      fetchSpy = mockFetch(
+        jsonResponse({ code: 'idempotency_conflict' }, false, 409),
+      );
 
       await expect(driver().initialize(initRequest())).rejects.toMatchObject({
         name: 'InvalidProviderResponse',
@@ -249,15 +332,15 @@ describe('SasPayPaymentDriver', () => {
       await expect(driver().initialize(initRequest())).rejects.toMatchObject({
         name: 'ProviderUnavailable',
       });
-      expect(fetchSpy).toHaveBeenCalledTimes(1);
+      // Une seule requête d'encaissement, et pas deux : c'est la règle. La
+      // grille tarifaire, elle, a le droit d'échouer sans bloquer le paiement.
+      expect(softPayCalls(fetchSpy)).toHaveLength(1);
     });
   });
 
   describe('verify', () => {
     it('lit le montant demandé, pas le montant débité', async () => {
-      fetchSpy = jest
-        .spyOn(global, 'fetch')
-        .mockResolvedValue(jsonResponse(transaction()));
+      fetchSpy = mockFetch(jsonResponse(transaction()));
 
       const result = await driver().verify('tx-1');
 
@@ -269,9 +352,7 @@ describe('SasPayPaymentDriver', () => {
     });
 
     it('laisse PENDING en attente, sans le confondre avec un échec', async () => {
-      fetchSpy = jest
-        .spyOn(global, 'fetch')
-        .mockResolvedValue(jsonResponse(transaction({ status: 'PENDING' })));
+      fetchSpy = mockFetch(jsonResponse(transaction({ status: 'PENDING' })));
 
       const result = await driver().verify('tx-1');
       expect(result.outcome).toBe('pending');
@@ -279,11 +360,9 @@ describe('SasPayPaymentDriver', () => {
     });
 
     it('accepte l’enveloppe { success, data }', async () => {
-      fetchSpy = jest
-        .spyOn(global, 'fetch')
-        .mockResolvedValue(
-          jsonResponse({ success: true, data: transaction(), code: 200 }),
-        );
+      fetchSpy = mockFetch(
+        jsonResponse({ success: true, data: transaction(), code: 200 }),
+      );
 
       const result = await driver().verify('tx-1');
       expect(result.outcome).toBe('successful');
@@ -300,14 +379,12 @@ describe('SasPayPaymentDriver', () => {
     );
 
     it('accepte une notification signée, après vérification serveur', async () => {
-      fetchSpy = jest
-        .spyOn(global, 'fetch')
-        .mockResolvedValue(jsonResponse(transaction()));
+      fetchSpy = mockFetch(jsonResponse(transaction()));
 
       const result = await driver().parseWebhook(body, signedHeaders(body));
 
       expect(result.signatureValid).toBe(true);
-      if (!result.signatureValid) return;
+      if (!result.signatureValid || result.outcome === null) return;
       expect(result.outcome).toBe('successful');
       expect(result.paidAmountMinor).toBe(250000);
       expect(result.transactionId).toBe('tx-1');
@@ -367,29 +444,27 @@ describe('SasPayPaymentDriver', () => {
 
     // Le statut porté par le corps ne fait jamais foi, même signé.
     it('ne livre pas quand le corps annonce SUCCESS mais que verify dit FAILED', async () => {
-      fetchSpy = jest
-        .spyOn(global, 'fetch')
-        .mockResolvedValue(jsonResponse(transaction({ status: 'FAILED' })));
+      fetchSpy = mockFetch(jsonResponse(transaction({ status: 'FAILED' })));
 
       const result = await driver().parseWebhook(body, signedHeaders(body));
 
       expect(result.signatureValid).toBe(true);
-      if (!result.signatureValid) return;
+      if (!result.signatureValid || result.outcome === null) return;
       expect(result.outcome).toBe('failed');
       expect(result.paidAmountMinor).toBe(0);
     });
 
     it('refuse quand la vérification serveur est indisponible', async () => {
-      fetchSpy = jest
-        .spyOn(global, 'fetch')
-        .mockResolvedValue(jsonResponse({ code: 'not_found' }, false, 404));
+      fetchSpy = mockFetch(jsonResponse({ code: 'not_found' }, false, 404));
 
       const result = await driver().parseWebhook(body, signedHeaders(body));
       expect(result.signatureValid).toBe(false);
     });
 
-    // SasPay envoie tous les événements abonnés à la même URL.
-    it('écarte un événement étranger au flux d’encaissement', async () => {
+    // SasPay envoie tous les événements abonnés à la même URL. Un tel
+    // événement est authentique : il est écarté sans être refusé, sans quoi le
+    // prestataire le réessaierait cinq fois et l'afficherait en échec.
+    it('écarte un événement étranger au flux d’encaissement sans le refuser', async () => {
       fetchSpy = jest.spyOn(global, 'fetch');
       const walletBody = Buffer.from(
         JSON.stringify({
@@ -403,28 +478,156 @@ describe('SasPayPaymentDriver', () => {
         signedHeaders(walletBody, { event: 'wallet_transfer.completed' }),
       );
 
-      expect(result.signatureValid).toBe(false);
+      expect(result.signatureValid).toBe(true);
+      if (!result.signatureValid) return;
+      expect(result.outcome).toBeNull();
       expect(fetchSpy).not.toHaveBeenCalled();
+    });
+
+    // `transaction.created` arrive en `PENDING` : cours normal d'un paiement.
+    it('écarte un statut non définitif sans le refuser', async () => {
+      fetchSpy = mockFetch(jsonResponse(transaction({ status: 'PENDING' })));
+
+      const result = await driver().parseWebhook(body, signedHeaders(body));
+
+      expect(result.signatureValid).toBe(true);
+      if (!result.signatureValid) return;
+      expect(result.outcome).toBeNull();
     });
   });
 
   describe('listChannels', () => {
-    it('ne propose que les réseaux actifs', async () => {
-      fetchSpy = jest.spyOn(global, 'fetch').mockResolvedValue(
-        jsonResponse({
-          count: 3,
-          results: [
-            { code: 'mtn_cg', name: 'MTN Mobile Money', is_active: true },
-            { code: 'airtel_cg', name: 'Airtel Money', is_active: false },
-            { code: 'wave_sn', name: 'Wave' },
-          ],
-        }),
-      );
+    // Chaque canal porte son pays : c'est ce qui permet au lecteur congolais
+    // et au lecteur béninois de choisir dans la même liste.
+    it('remonte les réseaux ouverts de chaque pays', async () => {
+      fetchSpy = mockFetch(jsonResponse([]));
 
       await expect(driver().listChannels()).resolves.toEqual([
-        { code: 'mtn_cg', label: 'MTN Mobile Money' },
-        { code: 'wave_sn', label: 'Wave' },
+        {
+          code: 'mtn_cg',
+          label: 'MTN Mobile Money',
+          country: 'CG',
+          countryName: 'Congo',
+          currency: 'XAF',
+          otpRequired: false,
+          otpInstructions: '',
+        },
+        {
+          code: 'mtn_bj',
+          label: 'MTN Bénin',
+          country: 'BJ',
+          countryName: 'Bénin',
+          currency: 'XOF',
+          otpRequired: false,
+          otpInstructions: '',
+        },
+        {
+          code: 'wave_sn',
+          label: 'Wave',
+          country: 'SN',
+          countryName: 'Sénégal',
+          currency: 'XOF',
+          otpRequired: true,
+          otpInstructions: 'Composez #144# puis choisissez « Paiement ».',
+        },
       ]);
+    });
+
+    // `moov_ci` n'est ouvert qu'au retrait : le proposer à l'encaissement
+    // enverrait le lecteur vers un paiement qui échoue.
+    it('écarte un réseau ouvert au retrait seulement', async () => {
+      fetchSpy = mockFetch(jsonResponse([]));
+
+      const codes = (await driver().listChannels()).map(
+        (channel) => channel.code,
+      );
+      expect(codes).not.toContain('moov_ci');
+    });
+  });
+
+  // Le point que SasPay impose et qu'un déploiement mono-pays casse
+  // silencieusement : `country` doit suivre le réseau choisi.
+  describe('pays du paiement', () => {
+    it.each([
+      ['mtn_cg', 'CG'],
+      ['mtn_bj', 'BJ'],
+      ['wave_sn', 'SN'],
+    ])('envoie le pays de %s, soit %s', async (network, expected) => {
+      fetchSpy = mockFetch(jsonResponse({ id: 'tx-1', status: 'PENDING' }));
+
+      await driver().initialize(initRequest({ channel: network }));
+
+      const [, init] = softPayCall(fetchSpy);
+      const body = JSON.parse(init.body ?? '') as Record<string, unknown>;
+      expect(body.network).toBe(network);
+      expect(body.country).toBe(expected);
+    });
+
+    it('refuse un réseau absent de la grille du marchand', async () => {
+      fetchSpy = mockFetch(jsonResponse({ id: 'tx-1', status: 'PENDING' }));
+
+      await expect(
+        driver().initialize(initRequest({ channel: 'orange_ml' })),
+      ).rejects.toBeInstanceOf(PaymentRejectedByProvider);
+      expect(softPayCalls(fetchSpy)).toHaveLength(0);
+    });
+
+    it('refuse un réseau ouvert au retrait seulement', async () => {
+      fetchSpy = mockFetch(jsonResponse({ id: 'tx-1', status: 'PENDING' }));
+
+      await expect(
+        driver().initialize(initRequest({ channel: 'moov_ci' })),
+      ).rejects.toBeInstanceOf(PaymentRejectedByProvider);
+    });
+
+    // Sans ce repli, une panne de la grille tarifaire empêcherait tout
+    // encaissement — y compris sur un réseau parfaitement valide.
+    it('retombe sur le pays configuré quand la grille est illisible', async () => {
+      fetchSpy = jest
+        .spyOn(global, 'fetch')
+        .mockImplementation((input: RequestInfo | URL) =>
+          requestUrl(input).includes('/pricing/my-rates/')
+            ? Promise.reject(new Error('socket hang up'))
+            : Promise.resolve(jsonResponse({ id: 'tx-1', status: 'PENDING' })),
+        );
+
+      await driver().initialize(initRequest());
+
+      const [, init] = softPayCall(fetchSpy);
+      const body = JSON.parse(init.body ?? '') as Record<string, unknown>;
+      expect(body.country).toBe('CG');
+    });
+
+    it('refuse quand la grille est illisible et qu’aucun pays n’est configuré', async () => {
+      fetchSpy = jest
+        .spyOn(global, 'fetch')
+        .mockRejectedValue(new Error('socket hang up'));
+
+      await expect(
+        driver({ ...ENV, SASPAY_COUNTRY: undefined }).initialize(initRequest()),
+      ).rejects.toBeInstanceOf(PaymentRejectedByProvider);
+    });
+
+    it('transmet le code de confirmation quand le réseau l’exige', async () => {
+      fetchSpy = mockFetch(jsonResponse({ id: 'tx-1', status: 'PENDING' }));
+
+      await driver().initialize(
+        initRequest({ channel: 'wave_sn', otp: '123456' }),
+      );
+
+      const [, init] = softPayCall(fetchSpy);
+      const body = JSON.parse(init.body ?? '') as Record<string, unknown>;
+      expect(body.otp).toBe('123456');
+    });
+
+    it('omet le code de confirmation quand le lecteur n’en a pas saisi', async () => {
+      fetchSpy = mockFetch(jsonResponse({ id: 'tx-1', status: 'PENDING' }));
+
+      await driver().initialize(initRequest());
+
+      const [, init] = softPayCall(fetchSpy);
+      const body = JSON.parse(init.body ?? '') as Record<string, unknown>;
+      expect(body).not.toHaveProperty('otp');
     });
   });
 

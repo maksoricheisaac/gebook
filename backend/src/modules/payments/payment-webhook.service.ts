@@ -98,6 +98,22 @@ export class PaymentWebhookService {
       throw new BadRequestException('Notification de paiement refusée.');
     }
 
+    // Signature vérifiée, mais rien à appliquer (événement d'une autre famille,
+    // statut encore non définitif). La trace est conservée en base et la réponse
+    // est un accusé de réception : refuser ici déclencherait cinq réessais et
+    // afficherait en échec, chez le prestataire, une livraison valide.
+    if (parsed.outcome === null) {
+      await this.closeEvent(
+        event.id,
+        EventProcessingStatus.ignored,
+        parsed.reason,
+      );
+      this.logger.log(
+        `Notification sans effet pour « ${provider.code} » : ${parsed.reason}`,
+      );
+      return { received: true };
+    }
+
     return this.processAccepted(event.id, parsed);
   }
 

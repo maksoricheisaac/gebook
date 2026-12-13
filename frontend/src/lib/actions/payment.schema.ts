@@ -44,6 +44,20 @@ export const startPaymentSchema = z.object({
       message: "Choisissez un opérateur dans la liste.",
     })
     .optional(),
+
+  /**
+   * Code obtenu par le lecteur sur son téléphone avant le paiement, exigé par
+   * certains réseaux seulement (`otpRequired`). Savoir si ce code est requis
+   * appartient au prestataire : le formulaire ne le rend donc jamais
+   * obligatoire, il se contente d'en vérifier la forme.
+   */
+  otp: z
+    .string()
+    .trim()
+    .refine((value) => value === "" || /^[A-Za-z0-9]{4,20}$/.test(value), {
+      message: "Le code de confirmation ne contient que des chiffres ou des lettres.",
+    })
+    .optional(),
 });
 
 export const simulatePaymentSchema = z.object({

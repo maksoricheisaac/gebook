@@ -53,6 +53,12 @@ export interface PaymentInitRequest {
    */
   customerFirstName?: string;
   customerLastName?: string;
+  /**
+   * Code obtenu par le lecteur sur son téléphone **avant** le paiement, exigé
+   * par certains réseaux (`otp_required` dans les tarifs SasPay — Orange Côte
+   * d'Ivoire par exemple). Absent sur les réseaux qui n'en demandent pas.
+   */
+  otp?: string;
 }
 
 export interface PaymentInitResult {
@@ -84,9 +90,39 @@ export interface PaymentVerification {
  */
 export type PaymentOutcome = 'successful' | 'failed' | 'cancelled';
 
-/** Notification refusée : elle est enregistrée, mais ne déclenche aucun traitement. */
+/**
+ * Notification **refusée** : son émetteur n'est pas établi, ou son contenu est
+ * inexploitable. Elle est enregistrée, ne déclenche aucun traitement, et
+ * l'appelant répond une erreur — le prestataire réessaiera, ce qui est
+ * souhaitable quand le refus vient d'une indisponibilité passagère de notre
+ * côté.
+ */
 export interface WebhookRejected {
   signatureValid: false;
+  /** Motif journalisé dans `payment_events.error_message`. */
+  reason: string;
+  eventId: string | null;
+  eventType: string | null;
+  payload: unknown;
+}
+
+/**
+ * Notification **authentique mais sans effet** : la signature est vérifiée, et
+ * il n'y a simplement aucune issue de paiement à appliquer — un événement d'une
+ * autre famille (`wallet_transfer.*`, `settlement.*`, le `webhook.test` du
+ * tableau de bord) ou un statut encore non définitif.
+ *
+ * Distincte de `WebhookRejected`, et la distinction n'est pas cosmétique :
+ * l'appelant répond un accusé de réception (2xx), comme le demande la
+ * documentation SasPay (« répondre rapidement 2xx puis traiter »). Refuser ces
+ * notifications déclenchait cinq réessais côté prestataire et affichait en
+ * échec, dans son tableau de bord, des livraisons parfaitement valides.
+ *
+ * `outcome: null` sert de discriminant : rien à appliquer, par construction.
+ */
+export interface WebhookIgnored {
+  signatureValid: true;
+  outcome: null;
   /** Motif journalisé dans `payment_events.error_message`. */
   reason: string;
   eventId: string | null;
@@ -107,7 +143,8 @@ export interface WebhookAccepted {
   payload: unknown;
 }
 
-export type WebhookParseResult = WebhookAccepted | WebhookRejected;
+export type WebhookParseResult =
+  WebhookAccepted | WebhookIgnored | WebhookRejected;
 
 export interface RefundResult {
   refunded: boolean;
@@ -131,6 +168,20 @@ export interface ConnectionTestResult {
 export interface PaymentChannel {
   code: string;
   label: string;
+  /**
+   * Pays du canal, ISO 3166-1 alpha-2. SasPay couvre plusieurs pays d'Afrique
+   * et un même compte marchand peut en servir plusieurs : le pays accompagne
+   * donc chaque canal, pour que l'écran puisse les regrouper et que le pilote
+   * route le paiement sans supposer un pays unique.
+   */
+  country: string;
+  countryName: string;
+  /** Devise du pays, à titre indicatif : l'encaissement convertit. */
+  currency: string;
+  /** Le réseau exige un code obtenu par le client AVANT le paiement. */
+  otpRequired: boolean;
+  /** Marche à suivre pour obtenir ce code, telle que le prestataire la rédige. */
+  otpInstructions: string;
 }
 
 export interface PaymentDriver {

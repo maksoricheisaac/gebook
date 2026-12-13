@@ -17,6 +17,37 @@ function formData(entries: Record<string, string>): FormData {
 }
 
 describe("startPaymentSchema", () => {
+  /**
+   * Le code de confirmation n'est exigé que par certains réseaux : le schéma
+   * ne le rend jamais obligatoire, il en vérifie seulement la forme.
+   */
+  it("accepte un code de confirmation", () => {
+    const result = parseFormData(
+      startPaymentSchema,
+      formData({
+        orderNumber: "CMD-0001",
+        customerPhone: "242066600000",
+        providerChannel: "wave_sn",
+        otp: " 123456 ",
+      }),
+    );
+
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.data.otp).toBe("123456");
+  });
+
+  it("refuse un code de confirmation mal formé", () => {
+    const result = parseFormData(
+      startPaymentSchema,
+      formData({ orderNumber: "CMD-0001", otp: "12;34" }),
+    );
+
+    expect(result.ok).toBe(false);
+    if (result.ok) return;
+    expect(result.fieldErrors.otp).toMatch(/chiffres ou des lettres/);
+  });
+
   it("accepte une demande complète et normalise le numéro", () => {
     const result = parseFormData(
       startPaymentSchema,

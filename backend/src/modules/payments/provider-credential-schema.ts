@@ -50,9 +50,11 @@ export const PROVIDER_CREDENTIAL_SCHEMAS: Record<
     },
     {
       key: 'country',
-      label: 'Pays du compte marchand (ISO 2 lettres, ex. CG)',
+      label:
+        'Pays de repli (ISO 2 lettres, ex. CG) — utilisé seulement si la ' +
+        'grille tarifaire SasPay est injoignable',
       secret: false,
-      required: true,
+      required: false,
       envFallback: 'SASPAY_COUNTRY',
     },
     {
