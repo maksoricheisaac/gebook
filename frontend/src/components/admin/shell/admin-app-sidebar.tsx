@@ -2,9 +2,11 @@
 
 import { usePathname } from "next/navigation";
 import Link from "next/link";
+import { Building2 } from "lucide-react";
 
 import { LogoLink } from "@/src/components/layout/logo";
 import { TenantSwitcher } from "@/src/components/layout/tenant-switcher";
+import { useTenant } from "@/src/components/providers/tenant-provider";
 import {
   Sidebar,
   SidebarContent,
@@ -42,6 +44,10 @@ import {
 export function AdminAppSidebar({ isPlatformAdmin }: { isPlatformAdmin: boolean }) {
   const pathname = usePathname();
   const { ungroupedItems, groupedItems } = useAdminNav(isPlatformAdmin);
+  const { activeTenant, memberships } = useTenant();
+  // `TenantSwitcher` ne s'affiche qu'à partir de deux espaces : avec un seul,
+  // rien n'indiquait lequel on administrait.
+  const showActiveTenantLabel = memberships.length <= 1 && activeTenant !== null;
 
   return (
     <Sidebar collapsible="icon">
@@ -49,8 +55,30 @@ export function AdminAppSidebar({ isPlatformAdmin }: { isPlatformAdmin: boolean 
         <div className="group-data-[collapsible=icon]:hidden">
           <LogoLink variant="light" className="h-7" />
         </div>
+
+        {/*
+         * Repliée, la barre n'avait plus aucune en-tête : trois pixels de bordure
+         * au-dessus du premier lien, et rien pour revenir au site. La pastille
+         * ci-dessous n'apparaît que dans ce mode, à la place exacte du logo.
+         */}
+        <Link
+          href="/"
+          aria-label="GeBook — retour à l’accueil"
+          className="bg-secondary text-secondary-foreground hidden size-8 place-items-center rounded-md text-sm font-semibold group-data-[collapsible=icon]:grid"
+        >
+          <span aria-hidden>G</span>
+        </Link>
+
         <div className="group-data-[collapsible=icon]:hidden">
           <TenantSwitcher />
+          {showActiveTenantLabel && (
+            <p className="text-muted-foreground flex items-center gap-2 text-xs">
+              <Building2 aria-hidden className="size-3.5 shrink-0" />
+              <span className="truncate" title={activeTenant.tenantName}>
+                {activeTenant.tenantName}
+              </span>
+            </p>
+          )}
         </div>
       </SidebarHeader>
 

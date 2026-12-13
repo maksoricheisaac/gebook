@@ -3,14 +3,10 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRef, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
-import { Copy, ExternalLink, Globe, ImagePlus, Link2, Pencil } from "lucide-react";
+import { Check, Copy, ExternalLink, Globe, ImagePlus, Link2, Pencil } from "lucide-react";
 import { toast } from "sonner";
 
-import {
-  AdminPanel,
-  AdminStatCard,
-  AdminStatGrid,
-} from "@/src/components/admin/shell/admin-page";
+import { AdminPanel } from "@/src/components/admin/shell/admin-page";
 import { Button } from "@/src/components/ui/button";
 import {
   Dialog,
@@ -26,6 +22,8 @@ import { RichText } from "@/src/components/ui/rich-text";
 import { RichTextEditor } from "@/src/components/ui/rich-text-editor";
 import { AdminApiError } from "@/src/lib/api/admin-api";
 import { resolveAssetUrl } from "@/src/lib/utils/assets";
+import { cn } from "@/src/lib/utils/utils";
+import { tenantCompleteness } from "./tenant-completeness";
 import {
   EMPTY_TENANT_SETTINGS,
   type TenantSettingsFormValues,
@@ -93,6 +91,7 @@ export function TenantSettingsManager() {
   const socialCount = profile
     ? Object.values(profile.socialLinks ?? {}).filter((value) => value?.trim()).length
     : 0;
+  const completeness = profile ? tenantCompleteness(profile) : null;
 
   if (isLoading) {
     return (
@@ -130,16 +129,66 @@ export function TenantSettingsManager() {
 
   return (
     <div className="space-y-6">
-      <AdminStatGrid>
-        <AdminStatCard
-          label="Site web"
-          value={profile.website ? "Renseigné" : "Absent"}
-          icon={Globe}
-        />
-        <AdminStatCard label="Réseaux sociaux" value={socialCount} />
-        <AdminStatCard label="Logo" value={profile.logoPath ? "Oui" : "Non"} />
-        <AdminStatCard label="Couverture" value={profile.coverPath ? "Oui" : "Non"} />
-      </AdminStatGrid>
+      {completeness && completeness.done < completeness.total && (
+        <AdminPanel
+          title="Compléter votre fiche publique"
+          description={`${completeness.done} élément${completeness.done > 1 ? "s" : ""} sur ${completeness.total}. Tout est facultatif.`}
+        >
+          {/*
+           * Le panneau disparaît une fois tout renseigné : une liste de cinq
+           * coches vertes en haut d'une page qu'on revient éditer n'apprend
+           * plus rien et repousse le contenu réel vers le bas.
+           */}
+          <div
+            className="bg-paper-200 mb-5 h-1.5 overflow-hidden rounded-full"
+            role="progressbar"
+            aria-valuenow={completeness.percent}
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-label="Complétude de la fiche publique"
+          >
+            <div
+              className="bg-primary h-full rounded-full transition-[width] duration-[--duration-slow]"
+              style={{ width: `${completeness.percent}%` }}
+            />
+          </div>
+
+          <ul className="space-y-2.5">
+            {completeness.items.map((item) => (
+              <li key={item.label} className="flex items-start gap-2.5">
+                <span
+                  aria-hidden
+                  className={cn(
+                    "mt-0.5 grid size-4 shrink-0 place-items-center rounded-full",
+                    item.done
+                      ? "bg-primary text-primary-foreground"
+                      : "border-border-strong border",
+                  )}
+                >
+                  {item.done && <Check className="size-3" strokeWidth={3} />}
+                </span>
+                <div className="min-w-0">
+                  <p
+                    className={cn(
+                      "text-sm",
+                      item.done
+                        ? "text-muted-foreground line-through"
+                        : "text-secondary font-medium",
+                    )}
+                  >
+                    {item.label}
+                    <span className="sr-only">
+                      {item.done ? " — fait" : " — à faire"}
+                    </span>
+                  </p>
+                  {/* La raison ne s'affiche que tant qu'il reste à faire. */}
+                  {!item.done && <p className="type-caption">{item.why}</p>}
+                </div>
+              </li>
+            ))}
+          </ul>
+        </AdminPanel>
+      )}
 
       <AdminPanel
         title="Images de marque"
@@ -265,6 +314,25 @@ export function TenantSettingsManager() {
           <div>
             <dt className="type-label text-muted-foreground">Nom</dt>
             <dd className="text-secondary mt-1 text-sm font-medium">{profile.name}</dd>
+          </div>
+          {/*
+           * L'adresse publique n'apparaissait nulle part, alors que c'est elle
+           * qu'on communique aux lecteurs — et le slug n'étant pas modifiable
+           * depuis ce formulaire, rien ne la laissait deviner.
+           */}
+          <div>
+            <dt className="type-label text-muted-foreground">Adresse publique</dt>
+            <dd className="mt-1 text-sm">
+              <a
+                href={`/espaces/${profile.slug}`}
+                target="_blank"
+                rel="noreferrer"
+                className="text-primary inline-flex items-start gap-1.5 break-all hover:underline"
+              >
+                <Link2 aria-hidden className="mt-0.5 size-3.5 shrink-0" />
+                /espaces/{profile.slug}
+              </a>
+            </dd>
           </div>
           <div>
             <dt className="type-label text-muted-foreground">Site web</dt>

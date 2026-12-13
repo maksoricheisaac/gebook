@@ -1,9 +1,20 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { ChevronDown, Home, LogOut, UserRound } from "lucide-react";
 
+import { adminBreadcrumb } from "@/src/components/admin/shell/admin-nav";
+import {
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+} from "@/src/components/ui/breadcrumb";
+import { Separator } from "@/src/components/ui/separator";
 import { SidebarTrigger } from "@/src/components/ui/sidebar";
 import { logoutAction } from "@/src/lib/actions/auth-actions";
 import type { CurrentUser } from "@/src/lib/shared/auth-shared";
@@ -12,13 +23,22 @@ import { cn } from "@/src/lib/utils/utils";
 /**
  * Barre supérieure du back-office.
  *
- * Porte deux choses qui n'ont pas leur place dans la navigation latérale :
+ * Porte trois choses qui n'ont pas leur place dans la navigation latérale :
  * le bouton qui réduit/agrandit la barre — `SidebarTrigger` (shadcn/ui),
  * qui bascule aussi bien le rail d'icônes sur grand écran que le panneau
- * `Sheet` sur mobile, sans code spécifique ici — et l'identité du compte
- * connecté, seule sortie vers le site public et la déconnexion.
+ * `Sheet` sur mobile, sans code spécifique ici —, le fil d'Ariane de la page
+ * courante, et l'identité du compte connecté, seule sortie vers le site public
+ * et la déconnexion.
+ *
+ * Le fil d'Ariane comble ce qui était un vide : la barre n'affichait qu'un
+ * bouton et un avatar séparés par un espace vide, et une fois la barre
+ * latérale repliée en rail — ou fermée, au téléphone — plus rien ne disait
+ * dans quelle section on se trouvait. Il est dérivé de `ADMIN_NAV`
+ * (`adminBreadcrumb()`), donc d'une seule liste d'intitulés, pas de deux.
  */
 export function AdminTopbar({ user }: { user: CurrentUser }) {
+  const pathname = usePathname();
+  const trail = adminBreadcrumb(pathname);
   const [isOpen, setIsOpen] = useState(false);
   const container = useRef<HTMLDivElement>(null);
 
@@ -46,7 +66,46 @@ export function AdminTopbar({ user }: { user: CurrentUser }) {
 
   return (
     <header className="border-border bg-card sticky top-0 z-30 flex h-16 shrink-0 items-center justify-between gap-4 border-b px-5 sm:px-8">
-      <SidebarTrigger className="-ml-1" />
+      <div className="flex min-w-0 items-center gap-2">
+        <SidebarTrigger className="-ml-1" />
+        <Separator orientation="vertical" className="data-[orientation=vertical]:h-4" />
+        <Breadcrumb className="min-w-0">
+          <BreadcrumbList className="flex-nowrap">
+            {/*
+             * Les niveaux intermédiaires s'effacent sur petit écran : au
+             * téléphone, « Administration › Ventes › Commandes » déborde, et
+             * c'est la dernière étape — celle où l'on se trouve — qui compte.
+             */}
+            {trail.map((crumb, index) => {
+              const isLast = index === trail.length - 1;
+              const key = `${crumb.label}-${index}`;
+
+              if (isLast) {
+                return (
+                  <BreadcrumbItem key={key} className="min-w-0">
+                    <BreadcrumbPage className="truncate">{crumb.label}</BreadcrumbPage>
+                  </BreadcrumbItem>
+                );
+              }
+
+              return (
+                <Fragment key={key}>
+                  <BreadcrumbItem className="hidden sm:flex">
+                    {crumb.href ? (
+                      <BreadcrumbLink asChild>
+                        <Link href={crumb.href}>{crumb.label}</Link>
+                      </BreadcrumbLink>
+                    ) : (
+                      crumb.label
+                    )}
+                  </BreadcrumbItem>
+                  <BreadcrumbSeparator className="hidden sm:block" />
+                </Fragment>
+              );
+            })}
+          </BreadcrumbList>
+        </Breadcrumb>
+      </div>
 
       <div className="flex-1" />
 
