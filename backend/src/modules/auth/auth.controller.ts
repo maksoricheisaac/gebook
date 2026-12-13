@@ -20,7 +20,9 @@ import { ChangePasswordDto } from './dto/change-password.dto';
 import { LoginDto } from './dto/login.dto';
 import { RegisterDto } from './dto/register.dto';
 import { ResendLoginOtpDto } from './dto/resend-login-otp.dto';
+import { RequestPasswordResetDto } from './dto/request-password-reset.dto';
 import { ResendVerificationDto } from './dto/resend-verification.dto';
+import { ResetPasswordDto } from './dto/reset-password.dto';
 import { UpdateProfileDto } from './dto/update-profile.dto';
 import { VerifyEmailDto } from './dto/verify-email.dto';
 import { VerifyLoginOtpDto } from './dto/verify-login-otp.dto';
@@ -159,6 +161,40 @@ export class AuthController {
     @Req() request: Request,
   ): Promise<void> {
     await this.auth.resendVerification(dto.email, requestMeta(request));
+  }
+
+  /**
+   * Demande d'un lien de réinitialisation (« mot de passe oublié »).
+   *
+   * Toujours `204`, que le compte existe ou non, soit non vérifié ou
+   * suspendu : cette route n'a pas de mot de passe à opposer, elle ne doit donc
+   * pas permettre de savoir quelles adresses sont inscrites — voir
+   * `AuthService.requestPasswordReset()`.
+   */
+  @Post('password/forgot')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async requestPasswordReset(
+    @Body() dto: RequestPasswordResetDto,
+    @Req() request: Request,
+  ): Promise<void> {
+    await this.auth.requestPasswordReset(dto.email, requestMeta(request));
+  }
+
+  /**
+   * Choix du nouveau mot de passe depuis le lien reçu par e-mail.
+   *
+   * Ne pose **aucun** cookie de session, volontairement : le lien prouve la
+   * possession de la boîte mail, pas le second facteur. Ouvrir une session ici
+   * contournerait le TOTP d'un compte protégé. La connexion normale suit, avec
+   * ses propres exigences.
+   */
+  @Post('password/reset')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async resetPassword(
+    @Body() dto: ResetPasswordDto,
+    @Req() request: Request,
+  ): Promise<void> {
+    await this.auth.resetPassword(dto, requestMeta(request));
   }
 
   /**

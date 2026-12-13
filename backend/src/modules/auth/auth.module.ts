@@ -11,6 +11,7 @@ import { OriginGuard } from './guards/origin.guard';
 import { RolesGuard } from './guards/roles.guard';
 import { LoginOtpService } from './login-otp.service';
 import { LoginThrottleService } from './login-throttle.service';
+import { PasswordResetService } from './password-reset.service';
 import { PendingLoginService } from './pending-login.service';
 import { RecoveryCodeService } from './recovery-code.service';
 import { SessionService } from './session.service';
@@ -28,6 +29,7 @@ import { TurnstileService } from './turnstile.service';
     LoginThrottleService,
     EmailVerificationService,
     LoginOtpService,
+    PasswordResetService,
     PendingLoginService,
     RecoveryCodeService,
     TotpService,

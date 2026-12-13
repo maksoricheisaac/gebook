@@ -44,3 +44,12 @@ export function extractLoginOtp(html: string): string {
   }
   return `${match[1]}${match[2]}`;
 }
+
+/** Extrait le jeton du lien `/mot-de-passe/reinitialiser?token=...`. */
+export function extractPasswordResetToken(html: string): string {
+  const match = /reinitialiser\?token=([^"&\s]+)/.exec(html);
+  if (!match) {
+    throw new Error("Aucun jeton de réinitialisation trouvé dans l'e-mail.");
+  }
+  return decodeURIComponent(match[1]);
+}

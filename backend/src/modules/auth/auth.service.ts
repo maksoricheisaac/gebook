@@ -17,6 +17,7 @@ import { UserStatus } from '@prisma-client/enums';
 import { TransactionalMailService } from '@modules/mail/transactional-mail.service';
 import { EmailVerificationService } from './email-verification.service';
 import { LoginOtpService } from './login-otp.service';
+import { PasswordResetService } from './password-reset.service';
 import { LoginThrottleService } from './login-throttle.service';
 import {
   PendingLoginService,
@@ -29,6 +30,7 @@ import {
   type AuthUserResponse,
 } from './dto/auth-user.response';
 import type { ChangePasswordDto } from './dto/change-password.dto';
+import type { ResetPasswordDto } from './dto/reset-password.dto';
 import type { LoginDto } from './dto/login.dto';
 import type { RegisterDto } from './dto/register.dto';
 import type { UpdateProfileDto } from './dto/update-profile.dto';
@@ -74,6 +76,7 @@ export class AuthService {
     private readonly throttle: LoginThrottleService,
     private readonly emailVerification: EmailVerificationService,
     private readonly loginOtp: LoginOtpService,
+    private readonly passwordReset: PasswordResetService,
     private readonly config: ConfigService,
     private readonly transactionalMail: TransactionalMailService,
   ) {}
@@ -586,6 +589,114 @@ export class AuthService {
 
     const roles = await this.rolesFor(userId);
     return toAuthUserResponse({ ...updated, roles });
+  }
+
+  /**
+   * Demande d'un lien de réinitialisation (« mot de passe oublié »).
+   *
+   * Ne dit jamais si le compte existe. Un compte inconnu, non vérifié ou
+   * suspendu produit exactement la même réponse qu'un envoi réussi : une route
+   * sans mot de passe ne doit pas permettre de deviner quelles adresses sont
+   * inscrites — même principe que `resendVerification()` et que le message
+   * générique de `login()`.
+   *
+   * Le mot de passe actuel reste valable : seul le lien ouvre le changement.
+   * Demander un lien pour l'adresse de quelqu'un d'autre ne l'empêche donc pas
+   * de se connecter.
+   */
+  async requestPasswordReset(email: string, meta: RequestMeta): Promise<void> {
+    // Double compteur, comme la connexion : par adresse pour ne pas bombarder
+    // une boîte mail, par IP pour qu'un attaquant ne parcoure pas une liste
+    // d'adresses en changeant seulement de cible.
+    if (
+      (await this.throttle.isBlocked('password_reset', email)) ||
+      (await this.throttle.isBlocked('password_reset_ip', meta.ip))
+    ) {
+      return;
+    }
+    await this.throttle.hit('password_reset', email);
+    await this.throttle.hit('password_reset_ip', meta.ip);
+
+    const user = await this.prisma.user.findUnique({ where: { email } });
+    if (!user || !user.emailVerifiedAt || user.status !== UserStatus.active) {
+      return;
+    }
+
+    await this.passwordReset.send({
+      id: user.id,
+      email: user.email,
+      firstName: user.firstName,
+    });
+    await this.logActivity(user.id, 'auth.password.reset_request', meta);
+  }
+
+  /**
+   * Choix du nouveau mot de passe depuis le lien reçu par e-mail.
+   *
+   * Trois conséquences, et aucune n'est optionnelle :
+   *
+   * 1. **toutes** les sessions du compte sont révoquées, sans exception — à la
+   *    différence de `changePassword()`, qui épargne la session courante.
+   *    Celui qui réinitialise n'est pas connecté, et celui qui l'est peut être
+   *    précisément la personne dont on reprend le compte ;
+   * 2. aucune session n'est ouverte en retour. Le lien prouve la possession de
+   *    la boîte mail, pas le second facteur : ouvrir une session ici
+   *    contournerait le TOTP d'un compte protégé. La connexion normale suit,
+   *    avec ses propres exigences ;
+   * 3. l'adresse est considérée comme vérifiée si elle ne l'était pas : avoir
+   *    ouvert ce lien le prouve autant qu'un clic sur le lien d'inscription.
+   *
+   * Un jeton inconnu ou expiré renvoie la même erreur, sans distinguer les
+   * deux cas : savoir qu'un jeton a existé n'apporte rien à son porteur
+   * légitime et renseigne celui qui en essaie au hasard.
+   */
+  async resetPassword(dto: ResetPasswordDto, meta: RequestMeta): Promise<void> {
+    if (dto.password !== dto.passwordConfirmation) {
+      throw new BadRequestException({
+        message: 'Les données envoyées sont invalides.',
+        errors: {
+          passwordConfirmation: ['Les mots de passe ne correspondent pas.'],
+        },
+      });
+    }
+
+    // Par IP seulement : il n'y a pas d'adresse à compter ici, et le jeton a
+    // 256 bits d'entropie — la limite sert à ce que la route ne devienne pas
+    // un banc d'essai gratuit, pas à protéger le jeton lui-même.
+    if (await this.throttle.isBlocked('password_reset_ip', meta.ip)) {
+      throw new HttpException(
+        'Trop de tentatives. Réessayez dans 15 minutes.',
+        HttpStatus.TOO_MANY_REQUESTS,
+      );
+    }
+
+    const consumed = await this.passwordReset.consume(dto.token);
+    if (!consumed) {
+      await this.throttle.hit('password_reset_ip', meta.ip);
+      throw new UnauthorizedException('Ce lien est invalide ou a expiré.');
+    }
+
+    const user = await this.prisma.user.findUniqueOrThrow({
+      where: { id: consumed.userId },
+      select: { id: true, status: true, emailVerifiedAt: true },
+    });
+
+    if (user.status !== UserStatus.active) {
+      throw new UnauthorizedException("Ce compte n'est plus actif.");
+    }
+
+    const passwordHash = await argon2.hash(dto.password);
+    await this.prisma.user.update({
+      where: { id: user.id },
+      data: {
+        passwordHash,
+        ...(user.emailVerifiedAt ? {} : { emailVerifiedAt: new Date() }),
+      },
+    });
+
+    await this.sessions.destroyAllForUser(user.id);
+    await this.throttle.clear('email', user.id);
+    await this.logActivity(user.id, 'auth.password.reset', meta);
   }
 
   /**

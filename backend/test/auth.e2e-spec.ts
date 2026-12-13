@@ -13,6 +13,7 @@ import type { AuthUserResponse } from '@modules/auth/dto/auth-user.response';
 import type { ErrorResponseBody } from '@common/filters/http-exception.filter';
 import {
   extractLoginOtp,
+  extractPasswordResetToken,
   extractVerificationToken,
   fakeMailService,
 } from './support/fake-mail';
@@ -310,6 +311,197 @@ describe('Authentification (e2e)', () => {
         .expect(204);
 
       expect(mail.sent.some((sent) => sent.to === email)).toBe(false);
+    });
+  });
+
+  describe('Mot de passe oublié', () => {
+    const email = `oubli${EMAIL_DOMAIN}`;
+    const password = 'MotDePasse1';
+    const newPassword = 'NouveauPass2';
+
+    /** Dernier lien de réinitialisation envoyé à cette adresse. */
+    const lastResetToken = (): string => {
+      const message = [...mail.sent]
+        .reverse()
+        .find(
+          (sent) => sent.to === email && sent.html.includes('reinitialiser?'),
+        );
+      if (!message) {
+        throw new Error(`Aucun lien de réinitialisation envoyé à ${email}.`);
+      }
+      return extractPasswordResetToken(message.html);
+    };
+
+    beforeAll(async () => {
+      await request(app.getHttpServer())
+        .post('/auth/register')
+        .set('Origin', ORIGIN)
+        .send(
+          registerPayload({ email, password, passwordConfirmation: password }),
+        )
+        .expect(201);
+      await prisma.user.update({
+        where: { email },
+        data: { emailVerifiedAt: new Date() },
+      });
+    });
+
+    it('répond 204 et n’envoie rien pour une adresse inconnue', async () => {
+      const unknown = `oubli-inconnu${EMAIL_DOMAIN}`;
+
+      await request(app.getHttpServer())
+        .post('/auth/password/forgot')
+        .set('Origin', ORIGIN)
+        .send({ email: unknown })
+        .expect(204);
+
+      expect(mail.sent.some((sent) => sent.to === unknown)).toBe(false);
+    });
+
+    it('envoie un lien à un compte vérifié', async () => {
+      await request(app.getHttpServer())
+        .post('/auth/password/forgot')
+        .set('Origin', ORIGIN)
+        .send({ email })
+        .expect(204);
+
+      expect(lastResetToken()).toBeTruthy();
+    });
+
+    it('refuse un jeton inventé', async () => {
+      await request(app.getHttpServer())
+        .post('/auth/password/reset')
+        .set('Origin', ORIGIN)
+        .send({
+          token: 'jeton-invente',
+          password: newPassword,
+          passwordConfirmation: newPassword,
+        })
+        .expect(401);
+    });
+
+    it('refuse deux mots de passe différents', async () => {
+      await request(app.getHttpServer())
+        .post('/auth/password/forgot')
+        .set('Origin', ORIGIN)
+        .send({ email })
+        .expect(204);
+
+      await request(app.getHttpServer())
+        .post('/auth/password/reset')
+        .set('Origin', ORIGIN)
+        .send({
+          token: lastResetToken(),
+          password: newPassword,
+          passwordConfirmation: 'AutreChose3',
+        })
+        .expect(400);
+    });
+
+    /**
+     * Le cœur de la fonctionnalité : l'ancien mot de passe ne vaut plus rien,
+     * le nouveau fonctionne, et le lien ne sert qu'une fois.
+     */
+    it('remplace le mot de passe, révoque les sessions, et ne sert qu’une fois', async () => {
+      // Une session ouverte avec l'ancien mot de passe, qui doit tomber.
+      const agent = request.agent(app.getHttpServer());
+      await verifyAndLogin(agent, prisma, ORIGIN, email, mail.sent, password);
+      await agent.get('/auth/me').expect(200);
+
+      await request(app.getHttpServer())
+        .post('/auth/password/forgot')
+        .set('Origin', ORIGIN)
+        .send({ email })
+        .expect(204);
+      const token = lastResetToken();
+
+      await request(app.getHttpServer())
+        .post('/auth/password/reset')
+        .set('Origin', ORIGIN)
+        .send({
+          token,
+          password: newPassword,
+          passwordConfirmation: newPassword,
+        })
+        .expect(204);
+
+      // 1. Toutes les sessions sont tombées, sans exception.
+      await agent.get('/auth/me').expect(401);
+
+      // 2. L'ancien mot de passe ne vaut plus rien.
+      await request(app.getHttpServer())
+        .post('/auth/login')
+        .set('Origin', ORIGIN)
+        .send({ email, password })
+        .expect(401);
+
+      // 3. Le nouveau fonctionne (jusqu'à l'étape du code, comme toute
+      //    connexion par mot de passe).
+      const login = await request(app.getHttpServer())
+        .post('/auth/login')
+        .set('Origin', ORIGIN)
+        .send({ email, password: newPassword })
+        .expect(200);
+      expect((login.body as { status: string }).status).toBe('otp_required');
+
+      // 4. Le lien ne sert qu'une fois.
+      await request(app.getHttpServer())
+        .post('/auth/password/reset')
+        .set('Origin', ORIGIN)
+        .send({
+          token,
+          password: 'EncoreUnAutre4',
+          passwordConfirmation: 'EncoreUnAutre4',
+        })
+        .expect(401);
+    });
+
+    /**
+     * Le lien prouve la possession de la boîte mail, pas le second facteur :
+     * aucune session n'est ouverte en retour, sans quoi la réinitialisation
+     * contournerait le TOTP d'un compte protégé.
+     */
+    it('n’ouvre aucune session', async () => {
+      const fresh = `oubli-session${EMAIL_DOMAIN}`;
+      await request(app.getHttpServer())
+        .post('/auth/register')
+        .set('Origin', ORIGIN)
+        .send(
+          registerPayload({
+            email: fresh,
+            password,
+            passwordConfirmation: password,
+          }),
+        )
+        .expect(201);
+      await prisma.user.update({
+        where: { email: fresh },
+        data: { emailVerifiedAt: new Date() },
+      });
+
+      await request(app.getHttpServer())
+        .post('/auth/password/forgot')
+        .set('Origin', ORIGIN)
+        .send({ email: fresh })
+        .expect(204);
+
+      const message = [...mail.sent]
+        .reverse()
+        .find(
+          (sent) => sent.to === fresh && sent.html.includes('reinitialiser?'),
+        )!;
+
+      const response = await request(app.getHttpServer())
+        .post('/auth/password/reset')
+        .set('Origin', ORIGIN)
+        .send({
+          token: extractPasswordResetToken(message.html),
+          password: newPassword,
+          passwordConfirmation: newPassword,
+        })
+        .expect(204);
+
+      expect(response.headers['set-cookie']).toBeUndefined();
     });
   });
 

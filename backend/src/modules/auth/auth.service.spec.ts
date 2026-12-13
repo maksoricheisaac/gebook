@@ -4,6 +4,7 @@ import { AuthService } from './auth.service';
 import type { PrismaService } from '../../prisma/prisma.service';
 import type { EmailVerificationService } from './email-verification.service';
 import type { LoginOtpService } from './login-otp.service';
+import type { PasswordResetService } from './password-reset.service';
 import type { PendingLoginService } from './pending-login.service';
 import type { SessionService } from './session.service';
 import type { TwoFactorService } from './two-factor.service';
@@ -73,6 +74,9 @@ describe('AuthService.register — échec de l’attribution du rôle', () => {
       send: jest.fn(),
     } as unknown as EmailVerificationService;
     const loginOtp = { send: jest.fn() } as unknown as LoginOtpService;
+    const passwordReset = {
+      send: jest.fn(),
+    } as unknown as PasswordResetService;
     const transactionalMail = {
       sendAccountCreated: jest.fn(),
     } as unknown as TransactionalMailService;
@@ -85,6 +89,7 @@ describe('AuthService.register — échec de l’attribution du rôle', () => {
       throttle,
       emailVerification,
       loginOtp,
+      passwordReset,
       testConfig,
       transactionalMail,
     );
@@ -119,6 +124,9 @@ describe('AuthService.register — échec de l’attribution du rôle', () => {
       send: jest.fn(),
     } as unknown as EmailVerificationService;
     const loginOtp = { send: jest.fn() } as unknown as LoginOtpService;
+    const passwordReset = {
+      send: jest.fn(),
+    } as unknown as PasswordResetService;
     const transactionalMail = {
       sendAccountCreated: jest.fn(),
     } as unknown as TransactionalMailService;
@@ -131,6 +139,7 @@ describe('AuthService.register — échec de l’attribution du rôle', () => {
       throttle,
       emailVerification,
       loginOtp,
+      passwordReset,
       testConfig,
       transactionalMail,
     );

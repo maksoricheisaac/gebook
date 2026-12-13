@@ -13,6 +13,8 @@ import {
   emailArgumentSchema,
   loginSchema,
   registerSchema,
+  requestPasswordResetSchema,
+  resetPasswordSchema,
   verifyEmailSchema,
   verifyLoginOtpSchema,
   verifyRecoveryCodeSchema,
@@ -449,4 +451,84 @@ export async function logoutAction(): Promise<void> {
 
   cookieStore.delete(SESSION_COOKIE_NAME);
   redirect("/");
+}
+
+/**
+ * État des deux formulaires de réinitialisation.
+ *
+ * `sentAt` plutôt qu'un booléen, comme `ContactFormState` : deux demandes
+ * d'affilée doivent toutes deux produire une confirmation visible côté client,
+ * qui ne réagit qu'à un changement de valeur.
+ */
+export interface PasswordResetFormState extends AuthFormState {
+  sentAt?: number;
+}
+
+/**
+ * Demande d'un lien de réinitialisation.
+ *
+ * Répond **toujours** la même chose, succès ou non : l'API ne dit pas si le
+ * compte existe (route sans mot de passe, voir
+ * `AuthService.requestPasswordReset()`), et un message différent ici
+ * reconstituerait exactement ce qu'elle refuse de dire. Même une panne réseau
+ * renvoie la confirmation : dire « adresse inconnue » faute de réponse serait
+ * faux, et dire « erreur » inviterait à réessayer pour voir.
+ */
+export async function requestPasswordResetAction(
+  _previous: PasswordResetFormState,
+  formData: FormData,
+): Promise<PasswordResetFormState> {
+  const parsed = parseFormData(requestPasswordResetSchema, formData);
+  if (!parsed.ok) {
+    return toApiFieldErrors(parsed.fieldErrors);
+  }
+
+  const origin = (await headers()).get("origin") ?? "";
+
+  await fetch(`${apiBaseUrl()}/auth/password/forgot`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Origin: origin },
+    body: JSON.stringify(parsed.data),
+  }).catch(() => undefined);
+
+  return { sentAt: Date.now() };
+}
+
+/**
+ * Choix du nouveau mot de passe depuis le lien reçu par e-mail.
+ *
+ * Ne connecte pas : l'API n'ouvre volontairement aucune session ici (le lien
+ * prouve la possession de la boîte mail, pas le second facteur). La page
+ * renvoie donc vers la connexion, avec ses exigences habituelles.
+ */
+export async function resetPasswordAction(
+  _previous: PasswordResetFormState,
+  formData: FormData,
+): Promise<PasswordResetFormState> {
+  const parsed = parseFormData(resetPasswordSchema, formData);
+  if (!parsed.ok) {
+    return toApiFieldErrors(parsed.fieldErrors);
+  }
+
+  const origin = (await headers()).get("origin") ?? "";
+
+  const response = await fetch(`${apiBaseUrl()}/auth/password/reset`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Origin: origin },
+    body: JSON.stringify(parsed.data),
+  });
+
+  if (!response.ok) {
+    const payload = (await response.json().catch(() => null)) as {
+      message?: string;
+      errors?: Record<string, string[]>;
+    } | null;
+
+    return {
+      error: payload?.message ?? "Ce lien est invalide ou a expiré.",
+      fieldErrors: payload?.errors,
+    };
+  }
+
+  redirect("/connexion?mot_de_passe=change");
 }

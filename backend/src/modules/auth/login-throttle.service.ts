@@ -19,6 +19,12 @@ const WINDOW_MS = 15 * 60 * 1000;
  * 10 minutes. `recovery_verify` : saisies d'un code de récupération — son
  * entropie (80 bits) le met hors de portée d'une force brute, mais la limite
  * évite qu'une route de connexion ne serve de banc d'essai gratuit.
+ * `password_reset` et `password_reset_ip` : demandes de lien de
+ * réinitialisation, par adresse et par IP — sans la première, une adresse
+ * recevrait autant d'e-mails que l'attaquant en demande ; sans la seconde, il
+ * suffirait de changer d'adresse cible à chaque requête pour parcourir une
+ * liste entière. Le compteur par IP sert aussi aux tentatives de jeton, pour
+ * que la route ne devienne pas un banc d'essai gratuit.
  * `totp_ip` : saisies d'un second facteur par IP, en plus du compteur par
  * compte — même double compteur que la connexion par mot de passe, sans quoi
  * un attaquant essaierait un code sur mille comptes différents plutôt que
@@ -34,7 +40,9 @@ export type ThrottleScope =
   | 'tenant_create'
   | 'totp_verify'
   | 'totp_ip'
-  | 'recovery_verify';
+  | 'recovery_verify'
+  | 'password_reset'
+  | 'password_reset_ip';
 
 /**
  * Limitation des tentatives de connexion, à double compteur (audit §32, corrige S-05).

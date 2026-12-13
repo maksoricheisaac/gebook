@@ -1,34 +1,16 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import { Check } from "lucide-react";
 
 import { Button } from "@/src/components/ui/button";
 import { Field, FormError } from "@/src/components/ui/field";
 import { Input } from "@/src/components/ui/input";
 import { registerAction, type AuthFormState } from "@/src/lib/actions/auth-actions";
-import { cn } from "@/src/lib/utils/utils";
 import { PasswordInput } from "./password-input";
+import { PasswordRules } from "./password-rules";
 import { TurnstileWidget } from "./turnstile-widget";
 
 const initialState: AuthFormState = {};
-
-/**
- * Règles de mot de passe, telles que l'API les applique.
- *
- * Elles sont vérifiées à la saisie et affichées en clair. Avant, la contrainte
- * n'apparaissait que sous forme de phrase, et sa violation ne se découvrait
- * qu'après l'envoi du formulaire — c'est-à-dire au pire moment.
- *
- * Ce contrôle est un CONFORT, pas une validation : l'API reste seule juge, et
- * ses messages d'erreur s'affichent normalement sous le champ.
- */
-const PASSWORD_RULES = [
-  { label: "8 caractères minimum", test: (value: string) => value.length >= 8 },
-  { label: "une majuscule", test: (value: string) => /[A-ZÀ-Þ]/.test(value) },
-  { label: "une minuscule", test: (value: string) => /[a-zß-ÿ]/.test(value) },
-  { label: "un chiffre", test: (value: string) => /\d/.test(value) },
-];
 
 export function RegisterForm({ retour }: { retour?: string }) {
   const [state, formAction, pending] = useActionState(registerAction, initialState);
@@ -84,30 +66,7 @@ export function RegisterForm({ retour }: { retour?: string }) {
         />
       </Field>
 
-      <ul className="-mt-1 flex flex-wrap gap-x-4 gap-y-1.5">
-        {PASSWORD_RULES.map((rule) => {
-          const satisfied = rule.test(password);
-
-          return (
-            <li
-              key={rule.label}
-              className={cn(
-                "flex items-center gap-1.5 text-xs transition-colors duration-[--duration-fast]",
-                satisfied ? "text-primary" : "text-muted-foreground",
-              )}
-            >
-              <Check
-                aria-hidden
-                className={cn("size-3.5 shrink-0", !satisfied && "opacity-35")}
-                strokeWidth={3}
-              />
-              {rule.label}
-              {/* La coche est décorative : l'état réel est dit en toutes lettres. */}
-              <span className="sr-only">{satisfied ? " — validé" : " — manquant"}</span>
-            </li>
-          );
-        })}
-      </ul>
+      <PasswordRules password={password} />
 
       <Field
         id="passwordConfirmation"

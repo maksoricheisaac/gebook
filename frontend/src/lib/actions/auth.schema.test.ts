@@ -3,6 +3,8 @@ import { describe, expect, it } from "vitest";
 import {
   loginSchema,
   registerSchema,
+  requestPasswordResetSchema,
+  resetPasswordSchema,
   verifyEmailSchema,
   verifyLoginOtpSchema,
   verifyRecoveryCodeSchema,
@@ -236,5 +238,69 @@ describe("createSuperadminSchema", () => {
     );
 
     expect(result.ok).toBe(true);
+  });
+});
+
+describe("requestPasswordResetSchema", () => {
+  it("normalise l’adresse", () => {
+    const result = parseFormData(
+      requestPasswordResetSchema,
+      formData({ email: " Awa@Example.TEST " }),
+    );
+
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.data.email).toBe("awa@example.test");
+  });
+
+  it("refuse une adresse invalide", () => {
+    const result = parseFormData(requestPasswordResetSchema, formData({ email: "awa" }));
+
+    expect(result.ok).toBe(false);
+  });
+});
+
+describe("resetPasswordSchema", () => {
+  it("accepte un nouveau mot de passe confirmé", () => {
+    const result = parseFormData(
+      resetPasswordSchema,
+      formData({
+        token: "jeton-recu-par-mail",
+        password: "NouveauPass2",
+        passwordConfirmation: "NouveauPass2",
+      }),
+    );
+
+    expect(result.ok).toBe(true);
+  });
+
+  it("refuse une confirmation différente", () => {
+    const result = parseFormData(
+      resetPasswordSchema,
+      formData({
+        token: "jeton-recu-par-mail",
+        password: "NouveauPass2",
+        passwordConfirmation: "AutreChose3",
+      }),
+    );
+
+    expect(result.ok).toBe(false);
+    if (result.ok) return;
+    expect(result.fieldErrors.passwordConfirmation).toMatch(/identiques/);
+  });
+
+  it("refuse un lien sans jeton", () => {
+    const result = parseFormData(
+      resetPasswordSchema,
+      formData({
+        token: "",
+        password: "NouveauPass2",
+        passwordConfirmation: "NouveauPass2",
+      }),
+    );
+
+    expect(result.ok).toBe(false);
+    if (result.ok) return;
+    expect(result.fieldErrors.token).toMatch(/invalide ou a expiré/);
   });
 });

@@ -144,3 +144,33 @@ export const verifyRecoveryCodeSchema = z.object({
  * arrive en argument d'un composant client, pas dans un formulaire.
  */
 export const emailArgumentSchema = emailSchema;
+
+/**
+ * Demande d'un lien de réinitialisation (« mot de passe oublié »).
+ *
+ * Seule l'adresse est saisie. L'API répond toujours la même chose, que le
+ * compte existe ou non : ce schéma ne vérifie donc que la forme, et surtout
+ * n'apprend rien à qui essaie des adresses au hasard.
+ */
+export const requestPasswordResetSchema = z.object({ email: emailSchema });
+
+/**
+ * Choix du nouveau mot de passe depuis le lien reçu par e-mail.
+ *
+ * Le jeton tient lieu de mot de passe actuel : il n'est pas demandé, et sa
+ * forme n'est pas contrainte au-delà de sa présence — c'est un secret opaque
+ * dont seule l'API connaît la fabrication. Comme ailleurs, la **composition**
+ * du nouveau mot de passe n'est pas vérifiée ici : voir `passwordSchema`.
+ */
+export const resetPasswordSchema = withMatchingPasswords(
+  z.object({
+    token: z
+      .string("Ce lien est invalide ou a expiré.")
+      .trim()
+      .min(1, "Ce lien est invalide ou a expiré."),
+    password: passwordSchema,
+    passwordConfirmation: z
+      .string("Confirmez votre mot de passe.")
+      .min(1, "Confirmez votre mot de passe."),
+  }),
+);
