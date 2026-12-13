@@ -16,6 +16,7 @@ import { validateSasPayEnvironment } from './validators/saspay-env.validator';
 import {
   DEVELOPMENT_ENCRYPTION_KEY,
   DEVELOPMENT_SETUP_TOKEN,
+  DEVELOPMENT_TOTP_ENCRYPTION_KEY,
   DEVELOPMENT_TURNSTILE_SECRET_KEY,
   DEVELOPMENT_WEBHOOK_SECRET,
   validateProductionSecrets,
@@ -146,6 +147,23 @@ export class Environment {
   )
   @IsString()
   CREDENTIALS_ENCRYPTION_KEY: string = DEVELOPMENT_ENCRYPTION_KEY;
+
+  /**
+   * Clé de chiffrement des secrets TOTP stockés en base (`user_two_factor`) —
+   * voir `TwoFactorService`. Délibérément distincte de
+   * `CREDENTIALS_ENCRYPTION_KEY` : un secret TOTP permet d'usurper un compte
+   * administrateur, un identifiant de prestataire permet de toucher de
+   * l'argent — deux périmètres sans rapport, dont la compromission ne doit
+   * pas se propager de l'un à l'autre. Même forme : 32 octets, en hexadécimal
+   * (64 caractères) ou en base64.
+   */
+  @Transform(({ value }: { value: unknown }) =>
+    value === '' || value === undefined
+      ? DEVELOPMENT_TOTP_ENCRYPTION_KEY
+      : (value as string),
+  )
+  @IsString()
+  TOTP_ENCRYPTION_KEY: string = DEVELOPMENT_TOTP_ENCRYPTION_KEY;
 
   // ---------------------------------------------------------------------
   // Plateforme de paiement (Phase 1) — routage pay-in/payout configurable
@@ -394,14 +412,20 @@ export function validateEnvironment(raw: Record<string, unknown>): Environment {
 
   validateSasPayEnvironment(environment);
 
-  if (
-    !/^[0-9a-fA-F]{64}$/.test(environment.CREDENTIALS_ENCRYPTION_KEY) &&
-    Buffer.from(environment.CREDENTIALS_ENCRYPTION_KEY, 'base64').length !== 32
-  ) {
-    throw new Error(
-      'Configuration refusée : CREDENTIALS_ENCRYPTION_KEY doit représenter exactement 32 octets ' +
-        '(hexadécimal 64 caractères, ou base64).',
-    );
+  for (const key of [
+    'CREDENTIALS_ENCRYPTION_KEY',
+    'TOTP_ENCRYPTION_KEY',
+  ] as const) {
+    const value = environment[key];
+    if (
+      !/^[0-9a-fA-F]{64}$/.test(value) &&
+      Buffer.from(value, 'base64').length !== 32
+    ) {
+      throw new Error(
+        `Configuration refusée : ${key} doit représenter exactement 32 octets ` +
+          '(hexadécimal 64 caractères, ou base64).',
+      );
+    }
   }
 
   if (environment.STORAGE_DRIVER === StorageDriverType.r2) {

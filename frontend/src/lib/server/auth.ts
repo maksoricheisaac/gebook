@@ -92,6 +92,23 @@ export interface AdminAccess {
 export async function requireAdminAccess(retour = "/admin"): Promise<AdminAccess> {
   const user = await requireUser(retour);
   const isPlatformAdmin = user.roles.includes("admin");
+
+  // La double authentification est obligatoire pour un administrateur
+  // plateforme (brief §2.4) : tant qu'elle n'est pas active, le back-office
+  // reste fermé et la personne est envoyée vers le parcours de configuration.
+  //
+  // Cette redirection rend le parcours praticable ; elle ne le protège pas.
+  // La protection réelle est côté API, dans `RolesGuard`, qui refuse toute
+  // route `@Roles('admin')` au même compte — un appel direct à l'API avec un
+  // cookie valide ne contourne donc rien.
+  //
+  // `/admin/securite` vit dans le groupe de routes `(securite)`, pas `(admin)` :
+  // sans cela, la cible de cette redirection repasserait par ce même contrôle,
+  // en boucle.
+  if (isPlatformAdmin && user.twoFactorRequired) {
+    redirect("/admin/securite");
+  }
+
   const { memberships, activeTenant } = await resolveActiveTenant();
 
   if (!isPlatformAdmin && memberships.length === 0) {

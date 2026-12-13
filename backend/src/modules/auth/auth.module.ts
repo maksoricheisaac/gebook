@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { APP_GUARD } from '@nestjs/core';
+import { CryptoModule } from '@common/crypto/crypto.module';
 import { MailModule } from '@modules/mail/mail.module';
 import { AuthController } from './auth.controller';
 import { AuthService } from './auth.service';
@@ -10,12 +11,16 @@ import { OriginGuard } from './guards/origin.guard';
 import { RolesGuard } from './guards/roles.guard';
 import { LoginOtpService } from './login-otp.service';
 import { LoginThrottleService } from './login-throttle.service';
+import { PendingLoginService } from './pending-login.service';
+import { RecoveryCodeService } from './recovery-code.service';
 import { SessionService } from './session.service';
+import { TotpService } from './totp.service';
+import { TwoFactorService } from './two-factor.service';
 import { TurnstileGuard } from './guards/turnstile.guard';
 import { TurnstileService } from './turnstile.service';
 
 @Module({
-  imports: [MailModule],
+  imports: [MailModule, CryptoModule],
   controllers: [AuthController],
   providers: [
     AuthService,
@@ -23,6 +28,10 @@ import { TurnstileService } from './turnstile.service';
     LoginThrottleService,
     EmailVerificationService,
     LoginOtpService,
+    PendingLoginService,
+    RecoveryCodeService,
+    TotpService,
+    TwoFactorService,
     AuthGuard,
     OptionalAuthGuard,
     RolesGuard,
@@ -38,6 +47,12 @@ import { TurnstileService } from './turnstile.service';
     RolesGuard,
     SessionService,
     LoginThrottleService,
+    // Exporté pour la commande CLI de réinitialisation administrative
+    // (`scripts/two-factor-reset.ts`), qui amorce le contexte Nest pour
+    // réutiliser exactement la même logique que l'application — plutôt que de
+    // réécrire les suppressions et la révocation de sessions en SQL, où elles
+    // divergeraient à la première évolution.
+    TwoFactorService,
   ],
 })
 export class AuthModule {}

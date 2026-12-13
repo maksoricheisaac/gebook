@@ -20,6 +20,7 @@ import {
 } from "@/src/components/ui/sidebar";
 import {
   isAdminNavItemActive,
+  SECURITY_NAV_ITEM,
   SETTINGS_NAV_ITEM,
   useAdminNav,
 } from "@/src/components/admin/shell/admin-nav";
@@ -105,18 +106,20 @@ export function AdminAppSidebar({ isPlatformAdmin }: { isPlatformAdmin: boolean 
           l'ancienne barre latérale. */}
       <SidebarFooter>
         <SidebarMenu>
-          <SidebarMenuItem>
-            <SidebarMenuButton
-              asChild
-              isActive={isAdminNavItemActive(pathname, SETTINGS_NAV_ITEM)}
-              tooltip={SETTINGS_NAV_ITEM.label}
-            >
-              <Link href={SETTINGS_NAV_ITEM.href}>
-                <SETTINGS_NAV_ITEM.icon aria-hidden />
-                <span>{SETTINGS_NAV_ITEM.label}</span>
-              </Link>
-            </SidebarMenuButton>
-          </SidebarMenuItem>
+          {[SECURITY_NAV_ITEM, SETTINGS_NAV_ITEM].map((item) => (
+            <SidebarMenuItem key={item.href}>
+              <SidebarMenuButton
+                asChild
+                isActive={isAdminNavItemActive(pathname, item)}
+                tooltip={item.label}
+              >
+                <Link href={item.href}>
+                  <item.icon aria-hidden />
+                  <span>{item.label}</span>
+                </Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+          ))}
         </SidebarMenu>
       </SidebarFooter>
 

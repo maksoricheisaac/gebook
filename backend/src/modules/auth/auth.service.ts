@@ -18,7 +18,12 @@ import { TransactionalMailService } from '@modules/mail/transactional-mail.servi
 import { EmailVerificationService } from './email-verification.service';
 import { LoginOtpService } from './login-otp.service';
 import { LoginThrottleService } from './login-throttle.service';
+import {
+  PendingLoginService,
+  type CreatedPendingLogin,
+} from './pending-login.service';
 import { SessionService, type CreatedSession } from './session.service';
+import { TwoFactorService } from './two-factor.service';
 import {
   toAuthUserResponse,
   type AuthUserResponse,
@@ -45,7 +50,16 @@ export interface AuthResult {
 export type AuthOutcome =
   | ({ status: 'ok' } & AuthResult)
   | { status: 'verification_required'; email: string }
-  | { status: 'otp_required'; email: string };
+  | { status: 'otp_required'; email: string }
+  | {
+      status: 'totp_required';
+      /**
+       * Jeton de l'étape intermédiaire — sans session associée. Posé en cookie
+       * de courte durée par `AuthController`, jamais renvoyé dans le corps de
+       * la réponse : il n'a pas à transiter par du JavaScript côté client.
+       */
+      pendingLogin: CreatedPendingLogin;
+    };
 
 /** Rôle attribué à toute inscription publique — inchangé depuis la version PHP. */
 const READER_ROLE = 'reader';
@@ -55,6 +69,8 @@ export class AuthService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly sessions: SessionService,
+    private readonly pendingLogins: PendingLoginService,
+    private readonly twoFactor: TwoFactorService,
     private readonly throttle: LoginThrottleService,
     private readonly emailVerification: EmailVerificationService,
     private readonly loginOtp: LoginOtpService,
@@ -220,11 +236,24 @@ export class AuthService {
       return { status: 'verification_required', email: user.email };
     }
 
-    // Mot de passe correct et adresse déjà confirmée : une seconde preuve de
-    // possession de la boîte mail reste exigée avant toute session (audit
-    // pré-production) — même raisonnement anti-frustration que la
-    // vérification d'adresse ci-dessus, un code déjà envoyé et encore valide
-    // n'est jamais recréé pour rien.
+    // Mot de passe correct, adresse confirmée, et second facteur TOTP actif :
+    // c'est lui qui est demandé, et le code e-mail n'est pas envoyé. Une
+    // application d'authentification est une preuve strictement plus forte que
+    // la possession d'une boîte mail (hors ligne, non interceptable par un
+    // accès à la messagerie) : la cumuler avec le code e-mail n'ajouterait que
+    // de la friction. Aucune session n'est créée ici non plus — seule
+    // `verifyTotp()` ou `verifyRecoveryCode()` en produit une.
+    if (await this.twoFactor.isEnabled(user.id)) {
+      const pendingLogin = await this.pendingLogins.create(user.id);
+      await this.logActivity(user.id, 'auth.login.totp_required', meta);
+      return { status: 'totp_required', pendingLogin };
+    }
+
+    // Mot de passe correct et adresse déjà confirmée, sans TOTP configuré :
+    // une seconde preuve de possession de la boîte mail reste exigée avant
+    // toute session (audit pré-production) — même raisonnement
+    // anti-frustration que la vérification d'adresse ci-dessus, un code déjà
+    // envoyé et encore valide n'est jamais recréé pour rien.
     const hasPendingOtp = await this.loginOtp.hasPendingCode(user.id);
     if (!hasPendingOtp && !(await this.throttle.isBlocked('otp', user.email))) {
       await this.throttle.hit('otp', user.email);
@@ -279,6 +308,162 @@ export class AuthService {
     const session = await this.sessions.create(user.id, meta);
 
     return { user: toAuthUserResponse({ ...user, roles }), session };
+  }
+
+  /**
+   * Termine une connexion en attente de code TOTP (`login()` →
+   * `totp_required`). Avec `verifyRecoveryCode()` et `verifyLoginOtp()`, l'un
+   * des trois seuls points qui créent réellement une session.
+   *
+   * Le compte n'est identifié que par le jeton de l'étape intermédiaire, jamais
+   * par un e-mail transmis dans le corps de la requête : sans cela, la route
+   * accepterait de vérifier un code pour n'importe quelle adresse et
+   * redeviendrait un canal d'énumération, en plus de rendre le couplage
+   * mot de passe → second facteur purement déclaratif.
+   */
+  async verifyTotp(
+    pendingToken: string | undefined,
+    code: string,
+    meta: RequestMeta,
+  ): Promise<AuthResult> {
+    const user = await this.resolvePendingLogin(pendingToken, meta);
+
+    await this.guardSecondFactorAttempts(user.id, meta);
+
+    if (!(await this.twoFactor.verifyCode(user.id, user.email, code))) {
+      await this.throttle.hit('totp_verify', user.id);
+      await this.throttle.hit('totp_ip', meta.ip);
+      await this.logActivity(user.id, 'auth.login.totp_failed', meta);
+      throw new UnauthorizedException('Code invalide ou expiré.');
+    }
+
+    return this.completePendingLogin(
+      user,
+      pendingToken as string,
+      'auth.login.totp_success',
+      meta,
+    );
+  }
+
+  /**
+   * Termine une connexion en attente avec un code de récupération, pour
+   * quelqu'un qui n'a plus son application d'authentification.
+   *
+   * Ne rebascule jamais vers le code e-mail (règle explicite du brief) : ce
+   * serait un contournement du second facteur pour quiconque a accès à la
+   * boîte mail, c'est-à-dire exactement la menace contre laquelle le TOTP a
+   * été activé.
+   */
+  async verifyRecoveryCode(
+    pendingToken: string | undefined,
+    code: string,
+    meta: RequestMeta,
+  ): Promise<AuthResult> {
+    const user = await this.resolvePendingLogin(pendingToken, meta);
+
+    if (
+      (await this.throttle.isBlocked('recovery_verify', user.id)) ||
+      (await this.throttle.isBlocked('totp_ip', meta.ip))
+    ) {
+      throw new HttpException(
+        'Trop de tentatives. Réessayez dans 15 minutes.',
+        HttpStatus.TOO_MANY_REQUESTS,
+      );
+    }
+
+    if (!(await this.twoFactor.consumeRecoveryCode(user.id, code))) {
+      await this.throttle.hit('recovery_verify', user.id);
+      await this.throttle.hit('totp_ip', meta.ip);
+      await this.logActivity(user.id, 'auth.login.recovery_failed', meta);
+      throw new UnauthorizedException(
+        'Code de récupération invalide ou déjà utilisé.',
+      );
+    }
+
+    await this.throttle.clear('recovery_verify', user.id);
+
+    return this.completePendingLogin(
+      user,
+      pendingToken as string,
+      'auth.login.recovery_success',
+      meta,
+    );
+  }
+
+  /**
+   * Résout l'étape intermédiaire, ou refuse. Un jeton absent, inconnu ou
+   * expiré renvoie la même erreur : la personne doit reprendre la connexion
+   * depuis le mot de passe, et rien dans la réponse ne distingue « jamais
+   * existé » de « expiré ».
+   */
+  private async resolvePendingLogin(
+    pendingToken: string | undefined,
+    meta: RequestMeta,
+  ): Promise<{ id: string; email: string }> {
+    const userId = pendingToken
+      ? await this.pendingLogins.resolve(pendingToken)
+      : null;
+
+    if (!userId) {
+      await this.logActivity(null, 'auth.login.totp_expired', meta);
+      throw new UnauthorizedException(
+        'Votre session de connexion a expiré. Veuillez vous reconnecter.',
+      );
+    }
+
+    const user = await this.prisma.user.findUnique({ where: { id: userId } });
+    if (!user || user.status !== UserStatus.active) {
+      await this.pendingLogins.consume(pendingToken as string);
+      throw new UnauthorizedException("Ce compte n'est plus actif.");
+    }
+
+    return { id: user.id, email: user.email };
+  }
+
+  /**
+   * Consomme l'étape intermédiaire puis ouvre la session — dans cet ordre, pour
+   * qu'un jeton ne puisse jamais produire deux sessions.
+   *
+   * La session est entièrement neuve (nouveau jeton aléatoire, nouvelle ligne
+   * `sessions`) : l'exigence « régénérer l'identifiant de session après
+   * authentification complète » est structurellement satisfaite ici, puisqu'il
+   * n'existait aucun identifiant de session avant ce point.
+   */
+  private async completePendingLogin(
+    user: { id: string; email: string },
+    pendingToken: string,
+    action: string,
+    meta: RequestMeta,
+  ): Promise<AuthResult> {
+    await this.pendingLogins.consume(pendingToken);
+    await this.throttle.clear('totp_verify', user.id);
+    await this.throttle.clear('totp_ip', meta.ip);
+
+    const record = await this.prisma.user.update({
+      where: { id: user.id },
+      data: { lastLoginAt: new Date() },
+    });
+    await this.logActivity(user.id, action, meta);
+
+    const roles = await this.rolesFor(user.id);
+    const session = await this.sessions.create(user.id, meta);
+
+    return { user: toAuthUserResponse({ ...record, roles }), session };
+  }
+
+  private async guardSecondFactorAttempts(
+    userId: string,
+    meta: RequestMeta,
+  ): Promise<void> {
+    if (
+      (await this.throttle.isBlocked('totp_verify', userId)) ||
+      (await this.throttle.isBlocked('totp_ip', meta.ip))
+    ) {
+      throw new HttpException(
+        'Trop de tentatives. Réessayez dans 15 minutes.',
+        HttpStatus.TOO_MANY_REQUESTS,
+      );
+    }
   }
 
   /**
@@ -464,6 +649,25 @@ export class AuthService {
     if (userId) {
       await this.logActivity(userId, 'auth.logout', meta);
     }
+  }
+
+  /**
+   * Journalise un changement de paramètre de sécurité (activation,
+   * désactivation, régénération des codes de récupération).
+   *
+   * Exposé pour `AuthController`, qui pilote ces opérations via
+   * `TwoFactorService` : la journalisation vit ici, avec celle de toutes les
+   * autres étapes d'authentification, plutôt que d'être dupliquée dans un
+   * second service — une seule table, un seul point d'écriture, et les
+   * événements de sécurité restent lisibles dans l'ordre sur une même ligne
+   * de temps.
+   */
+  logSecurityEvent(
+    userId: string,
+    action: string,
+    meta: RequestMeta,
+  ): Promise<void> {
+    return this.logActivity(userId, action, meta);
   }
 
   private async rolesFor(userId: string): Promise<string[]> {

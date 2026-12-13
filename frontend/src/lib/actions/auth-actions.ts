@@ -5,7 +5,10 @@ import { redirect } from "next/navigation";
 import { apiBaseUrl } from "@/src/lib/server/api";
 import { resolveDestination } from "@/src/lib/server/auth";
 import { safeRedirectPath } from "@/src/lib/shared/auth-shared";
-import { SESSION_COOKIE_NAME } from "@/src/lib/shared/session-cookie";
+import {
+  PENDING_LOGIN_COOKIE_NAME,
+  SESSION_COOKIE_NAME,
+} from "@/src/lib/shared/session-cookie";
 
 export interface AuthFormState {
   error?: string;
@@ -20,34 +23,50 @@ type AuthOutcome =
   | { status: "ok"; user: AuthUserPayload }
   | { status: "verification_required"; email: string }
   | { status: "otp_required"; email: string }
+  | { status: "totp_required" }
   | { formState: AuthFormState };
 
 /**
- * Pose le cookie de session de première partie à partir du `Set-Cookie` renvoyé
- * par l'API — voir le commentaire de `proxyAuthRequest` ci-dessous pour le
- * pourquoi de cette indirection.
+ * Recopie un cookie posé par l'API en cookie de première partie — voir le
+ * commentaire de `proxyAuthRequest` ci-dessous pour le pourquoi de cette
+ * indirection. Rendu générique depuis l'introduction du second facteur : le
+ * jeton de l'étape intermédiaire (`gebook_pending_login`) suit exactement le
+ * même chemin que la session, et n'a pas plus de raison d'être lisible par du
+ * JavaScript.
  */
-async function applySessionCookie(response: Response): Promise<void> {
-  const sessionCookie = response.headers
+async function copyCookie(
+  response: Response,
+  name: string,
+  sameSite: "lax" | "strict",
+): Promise<void> {
+  const raw = response.headers
     .getSetCookie()
-    .find((value) => value.startsWith(`${SESSION_COOKIE_NAME}=`));
+    .find((value) => value.startsWith(`${name}=`));
 
-  if (!sessionCookie) {
+  if (!raw) {
     return;
   }
 
-  const token = sessionCookie.split(";")[0]?.split("=")[1];
-  const expiresMatch = /Expires=([^;]+)/i.exec(sessionCookie);
+  const token = raw.split(";")[0]?.split("=")[1];
+  const expiresMatch = /Expires=([^;]+)/i.exec(raw);
 
   if (token) {
-    (await cookies()).set(SESSION_COOKIE_NAME, token, {
+    (await cookies()).set(name, token, {
       httpOnly: true,
-      sameSite: "lax",
+      sameSite,
       secure: process.env.NODE_ENV === "production",
       path: "/",
       expires: expiresMatch?.[1] ? new Date(expiresMatch[1]) : undefined,
     });
   }
+}
+
+async function applySessionCookie(response: Response): Promise<void> {
+  await copyCookie(response, SESSION_COOKIE_NAME, "lax");
+  // Une session vient d'être ouverte : l'étape intermédiaire n'a plus d'objet.
+  // L'API l'efface de son côté ; on en fait autant sur le cookie de première
+  // partie, que son `clearCookie` ne touche pas.
+  (await cookies()).delete(PENDING_LOGIN_COOKIE_NAME);
 }
 
 /**
@@ -82,6 +101,7 @@ export async function proxyAuthRequest(
     | { status: "ok"; user: AuthUserPayload }
     | { status: "verification_required"; email: string }
     | { status: "otp_required"; email: string }
+    | { status: "totp_required" }
     | { message?: string; errors?: Record<string, string[]> }
     | null;
 
@@ -104,6 +124,15 @@ export async function proxyAuthRequest(
 
   if (payload && "status" in payload && payload.status === "otp_required") {
     return { status: "otp_required", email: payload.email };
+  }
+
+  if (payload && "status" in payload && payload.status === "totp_required") {
+    // Le jeton de l'étape intermédiaire n'est pas dans le corps : il arrive en
+    // cookie `httpOnly`, qu'on recopie en première partie comme la session.
+    // `sameSite: strict` est celui que pose l'API — ce cookie ne sert jamais à
+    // afficher une page atteinte depuis un lien externe.
+    await copyCookie(response, PENDING_LOGIN_COOKIE_NAME, "strict");
+    return { status: "totp_required" };
   }
 
   await applySessionCookie(response);
@@ -137,7 +166,19 @@ export async function registerAction(
     redirect(`/verifier-email?email=${encodeURIComponent(result.email)}`);
   }
 
+  // Une inscription publique crée un lecteur sans second facteur : `register`
+  // ne peut donc pas renvoyer `totp_required`. Le cas est traité tout de même,
+  // plutôt que laissé à un `result.user` qui n'existerait pas.
+  if (result.status === "totp_required") {
+    redirect(totpPath(retourFrom(formData)));
+  }
+
   redirect(retourFrom(formData) ?? (await resolveDestination(result.user.roles)));
+}
+
+/** Page de saisie du code TOTP, en conservant la destination demandée. */
+function totpPath(retour: string | undefined): string {
+  return `/connexion/totp${retour ? `?retour=${encodeURIComponent(retour)}` : ""}`;
 }
 
 export async function loginAction(
@@ -164,6 +205,14 @@ export async function loginAction(
       `/connexion/code?email=${encodeURIComponent(result.email)}` +
         (retour ? `&retour=${encodeURIComponent(retour)}` : ""),
     );
+  }
+
+  // Compte protégé par TOTP : aucune adresse n'est transmise dans l'URL,
+  // contrairement au code e-mail. Elle n'y servirait à rien — le compte est
+  // identifié par le cookie de l'étape intermédiaire — et une adresse dans une
+  // barre d'adresse se retrouve dans l'historique et les journaux de serveur.
+  if (result.status === "totp_required") {
+    redirect(totpPath(retourFrom(formData)));
   }
 
   redirect(retourFrom(formData) ?? (await resolveDestination(result.user.roles)));
@@ -269,6 +318,82 @@ export async function resendLoginOtpAction(email: string): Promise<void> {
     headers: { "Content-Type": "application/json", Origin: origin },
     body: JSON.stringify({ email }),
   }).catch(() => undefined);
+}
+
+/**
+ * Termine une connexion protégée par TOTP (`loginAction` →
+ * `/connexion/totp`) : avec `verifyRecoveryCodeAction`, l'une des deux seules
+ * actions qui ouvrent une session pour un compte protégé.
+ *
+ * Aucune adresse e-mail n'est transmise : le compte est identifié côté API par
+ * le cookie de l'étape intermédiaire, que l'on retransmet explicitement —
+ * un Server Component ne reçoit aucun cookie automatiquement, exactement comme
+ * dans `getCurrentUser()`.
+ */
+export async function verifyTotpAction(
+  _previous: AuthFormState,
+  formData: FormData,
+): Promise<AuthFormState> {
+  return completeSecondFactor("/auth/login/totp", formData, {
+    code: formData.get("code"),
+  });
+}
+
+/**
+ * Termine une connexion avec un code de récupération, pour qui n'a plus son
+ * application d'authentification.
+ */
+export async function verifyRecoveryCodeAction(
+  _previous: AuthFormState,
+  formData: FormData,
+): Promise<AuthFormState> {
+  return completeSecondFactor("/auth/login/recovery-code", formData, {
+    code: formData.get("code"),
+  });
+}
+
+/** Tronc commun des deux actions ci-dessus. */
+async function completeSecondFactor(
+  path: string,
+  formData: FormData,
+  body: Record<string, unknown>,
+): Promise<AuthFormState> {
+  const cookieStore = await cookies();
+  const pendingToken = cookieStore.get(PENDING_LOGIN_COOKIE_NAME)?.value;
+  const origin = (await headers()).get("origin") ?? "";
+
+  // Sans jeton d'étape intermédiaire, inutile d'appeler l'API : la personne a
+  // ouvert cette page directement, ou son étape a expiré il y a longtemps.
+  if (!pendingToken) {
+    redirect("/connexion");
+  }
+
+  const response = await fetch(`${apiBaseUrl()}${path}`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Origin: origin,
+      cookie: `${PENDING_LOGIN_COOKIE_NAME}=${pendingToken}`,
+    },
+    body: JSON.stringify(body),
+  });
+
+  const payload = (await response.json().catch(() => null)) as
+    (AuthUserPayload & Record<string, unknown>) | { message?: string } | null;
+
+  if (!response.ok) {
+    const record = (payload ?? {}) as { message?: string };
+    // 401 sur cette route recouvre deux situations : code faux (on reste sur
+    // la page, l'étape intermédiaire est toujours valable) et étape expirée (il
+    // faut repartir du mot de passe). L'API ne les distingue pas
+    // volontairement ; le cookie, lui, suffit à trancher côté serveur.
+    return { error: record.message ?? "Code invalide ou expiré." };
+  }
+
+  await applySessionCookie(response);
+
+  const user = payload as AuthUserPayload;
+  return redirect(retourFrom(formData) ?? (await resolveDestination(user.roles)));
 }
 
 export async function logoutAction(): Promise<void> {

@@ -6,7 +6,7 @@ import { BrowserApiError, browserFetch } from "./browser-api";
  * Client HTTP des routes de compte, côté navigateur.
  *
  * Passe par `/api/account/*` — le relais vers `AuthController` (`/auth/me`,
- * `/auth/me/password`), qui n'est pas scopé au back-office.
+ * `/auth/me/password`, `/auth/me/2fa*`), qui n'est pas scopé au back-office.
  */
 export class AccountApiError extends BrowserApiError {
   constructor(message: string, fieldErrors: Record<string, string[]> = {}) {
@@ -16,7 +16,8 @@ export class AccountApiError extends BrowserApiError {
 }
 
 export interface AccountFetchOptions {
-  method?: "PATCH" | "POST";
+  /** `GET` depuis l'ajout de la section « Sécurité du compte » (`/auth/me/2fa`). */
+  method?: "GET" | "PATCH" | "POST";
   body?: unknown;
 }
 

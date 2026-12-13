@@ -9,6 +9,7 @@ const admin: AuthenticatedUser = {
   lastName: null,
   email: 'jean@example.com',
   roles: ['reader'],
+  twoFactorEnabled: false,
 };
 
 function fakePrisma(rows: unknown[] = []) {

@@ -91,11 +91,16 @@ configurée. Le démarrage est également refusé si `APP_DEBUG` est actif alors
 | backend | `CORS_ORIGINS` | Origines autorisées, séparées par des virgules — jamais `*` |
 | backend | `APP_DEBUG` | Traces détaillées, interdit en production |
 | backend | `PAYMENT_WEBHOOK_SECRET` | Secret de signature des notifications de paiement (32 caractères minimum) |
+| backend | `CREDENTIALS_ENCRYPTION_KEY` | Chiffre les identifiants de prestataire de paiement (32 octets hexadécimaux) |
+| backend | `TOTP_ENCRYPTION_KEY` | Chiffre les secrets TOTP de la double authentification (32 octets hexadécimaux) |
 | frontend | `NEXT_PUBLIC_API_URL` | URL de l'API NestJS |
 
 `PAYMENT_WEBHOOK_SECRET` possède une valeur de développement par défaut, pour que le
 prestataire de simulation fonctionne sans configuration. Le démarrage en production
-est refusé tant qu'elle n'a pas été remplacée.
+est refusé tant qu'elle n'a pas été remplacée. Il en va de même pour les deux clés
+de chiffrement, qui doivent rester **distinctes** l'une de l'autre : générer chacune
+avec `openssl rand -hex 32`. Perdre `TOTP_ENCRYPTION_KEY` rend tous les secrets TOTP
+illisibles — les comptes concernés doivent repasser par `pnpm 2fa:reset`.
 
 `.env` et `.env.local` ne sont jamais versionnés. Seuls les `.env.example` le sont, et
 ils ne contiennent que des valeurs factices.
@@ -451,4 +456,39 @@ plutôt qu'une réponse JSON brute.
   servis par une URL statique ;
 - le droit d'accès à un livre vient de `reader_library`, jamais de `orders` ;
 - les webhooks de paiement sont vérifiés, enregistrés avant traitement, et rendus
-  idempotents par la contrainte unique de la base.
+  idempotents par la contrainte unique de la base ;
+- aucune session n'est créée avant la validation du second facteur : la connexion
+  d'un compte protégé passe par une étape intermédiaire à usage unique qui expire
+  en cinq minutes ;
+- la double authentification est **obligatoire** pour le rôle `admin` : tant
+  qu'elle n'est pas active, `RolesGuard` refuse l'administration et le frontend
+  redirige vers `/admin/securite` ;
+- les secrets TOTP sont chiffrés avec une clé hors base, les codes de récupération
+  ne sont stockés que hachés, et ni les uns ni les autres n'apparaissent dans une
+  réponse après leur remise initiale ;
+- un code TOTP déjà accepté ne l'est jamais deux fois (compteur d'intervalle
+  conservé), et chaque code de récupération ne sert qu'une fois ;
+- un changement de paramètre de sécurité révoque les autres sessions du compte.
+
+### Réinitialiser la double authentification d'un compte
+
+Un administrateur qui a perdu son téléphone **et** ses codes de récupération ne
+peut plus se connecter : par construction, aucun parcours en libre-service ne
+permet de contourner le second facteur. La sortie est une commande, exécutée sur
+le serveur par quelqu'un qui y a déjà accès :
+
+```bash
+# Depuis backend/, en développement
+pnpm 2fa:reset -- auteur@example.com --raison "Téléphone perdu, ticket #412"
+
+# En production, depuis l'image construite (ts-node n'y est pas installé)
+node -r ./scripts/register-dist-paths.cjs \
+  dist/commands/two-factor-reset.js \
+  auteur@example.com --raison "Téléphone perdu, ticket #412"
+```
+
+Elle efface le secret TOTP et les codes de récupération, **révoque toutes les
+sessions du compte** et consigne l'opération dans `activity_logs` sous l'action
+`auth.2fa.admin_reset`, la raison fournie servant de trace. Le compte retombe
+alors sur l'OTP e-mail et devra réactiver la 2FA — immédiatement, s'il s'agit
+d'un administrateur, puisque l'administration lui reste fermée entre-temps.

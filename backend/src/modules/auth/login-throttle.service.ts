@@ -13,7 +13,16 @@ const WINDOW_MS = 15 * 60 * 1000;
  * par force brute avant même son expiration. `register` : inscriptions par IP
  * (audit pré-production — anti-abus/DoS sur la création de comptes).
  * `tenant_create` : créations d'espace par utilisateur (idem, anti-abus sur
- * `POST /tenants`). */
+ * `POST /tenants`). `totp_verify` : saisies d'un code TOTP — même raison que
+ * `otp_verify`, six chiffres ne résistent pas à une force brute illimitée,
+ * avec en plus le fait qu'un code TOTP reste valide 90 secondes au lieu de
+ * 10 minutes. `recovery_verify` : saisies d'un code de récupération — son
+ * entropie (80 bits) le met hors de portée d'une force brute, mais la limite
+ * évite qu'une route de connexion ne serve de banc d'essai gratuit.
+ * `totp_ip` : saisies d'un second facteur par IP, en plus du compteur par
+ * compte — même double compteur que la connexion par mot de passe, sans quoi
+ * un attaquant essaierait un code sur mille comptes différents plutôt que
+ * mille codes sur un seul. */
 export type ThrottleScope =
   | 'email'
   | 'ip'
@@ -22,7 +31,10 @@ export type ThrottleScope =
   | 'otp'
   | 'otp_verify'
   | 'register'
-  | 'tenant_create';
+  | 'tenant_create'
+  | 'totp_verify'
+  | 'totp_ip'
+  | 'recovery_verify';
 
 /**
  * Limitation des tentatives de connexion, à double compteur (audit §32, corrige S-05).

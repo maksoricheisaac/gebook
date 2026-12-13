@@ -53,6 +53,30 @@ requête, le cookie de session, le cookie de tenant actif et l'en-tête `Origin`
 autorisation et écriture restent entièrement dans NestJS. C'est cette règle qui
 garantit qu'aucune règle métier ne fuit vers le frontend.
 
+### Le second facteur : deux parcours de connexion, une seule session
+
+Aucune session n'est créée tant que le second facteur n'est pas validé. `login`
+vérifie les identifiants puis renvoie l'un de trois états, et c'est l'état qui
+détermine l'écran suivant :
+
+| État renvoyé | Quand | Suite du parcours |
+|---|---|---|
+| `otp_required` | le compte n'a pas encore de TOTP | code à six chiffres envoyé par e-mail (`login_otps`), puis `POST /auth/login/verify` |
+| `totp_required` | le compte a un TOTP confirmé | étape intermédiaire (`pending_logins`, 5 minutes, usage unique) matérialisée par un cookie `SameSite=Strict`, puis `POST /auth/login/totp` ou `/auth/login/recovery-code` |
+| `verification_required` | l'adresse e-mail n'est pas vérifiée | renvoi vers la vérification d'e-mail |
+
+L'OTP e-mail reste la voie des comptes non encore migrés ; il n'est **jamais**
+proposé en repli à un compte protégé par TOTP, sans quoi le second facteur
+deviendrait contournable par simple accès à la boîte mail. Un compte qui a perdu
+son téléphone utilise l'un de ses dix codes de récupération (hachés en base,
+usage unique), ou passe par la réinitialisation administrative
+(`pnpm 2fa:reset`, tracée dans `activity_logs` sous `auth.2fa.admin_reset`).
+
+Le secret TOTP est chiffré en base avec `TOTP_ENCRYPTION_KEY`, distincte de
+`CREDENTIALS_ENCRYPTION_KEY` et conservée hors base. Il n'apparaît dans aucune
+réponse après l'enrôlement : `TwoFactorStatusResponse` n'a tout simplement pas
+de champ où le mettre.
+
 ## 3. Isolation multi-tenant : RLS PostgreSQL
 
 Ce n'est pas un filtrage applicatif. Les tables portent des *policies* Row Level
@@ -142,7 +166,7 @@ fichiers déjà émis, ce que `nest start` ne produit pas : il exécute depuis
 
 | Module | Responsabilité | Préfixes de route |
 |---|---|---|
-| `auth` | Session, OTP de connexion, vérification d'e-mail, Turnstile, throttle de connexion, gardes et décorateurs d'autorisation | `auth` |
+| `auth` | Session, OTP de connexion, double authentification TOTP et codes de récupération, vérification d'e-mail, Turnstile, throttle de connexion, gardes et décorateurs d'autorisation | `auth` |
 | `tenants` | Espaces (éditeurs, collectifs), contexte de tenant actif, équipe, réglages et image de marque, conditions de distribution | `tenants`, `admin/tenant`, `admin/tenants`, `admin/team`, `distribution-terms` |
 | `catalog` | Auteurs, catégories, œuvres et formats — lus et édités ensemble, côté public et côté admin | `works`, `admin/works`, `admin/authors`, `admin/categories` |
 | `orders` | Commandes et lignes de commande | `admin/orders` |
@@ -184,7 +208,7 @@ puis délègue. S'il contient un `if` métier, il est au mauvais endroit.
 |---|---|
 | `AuthGuard` | une session valide existe |
 | `OptionalAuthGuard` | renseigne l'utilisateur s'il y en a un, sans exiger de session |
-| `RolesGuard` | le rôle plateforme requis (`@Roles(...)`) |
+| `RolesGuard` | le rôle plateforme requis (`@Roles(...)`), **et** la 2FA active lorsque ce rôle est `admin` |
 | `TenantAccessGuard` | l'appartenance au tenant actif et le rôle dans ce tenant |
 | `OriginGuard` | l'en-tête `Origin` sur toute méthode d'écriture (`@SkipOriginCheck()` pour les exceptions, les webhooks) |
 | `TurnstileGuard` | le CAPTCHA sur `register` et `login` — court-circuité en `NODE_ENV=test` |
@@ -255,7 +279,8 @@ environnement, et `validateEnvironment()` **refuse le démarrage** si :
 - `APP_DEBUG` est actif alors que `NODE_ENV=production` ;
 - un secret a gardé sa valeur de développement (webhook de paiement, jeton
   d'installation, clé de chiffrement, clé Turnstile) ;
-- `CREDENTIALS_ENCRYPTION_KEY` ne représente pas exactement 32 octets ;
+- `CREDENTIALS_ENCRYPTION_KEY` ou `TOTP_ENCRYPTION_KEY` ne représente pas
+  exactement 32 octets ;
 - `SASPAY_API_URL` n'est pas en HTTPS en production ;
 - `SASPAY_API_KEY` est une clé de production (`sk_live_`) hors production ;
 - `STORAGE_DRIVER=r2` sans les quatre identifiants Cloudflare.

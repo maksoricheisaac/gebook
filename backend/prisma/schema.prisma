@@ -403,6 +403,9 @@ model User {
   termsAcceptances        TenantTermsAcceptance[]
   emailVerificationTokens EmailVerificationToken[]
   loginOtps               LoginOtp[]
+  twoFactor               UserTwoFactor?
+  twoFactorRecoveryCodes  TwoFactorRecoveryCode[]
+  pendingLogins           PendingLogin[]
 
   @@index([status], map: "idx_users_status")
   @@index([phone], map: "idx_users_phone")
@@ -512,6 +515,91 @@ model LoginOtp {
 
   @@index([userId], map: "idx_login_otps_user")
   @@map("login_otps")
+}
+
+/**
+ * Second facteur TOTP (RFC 6238) d'un compte — au plus un par utilisateur,
+ * d'où l'unicité sur `userId` plutôt qu'une table à plusieurs lignes.
+ * `secretEncrypted` ne contient jamais le secret en clair : il est chiffré en
+ * AES-256-GCM par `EncryptionService` avec `TOTP_ENCRYPTION_KEY`, une clé
+ * distincte de celle des identifiants de paiement et conservée hors base —
+ * une fuite du dump SQL seul ne permet donc pas de générer des codes valides.
+ * `enabled` et `confirmedAt` ne font pas doublon : une ligne naît
+ * `enabled = false` dès le début de l'enrôlement (le secret doit survivre
+ * entre l'affichage du QR Code et la saisie du premier code), et ne bascule à
+ * `true` qu'une fois un premier code réellement vérifié. Tant que
+ * `confirmedAt` est `null`, le compte n'est protégé par rien et continue de
+ * se connecter par code e-mail.
+ * `lastAcceptedCounter` est le numéro d'intervalle TOTP (temps Unix / 30) du
+ * dernier code accepté : un code déjà utilisé ne peut pas être rejoué pendant
+ * les secondes où il reste mathématiquement valide (exigence explicite du
+ * brief — un code intercepté ne vaut qu'une fois).
+ */
+model UserTwoFactor {
+  id                  String    @id @default(uuid(7)) @db.Uuid
+  userId              String    @unique(map: "uq_user_two_factor_user") @map("user_id") @db.Uuid
+  /// Chiffré (AES-256-GCM, `TOTP_ENCRYPTION_KEY`) — ne doit apparaître dans
+  /// aucun DTO de réponse ni aucun journal.
+  secretEncrypted     String    @map("secret_encrypted") @db.Text
+  enabled             Boolean   @default(false)
+  confirmedAt         DateTime? @map("confirmed_at") @db.Timestamptz(6)
+  /// Intervalle TOTP du dernier code accepté (anti-rejeu). `BigInt` : un
+  /// compteur de pas de 30 secondes dépasse la plage d'un `Int` signé en 2038.
+  lastAcceptedCounter BigInt?   @map("last_accepted_counter")
+  createdAt           DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt           DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade, map: "fk_user_two_factor_user")
+
+  @@map("user_two_factor")
+}
+
+/**
+ * Code de récupération à usage unique, remis une seule fois à l'activation du
+ * TOTP (dix par compte). Même principe que `LoginOtp` et `Session` : seul le
+ * hachage SHA-256 est stocké, jamais le code lui-même — personne, pas même un
+ * administrateur de la base, ne peut relire les codes d'un utilisateur.
+ * Les codes consommés sont conservés (`usedAt` renseigné) plutôt que
+ * supprimés : la trace de « ce code a servi, tel jour » a une valeur d'audit,
+ * et l'utilisateur doit pouvoir voir combien de codes lui restent. Une
+ * régénération, elle, supprime les anciennes lignes (le brief exige
+ * l'invalidation des anciens codes).
+ */
+model TwoFactorRecoveryCode {
+  id        String    @id @default(uuid(7)) @db.Uuid
+  userId    String    @map("user_id") @db.Uuid
+  codeHash  String    @map("code_hash") @db.VarChar(64)
+  usedAt    DateTime? @map("used_at") @db.Timestamptz(6)
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade, map: "fk_two_factor_recovery_codes_user")
+
+  @@index([userId], map: "idx_two_factor_recovery_codes_user")
+  @@map("two_factor_recovery_codes")
+}
+
+/**
+ * Étape intermédiaire d'une connexion en attente du second facteur TOTP : le
+ * mot de passe est vérifié, mais aucune session authentifiée n'existe encore
+ * (exigence centrale du brief — jamais de compte « à moitié connecté »).
+ * Distincte de `LoginOtp`, qui reste le mécanisme des comptes sans TOTP : ici
+ * aucun code n'est envoyé ni stocké, seul un jeton opaque à haute entropie
+ * identifie la tentative en cours. Comme pour `Session`, seul son hachage
+ * SHA-256 vit en base. TTL très court (5 minutes) et usage unique : la ligne
+ * est supprimée dès qu'une session est créée, dès qu'un code de récupération
+ * est consommé, ou à expiration.
+ */
+model PendingLogin {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  tokenHash String   @unique(map: "uq_pending_logins_token_hash") @map("token_hash") @db.VarChar(64)
+  expiresAt DateTime @map("expires_at") @db.Timestamptz(6)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade, map: "fk_pending_logins_user")
+
+  @@index([userId], map: "idx_pending_logins_user")
+  @@map("pending_logins")
 }
 
 // ---------------------------------------------------------------------------

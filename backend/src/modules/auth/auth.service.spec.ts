@@ -4,7 +4,9 @@ import { AuthService } from './auth.service';
 import type { PrismaService } from '../../prisma/prisma.service';
 import type { EmailVerificationService } from './email-verification.service';
 import type { LoginOtpService } from './login-otp.service';
+import type { PendingLoginService } from './pending-login.service';
 import type { SessionService } from './session.service';
+import type { TwoFactorService } from './two-factor.service';
 import type { LoginThrottleService } from './login-throttle.service';
 import type { RegisterDto } from './dto/register.dto';
 import type { TransactionalMailService } from '@modules/mail/transactional-mail.service';
@@ -60,6 +62,12 @@ describe('AuthService.register — échec de l’attribution du rôle', () => {
 
     const sessionsCreate = jest.fn();
     const sessions = { create: sessionsCreate } as unknown as SessionService;
+    const pendingLogins = {
+      create: jest.fn(),
+    } as unknown as PendingLoginService;
+    const twoFactor = {
+      isEnabled: jest.fn().mockResolvedValue(false),
+    } as unknown as TwoFactorService;
     const throttle = {} as LoginThrottleService;
     const emailVerification = {
       send: jest.fn(),
@@ -72,6 +80,8 @@ describe('AuthService.register — échec de l’attribution du rôle', () => {
     const auth = new AuthService(
       prisma,
       sessions,
+      pendingLogins,
+      twoFactor,
       throttle,
       emailVerification,
       loginOtp,
@@ -98,6 +108,12 @@ describe('AuthService.register — échec de l’attribution du rôle', () => {
     } as unknown as PrismaService;
 
     const sessions = { create: jest.fn() } as unknown as SessionService;
+    const pendingLogins = {
+      create: jest.fn(),
+    } as unknown as PendingLoginService;
+    const twoFactor = {
+      isEnabled: jest.fn().mockResolvedValue(false),
+    } as unknown as TwoFactorService;
     const throttle = {} as LoginThrottleService;
     const emailVerification = {
       send: jest.fn(),
@@ -110,6 +126,8 @@ describe('AuthService.register — échec de l’attribution du rôle', () => {
     const auth = new AuthService(
       prisma,
       sessions,
+      pendingLogins,
+      twoFactor,
       throttle,
       emailVerification,
       loginOtp,

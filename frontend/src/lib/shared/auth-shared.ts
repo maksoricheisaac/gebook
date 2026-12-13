@@ -13,6 +13,15 @@ export interface CurrentUser {
   lastName: string | null;
   email: string;
   roles: string[];
+  /** Second facteur TOTP actif et confirmé. */
+  twoFactorEnabled: boolean;
+  /**
+   * Le compte doit-il activer la 2FA avant d'accéder à l'administration ?
+   * Vrai pour un administrateur qui ne l'a pas encore configurée — calculé par
+   * l'API (`toAuthUserResponse`), jamais déduit ici : la règle appartient au
+   * serveur, qui l'applique de toute façon dans `RolesGuard`.
+   */
+  twoFactorRequired: boolean;
 }
 
 /** Sous-ensemble de `TenantMembership` (`tenant-shared.ts`) réellement lu ici. */

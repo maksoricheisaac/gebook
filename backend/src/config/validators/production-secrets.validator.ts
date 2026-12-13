@@ -34,6 +34,16 @@ export const DEVELOPMENT_SETUP_TOKEN =
 export const DEVELOPMENT_ENCRYPTION_KEY = 'dead'.repeat(16);
 
 /**
+ * Même logique que `DEVELOPMENT_ENCRYPTION_KEY`, pour la clé de chiffrement
+ * des secrets TOTP (`TOTP_ENCRYPTION_KEY`). Volontairement distincte de celle
+ * des identifiants de paiement : les deux clés protègent des domaines sans
+ * rapport, et la compromission de l'une ne doit pas livrer l'autre. Motif
+ * reconnaissable différent (`beef` répété) pour qu'une inversion des deux
+ * variables dans un `.env` saute aux yeux.
+ */
+export const DEVELOPMENT_TOTP_ENCRYPTION_KEY = 'beef'.repeat(16);
+
+/**
  * Clé secrète de test publique documentée par Cloudflare pour Turnstile :
  * toujours acceptée par `siteverify`, jamais liée à un compte réel. Sert de
  * valeur par défaut en développement — même rôle que `DEVELOPMENT_WEBHOOK_SECRET`
@@ -48,6 +58,7 @@ export interface ProductionSecretsFields {
   PAYMENT_WEBHOOK_SECRET: string;
   SETUP_TOKEN: string;
   CREDENTIALS_ENCRYPTION_KEY: string;
+  TOTP_ENCRYPTION_KEY: string;
   TURNSTILE_SECRET_KEY: string;
 }
 
@@ -87,6 +98,15 @@ const SURVEILLED_SECRETS: readonly SurveilledSecret[] = [
     consequence:
       'Les identifiants de prestataire de paiement enregistrés depuis le Superadmin seraient ' +
       'alors déchiffrables par quiconque connaît le dépôt.',
+  },
+  {
+    key: 'TOTP_ENCRYPTION_KEY',
+    developmentValue: DEVELOPMENT_TOTP_ENCRYPTION_KEY,
+    observation: 'a gardé sa valeur de développement.',
+    consequence:
+      'Quiconque connaît le dépôt pourrait alors déchiffrer les secrets TOTP de la base et ' +
+      'générer des codes à six chiffres valides pour n’importe quel compte protégé, ' +
+      'administrateurs compris.',
   },
   {
     key: 'TURNSTILE_SECRET_KEY',

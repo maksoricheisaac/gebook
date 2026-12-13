@@ -93,6 +93,13 @@ neutralize(
 // `src/config/environment.ts`.
 process.env.TURNSTILE_SECRET_KEY = '1x0000000000000000000000000000000AA';
 
+// Clé de chiffrement des secrets TOTP, fixée pour la suite : `test/support/
+// two-factor.ts` chiffre lui-même des secrets d'enrôlement pour préparer ses
+// fixtures, et doit employer exactement la même clé que le service qui les
+// relira. Une valeur figée ici, plutôt que celle du `.env` du développeur, est
+// aussi ce qui rend ces tests reproductibles d'une machine à l'autre.
+process.env.TOTP_ENCRYPTION_KEY = 'c'.repeat(64);
+
 /**
  * Base de données. `TEST_DATABASE_URL` est le moyen propre de pointer une base
  * jetable sans toucher à son `.env` — c'est ce que la documentation recommande.

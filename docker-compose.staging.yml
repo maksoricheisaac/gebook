@@ -149,6 +149,7 @@ services:
       PAYMENT_WEBHOOK_SECRET: ${PAYMENT_WEBHOOK_SECRET:?PAYMENT_WEBHOOK_SECRET est obligatoire (32 caracteres minimum)}
       SETUP_TOKEN: ${SETUP_TOKEN:?SETUP_TOKEN est obligatoire (32 caracteres minimum)}
       CREDENTIALS_ENCRYPTION_KEY: ${CREDENTIALS_ENCRYPTION_KEY:?CREDENTIALS_ENCRYPTION_KEY est obligatoire (32 octets hexadecimaux — openssl rand -hex 32)}
+      TOTP_ENCRYPTION_KEY: ${TOTP_ENCRYPTION_KEY:?TOTP_ENCRYPTION_KEY est obligatoire (32 octets hexadecimaux — openssl rand -hex 32)}
       # --- Plateforme de paiement --------------------------------------------
       # Forcé en sandbox : le staging ne doit jamais pouvoir encaisser un
       # paiement réel, quelle que soit la configuration copiée depuis la prod.

@@ -7,6 +7,7 @@ import {
   Percent,
   ReceiptText,
   Settings,
+  ShieldCheck,
   Star,
   Users,
   UserSquare2,
@@ -119,6 +120,22 @@ export const SETTINGS_NAV_ITEM: AdminNavItem = {
   href: "/admin/parametres",
   label: "Paramètres",
   icon: Settings,
+};
+
+/**
+ * Sécurité du compte, au pied de la barre comme les paramètres : on y vient
+ * pour activer la double authentification ou régénérer ses codes de
+ * récupération, pas en naviguant au quotidien.
+ *
+ * Visible pour tout le monde dans le back-office, y compris un membre de
+ * tenant : la page elle-même n'exige aucun rôle (voir
+ * `(securite)/admin/securite`), et la 2FA n'a pas de raison d'être réservée aux
+ * administrateurs plateforme.
+ */
+export const SECURITY_NAV_ITEM: AdminNavItem = {
+  href: "/admin/securite",
+  label: "Sécurité",
+  icon: ShieldCheck,
 };
 
 /** Le tableau de bord ne doit pas s'allumer sur ses sous-sections. */

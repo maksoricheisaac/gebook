@@ -13,6 +13,7 @@ import { adminDb } from './support/admin-db';
 import { fakeMailService } from './support/fake-mail';
 import { verifyAndLogin } from './support/verify-and-login';
 import { resetTestUsers } from './support/reset-test-users';
+import { enrollTotpForUser } from './support/two-factor';
 
 const ORIGIN = 'http://localhost:3000';
 const EMAIL_DOMAIN = '@phase7.e2e.test';
@@ -98,6 +99,10 @@ describe('Commandes (e2e)', () => {
     await prisma.userRole.create({
       data: { userId: adminUser.id, roleId: adminRole.id },
     });
+    // Le second facteur est obligatoire pour un administrateur (brief §2.4) :
+    // sans cette ligne, `RolesGuard` refuserait toutes les routes
+    // d'administration de cette suite avec un 403 `two_factor_required`.
+    await enrollTotpForUser(prisma, adminUser.id);
 
     // Espace actif requis pour créer un auteur (`AdminAuthorsService.create`
     // refuse désormais un platform_admin sans tenant sélectionné plutôt que

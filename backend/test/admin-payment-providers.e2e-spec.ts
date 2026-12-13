@@ -11,6 +11,7 @@ import { PrismaService } from './../src/prisma/prisma.service';
 import { fakeMailService } from './support/fake-mail';
 import { verifyAndLogin } from './support/verify-and-login';
 import { resetTestUsers } from './support/reset-test-users';
+import { enrollTotpForUser } from './support/two-factor';
 
 const ORIGIN = 'http://localhost:3000';
 
@@ -100,6 +101,10 @@ describe('Superadmin — Prestataires de paiement (e2e)', () => {
     await prisma.userRole.create({
       data: { userId: adminUser.id, roleId: adminRole.id },
     });
+    // Le second facteur est obligatoire pour un administrateur (brief §2.4) :
+    // sans cette ligne, `RolesGuard` refuserait toutes les routes
+    // d'administration de cette suite avec un 403 `two_factor_required`.
+    await enrollTotpForUser(prisma, adminUser.id);
 
     await prisma.paymentProvider.upsert({
       where: { code: NO_DRIVER_CODE },

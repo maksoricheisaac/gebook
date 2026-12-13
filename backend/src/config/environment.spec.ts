@@ -15,6 +15,10 @@ const PRODUCTION_SETUP_TOKEN =
   'un-jeton-de-configuration-suffisamment-long-pour-etre-accepte';
 
 const PRODUCTION_ENCRYPTION_KEY = 'b'.repeat(64);
+/** Distincte de `PRODUCTION_ENCRYPTION_KEY` : les deux clés ne doivent jamais
+ * être confondues, et un test qui les partagerait ne verrait pas une inversion
+ * des deux variables. */
+const PRODUCTION_TOTP_ENCRYPTION_KEY = 'c'.repeat(64);
 
 const PRODUCTION_TURNSTILE_SECRET_KEY =
   'un-secret-turnstile-de-production-suffisamment-long';
@@ -80,6 +84,7 @@ describe('validateEnvironment', () => {
       PAYMENT_WEBHOOK_SECRET: PRODUCTION_WEBHOOK_SECRET,
       SETUP_TOKEN: PRODUCTION_SETUP_TOKEN,
       CREDENTIALS_ENCRYPTION_KEY: PRODUCTION_ENCRYPTION_KEY,
+      TOTP_ENCRYPTION_KEY: PRODUCTION_TOTP_ENCRYPTION_KEY,
       TURNSTILE_SECRET_KEY: PRODUCTION_TURNSTILE_SECRET_KEY,
     });
 
@@ -180,6 +185,7 @@ describe('validateEnvironment', () => {
         PAYMENT_WEBHOOK_SECRET: PRODUCTION_WEBHOOK_SECRET,
         SETUP_TOKEN: PRODUCTION_SETUP_TOKEN,
         CREDENTIALS_ENCRYPTION_KEY: PRODUCTION_ENCRYPTION_KEY,
+        TOTP_ENCRYPTION_KEY: PRODUCTION_TOTP_ENCRYPTION_KEY,
       }),
     ).toThrow(/TURNSTILE_SECRET_KEY/);
   });
@@ -244,6 +250,7 @@ describe('validateEnvironment — SasPay', () => {
         PAYMENT_WEBHOOK_SECRET: PRODUCTION_WEBHOOK_SECRET,
         SETUP_TOKEN: PRODUCTION_SETUP_TOKEN,
         CREDENTIALS_ENCRYPTION_KEY: PRODUCTION_ENCRYPTION_KEY,
+        TOTP_ENCRYPTION_KEY: PRODUCTION_TOTP_ENCRYPTION_KEY,
         TURNSTILE_SECRET_KEY: PRODUCTION_TURNSTILE_SECRET_KEY,
         SASPAY_API_KEY: 'sk_live_abcdef123456',
       }),
@@ -259,6 +266,7 @@ describe('validateEnvironment — SasPay', () => {
         PAYMENT_WEBHOOK_SECRET: PRODUCTION_WEBHOOK_SECRET,
         SETUP_TOKEN: PRODUCTION_SETUP_TOKEN,
         CREDENTIALS_ENCRYPTION_KEY: PRODUCTION_ENCRYPTION_KEY,
+        TOTP_ENCRYPTION_KEY: PRODUCTION_TOTP_ENCRYPTION_KEY,
         TURNSTILE_SECRET_KEY: PRODUCTION_TURNSTILE_SECRET_KEY,
         SASPAY_API_URL: 'http://api.saspay.me/api/v1',
       }),

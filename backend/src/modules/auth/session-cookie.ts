@@ -16,6 +16,44 @@ export const SESSION_COOKIE_NAME = isProduction
 
 export const SESSION_TTL_DAYS = 30;
 
+/**
+ * Cookie de l'étape intermédiaire de connexion (mot de passe vérifié, second
+ * facteur TOTP en attente — voir `PendingLoginService`).
+ *
+ * Un cookie, et non un champ renvoyé dans le corps de la réponse : le jeton
+ * n'a aucune raison d'être lisible par du JavaScript, et `httpOnly` le met
+ * hors de portée d'une injection de script. Il porte en revanche
+ * `sameSite: 'strict'` là où la session se contente de `'lax'` — à la
+ * différence d'une session, ce jeton ne sert jamais à afficher une page
+ * atteinte depuis un lien externe, seulement à poster le formulaire de code
+ * depuis le site lui-même. La restriction est donc gratuite, et ferme une
+ * classe entière d'attaques par requête intersites sur la dernière étape de
+ * la connexion.
+ */
+export const PENDING_LOGIN_COOKIE_NAME = isProduction
+  ? '__Host-gebook_pending_login'
+  : 'gebook_pending_login';
+
+export function pendingLoginCookieOptions(expiresAt: Date): CookieOptions {
+  return {
+    httpOnly: true,
+    secure: isProduction,
+    sameSite: 'strict',
+    path: '/',
+    expires: expiresAt,
+  };
+}
+
+/** Options du cookie « vidé » de l'étape intermédiaire — mêmes attributs, sans expiration. */
+export function clearedPendingLoginCookieOptions(): CookieOptions {
+  return {
+    httpOnly: true,
+    secure: isProduction,
+    sameSite: 'strict',
+    path: '/',
+  };
+}
+
 export function sessionCookieOptions(expiresAt: Date): CookieOptions {
   return {
     httpOnly: true,

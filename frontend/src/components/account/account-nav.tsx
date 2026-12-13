@@ -8,6 +8,7 @@ import {
   Library,
   LogOut,
   Receipt,
+  ShieldCheck,
   Wallet,
 } from "lucide-react";
 
@@ -16,9 +17,18 @@ import { isActivePath } from "@/src/components/layout/navigation";
 import { cn } from "@/src/lib/utils/utils";
 
 const ITEMS = [
-  { href: "/mon-espace", label: "Vue d’ensemble", icon: LayoutDashboard },
+  // `exact` : sans cela, « Vue d'ensemble » resterait allumé sur
+  // `/mon-espace/securite`, qui en est une sous-route — même correctif que
+  // l'entrée « Tableau de bord » de `admin-nav.ts`.
+  {
+    href: "/mon-espace",
+    label: "Vue d’ensemble",
+    icon: LayoutDashboard,
+    exact: true,
+  },
   { href: "/bibliotheque", label: "Ma bibliothèque", icon: Library },
   { href: "/mes-commandes", label: "Mes commandes", icon: Receipt },
+  { href: "/mon-espace/securite", label: "Sécurité", icon: ShieldCheck },
 ] as const;
 
 /**
@@ -63,7 +73,10 @@ export function AccountNav({
     <nav aria-label="Navigation de mon espace" className="min-w-0 lg:sticky lg:top-24">
       <ul className="-mx-1 flex gap-1 overflow-x-auto px-1 pb-1 lg:mx-0 lg:flex-col lg:overflow-visible lg:px-0 lg:pb-0">
         {items.map((item) => {
-          const active = isActivePath(pathname, item.href);
+          const active =
+            "exact" in item && item.exact
+              ? pathname === item.href
+              : isActivePath(pathname, item.href);
 
           return (
             <li key={item.href} className="shrink-0 lg:shrink">

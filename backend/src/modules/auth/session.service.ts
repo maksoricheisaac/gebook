@@ -52,7 +52,16 @@ export class SessionService {
     const session = await this.prisma.session.findUnique({
       where: { tokenHash: hashToken(token) },
       include: {
-        user: { include: { userRoles: { include: { role: true } } } },
+        user: {
+          include: {
+            userRoles: { include: { role: true } },
+            // Chargé avec la session plutôt que par une requête séparée : le
+            // guard d'obligation administrative et `/auth/me` ont tous deux
+            // besoin de cet état à chaque requête authentifiée, et la
+            // jointure est gratuite face à un aller-retour de plus.
+            twoFactor: { select: { enabled: true, confirmedAt: true } },
+          },
+        },
       },
     });
 
@@ -76,6 +85,9 @@ export class SessionService {
       lastName: session.user.lastName,
       email: session.user.email,
       roles: session.user.userRoles.map((userRole) => userRole.role.name),
+      twoFactorEnabled:
+        session.user.twoFactor?.enabled === true &&
+        session.user.twoFactor.confirmedAt !== null,
     };
   }
 
