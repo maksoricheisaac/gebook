@@ -38,14 +38,14 @@ export async function createTenantAction(
   _previous: CreateTenantFormState,
   formData: FormData,
 ): Promise<CreateTenantFormState> {
-  const parsed = parseFormData(createTenantSchema, formData);
-  if (!parsed.ok) {
-    return toApiFieldErrors(parsed.fieldErrors);
-  }
-
   const token = (await cookies()).get(SESSION_COOKIE_NAME)?.value;
   if (!token) {
     return { error: "Vous devez être connecté." };
+  }
+
+  const parsed = parseFormData(createTenantSchema, formData);
+  if (!parsed.ok) {
+    return toApiFieldErrors(parsed.fieldErrors);
   }
 
   const origin = (await headers()).get("origin") ?? "";
@@ -107,14 +107,14 @@ export async function createTenantAction(
 export async function setActiveTenantAction(
   tenantId: string,
 ): Promise<SetActiveTenantResult> {
-  const parsed = parseInput(tenantIdSchema, tenantId);
-  if (!parsed.ok) {
-    return { error: parsed.message };
-  }
-
   const token = (await cookies()).get(SESSION_COOKIE_NAME)?.value;
   if (!token) {
     return { error: "Vous devez être connecté." };
+  }
+
+  const parsed = parseInput(tenantIdSchema, tenantId);
+  if (!parsed.ok) {
+    return { error: parsed.message };
   }
 
   const origin = (await headers()).get("origin") ?? "";
@@ -179,16 +179,16 @@ export async function acceptInvitationAction(
   _previous: AcceptInvitationResult,
   tenantId: string,
 ): Promise<AcceptInvitationResult> {
+  const token = (await cookies()).get(SESSION_COOKIE_NAME)?.value;
+  if (!token) {
+    return { error: "Vous devez être connecté." };
+  }
+
   // Cet identifiant part dans le chemin de l'URL appelée : en vérifier la
   // forme évite qu'une valeur forgée aille s'y concaténer.
   const parsed = parseInput(tenantIdSchema, tenantId);
   if (!parsed.ok) {
     return { error: parsed.message };
-  }
-
-  const token = (await cookies()).get(SESSION_COOKIE_NAME)?.value;
-  if (!token) {
-    return { error: "Vous devez être connecté." };
   }
 
   const origin = (await headers()).get("origin") ?? "";

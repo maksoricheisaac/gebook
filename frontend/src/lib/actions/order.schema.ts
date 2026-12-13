@@ -91,3 +91,13 @@ export const checkoutCartSchema = z.object({
     .max(50, "Votre panier contient trop d’articles."),
   delivery: z.object(deliveryFields),
 });
+
+/**
+ * Les deux seuls champs nécessaires pour reconstruire le lien de retour quand
+ * la session a expiré : la vérification de session passe **avant** celle du
+ * formulaire, et ce lien doit pouvoir être formé sans valider le reste.
+ */
+export const purchaseReturnSchema = purchaseSchema.pick({
+  workFormatId: true,
+  workSlug: true,
+});

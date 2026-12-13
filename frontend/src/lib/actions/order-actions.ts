@@ -13,6 +13,7 @@ import {
 import {
   checkoutCartSchema,
   DELIVERY_FIELDS,
+  purchaseReturnSchema,
   purchaseSchema,
 } from "@/src/lib/actions/order.schema";
 import { cancelOrderSchema } from "@/src/lib/actions/payment.schema";
@@ -41,17 +42,17 @@ export async function cancelOrderAction(
   _previous: CancelOrderFormState,
   formData: FormData,
 ): Promise<CancelOrderFormState> {
+  const token = (await cookies()).get(SESSION_COOKIE_NAME)?.value;
+  if (!token) {
+    return { error: "Votre session a expiré. Veuillez vous reconnecter." };
+  }
+
   const parsed = parseFormData(cancelOrderSchema, formData);
   if (!parsed.ok) {
     return { fieldErrors: parsed.fieldErrors };
   }
 
   const { orderNumber } = parsed.data;
-
-  const token = (await cookies()).get(SESSION_COOKIE_NAME)?.value;
-  if (!token) {
-    return { error: "Votre session a expiré. Veuillez vous reconnecter." };
-  }
 
   const origin = (await headers()).get("origin") ?? "";
 
@@ -79,6 +80,24 @@ export async function cancelOrderAction(
   revalidatePath(`/paiement/${orderNumber}`);
   revalidatePath("/mes-commandes");
   return {};
+}
+
+/**
+ * Lien de connexion qui ramène au format choisi, quand la session a expiré.
+ *
+ * Seuls le format et le slug sont relus ici — la vérification de session passe
+ * avant celle du formulaire, et le reste n'a pas encore été validé. Ces deux
+ * valeurs finissent dans une URL : une valeur hors forme attendue ne produit
+ * aucun lien de retour, plutôt qu'un lien forgé.
+ */
+function loginReturnPath(formData: FormData): string {
+  const parsed = parseFormData(purchaseReturnSchema, formData);
+  if (!parsed.ok || !parsed.data.workSlug) {
+    return "/connexion";
+  }
+
+  const retour = `/livres/${parsed.data.workSlug}?format=${parsed.data.workFormatId}`;
+  return `/connexion?retour=${encodeURIComponent(retour)}`;
 }
 
 /**
@@ -117,6 +136,18 @@ export async function purchaseAction(
   _previous: PurchaseFormState,
   formData: FormData,
 ): Promise<PurchaseFormState> {
+  // La session d'abord : sans elle, rien de ce que contient ce formulaire ne
+  // sera envoyé, et faire corriger une adresse à quelqu'un qu'on s'apprête à
+  // renvoyer vers la page de connexion lui ferait saisir deux fois la même
+  // chose.
+  const token = (await cookies()).get(SESSION_COOKIE_NAME)?.value;
+  if (!token) {
+    // Filet de sécurité : la session a pu expirer entre le chargement de la page
+    // et le clic. Le format choisi voyage jusqu'à la connexion, comme au premier
+    // essai.
+    redirect(loginReturnPath(formData));
+  }
+
   const parsed = parseFormData(purchaseSchema, formData);
   if (!parsed.ok) {
     // `workFormatId` et `workSlug` ne correspondent à aucun champ visible : le
@@ -134,19 +165,9 @@ export async function purchaseAction(
     };
   }
 
-  const { workFormatId, workSlug, ...delivery } = parsed.data;
-
-  const token = (await cookies()).get(SESSION_COOKIE_NAME)?.value;
-  if (!token) {
-    // Filet de sécurité : la session a pu expirer entre le chargement de la page
-    // et le clic. Le format choisi voyage jusqu'à la connexion, comme au premier
-    // essai.
-    redirect(
-      workSlug
-        ? `/connexion?retour=${encodeURIComponent(`/livres/${workSlug}?format=${workFormatId}`)}`
-        : "/connexion",
-    );
-  }
+  // `workSlug` n'est pas transmis à l'API : il n'a servi qu'au lien de retour,
+  // et `onlyFilled()` ne retient de toute façon que les champs de remise.
+  const { workFormatId } = parsed.data;
 
   const origin = (await headers()).get("origin") ?? "";
 
@@ -159,7 +180,7 @@ export async function purchaseAction(
     },
     body: JSON.stringify({
       items: [{ workFormatId, quantity: 1 }],
-      ...onlyFilled(delivery),
+      ...onlyFilled(parsed.data),
     }),
   });
 
@@ -200,16 +221,16 @@ export async function checkoutCartAction(
   items: { workFormatId: string; quantity: number }[],
   delivery: Record<string, string>,
 ): Promise<CheckoutCartResult> {
+  const token = (await cookies()).get(SESSION_COOKIE_NAME)?.value;
+  if (!token) {
+    return { error: "Vous devez être connecté pour finaliser votre commande." };
+  }
+
   // Le panier vit en `localStorage`, côté client : son contenu arrive par le
   // réseau au même titre qu'un `FormData`, et se forge aussi facilement.
   const parsed = parseInput(checkoutCartSchema, { items, delivery });
   if (!parsed.ok) {
     return { error: parsed.message };
-  }
-
-  const token = (await cookies()).get(SESSION_COOKIE_NAME)?.value;
-  if (!token) {
-    return { error: "Vous devez être connecté pour finaliser votre commande." };
   }
 
   const cleanDelivery = onlyFilled(parsed.data.delivery);
