@@ -64,7 +64,7 @@ R2 — vous n'avez qu'à la copier, GeBook construit cette URL lui-même.
 ## 4. Renseigner les variables
 
 Cinq variables au total, toutes documentées avec leur exemple dans
-`backend/.env.example` (développement local) et `.env.docker.example`
+`api/.env.example` (développement local) et `.env.docker.example`
 (Dokploy) :
 
 | Variable                | Valeur                                      |
@@ -79,7 +79,7 @@ Cinq variables au total, toutes documentées avec leur exemple dans
 redéployez.
 
 **En local**, si vous voulez tester R2 sans passer par Docker : ajoutez ces
-cinq lignes à `backend/.env`, puis relancez `pnpm dev`. Sans elles (ou avec
+cinq lignes à `api/.env`, puis relancez `pnpm dev`. Sans elles (ou avec
 `STORAGE_DRIVER=local`, la valeur par défaut), rien ne change — le disque
 local continue de servir, exactement comme avant ce guide.
 

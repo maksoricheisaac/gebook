@@ -6,9 +6,9 @@ SasPay, le pilote `fake` de simulation, inactif en production.
 
 Pilotes :
 
-- `backend/src/modules/payments/drivers/saspay-payment.driver.ts` (encaissement)
-- `backend/src/modules/payments/drivers/saspay-payout.driver.ts` (reversement)
-- `backend/src/modules/payments/drivers/saspay-http.ts` (client HTTP partagé :
+- `api/src/modules/payments/drivers/saspay-payment.driver.ts` (encaissement)
+- `api/src/modules/payments/drivers/saspay-payout.driver.ts` (reversement)
+- `api/src/modules/payments/drivers/saspay-http.ts` (client HTTP partagé :
   idempotence, enveloppe de réponse, vérification de signature)
 
 Code prestataire : `saspay` pour les deux. Ils s'insèrent dans l'architecture
@@ -90,7 +90,7 @@ et sans repli, l'initiation est refusée plutôt qu'envoyée avec un pays devin�
 ## 3. Tests
 
 ```bash
-cd backend
+cd api
 npx jest src/modules/payments src/config   # pilotes, erreurs, idempotence, env
 npx jest                                   # toute la suite
 ```

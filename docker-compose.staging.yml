@@ -10,9 +10,9 @@
 # control-plane (Dokploy) pour rester pratique à configurer sur un serveur
 # autonome.
 #
-# NODE_ENV=production est conservé côté backend/frontend, comme en prod : le
+# NODE_ENV=production est conservé côté api/web, comme en prod : le
 # cookie de session prend alors le préfixe `__Host-gebook_session`, que tout
-# navigateur refuse hors HTTPS (voir backend/src/modules/auth/session-cookie.ts)
+# navigateur refuse hors HTTPS (voir api/src/modules/auth/session-cookie.ts)
 # — d'où le reverse proxy TLS, plutôt que de simples ports publiés en clair.
 # C'est aussi ce qui fait que le staging reproduit fidèlement le comportement
 # de sécurité de la prod, l'intérêt même d'un environnement de staging.
@@ -32,9 +32,9 @@ services:
     image: caddy:2-alpine
     restart: unless-stopped
     depends_on:
-      backend:
+      api:
         condition: service_healthy
-      frontend:
+      web:
         condition: service_healthy
     environment:
       STAGING_BACKEND_DOMAIN: ${STAGING_BACKEND_DOMAIN:?STAGING_BACKEND_DOMAIN est obligatoire}
@@ -103,7 +103,7 @@ services:
   # ---------------------------------------------------------------------------
   migrate:
     build:
-      context: ./backend
+      context: ./api
       target: migrator
     restart: "no"
     depends_on:
@@ -113,7 +113,7 @@ services:
       # Données de référence, rejouées à chaque déploiement. `true` est la bonne
       # valeur ici comme en prod : le seed ne contient aucune donnée de
       # démonstration et ne réécrit aucune colonne administrable (voir la règle
-      # d'appartenance en tête de `backend/prisma/seed.ts`).
+      # d'appartenance en tête de `api/prisma/seed.ts`).
       RUN_SEED: ${RUN_SEED:-true}
       # Pas de `ADMIN_DATABASE_URL` : le seed tourne sous le rôle applicatif,
       # comme les migrations. Voir `docker-compose.yml` pour le raisonnement.
@@ -128,9 +128,9 @@ services:
   # ---------------------------------------------------------------------------
   # API NestJS  —  https://${STAGING_BACKEND_DOMAIN}
   # ---------------------------------------------------------------------------
-  backend:
+  api:
     build:
-      context: ./backend
+      context: ./api
       target: runtime
     restart: unless-stopped
     depends_on:
@@ -189,7 +189,7 @@ services:
     networks:
       - internal
       - edge
-    # Pas de `healthcheck:` ici : `backend/Dockerfile` en déclare déjà un
+    # Pas de `healthcheck:` ici : `api/Dockerfile` en déclare déjà un
     # (`HEALTHCHECK ... /health/ready`), que Compose utilise nativement pour
     # `condition: service_healthy` — le redéclarer risquerait de diverger en
     # silence de celui réellement packagé dans l'image (même choix que
@@ -198,23 +198,23 @@ services:
   # ---------------------------------------------------------------------------
   # Frontend Next.js  —  https://${STAGING_FRONTEND_DOMAIN}
   # ---------------------------------------------------------------------------
-  frontend:
+  web:
     build:
-      context: ./frontend
+      context: ./web
       target: runtime
       args:
-        NEXT_PUBLIC_API_URL: ${INTERNAL_API_URL:-http://backend:3001}
+        NEXT_PUBLIC_API_URL: ${INTERNAL_API_URL:-http://api:3001}
         NEXT_PUBLIC_TURNSTILE_SITE_KEY: ${TURNSTILE_SITE_KEY:?TURNSTILE_SITE_KEY est obligatoire en production (clé site Turnstile, tableau de bord Cloudflare)}
     restart: unless-stopped
     depends_on:
-      backend:
+      api:
         condition: service_healthy
     environment:
       NODE_ENV: production
     networks:
       - internal
       - edge
-    # Idem : `frontend/Dockerfile` déclare déjà son propre `HEALTHCHECK`.
+    # Idem : `web/Dockerfile` déclare déjà son propre `HEALTHCHECK`.
 
 networks:
   internal:

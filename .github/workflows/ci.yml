@@ -9,7 +9,7 @@
 # ne s'opposait à une régression (rapport d'audit 2026-12-08, D-12). Les deux
 # fichiers sont conservés — celui-ci est celui qui tourne.
 #
-# backend/ et frontend/ sont deux projets pnpm indépendants (chacun son propre
+# api/ et web/ sont deux projets pnpm indépendants (chacun son propre
 # pnpm-lock.yaml, pas de workspace unifié à la racine) : deux jobs distincts,
 # chacun avec son propre cache.
 
@@ -45,7 +45,7 @@ env:
 
 jobs:
   # ---------------------------------------------------------------------------
-  backend-verify:
+  api-verify:
     name: Backend — lint, archi, types, tests, e2e
     runs-on: ubuntu-latest
     # `container:` plutôt que `actions/setup-node` : cela reprend exactement
@@ -107,41 +107,41 @@ jobs:
       - uses: actions/cache@v4
         with:
           path: ${{ env.PNPM_STORE_DIR }}
-          key: pnpm-backend-${{ hashFiles('backend/pnpm-lock.yaml') }}
-          restore-keys: pnpm-backend-
+          key: pnpm-api-${{ hashFiles('api/pnpm-lock.yaml') }}
+          restore-keys: pnpm-api-
 
       - name: Dépendances
-        working-directory: backend
+        working-directory: api
         run: pnpm install --frozen-lockfile
 
       - name: Client Prisma
-        working-directory: backend
+        working-directory: api
         run: pnpm run db:generate
 
       - name: Lint
-        working-directory: backend
+        working-directory: api
         run: pnpm lint
 
       - name: Barrière architecturale
         # dependency-cruiser : `common/`, `config/` et `prisma/` ne doivent
         # jamais dépendre de `modules/`, et aucun cycle de fichiers n'est admis.
-        working-directory: backend
+        working-directory: api
         run: pnpm run lint:arch
 
       - name: Typecheck
-        working-directory: backend
+        working-directory: api
         run: pnpm run typecheck
 
       - name: Build
-        working-directory: backend
+        working-directory: api
         run: pnpm build
 
       - name: Tests unitaires
-        working-directory: backend
+        working-directory: api
         run: pnpm test
 
       - name: Migrations
-        working-directory: backend
+        working-directory: api
         run: pnpm run db:deploy
 
       - name: Seed
@@ -149,15 +149,15 @@ jobs:
         # seul `prisma/seed.ts` les crée. Sans ce seed, `POST /auth/register`
         # répond 500 (« Le rôle lecteur est absent de la base de données ») et la
         # quasi-totalité de la suite e2e échoue.
-        working-directory: backend
+        working-directory: api
         run: pnpm run db:seed
 
       - name: Tests e2e
-        working-directory: backend
+        working-directory: api
         run: pnpm run test:e2e
 
   # ---------------------------------------------------------------------------
-  frontend-verify:
+  web-verify:
     name: Frontend — lint, types, tests, build
     runs-on: ubuntu-latest
     container: node:24-bookworm
@@ -172,15 +172,15 @@ jobs:
       - uses: actions/cache@v4
         with:
           path: ${{ env.PNPM_STORE_DIR }}
-          key: pnpm-frontend-${{ hashFiles('frontend/pnpm-lock.yaml') }}
-          restore-keys: pnpm-frontend-
+          key: pnpm-web-${{ hashFiles('web/pnpm-lock.yaml') }}
+          restore-keys: pnpm-web-
 
       - name: Dépendances
-        working-directory: frontend
+        working-directory: web
         run: pnpm install --frozen-lockfile
 
       - name: Lint
-        working-directory: frontend
+        working-directory: web
         run: pnpm lint
 
       - name: Barrière architecturale
@@ -192,18 +192,18 @@ jobs:
         # indirectement. Celle-ci dépend des directives `"use client"` et
         # `"use server"`, donc du contenu des fichiers : aucun outil qui
         # raisonne par chemin ne peut l'exprimer.
-        working-directory: frontend
+        working-directory: web
         run: pnpm run lint:arch
 
       - name: Typecheck
         # `pnpm run typecheck`, et non `tsc --noEmit` nu : le script exécute
         # d'abord `next typegen`, qui génère les types de routes dont dépendent
         # les signatures de pages.
-        working-directory: frontend
+        working-directory: web
         run: pnpm run typecheck
 
       - name: Tests
-        working-directory: frontend
+        working-directory: web
         run: pnpm test
 
       - name: Build
@@ -211,7 +211,64 @@ jobs:
         # n'en a pas besoin (aucune page ne prérend à travers `apiBaseUrl()`,
         # et `turnstile-widget.tsx` a une valeur de repli). En fournir ici
         # laisserait croire qu'elles sont requises à la construction.
-        working-directory: frontend
+        working-directory: web
+        run: pnpm build
+
+  # ---------------------------------------------------------------------------
+  # Back-office : troisième projet pnpm indépendant, servi sur son propre
+  # sous-domaine (voir docs/ADMIN_SEPARATION.md).
+  # ---------------------------------------------------------------------------
+  admin-verify:
+    name: Admin — parité du code partagé, lint, types, tests, build
+    runs-on: ubuntu-latest
+    container: node:24-bookworm
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Parité du code partagé avec web/
+        # En premier, et avant l'installation : le back-office étant une
+        # application distincte, les règles métier communes (transitions de
+        # commande, statuts d'œuvre, types d'API) y sont physiquement
+        # dupliquées. Ce contrôle compare ces fichiers octet pour octet et
+        # échoue si l'un a divergé — c'est ce qui rend la duplication tenable :
+        # elle ne peut pas être silencieuse.
+        #
+        # Il ne dépend que du contenu des fichiers : il échoue en quelques
+        # secondes, et pour une raison lisible, plutôt qu'au milieu d'un build.
+        run: node admin/scripts/check-shared-parity.mjs
+
+      - name: pnpm
+        run: |
+          corepack enable
+          pnpm config set store-dir "$PNPM_STORE_DIR"
+
+      - uses: actions/cache@v4
+        with:
+          path: ${{ env.PNPM_STORE_DIR }}
+          key: pnpm-admin-${{ hashFiles('admin/pnpm-lock.yaml') }}
+          restore-keys: pnpm-admin-
+
+      - name: Dépendances
+        working-directory: admin
+        run: pnpm install --frozen-lockfile
+
+      - name: Lint
+        working-directory: admin
+        run: pnpm lint
+
+      - name: Typecheck
+        # `pnpm run typecheck`, et non `tsc --noEmit` nu : le script exécute
+        # d'abord `next typegen`, qui génère les types de routes dont dépendent
+        # les signatures de pages.
+        working-directory: admin
+        run: pnpm run typecheck
+
+      - name: Tests
+        working-directory: admin
+        run: pnpm test
+
+      - name: Build
+        working-directory: admin
         run: pnpm build
 
   # ---------------------------------------------------------------------------
@@ -226,7 +283,7 @@ jobs:
   # effet en production ; la filtrer est ce qui rend ce job tenable comme garde
   # bloquant.
   #
-  # Bloquant dès maintenant : les deux applications sortent à zéro avis
+  # Bloquant dès maintenant : les trois applications sortent à zéro avis
   # `high`/`critical` en production. Ce job est un cliquet — il n'a pas à
   # rattraper une dette, il empêche d'en reprendre.
   audit:
@@ -236,7 +293,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        project: [backend, frontend]
+        project: [api, web, admin]
     steps:
       - uses: actions/checkout@v4
       - run: corepack enable
@@ -251,7 +308,7 @@ jobs:
         run: pnpm audit --prod --audit-level high
 
   # ---------------------------------------------------------------------------
-  # Construction des deux images, sans publication, puis analyse Trivy de
+  # Construction des trois images, sans publication, puis analyse Trivy de
   # l'image construite. Objectif : qu'une régression de Dockerfile ou une CVE
   # corrigeable se découvre ici et non au déploiement.
   #
@@ -270,7 +327,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        project: [backend, frontend]
+        project: [api, web, admin]
     steps:
       - uses: actions/checkout@v4
 

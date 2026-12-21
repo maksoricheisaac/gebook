@@ -12,7 +12,7 @@ Analyse du `new_stack/` existant (NestJS + Prisma + PostgreSQL + Next.js), écar
 
 **Le brief V2 suppose Supabase (Auth, Storage, Postgres, RLS) comme backend. Ce n'est pas ce qui existe.**
 
-Vérifié dans `new_stack/backend/package.json` et `new_stack/frontend/package.json` : aucune dépendance `@supabase/*` n'est présente, nulle part dans le dépôt. Le backend réel est :
+Vérifié dans `new_stack/api/package.json` et `new_stack/web/package.json` : aucune dépendance `@supabase/*` n'est présente, nulle part dans le dépôt. Le backend réel est :
 
 | Élément supposé par le brief | Élément réellement présent |
 |---|---|
@@ -37,11 +37,11 @@ Je recommande l'option 1 et j'ai construit le reste de ce rapport sur cette base
 
 ```text
 new_stack/
-├── backend/     NestJS 11 · Prisma 7 (adapter-pg) · PostgreSQL · argon2 · class-validator
-└── frontend/    Next.js 16 (App Router) · React 19 · TanStack Query · Tailwind v4 · shadcn/radix · GSAP · three.js
+├── api/     NestJS 11 · Prisma 7 (adapter-pg) · PostgreSQL · argon2 · class-validator
+└── web/    Next.js 16 (App Router) · React 19 · TanStack Query · Tailwind v4 · shadcn/radix · GSAP · three.js
 ```
 
-**Backend — 9 modules** (`backend/src/modules/`) :
+**Backend — 9 modules** (`api/src/modules/`) :
 
 | Module | Rôle |
 |---|---|

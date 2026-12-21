@@ -9,7 +9,7 @@ Le frontend Next.js et le backend NestJS peuvent être servis sur des origines d
 
 ## Décision
 
-Tous les appels authentifiés initiés depuis le navigateur passent par des Route Handlers Next.js (`/api/admin/[...path]`, `/api/account/[...path]`, `/api/author/[...path]`) factorisés dans `frontend/src/lib/server/bff-proxy.ts` (`proxyToApi`), qui :
+Tous les appels authentifiés initiés depuis le navigateur passent par des Route Handlers Next.js (`/api/admin/[...path]`, `/api/account/[...path]`, `/api/author/[...path]`) factorisés dans `web/src/lib/server/bff-proxy.ts` (`proxyToApi`), qui :
 
 1. Lisent le cookie de session et, pour `/api/admin/*`, `activeTenantId` côté serveur.
 2. Retransmettent l'en-tête `Origin` navigateur afin de préserver la protection CSRF `OriginGuard`.

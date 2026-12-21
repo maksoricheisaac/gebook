@@ -89,7 +89,7 @@ services:
   # ---------------------------------------------------------------------------
   migrate:
     build:
-      context: ./backend
+      context: ./api
       target: migrator
     restart: "no"
     depends_on:
@@ -158,9 +158,9 @@ services:
   # ---------------------------------------------------------------------------
   # API NestJS  —  https://${BACKEND_DOMAIN}
   # ---------------------------------------------------------------------------
-  backend:
+  api:
     build:
-      context: ./backend
+      context: ./api
       target: runtime
     restart: unless-stopped
     depends_on:
@@ -207,7 +207,7 @@ services:
       # --- Plateforme de paiement --------------------------------------------
       # sandbox | production, indépendant de NODE_ENV : rester en sandbox tant
       # que les identifiants réels d'un prestataire ne sont pas fournis
-      # ci-dessous. Détail de chaque variable : backend/.env.example.
+      # ci-dessous. Détail de chaque variable : api/.env.example.
       PAYMENT_ENV: ${PAYMENT_ENV:-sandbox}
       PAYIN_PROVIDER: ${PAYIN_PROVIDER:-fake}
       PAYOUT_PROVIDER: ${PAYOUT_PROVIDER:-fake}
@@ -248,7 +248,7 @@ services:
       # --- Envoi d'e-mails (SMTP du domaine propre) --------------------------
       # Toutes optionnelles : sans elles, `MailService` refuse d'envoyer (503),
       # le démarrage n'est jamais bloqué. Détail de chaque variable :
-      # backend/.env.example.
+      # api/.env.example.
       SMTP_HOST: ${SMTP_HOST:-}
       SMTP_PORT: ${SMTP_PORT:-}
       SMTP_USER: ${SMTP_USER:-}
@@ -283,46 +283,46 @@ services:
     labels:
       traefik.enable: "true"
       traefik.docker.network: dokploy-network
-      traefik.http.services.gebook-backend.loadbalancer.server.port: "3001"
+      traefik.http.services.gebook-api.loadbalancer.server.port: "3001"
       # HTTPS
-      traefik.http.routers.gebook-backend.rule: Host(`${BACKEND_DOMAIN}`)
-      traefik.http.routers.gebook-backend.entrypoints: websecure
-      traefik.http.routers.gebook-backend.tls: "true"
-      traefik.http.routers.gebook-backend.tls.certresolver: letsencrypt
-      traefik.http.routers.gebook-backend.service: gebook-backend
+      traefik.http.routers.gebook-api.rule: Host(`${BACKEND_DOMAIN}`)
+      traefik.http.routers.gebook-api.entrypoints: websecure
+      traefik.http.routers.gebook-api.tls: "true"
+      traefik.http.routers.gebook-api.tls.certresolver: letsencrypt
+      traefik.http.routers.gebook-api.service: gebook-api
       # HTTP → HTTPS. Le cookie de session porte le préfixe `__Host-`, que le
       # navigateur refuse hors HTTPS : laisser une porte en clair ne ferait que
       # produire des connexions qui échouent sans message.
-      traefik.http.routers.gebook-backend-http.rule: Host(`${BACKEND_DOMAIN}`)
-      traefik.http.routers.gebook-backend-http.entrypoints: web
-      traefik.http.routers.gebook-backend-http.middlewares: gebook-https-redirect
+      traefik.http.routers.gebook-api-http.rule: Host(`${BACKEND_DOMAIN}`)
+      traefik.http.routers.gebook-api-http.entrypoints: web
+      traefik.http.routers.gebook-api-http.middlewares: gebook-https-redirect
       traefik.http.middlewares.gebook-https-redirect.redirectscheme.scheme: https
       traefik.http.middlewares.gebook-https-redirect.redirectscheme.permanent: "true"
 
   # ---------------------------------------------------------------------------
   # Frontend Next.js  —  https://${FRONTEND_DOMAIN}
   # ---------------------------------------------------------------------------
-  frontend:
+  web:
     build:
-      context: ./frontend
+      context: ./web
       target: runtime
       args:
-        # Figée dans le bundle au moment du build (voir frontend/Dockerfile).
+        # Figée dans le bundle au moment du build (voir web/Dockerfile).
         #
         # Le nom de service Docker suffit et reste préférable au domaine public :
         # le navigateur n'appelle jamais l'API directement — `resolveAssetUrl()`
         # renvoie des chemins relatifs et tous les appels passent par les relais
         # `app/api/*`, exécutés côté serveur Next.js. Le trafic serveur-à-serveur
         # reste ainsi sur le réseau interne au lieu de ressortir par Traefik.
-        NEXT_PUBLIC_API_URL: ${INTERNAL_API_URL:-http://backend:3001}
+        NEXT_PUBLIC_API_URL: ${INTERNAL_API_URL:-http://api:3001}
         # Publique par nature (visible dans le bundle navigateur), distincte
         # de TURNSTILE_SECRET_KEY ci-dessus. Obligatoire ici : sans elle,
         # l'image reste utilisable mais retombe sur la clé de test Cloudflare
-        # (voir frontend/Dockerfile), jamais souhaitable en production.
+        # (voir web/Dockerfile), jamais souhaitable en production.
         NEXT_PUBLIC_TURNSTILE_SITE_KEY: ${TURNSTILE_SITE_KEY:?TURNSTILE_SITE_KEY est obligatoire en production (clé site Turnstile, tableau de bord Cloudflare)}
     restart: unless-stopped
     depends_on:
-      backend:
+      api:
         condition: service_healthy
     environment:
       # Voir la note sur le nom du cookie dans le service `backend`.
@@ -333,17 +333,65 @@ services:
     labels:
       traefik.enable: "true"
       traefik.docker.network: dokploy-network
-      traefik.http.services.gebook-frontend.loadbalancer.server.port: "3000"
+      traefik.http.services.gebook-web.loadbalancer.server.port: "3000"
       # HTTPS
-      traefik.http.routers.gebook-frontend.rule: Host(`${FRONTEND_DOMAIN}`)
-      traefik.http.routers.gebook-frontend.entrypoints: websecure
-      traefik.http.routers.gebook-frontend.tls: "true"
-      traefik.http.routers.gebook-frontend.tls.certresolver: letsencrypt
-      traefik.http.routers.gebook-frontend.service: gebook-frontend
+      traefik.http.routers.gebook-web.rule: Host(`${FRONTEND_DOMAIN}`)
+      traefik.http.routers.gebook-web.entrypoints: websecure
+      traefik.http.routers.gebook-web.tls: "true"
+      traefik.http.routers.gebook-web.tls.certresolver: letsencrypt
+      traefik.http.routers.gebook-web.service: gebook-web
       # HTTP → HTTPS
-      traefik.http.routers.gebook-frontend-http.rule: Host(`${FRONTEND_DOMAIN}`)
-      traefik.http.routers.gebook-frontend-http.entrypoints: web
-      traefik.http.routers.gebook-frontend-http.middlewares: gebook-https-redirect
+      traefik.http.routers.gebook-web-http.rule: Host(`${FRONTEND_DOMAIN}`)
+      traefik.http.routers.gebook-web-http.entrypoints: web
+      traefik.http.routers.gebook-web-http.middlewares: gebook-https-redirect
+
+  # ---------------------------------------------------------------------------
+  # Back-office — application Next.js indépendante, servie sur ADMIN_DOMAIN.
+  #
+  # Conteneur distinct de `frontend` : ni bundle, ni processus, ni redémarrage
+  # communs. Le site public peut tomber sans fermer l'administration, et le
+  # contraire est vrai aussi.
+  #
+  # Elle n'accède jamais à PostgreSQL : comme le site public, elle ne parle qu'à
+  # `backend` sur le réseau interne. C'est pourquoi elle ne figure pas dans les
+  # `depends_on` de `migrate` et ne connaît aucune variable de base de données.
+  # ---------------------------------------------------------------------------
+  admin:
+    build:
+      context: ./admin
+      target: runtime
+      args:
+        # Même raisonnement que pour `frontend` : le navigateur n'appelle jamais
+        # l'API directement, tout passe par les relais `app/api/*` exécutés côté
+        # serveur Next.js. Le nom de service Docker garde donc le trafic sur le
+        # réseau interne au lieu de le faire ressortir par Traefik.
+        NEXT_PUBLIC_API_URL: ${INTERNAL_API_URL:-http://api:3001}
+        NEXT_PUBLIC_TURNSTILE_SITE_KEY: ${TURNSTILE_SITE_KEY:?TURNSTILE_SITE_KEY est obligatoire en production (clé site Turnstile, tableau de bord Cloudflare)}
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+    environment:
+      # Décide du préfixe `__Host-` sur le cookie de session d'administration
+      # (voir admin/src/lib/shared/session-cookie.ts).
+      NODE_ENV: production
+    networks:
+      - internal
+      - dokploy-network
+    labels:
+      traefik.enable: "true"
+      traefik.docker.network: dokploy-network
+      traefik.http.services.gebook-admin.loadbalancer.server.port: "3000"
+      # HTTPS
+      traefik.http.routers.gebook-admin.rule: Host(`${ADMIN_DOMAIN}`)
+      traefik.http.routers.gebook-admin.entrypoints: websecure
+      traefik.http.routers.gebook-admin.tls: "true"
+      traefik.http.routers.gebook-admin.tls.certresolver: letsencrypt
+      traefik.http.routers.gebook-admin.service: gebook-admin
+      # HTTP → HTTPS
+      traefik.http.routers.gebook-admin-http.rule: Host(`${ADMIN_DOMAIN}`)
+      traefik.http.routers.gebook-admin-http.entrypoints: web
+      traefik.http.routers.gebook-admin-http.middlewares: gebook-https-redirect
 
 networks:
   # Réseau privé de l'application : la base n'y est jointe que par l'API et le

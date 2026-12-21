@@ -10,12 +10,12 @@ projet, le [`README.md`](README.md).
 
 ```bash
 nvm use                 # Node 24, la version des images Docker et de la CI
-pnpm install            # à la racine (husky), puis dans backend/ et frontend/
+pnpm install            # à la racine (husky), puis dans api/, web/ et admin/
 ```
 
 Les deux applications sont **indépendantes** : chacune a son `package.json` et
 son `pnpm-lock.yaml`. Il n'y a pas d'espace de travail unifié à la racine, et
-toute commande `pnpm` se lance depuis `backend/` ou `frontend/`.
+toute commande `pnpm` se lance depuis `api/`, `web/` ou `admin/`.
 
 ## Les quatre commandes qui décident
 
@@ -73,7 +73,7 @@ chore: mettre a jour le favicon et ajouter le statut du projet
 ## Hooks de pré-commit
 
 `husky` et `lint-staged` tournent sur les fichiers indexés : ESLint `--fix` puis
-Prettier, séparément pour `backend/` et `frontend/` (voir
+Prettier, séparément pour `api/`, `web/` et `admin/` (voir
 [`.lintstagedrc.mjs`](.lintstagedrc.mjs)). Ne jamais contourner un hook en
 échec : il signale ce que la CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) refusera de toute façon.
 
@@ -93,7 +93,7 @@ Ces règles viennent du [`README.md`](README.md) et sont tenues sans exception :
 - **Pas de couche `repositories/` au-dessus de Prisma, pas de module par
   table.**
 - Aucune donnée métier en dur : les données de développement vivent uniquement
-  dans `backend/prisma/seed.ts`.
+  dans `api/prisma/seed.ts`.
 
 ## Règles de dépendance
 
@@ -133,7 +133,7 @@ la constante partagée dans un fichier feuille, pas d'ajouter une indirection.
 
 Le frontend a son propre `pnpm run lint:arch`, également bloquant en CI. Les
 règles suivent le découpage de `src/lib/` par frontière d'exécution, décrit dans
-[`frontend/src/lib/README.md`](frontend/src/lib/README.md) :
+[`web/src/lib/README.md`](web/src/lib/README.md) :
 
 ```text
 shared/, utils/  →  server/, api/, actions/      INTERDIT (l'isomorphe ne dépend de rien d'orienté)
@@ -163,7 +163,7 @@ Reprises du [`README.md`](README.md), à ne jamais relâcher :
 
 - `passwordHash` et `storagePath` n'apparaissent dans **aucun** DTO de réponse ;
 - aucune trace d'exception ne sort dans une réponse HTTP ;
-- les fichiers privés des œuvres ne sont jamais placés dans `frontend/public/`
+- les fichiers privés des œuvres ne sont jamais placés dans `web/public/`
   ni servis par une URL statique ;
 - le droit d'accès à un livre vient de `reader_library`, jamais de `orders` ;
 - les webhooks de paiement sont vérifiés, enregistrés avant traitement, et

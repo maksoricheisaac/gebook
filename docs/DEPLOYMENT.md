@@ -20,8 +20,14 @@ docker compose -f docker-compose.yml config
 ```
 
 `docker-compose.local.yml` (surcouche) sert uniquement à vérifier que les
-trois images se construisent et démarrent — jamais à s'y connecter, voir son
+quatre images se construisent et démarrent — jamais à s'y connecter, voir son
 en-tête.
+
+Le back-office est un service à part entière (`admin`, sur `ADMIN_DOMAIN`) et
+non une route du site public. Son déploiement exige une seconde origine dans
+`CORS_ORIGINS` et un redémarrage du `backend` — cette variable est lue au
+démarrage. Voir [`ADMIN_SEPARATION.md`](ADMIN_SEPARATION.md), section
+« Déploiement ».
 
 ## Staging — serveur classique (hors Dokploy)
 

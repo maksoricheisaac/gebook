@@ -41,10 +41,15 @@ const perChunk = (dir, tools) => (files) =>
   });
 
 export default {
-  "frontend/**/*.{ts,tsx}": perChunk("frontend", [
+  "web/**/*.{ts,tsx}": perChunk("web", [
     "eslint --fix",
     "prettier --write",
   ]),
-  "frontend/**/*.css": perChunk("frontend", ["prettier --write"]),
-  "backend/**/*.ts": perChunk("backend", ["eslint --fix", "prettier --write"]),
+  "web/**/*.css": perChunk("web", ["prettier --write"]),
+  "admin/**/*.{ts,tsx}": perChunk("admin", [
+    "eslint --fix",
+    "prettier --write",
+  ]),
+  "admin/**/*.css": perChunk("admin", ["prettier --write"]),
+  "api/**/*.ts": perChunk("api", ["eslint --fix", "prettier --write"]),
 };

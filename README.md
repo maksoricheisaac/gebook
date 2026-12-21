@@ -16,8 +16,9 @@ multi-tenant. Les audits en lecture seule vivent sous [`reports/`](reports/).
 
 ```text
 gebook/
-├── backend/     API NestJS + Prisma + PostgreSQL
-├── frontend/    Next.js (App Router, Server Components par défaut)
+├── api/     API NestJS + Prisma + PostgreSQL          api.gebook.org
+├── web/    Next.js — site public et espaces connectés gebook.org
+├── admin/       Next.js — back-office séparé               admin.gebook.org
 ├── docker/      Caddyfile, script du rôle applicatif PostgreSQL
 ├── docs/        documentation technique — voir docs/README.md pour l'index
 │   └── history/ instantanés datés, non maintenus
@@ -31,7 +32,7 @@ PostgreSQL → Prisma → service NestJS → API HTTP → Next.js → écran
 ```
 
 Aucune donnée métier n'est écrite en dur dans le code. Les données de développement
-vivent uniquement dans `backend/prisma/seed.ts`.
+vivent uniquement dans `api/prisma/seed.ts`.
 
 Les deux applications sont **indépendantes** : chacune a son `package.json` et son
 verrou de dépendances. Un espace de travail commun (et un éventuel `packages/shared`)
@@ -50,12 +51,12 @@ sera introduit le jour où du code sera réellement partagé — pas avant.
 
 ### 1. Base de données
 
-Créer une base PostgreSQL vide, puis renseigner `DATABASE_URL` dans `backend/.env`.
+Créer une base PostgreSQL vide, puis renseigner `DATABASE_URL` dans `api/.env`.
 
 ### 2. Backend
 
 ```bash
-cd backend
+cd api
 cp .env.example .env        # puis adapter les valeurs
 pnpm install
 pnpm db:generate            # génère le client Prisma
@@ -70,11 +71,28 @@ Vérification : `curl http://localhost:3001/health/ready` (ou `/health`) doit r�
 ### 3. Frontend
 
 ```bash
-cd frontend
+cd web
 cp .env.example .env.local
 pnpm install
 pnpm dev                    # http://localhost:3000
 ```
+
+### 4. Back-office
+
+Application Next.js **indépendante**, servie sur son propre sous-domaine en
+production. Elle se lance comme le frontend, sur un autre port :
+
+```bash
+cd admin
+pnpm install
+pnpm dev                    # http://localhost:3002
+```
+
+Sa session est cloisonnée de celle du site public : le cookie porte un nom
+distinct, ce qui est **indispensable en local** puisque les deux applications y
+partagent l'hôte `localhost` et que les ports ne cloisonnent pas les cookies.
+Se connecter à l'une ne déconnecte donc pas l'autre. Voir
+[`docs/ADMIN_SEPARATION.md`](docs/ADMIN_SEPARATION.md).
 
 ## Variables d'environnement
 
@@ -94,6 +112,7 @@ configurée. Le démarrage est également refusé si `APP_DEBUG` est actif alors
 | backend | `CREDENTIALS_ENCRYPTION_KEY` | Chiffre les identifiants de prestataire de paiement (32 octets hexadécimaux) |
 | backend | `TOTP_ENCRYPTION_KEY` | Chiffre les secrets TOTP de la double authentification (32 octets hexadécimaux) |
 | frontend | `NEXT_PUBLIC_API_URL` | URL de l'API NestJS |
+| admin | `NEXT_PUBLIC_API_URL` | URL de l'API NestJS |
 
 `PAYMENT_WEBHOOK_SECRET` possède une valeur de développement par défaut, pour que le
 prestataire de simulation fonctionne sans configuration. Le démarrage en production
@@ -109,7 +128,7 @@ ils ne contiennent que des valeurs factices.
 
 Le schéma transpose fidèlement les 20 tables de `database/schema.sql` (MySQL) vers
 PostgreSQL. Les points à ne pas perdre de vue sont commentés directement dans
-`backend/prisma/schema.prisma`.
+`api/prisma/schema.prisma`.
 
 Deux écarts assumés par rapport au SQL d'origine, tous deux documentés dans le schéma :
 
@@ -149,7 +168,7 @@ Aucun compte utilisateur n'est créé.
 ## Paiements
 
 Le cœur de l'application ne connaît aucun prestataire : il ne manipule que
-l'interface `PaymentDriver` (`backend/src/modules/payments/payment-driver.ts`).
+l'interface `PaymentDriver` (`api/src/modules/payments/payment-driver.ts`).
 Ajouter un prestataire consiste à écrire une classe et à l'enregistrer dans
 `PaymentsModule` — aucun autre fichier ne change.
 
@@ -241,7 +260,7 @@ TEST_DATABASE_URL="postgresql://…/gebook_test?schema=public" pnpm test:e2e
 développement — et le prévient par un avertissement nommant l'hôte visé.
 
 Le reste de l'environnement est imposé par
-[`test/support/test-env.ts`](backend/test/support/test-env.ts), chargé avant
+[`test/support/test-env.ts`](api/test/support/test-env.ts), chargé avant
 toute autre chose : `STORAGE_DRIVER=local`, aucun identifiant R2, aucun SMTP,
 aucun ClamAV, aucun identifiant de prestataire de paiement. **La suite ne peut
 donc rien envoyer vers un service externe**, quelle que soit la configuration
@@ -252,7 +271,7 @@ des tests a écrit des fichiers dans le bucket Cloudflare R2 de production (voir
 
 La suite est rejouable : elle peut tourner deux fois de suite sur la même base
 sans échouer et sans laisser de résidu. C'est ce que garantit
-[`test/support/reset-test-users.ts`](backend/test/support/reset-test-users.ts),
+[`test/support/reset-test-users.ts`](api/test/support/reset-test-users.ts),
 qui supprime les dépendances en `ON DELETE RESTRICT` — acceptations de
 conditions, commandes, reversements — avant les comptes eux-mêmes.
 
@@ -301,10 +320,11 @@ le même build réussit sous Linux. Vérifiez-le par l'image, qui est de toute f
 ce qui sera déployé :
 
 ```bash
-docker build ./frontend
+docker build ./web
+docker build ./admin
 ```
 
-La CI construit les deux images à chaque poussée : une vraie régression de build
+La CI construit les trois images à chaque poussée : une vraie régression de build
 y apparaîtra. Si vous tenez au build local, les pistes utiles sont, dans cet
 ordre : vider `.next/`, essayer `next build --webpack` pour contourner
 Turbopack, et vérifier qu'aucun antivirus ne verrouille le dossier — le dépôt
@@ -317,10 +337,10 @@ Le job CI `audit` (une exécution par application) bloque le pipeline dès
 qu'un avis `high` ou `critical` touche une dépendance **de production** :
 
 ```bash
-pnpm audit --prod --audit-level high   # dans backend/ puis frontend/
+pnpm audit --prod --audit-level high   # dans api/, web/ puis admin/
 ```
 
-Les deux applications sortent aujourd'hui à zéro avis. `--prod` est délibéré :
+Les trois applications sortent aujourd'hui à zéro avis. `--prod` est délibéré :
 l'outillage de développement accumule des avis sans effet sur les images
 déployées, et les inclure rendrait le garde-fou inutilisable.
 
@@ -358,7 +378,7 @@ GET    /admin/statistics            chiffres du tableau de bord, comptés en bas
 
 Elle n'était écrite nulle part dans le projet d'origine — c'est le manque que
 l'audit qualifie de risque critique R-03. Elle vit désormais en tête de
-[`commission.ts`](backend/src/modules/commissions/commission.ts), en fonctions
+[`commission.ts`](api/src/modules/commissions/commission.ts), en fonctions
 pures sans accès à la base, et chaque montant des tests est calculé à la main
 depuis cette formule.
 
@@ -452,7 +472,7 @@ plutôt qu'une réponse JSON brute.
 
 - `passwordHash` et `storagePath` n'apparaissent dans **aucun** DTO de réponse ;
 - aucune trace d'exception ne sort dans une réponse HTTP ;
-- les fichiers privés des œuvres ne sont jamais placés dans `frontend/public/` ni
+- les fichiers privés des œuvres ne sont jamais placés dans `web/public/` ni
   servis par une URL statique ;
 - le droit d'accès à un livre vient de `reader_library`, jamais de `orders` ;
 - les webhooks de paiement sont vérifiés, enregistrés avant traitement, et rendus
@@ -478,7 +498,7 @@ permet de contourner le second facteur. La sortie est une commande, exécutée s
 le serveur par quelqu'un qui y a déjà accès :
 
 ```bash
-# Depuis backend/, en développement
+# Depuis api/, en développement
 pnpm 2fa:reset -- auteur@example.com --raison "Téléphone perdu, ticket #412"
 
 # En production, depuis l'image construite (ts-node n'y est pas installé)

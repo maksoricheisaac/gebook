@@ -2,7 +2,7 @@
 #
 #   docker compose -f docker-compose.yml -f docker-compose.local.yml up --build
 #
-# À quoi elle sert : constater que les trois images se construisent, que les
+# À quoi elle sert : constater que les quatre images se construisent, que les
 # migrations passent et que les services deviennent « healthy ».
 #
 # À quoi elle ne sert pas : se connecter à l'application. En production le cookie
@@ -13,13 +13,19 @@
 # reste le bon outil.
 
 services:
-  backend:
+  api:
     ports:
       - "${BACKEND_PORT:-3001}:3001"
 
-  frontend:
+  web:
     ports:
       - "${FRONTEND_PORT:-3000}:3000"
+
+  # Back-office. Port distinct du site public : les deux conteneurs écoutent 3000
+  # en interne, seule la publication les sépare sur la machine hôte.
+  admin:
+    ports:
+      - "${ADMIN_PORT:-3002}:3000"
 
   database:
     ports:

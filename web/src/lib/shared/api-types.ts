@@ -1,0 +1,223 @@
+import type { WorkStatus } from "@/src/lib/shared/work-status";
+
+/**
+ * Contrats de réponse partagés entre lecteurs serveur, clients navigateur et
+ * composants d'administration. Centralise les formes autrefois recopiées
+ * localement (`Paginated<T>`, entités du catalogue, commandes, espace…).
+ */
+
+export interface PaginationMeta {
+  page: number;
+  perPage: number;
+  total: number;
+  totalPages: number;
+}
+
+export interface Paginated<T> {
+  data: T[];
+  meta: PaginationMeta;
+}
+
+export interface WorkFormat {
+  id: string;
+  formatType: string;
+  label: string | null;
+  /** Chaîne décimale : aucun arrondi flottant entre la base et l'écran. */
+  price: string;
+  currency: string;
+  deliveryType: string;
+  isAvailable: boolean;
+  /** Un extrait gratuit est disponible pour ce format — affiche « Lire un extrait ». */
+  hasSample: boolean;
+}
+
+export interface Category {
+  id: string;
+  slug: string;
+  name: string;
+  description: string | null;
+  workCount: number;
+}
+
+export interface AuthorOption {
+  id: string;
+  penName: string;
+}
+
+export interface AuthorTranslation {
+  locale: "fr" | "en";
+  biography: string | null;
+  shortBiography: string | null;
+}
+
+export type AuthorStatus = "draft" | "active" | "inactive";
+
+export interface AdminAuthor {
+  id: string;
+  penName: string;
+  slug: string;
+  photoPath: string | null;
+  country: string | null;
+  city: string | null;
+  status: AuthorStatus;
+  payoutMethod?: string | null;
+  payoutPhone?: string | null;
+  socialLinks?: Record<string, string> | null;
+  translations: AuthorTranslation[];
+  _count: { works: number };
+}
+
+export interface CategoryTranslation {
+  locale: "fr" | "en";
+  name: string;
+  description: string | null;
+}
+
+export interface AdminCategory {
+  id: string;
+  name: string;
+  slug: string;
+  status: "active" | "inactive";
+  translations: CategoryTranslation[];
+  _count: { works: number };
+}
+
+export interface WorkFileSummary {
+  id: string;
+  fileType: "full" | "sample" | "cover" | "supplement";
+  originalName: string | null;
+  createdAt: string;
+}
+
+export interface AdminWorkFormat {
+  id: string;
+  formatType: "pdf" | "paper";
+  label: string | null;
+  price: string;
+  deliveryType: "digital_download" | "physical_delivery" | "pickup";
+  isAvailable: boolean;
+  stockQuantity: number | null;
+  unlimitedStock: boolean;
+  files: WorkFileSummary[];
+  previewStatus: "none" | "pending" | "ready" | "failed";
+  previewPageCount: number | null;
+}
+
+export interface WorkTranslation {
+  locale: "fr" | "en";
+  title: string;
+  subtitle: string | null;
+  shortDescription: string | null;
+  description: string | null;
+}
+
+export interface AdminWork {
+  id: string;
+  title: string;
+  slug: string;
+  coverPath: string | null;
+  authorId: string;
+  categoryId: string | null;
+  status: WorkStatus;
+  visibility: "private" | "tenant_only" | "public";
+  pageCount: number | null;
+  translations: WorkTranslation[];
+}
+
+export interface OrderItem {
+  id: string;
+  workId: string;
+  workFormatId?: string;
+  authorId?: string;
+  workTitle: string;
+  authorName: string;
+  formatType: string;
+  unitPrice: string;
+  quantity: number;
+  lineTotal: string;
+}
+
+export interface AdminOrderSummary {
+  id: string;
+  orderNumber: string;
+  status: string;
+  totalAmount: string;
+  createdAt: string;
+  user: { email: string; firstName: string; lastName: string | null };
+}
+
+export interface AdminOrder {
+  id: string;
+  orderNumber: string;
+  status: string;
+  subtotal: string;
+  deliveryFee: string;
+  discountAmount: string;
+  totalAmount: string;
+  currency: string;
+  recipientName: string | null;
+  deliveryPhone: string | null;
+  deliveryCountry: string | null;
+  deliveryCity: string | null;
+  deliveryDistrict: string | null;
+  deliveryAddress: string | null;
+  deliveryLandmark: string | null;
+  paidAt: string | null;
+  cancelledAt: string | null;
+  createdAt: string;
+  items: OrderItem[];
+  user: { id: string; email: string; firstName: string; lastName: string | null };
+}
+
+export interface AdminTenantProfile {
+  id: string;
+  slug: string;
+  name: string;
+  type: string;
+  description: string | null;
+  logoPath: string | null;
+  coverPath: string | null;
+  website: string | null;
+  socialLinks: Record<string, string> | null;
+  status: string;
+}
+
+export interface PlatformStatistics {
+  publishedWorks: number;
+  activeAuthors: number;
+  paidOrders: number;
+  readers: number;
+  revenueCollected: string;
+  commissionTotal: string;
+  authorNetTotal: string;
+  pendingPayout: string;
+  availableBalance: string;
+}
+
+export interface TenantStatistics {
+  publishedWorks: number;
+  activeAuthors: number;
+  salesCount: number;
+  ordersCount: number;
+  readersCount: number;
+  revenueCollected: string;
+  commissionTotal: string;
+  authorNetTotal: string;
+  pendingPayout: string;
+  availableBalance: string;
+}
+
+export interface RevenueTimeseriesPoint {
+  date: string;
+  revenueCollected: string;
+}
+
+export interface DistributionTerms {
+  id: string;
+  tenantType: string;
+  version: number;
+  title: string;
+  content: string;
+  isActive: boolean;
+  publishedAt: string;
+}

@@ -5,10 +5,10 @@
 
 {$STAGING_BACKEND_DOMAIN} {
 	tls {$ACME_EMAIL}
-	reverse_proxy backend:3001
+	reverse_proxy api:3001
 }
 
 {$STAGING_FRONTEND_DOMAIN} {
 	tls {$ACME_EMAIL}
-	reverse_proxy frontend:3000
+	reverse_proxy web:3000
 }

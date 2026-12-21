@@ -12,7 +12,7 @@
 # d'image : le déploiement reste manuel via Dokploy (prod) ou docker compose
 # (staging), voir docs/DEPLOYMENT.md.
 #
-# backend/ et frontend/ sont deux projets pnpm indépendants (chacun son
+# api/ et web/ sont deux projets pnpm indépendants (chacun son
 # propre pnpm-lock.yaml/pnpm-workspace.yaml, pas de workspace unifié à la
 # racine) : deux jobs distincts, chacun avec son propre cache.
 
@@ -36,7 +36,7 @@ variables:
     - corepack enable
     - pnpm config set store-dir $PNPM_STORE_DIR
 
-backend:verify:
+api:verify:
   stage: test
   services:
     - name: postgres:17-bookworm
@@ -55,7 +55,7 @@ backend:verify:
   cache:
     key:
       files:
-        - backend/pnpm-lock.yaml
+        - api/pnpm-lock.yaml
     paths:
       - $PNPM_STORE_DIR
   before_script:
@@ -66,7 +66,7 @@ backend:verify:
     - apt-get update && apt-get install -y --no-install-recommends postgresql-client
     - PGPASSWORD=$POSTGRES_PASSWORD PGHOST=postgres bash docker/postgres/init/01-app-role.sh
   script:
-    - cd backend
+    - cd api
     - pnpm install --frozen-lockfile
     - pnpm exec prisma generate
     - pnpm lint
@@ -101,17 +101,24 @@ backend:verify:
     - !reference [.pnpm_setup, before_script]
   allow_failure: false
 
-security:backend:
+security:api:
   extends: .audit_template
   script:
-    - cd backend
+    - cd api
     - pnpm install --frozen-lockfile --ignore-scripts
     - pnpm audit --prod --audit-level high
 
-security:frontend:
+security:web:
   extends: .audit_template
   script:
-    - cd frontend
+    - cd web
+    - pnpm install --frozen-lockfile --ignore-scripts
+    - pnpm audit --prod --audit-level high
+
+security:admin:
+  extends: .audit_template
+  script:
+    - cd admin
     - pnpm install --frozen-lockfile --ignore-scripts
     - pnpm audit --prod --audit-level high
 
@@ -136,25 +143,35 @@ security:frontend:
     DOCKER_TLS_VERIFY: 1
     DOCKER_CERT_PATH: "/certs/client"
 
-build:backend-image:
+build:api-image:
   extends: .docker_build_template
   script:
-    - docker build -t gebook-backend:ci-$CI_COMMIT_SHORT_SHA ./backend
-    - docker save gebook-backend:ci-$CI_COMMIT_SHORT_SHA -o gebook-backend.tar
+    - docker build -t gebook-api:ci-$CI_COMMIT_SHORT_SHA ./api
+    - docker save gebook-api:ci-$CI_COMMIT_SHORT_SHA -o gebook-api.tar
   artifacts:
     expire_in: 1 hour
     paths:
-      - gebook-backend.tar
+      - gebook-api.tar
 
-build:frontend-image:
+build:web-image:
   extends: .docker_build_template
   script:
-    - docker build -t gebook-frontend:ci-$CI_COMMIT_SHORT_SHA ./frontend
-    - docker save gebook-frontend:ci-$CI_COMMIT_SHORT_SHA -o gebook-frontend.tar
+    - docker build -t gebook-web:ci-$CI_COMMIT_SHORT_SHA ./web
+    - docker save gebook-web:ci-$CI_COMMIT_SHORT_SHA -o gebook-web.tar
   artifacts:
     expire_in: 1 hour
     paths:
-      - gebook-frontend.tar
+      - gebook-web.tar
+
+build:admin-image:
+  extends: .docker_build_template
+  script:
+    - docker build -t gebook-admin:ci-$CI_COMMIT_SHORT_SHA ./admin
+    - docker save gebook-admin:ci-$CI_COMMIT_SHORT_SHA -o gebook-admin.tar
+  artifacts:
+    expire_in: 1 hour
+    paths:
+      - gebook-admin.tar
 
 # Analyse des vulnérabilités OS et paquets dans les images Docker construites.
 # `--ignore-unfixed` évite de bloquer sur des CVE sans correctif amont tout en
@@ -166,35 +183,68 @@ build:frontend-image:
     entrypoint: [""]
   allow_failure: false
 
-scan:backend-image:
+scan:api-image:
   extends: .trivy_scan_template
   needs:
-    - build:backend-image
+    - build:api-image
   script:
-    - trivy image --input gebook-backend.tar --exit-code 1 --severity HIGH,CRITICAL --ignore-unfixed --no-progress
+    - trivy image --input gebook-api.tar --exit-code 1 --severity HIGH,CRITICAL --ignore-unfixed --no-progress
 
-scan:frontend-image:
+scan:web-image:
   extends: .trivy_scan_template
   needs:
-    - build:frontend-image
+    - build:web-image
   script:
-    - trivy image --input gebook-frontend.tar --exit-code 1 --severity HIGH,CRITICAL --ignore-unfixed --no-progress
+    - trivy image --input gebook-web.tar --exit-code 1 --severity HIGH,CRITICAL --ignore-unfixed --no-progress
 
-frontend:verify:
+scan:admin-image:
+  extends: .trivy_scan_template
+  needs:
+    - build:admin-image
+  script:
+    - trivy image --input gebook-admin.tar --exit-code 1 --severity HIGH,CRITICAL --ignore-unfixed --no-progress
+
+web:verify:
   stage: test
   cache:
     key:
       files:
-        - frontend/pnpm-lock.yaml
+        - web/pnpm-lock.yaml
     paths:
       - $PNPM_STORE_DIR
   before_script:
     - !reference [.pnpm_setup, before_script]
   script:
-    - cd frontend
+    - cd web
     - pnpm install --frozen-lockfile
     - pnpm lint
     - pnpm run lint:arch
+    - pnpm exec tsc --noEmit
+    - pnpm test
+    - pnpm build
+
+# Back-office : troisième projet pnpm indépendant, vérifié comme les deux autres.
+#
+# `shared:check` en premier, et avant même l'installation : c'est le garde-fou
+# anti-dérive du code métier dupliqué entre web/ et admin/ (transitions de
+# commande, statuts d'œuvre, types d'API). Il ne dépend que du contenu des
+# fichiers, donc il échoue vite et pour une raison lisible plutôt qu'au milieu
+# d'un build de vingt minutes. Voir admin/scripts/check-shared-parity.mjs.
+admin:verify:
+  stage: test
+  cache:
+    key:
+      files:
+        - admin/pnpm-lock.yaml
+    paths:
+      - $PNPM_STORE_DIR
+  before_script:
+    - !reference [.pnpm_setup, before_script]
+  script:
+    - node admin/scripts/check-shared-parity.mjs
+    - cd admin
+    - pnpm install --frozen-lockfile
+    - pnpm lint
     - pnpm exec tsc --noEmit
     - pnpm test
     - pnpm build

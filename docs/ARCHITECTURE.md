@@ -11,16 +11,27 @@ conventions de travail : [`../CONTRIBUTING.md`](../CONTRIBUTING.md). Pour le
 
 ## 1. Vue d'ensemble
 
-Deux applications indépendantes, chacune avec son `package.json` et son verrou
-de dépendances. Il n'y a **pas** d'espace de travail unifié à la racine, et pas
-de `packages/shared` : il sera introduit le jour où du code sera réellement
-partagé, pas avant.
+**Trois** applications indépendantes, chacune avec son `package.json` et son
+verrou de dépendances. Il n'y a **pas** d'espace de travail unifié à la racine,
+et pas de `packages/shared`.
 
 ```text
 gebook/
-├── backend/     API NestJS 11 + Prisma 7 + PostgreSQL 17   (~27 000 lignes TS)
-└── frontend/    Next.js 16 (App Router) + React 19          (~26 000 lignes TS/TSX)
+├── api/     API NestJS 11 + Prisma 7 + PostgreSQL 17   api.gebook.org
+├── web/    Next.js 16 (App Router) + React 19         gebook.org
+└── admin/       Next.js 16 — back-office séparé            admin.gebook.org
 ```
+
+`admin/` est né du découpage de l'ancien groupe de routes
+`web/app/(admin)/`, pour sortir le back-office du périmètre de confiance du
+site public : processus, bundle, conteneur, origine et **cookie de session**
+distincts. Les deux applications Next.js restent symétriques par ailleurs — même
+stack, mêmes relais BFF, même façon de parler à l'API.
+
+C'est aussi ce découpage qui rend `packages/shared` nécessaire : les règles
+métier communes sont aujourd'hui dupliquées entre `web/` et `admin/`, sous
+contrôle d'un garde-fou de parité en CI. Le pourquoi, les limites et l'ordre de
+bascule : [`ADMIN_SEPARATION.md`](ADMIN_SEPARATION.md).
 
 **Le flux de données est unidirectionnel, sans exception :**
 
@@ -112,7 +123,7 @@ Trois contextes existent (`src/prisma/rls-context.ts`) : `PUBLIC_CONTEXT`
 ## 4. Backend — structure et responsabilités
 
 ```text
-backend/src/
+api/src/
 ├── main.ts            Amorçage et sécurité transverse : helmet, CORS, cookie-parser,
 │                      ValidationPipe global, filtre d'exception, trust proxy, rawBody.
 │                      → ce qui vaut pour TOUTE requête. Jamais de règle métier.
@@ -235,7 +246,7 @@ prestataire se remplace, une base de données non — et nulle part ailleurs.
 ## 5. Frontend — structure et responsabilités
 
 ```text
-frontend/
+web/
 ├── app/                    Routage et composition de page UNIQUEMENT
 │   ├── (site)/             pages publiques et compte lecteur, URL en français
 │   ├── (admin)/            back-office
@@ -255,7 +266,7 @@ frontend/
 
 ### `src/lib/` : cinq sous-dossiers par contexte d'exécution
 
-Voir [`../frontend/src/lib/README.md`](../frontend/src/lib/README.md). La séparation
+Voir [`../web/src/lib/README.md`](../web/src/lib/README.md). La séparation
 en sous-dossiers empêche l'import accidentel de code serveur (`cookies()`) dans
 un composant `"use client"` :
 
@@ -390,6 +401,6 @@ dans `app.module.ts`, et n'importer que ce dont il a besoin.
   paiement et de stockage ([ADR-004](adr/004-payment-storage-drivers.md)), là où un adaptateur se remplace réellement.
 - **Pas de `packages/shared` ni d'espace de travail unifié**, tant qu'il n'y a
   pas de code réellement partagé à y mettre ; les contrats API consommés par
-  le frontend sont centralisés dans `frontend/src/lib/shared/api-types.ts`.
+  le frontend sont centralisés dans `web/src/lib/shared/api-types.ts`.
 
 Ces absences sont des décisions. Les défaire demande une raison écrite dans [`adr/`](adr/).
