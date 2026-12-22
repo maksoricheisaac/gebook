@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import type { AdminTenantProfile as TenantProfile } from "@/src/lib/shared/api-types";
+import type { AdminTenantProfile as TenantProfile } from "@gebook/shared/domain/api-types";
 
 const urlOrEmpty = (message: string) =>
   z.union([z.literal(""), z.string().trim().url(message)]);

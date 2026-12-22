@@ -11,15 +11,18 @@ conventions de travail : [`../CONTRIBUTING.md`](../CONTRIBUTING.md). Pour le
 
 ## 1. Vue d'ensemble
 
-**Trois** applications indépendantes, chacune avec son `package.json` et son
-verrou de dépendances. Il n'y a **pas** d'espace de travail unifié à la racine,
-et pas de `packages/shared`.
+**Trois** applications, chacune avec son `package.json`, son bundle, son image
+et son domaine. `web/`, `admin/` et le code qu'elles partagent forment un espace
+de travail pnpm à la racine du dépôt ; `api/` reste un projet indépendant, avec
+son propre verrou.
 
 ```text
 gebook/
 ├── api/     API NestJS 11 + Prisma 7 + PostgreSQL 17   api.gebook.org
 ├── web/    Next.js 16 (App Router) + React 19         gebook.org
-└── admin/       Next.js 16 — back-office séparé            admin.gebook.org
+├── admin/       Next.js 16 — back-office séparé            admin.gebook.org
+└── packages/
+    └── shared/  @gebook/shared — code commun à web/ et admin/
 ```
 
 `admin/` est né du découpage de l'ancien groupe de routes
@@ -28,10 +31,16 @@ site public : processus, bundle, conteneur, origine et **cookie de session**
 distincts. Les deux applications Next.js restent symétriques par ailleurs — même
 stack, mêmes relais BFF, même façon de parler à l'API.
 
-C'est aussi ce découpage qui rend `packages/shared` nécessaire : les règles
-métier communes sont aujourd'hui dupliquées entre `web/` et `admin/`, sous
-contrôle d'un garde-fou de parité en CI. Le pourquoi, les limites et l'ordre de
-bascule : [`ADMIN_SEPARATION.md`](ADMIN_SEPARATION.md).
+C'est aussi ce découpage qui a rendu `packages/shared` nécessaire : deux
+applications distinctes appliquant les mêmes règles métier les dupliquaient
+physiquement. Elles vivent désormais dans `@gebook/shared`, consommé par les
+deux. Le pourquoi et l'ordre de bascule :
+[`ADMIN_SEPARATION.md`](ADMIN_SEPARATION.md).
+
+Une exception, délibérée : `session-cookie.ts` reste dupliqué dans chaque
+application. C'est le seul fichier qui **doit** différer — c'est lui qui
+cloisonne la session d'administration de celle du site public. Le mutualiser
+reviendrait à défaire la séparation.
 
 **Le flux de données est unidirectionnel, sans exception :**
 
@@ -399,8 +408,10 @@ dans `app.module.ts`, et n'importer que ce dont il a besoin.
   des couches supplémentaires coûteraient plus en lecture qu'elles
   n'apporteraient en découplage. L'hexagonal est appliqué aux pilotes de
   paiement et de stockage ([ADR-004](adr/004-payment-storage-drivers.md)), là où un adaptateur se remplace réellement.
-- **Pas de `packages/shared` ni d'espace de travail unifié**, tant qu'il n'y a
-  pas de code réellement partagé à y mettre ; les contrats API consommés par
-  le frontend sont centralisés dans `web/src/lib/shared/api-types.ts`.
+- **Pas d'espace de travail unifié couvrant `api/`.** `web/`, `admin/` et
+  `packages/shared` en partagent un ; l'API garde le sien. Elle ne consomme
+  aucun paquet commun, et l'y faire entrer n'ajouterait qu'un verrou plus lourd
+  à résoudre. Les contrats d'API consommés par les deux frontends sont
+  centralisés dans `packages/shared/src/domain/api-types.ts`.
 
 Ces absences sont des décisions. Les défaire demande une raison écrite dans [`adr/`](adr/).

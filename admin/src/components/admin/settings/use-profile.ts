@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 
 import { AccountApiError, accountFetch } from "@/src/lib/api/account-api";
-import type { CurrentUser } from "@/src/lib/shared/auth-shared";
+import type { CurrentUser } from "@gebook/shared/domain/auth-shared";
 import {
   buildProfilePayload,
   type PasswordFormValues,

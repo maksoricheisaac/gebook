@@ -5,7 +5,7 @@ import {
   categorySchema,
   toCategoryFormValues,
 } from "./category.schema";
-import type { AdminCategory } from "@/src/lib/shared/api-types";
+import type { AdminCategory } from "@gebook/shared/domain/api-types";
 
 describe("category.schema", () => {
   it("valide une catégorie avec nom FR et refuse un bloc EN sans nom", () => {

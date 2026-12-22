@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
-import { cn } from "@/src/lib/utils/utils";
+import { cn } from "@gebook/shared/utils/utils";
 
 /**
  * Pagination du catalogue.

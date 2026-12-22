@@ -19,6 +19,8 @@ gebook/
 ├── api/     API NestJS + Prisma + PostgreSQL          api.gebook.org
 ├── web/    Next.js — site public et espaces connectés gebook.org
 ├── admin/       Next.js — back-office séparé               admin.gebook.org
+├── packages/
+│   └── shared/  code partagé par web/ et admin/ (@gebook/shared)
 ├── docker/      Caddyfile, script du rôle applicatif PostgreSQL
 ├── docs/        documentation technique — voir docs/README.md pour l'index
 │   └── history/ instantanés datés, non maintenus
@@ -34,9 +36,25 @@ PostgreSQL → Prisma → service NestJS → API HTTP → Next.js → écran
 Aucune donnée métier n'est écrite en dur dans le code. Les données de développement
 vivent uniquement dans `api/prisma/seed.ts`.
 
-Les deux applications sont **indépendantes** : chacune a son `package.json` et son
-verrou de dépendances. Un espace de travail commun (et un éventuel `packages/shared`)
-sera introduit le jour où du code sera réellement partagé — pas avant.
+`web/`, `admin/` et `packages/shared` forment un **espace de travail pnpm**, dont
+la racine est ce dossier : un seul verrou de dépendances, et le code commun aux
+deux applications (règles métier, types d'API, formatage) vit dans
+`@gebook/shared` au lieu d'y être dupliqué.
+
+Elles restent pour autant **séparées là où cela compte** : chacune a son bundle,
+son image Docker, son conteneur, son domaine et son **cookie de session**. Le
+partage porte sur des fonctions pures et des types, jamais sur la session ni sur
+le périmètre de confiance.
+
+`api/` reste un projet pnpm **indépendant**, avec son propre verrou : il ne
+partage aucun paquet avec les deux applications Next.js.
+
+```bash
+pnpm install                       # à la racine : installe les trois paquets
+pnpm --filter web run dev          # site public  — port 3000
+pnpm --filter admin run dev        # back-office  — port 3002
+pnpm --filter @gebook/shared test  # tests du code partagé
+```
 
 ## Prérequis
 
@@ -320,8 +338,11 @@ le même build réussit sous Linux. Vérifiez-le par l'image, qui est de toute f
 ce qui sera déployé :
 
 ```bash
-docker build ./web
-docker build ./admin
+# Le contexte est la RACINE du dépôt, pas le dossier de l'application :
+# depuis l'extraction de `packages/shared`, le verrou de dépendances et une
+# partie du code vivent au-dessus de `web/` et `admin/`.
+docker build -f web/Dockerfile .
+docker build -f admin/Dockerfile .
 ```
 
 La CI construit les trois images à chaque poussée : une vraie régression de build

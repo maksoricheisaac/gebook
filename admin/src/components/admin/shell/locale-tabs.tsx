@@ -2,7 +2,7 @@
 
 import { useId, useState } from "react";
 import { Badge } from "@/src/components/ui/badge";
-import { cn } from "@/src/lib/utils/utils";
+import { cn } from "@gebook/shared/utils/utils";
 
 /**
  * Activation de l'anglais dans l'admin. La base de données, l'API et le repli

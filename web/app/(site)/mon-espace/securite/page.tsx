@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 
 import { AccountShell } from "@/src/components/account/account-shell";
 import { QueryProvider } from "@/src/components/providers/query-provider";
-import { TwoFactorManager } from "@/src/components/admin/settings/two-factor-manager";
+import { TwoFactorManager } from "@/src/components/account/two-factor-manager";
 import { requireUser } from "@/src/lib/server/auth";
 import { getTwoFactorStatus } from "@/src/lib/server/two-factor";
 

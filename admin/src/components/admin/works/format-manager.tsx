@@ -10,8 +10,12 @@ import { Button } from "@/src/components/ui/button";
 import { Field, FormError } from "@/src/components/ui/field";
 import { Input, Select } from "@/src/components/ui/input";
 import { Skeleton } from "@/src/components/ui/states";
-import type { AdminWorkFormat as WorkFormat } from "@/src/lib/shared/api-types";
-import { deliveryTypeLabel, formatPrice, formatTypeLabel } from "@/src/lib/utils/format";
+import type { AdminWorkFormat as WorkFormat } from "@gebook/shared/domain/api-types";
+import {
+  deliveryTypeLabel,
+  formatPrice,
+  formatTypeLabel,
+} from "@gebook/shared/utils/format";
 import {
   ACCEPT_BY_FORMAT,
   EMPTY_FORMAT_DRAFT,

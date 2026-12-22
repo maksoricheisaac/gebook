@@ -25,10 +25,10 @@ import { DataRow, DataRowFull, DataTable } from "@/src/components/ui/data-table"
 import { FormError } from "@/src/components/ui/field";
 import { Input, Select } from "@/src/components/ui/input";
 import { TableSkeleton } from "@/src/components/ui/states";
-import { formatDateTime, formatPrice } from "@/src/lib/utils/format";
+import { formatDateTime, formatPrice } from "@gebook/shared/utils/format";
 import { OrderStatusBadge } from "@/src/components/orders/order-status-badge";
-import { orderStatusLabel } from "@/src/lib/shared/order-status-labels";
-import { allowedTransitions } from "@/src/lib/shared/order-transitions";
+import { orderStatusLabel } from "@gebook/shared/domain/order-status-labels";
+import { allowedTransitions } from "@gebook/shared/domain/order-transitions";
 import { useOrderList } from "./use-orders";
 import {
   ORDER_STATUS_OPTIONS,

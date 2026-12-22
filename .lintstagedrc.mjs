@@ -52,4 +52,11 @@ export default {
   ]),
   "admin/**/*.css": perChunk("admin", ["prettier --write"]),
   "api/**/*.ts": perChunk("api", ["eslint --fix", "prettier --write"]),
+  // Code partagé par le site public et le back-office : vérifié dans son
+  // propre paquet, avec sa propre configuration ESLint — celle des deux
+  // applications s'appuie sur `eslint-config-next`, que ce paquet n'a pas.
+  "packages/shared/**/*.ts": perChunk("packages/shared", [
+    "eslint --fix",
+    "prettier --write",
+  ]),
 };

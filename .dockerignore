@@ -1,0 +1,35 @@
+# Contexte de build commun à `web/` et `admin/`, depuis l'extraction de
+# `packages/shared` : leurs Dockerfiles ont besoin du manifeste de la racine
+# pnpm et du paquet partagé, tous deux hors de leur propre dossier. Les
+# `.dockerignore` de chaque application ne sont donc plus lus pour ces deux
+# images — Docker ne lit que celui qui est à la racine du contexte.
+.git
+.github
+.vscode
+
+# Dépendances et artefacts de build : réinstallés et recompilés dans l'image.
+# Les laisser entrer écraserait le `node_modules` Linux du conteneur par celui
+# de la machine hôte (chemins absolus pnpm, binaires compilés pour un autre
+# système) — c'est l'erreur qui produit un `MODULE_NOT_FOUND` au démarrage.
+node_modules
+**/node_modules
+**/.next
+**/out
+**/dist
+**/coverage
+**/*.tsbuildinfo
+
+# Secrets : `docker compose` lit `.env` à la racine, il n'a rien à faire dans
+# une image. Les modèles, eux, restent versionnés et sans valeur sensible.
+.env
+.env.*
+!.env.example
+!.env.development
+!.env.docker.example
+
+# Projets et documents sans rapport avec les deux images Next.js.
+api
+docs
+reports
+graphify-out
+**/*.log

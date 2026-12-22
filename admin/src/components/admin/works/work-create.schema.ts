@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import type { WorkStatus } from "@/src/lib/shared/work-status";
+import type { WorkStatus } from "@gebook/shared/domain/work-status";
 
 export interface WorkListItem {
   id: string;

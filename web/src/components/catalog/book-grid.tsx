@@ -4,7 +4,7 @@ import { Button } from "@/src/components/ui/button";
 import { EmptyState } from "@/src/components/ui/states";
 import { Reveal } from "@/src/components/motion/reveal";
 import type { WorkSummary } from "@/src/lib/server/catalog";
-import { cn } from "@/src/lib/utils/utils";
+import { cn } from "@gebook/shared/utils/utils";
 import { BookCard } from "./book-card";
 
 /**

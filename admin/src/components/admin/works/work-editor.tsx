@@ -32,10 +32,10 @@ import { Input, Select, Textarea } from "@/src/components/ui/input";
 import { RichTextEditor } from "@/src/components/ui/rich-text-editor";
 import { Skeleton } from "@/src/components/ui/states";
 import { AdminApiError } from "@/src/lib/api/admin-api";
-import { resolveAssetUrl } from "@/src/lib/utils/assets";
-import { slugify } from "@/src/lib/utils/slugify";
-import { hasAnyValue } from "@/src/lib/utils/translation-form";
-import { WORK_STATUS_LABELS, workStatusTone } from "@/src/lib/shared/work-status";
+import { resolveAssetUrl } from "@gebook/shared/utils/assets";
+import { slugify } from "@gebook/shared/utils/slugify";
+import { hasAnyValue } from "@gebook/shared/utils/translation-form";
+import { WORK_STATUS_LABELS, workStatusTone } from "@gebook/shared/domain/work-status";
 
 /**
  * Éditeur d'une œuvre.

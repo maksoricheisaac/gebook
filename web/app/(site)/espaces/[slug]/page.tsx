@@ -9,14 +9,14 @@ import { ShareButton, WhatsAppShareLink } from "@/src/components/catalog/share-b
 import { Breadcrumb, Container, SectionHeader } from "@/src/components/layout/page-shell";
 import { RichText } from "@/src/components/ui/rich-text";
 import { ApiError } from "@/src/lib/server/api";
-import { stripRichText } from "@/src/lib/utils/rich-text";
-import { resolveAssetUrl } from "@/src/lib/utils/assets";
+import { stripRichText } from "@gebook/shared/utils/rich-text";
+import { resolveAssetUrl } from "@gebook/shared/utils/assets";
 import { fetchAuthors, fetchWorks } from "@/src/lib/server/catalog";
 import {
   fetchTenantPublicProfile,
   type TenantPublicProfile,
 } from "@/src/lib/server/tenant-public";
-import { TENANT_TYPE_LABELS } from "@/src/lib/shared/tenant-type";
+import { TENANT_TYPE_LABELS } from "@gebook/shared/domain/tenant-type";
 
 /** Voir la note dans `app/(site)/page.tsx` : la CI construit sans API active. */
 export const dynamic = "force-dynamic";

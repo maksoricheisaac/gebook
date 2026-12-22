@@ -4,7 +4,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useId, useState } from "react";
 import { Search } from "lucide-react";
 
-import { cn } from "@/src/lib/utils/utils";
+import { cn } from "@gebook/shared/utils/utils";
 
 /*
  * Recherche du catalogue.

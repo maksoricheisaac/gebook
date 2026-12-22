@@ -7,7 +7,7 @@ import { Badge } from "@/src/components/ui/badge";
 import { Button } from "@/src/components/ui/button";
 import type { PreviewResponse } from "@/src/lib/api/preview";
 import { previewPageUrl } from "@/src/lib/api/preview";
-import { cn } from "@/src/lib/utils/utils";
+import { cn } from "@gebook/shared/utils/utils";
 
 const MODE_LABELS: Record<PreviewResponse["preview"]["mode"], string> = {
   admin: "Aperçu administrateur",

@@ -1,8 +1,11 @@
 import { z } from "zod";
 
-import type { AdminAuthor as Author, AuthorStatus } from "@/src/lib/shared/api-types";
-import { emptyToUndefined, hasAnyValue } from "@/src/lib/utils/translation-form";
-import type { WorkStatus } from "@/src/lib/shared/work-status";
+import type {
+  AdminAuthor as Author,
+  AuthorStatus,
+} from "@gebook/shared/domain/api-types";
+import { emptyToUndefined, hasAnyValue } from "@gebook/shared/utils/translation-form";
+import type { WorkStatus } from "@gebook/shared/domain/work-status";
 
 export interface AuthorStats {
   total: number;

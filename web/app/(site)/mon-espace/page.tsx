@@ -6,9 +6,10 @@ import { AccountShell } from "@/src/components/account/account-shell";
 import { InvitationAcceptCard } from "@/src/components/account/invitation-accept-card";
 import { Button } from "@/src/components/ui/button";
 import { OrderStatusBadge } from "@/src/components/orders/order-status-badge";
-import { isPayable } from "@/src/lib/shared/order-transitions";
+import { isPayable } from "@gebook/shared/domain/order-transitions";
 import { requireRole } from "@/src/lib/server/auth";
-import { formatDate, formatPrice } from "@/src/lib/utils/format";
+import { adminUrl } from "@/src/lib/shared/admin-url";
+import { formatDate, formatPrice } from "@gebook/shared/utils/format";
 import { canDownload, fetchMyLibrary } from "@/src/lib/server/library";
 import { fetchMyOrders } from "@/src/lib/server/orders";
 import { getTenantMemberships } from "@/src/lib/server/tenant";
@@ -224,7 +225,7 @@ export default async function ReaderSpacePage() {
                     l’administration de votre espace.
                   </p>
                   <Button asChild className="mt-4">
-                    <Link href="/admin">Accéder à mon espace éditeur</Link>
+                    <Link href={adminUrl()}>Accéder à mon espace éditeur</Link>
                   </Button>
                 </>
               ) : (

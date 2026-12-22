@@ -14,7 +14,7 @@ import { Button } from "@/src/components/ui/button";
 import { ConfirmDialog } from "@/src/components/ui/confirm-dialog";
 import { Field, FormError } from "@/src/components/ui/field";
 import { Input, Select } from "@/src/components/ui/input";
-import { formatDateTime, formatPrice } from "@/src/lib/utils/format";
+import { formatDateTime, formatPrice } from "@gebook/shared/utils/format";
 import {
   cancelOrderAction,
   type CancelOrderFormState,
@@ -30,7 +30,7 @@ import {
   SIMULATION_PROVIDER_CODE,
   type Payment,
   type PaymentChannel,
-} from "@/src/lib/shared/payment-shared";
+} from "@gebook/shared/domain/payment-shared";
 
 const initialState: PaymentFormState = {};
 const initialCancelState: CancelOrderFormState = {};

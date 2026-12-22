@@ -7,7 +7,7 @@ import {
   workSchema,
   type WorkFormValues,
 } from "./work-editor.schema";
-import type { AdminWork } from "@/src/lib/shared/api-types";
+import type { AdminWork } from "@gebook/shared/domain/api-types";
 
 const BASE_VALUES: WorkFormValues = {
   authorId: "author-1",

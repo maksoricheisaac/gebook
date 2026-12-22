@@ -7,7 +7,7 @@ import {
   EMPTY_AUTHOR_CREATE,
   toAuthorDetailFormValues,
 } from "./author.schema";
-import type { AdminAuthor } from "@/src/lib/shared/api-types";
+import type { AdminAuthor } from "@gebook/shared/domain/api-types";
 
 describe("author.schema", () => {
   it("valide la création rapide et refuse un slug invalide", () => {

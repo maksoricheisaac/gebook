@@ -1,4 +1,4 @@
-import type { AdminTenantProfile as TenantProfile } from "@/src/lib/shared/api-types";
+import type { AdminTenantProfile as TenantProfile } from "@gebook/shared/domain/api-types";
 
 export interface CompletenessItem {
   /** Ce qui manque, dit comme une action et non comme un état. */

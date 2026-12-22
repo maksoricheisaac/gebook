@@ -11,9 +11,12 @@ import { DataRow, DataRowFull, DataTable } from "@/src/components/ui/data-table"
 import { Input } from "@/src/components/ui/input";
 import { ErrorState, RetryRow, TableSkeleton } from "@/src/components/ui/states";
 import { AdminApiError, adminFetch } from "@/src/lib/api/admin-api";
-import { activityActionLabel, activityEntityLabel } from "@/src/lib/shared/activity-log";
-import type { Paginated } from "@/src/lib/shared/api-types";
-import { formatDateTime } from "@/src/lib/utils/format";
+import {
+  activityActionLabel,
+  activityEntityLabel,
+} from "@gebook/shared/domain/activity-log";
+import type { Paginated } from "@gebook/shared/domain/api-types";
+import { formatDateTime } from "@gebook/shared/utils/format";
 
 interface ActivityLogEntry {
   id: string;

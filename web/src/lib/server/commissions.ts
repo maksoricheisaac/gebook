@@ -4,7 +4,7 @@ import type {
   Paginated,
   PlatformStatistics,
   RevenueTimeseriesPoint,
-} from "@/src/lib/shared/api-types";
+} from "@gebook/shared/domain/api-types";
 import { SESSION_COOKIE_NAME } from "@/src/lib/shared/session-cookie";
 
 export type { PlatformStatistics, RevenueTimeseriesPoint };

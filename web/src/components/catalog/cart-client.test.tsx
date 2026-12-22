@@ -2,8 +2,8 @@ import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { CartLine } from "@/src/lib/shared/cart-shared";
-import { formatPrice } from "@/src/lib/utils/format";
+import type { CartLine } from "@gebook/shared/domain/cart-shared";
+import { formatPrice } from "@gebook/shared/utils/format";
 
 const push = vi.fn();
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));

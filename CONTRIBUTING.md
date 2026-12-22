@@ -10,23 +10,45 @@ projet, le [`README.md`](README.md).
 
 ```bash
 nvm use                 # Node 24, la version des images Docker et de la CI
-pnpm install            # à la racine (husky), puis dans api/, web/ et admin/
+pnpm install            # à la racine : web/, admin/ et packages/shared
+pnpm --dir api install   # api/ garde son propre verrou
 ```
 
-Les deux applications sont **indépendantes** : chacune a son `package.json` et
-son `pnpm-lock.yaml`. Il n'y a pas d'espace de travail unifié à la racine, et
-toute commande `pnpm` se lance depuis `api/`, `web/` ou `admin/`.
+`web/`, `admin/` et `packages/shared` forment un **espace de travail pnpm** dont
+la racine est ce dossier : un seul `pnpm-lock.yaml`. Les commandes se lancent
+depuis la racine avec `--filter` :
+
+```bash
+pnpm --filter web lint
+pnpm --filter admin run typecheck
+pnpm --filter @gebook/shared test
+```
+
+`api/` reste un projet pnpm **indépendant**, avec son propre verrou : ses
+commandes se lancent depuis `api/`.
+
+Le code commun aux deux applications Next.js vit dans `@gebook/shared`
+([`packages/shared/`](packages/shared/)) : une règle métier modifiée l'est une
+seule fois. Deux exceptions délibérées — `session-cookie.ts`, qui **doit**
+différer parce qu'il cloisonne les sessions, et `src/components/ui/`, dont le
+modèle de distribution shadcn *est* la copie par application.
 
 ## Les quatre commandes qui décident
 
-Une modification n'est terminée que lorsque ces commandes passent, dans les deux
-applications :
+Une modification n'est terminée que lorsque ces commandes passent, dans chaque
+paquet qu'elle touche :
 
 ```bash
 pnpm lint
 pnpm typecheck
 pnpm test
 pnpm build
+```
+
+Depuis la racine, pour tout l'espace de travail à la fois :
+
+```bash
+pnpm lint && pnpm typecheck && pnpm test && pnpm build
 ```
 
 Le dépôt est à **zéro erreur et zéro avertissement** sur `lint` et `typecheck`

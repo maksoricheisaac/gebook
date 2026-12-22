@@ -8,8 +8,8 @@ import type {
   AdminOrder,
   AdminOrderSummary,
   Paginated,
-} from "@/src/lib/shared/api-types";
-import { orderStatusLabel } from "@/src/lib/shared/order-status-labels";
+} from "@gebook/shared/domain/api-types";
+import { orderStatusLabel } from "@gebook/shared/domain/order-status-labels";
 import {
   ORDER_PER_PAGE,
   type OrderSortDirection,

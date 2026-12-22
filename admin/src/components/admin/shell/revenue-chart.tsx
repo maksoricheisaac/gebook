@@ -8,8 +8,8 @@ import {
   ChartTooltipContent,
   type ChartConfig,
 } from "@/src/components/ui/chart";
-import type { RevenueTimeseriesPoint } from "@/src/lib/shared/api-types";
-import { formatPrice } from "@/src/lib/utils/format";
+import type { RevenueTimeseriesPoint } from "@gebook/shared/domain/api-types";
+import { formatPrice } from "@gebook/shared/utils/format";
 
 /**
  * Courbe d'un montant par jour, 30 derniers jours par défaut.

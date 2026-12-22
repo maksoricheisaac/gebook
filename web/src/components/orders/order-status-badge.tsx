@@ -1,6 +1,6 @@
 import { Badge } from "@/src/components/ui/badge";
-import { orderStatusLabel } from "@/src/lib/shared/order-status-labels";
-import { orderStatusTone } from "@/src/lib/shared/order-transitions";
+import { orderStatusLabel } from "@gebook/shared/domain/order-status-labels";
+import { orderStatusTone } from "@gebook/shared/domain/order-transitions";
 
 /**
  * Représentation visuelle d'un statut de commande.

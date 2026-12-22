@@ -12,8 +12,9 @@ import {
 } from "lucide-react";
 
 import { logoutAction } from "@/src/lib/actions/auth-actions";
-import type { CurrentUser } from "@/src/lib/shared/auth-shared";
-import { cn } from "@/src/lib/utils/utils";
+import type { CurrentUser } from "@gebook/shared/domain/auth-shared";
+import { adminUrl } from "@/src/lib/shared/admin-url";
+import { cn } from "@gebook/shared/utils/utils";
 
 /*
  * Menu du compte, sur grand écran.
@@ -109,7 +110,7 @@ export function UserMenu({
 
           <div className="p-1.5">
             {isAdmin && (
-              <MenuLink href="/admin" icon={LayoutDashboard}>
+              <MenuLink href={adminUrl()} icon={LayoutDashboard}>
                 Administration
               </MenuLink>
             )}

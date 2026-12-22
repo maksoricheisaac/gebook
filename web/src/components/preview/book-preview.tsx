@@ -7,7 +7,7 @@ import { Button } from "@/src/components/ui/button";
 import { Dialog, DialogContent, DialogTitle } from "@/src/components/ui/dialog";
 import { useQuery } from "@tanstack/react-query";
 import { fetchPreview, PreviewError } from "@/src/lib/api/preview";
-import { cn } from "@/src/lib/utils/utils";
+import { cn } from "@gebook/shared/utils/utils";
 import { BookReader } from "./book-reader";
 
 /**

@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import type { TenantType } from "@/src/lib/shared/tenant-shared";
+import type { TenantType } from "@gebook/shared/domain/tenant-shared";
 
 export interface CommissionRule {
   id: string;

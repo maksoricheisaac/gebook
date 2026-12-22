@@ -1,6 +1,6 @@
 import { cookies } from "next/headers";
 import { apiFetch } from "@/src/lib/server/api";
-import type { PaymentChannel, Payment } from "@/src/lib/shared/payment-shared";
+import type { PaymentChannel, Payment } from "@gebook/shared/domain/payment-shared";
 import { SESSION_COOKIE_NAME } from "@/src/lib/shared/session-cookie";
 
 /**
@@ -16,7 +16,7 @@ export {
   SIMULATION_PROVIDER_CODE,
   type Payment,
   type PaymentChannel,
-} from "@/src/lib/shared/payment-shared";
+} from "@gebook/shared/domain/payment-shared";
 
 export async function fetchOrderPayments(orderNumber: string): Promise<Payment[]> {
   const token = (await cookies()).get(SESSION_COOKIE_NAME)?.value;

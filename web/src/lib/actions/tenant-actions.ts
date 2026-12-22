@@ -4,10 +4,11 @@ import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { apiBaseUrl } from "@/src/lib/server/api";
 import { SESSION_COOKIE_NAME } from "@/src/lib/shared/session-cookie";
+import { adminUrl } from "@/src/lib/shared/admin-url";
 import {
   ACTIVE_TENANT_COOKIE_NAME,
   type TenantMembership,
-} from "@/src/lib/shared/tenant-shared";
+} from "@gebook/shared/domain/tenant-shared";
 import {
   parseFormData,
   parseInput,
@@ -86,7 +87,7 @@ export async function createTenantAction(
     maxAge: 60 * 60 * 24 * 365,
   });
 
-  redirect("/admin?espace_cree=1");
+  redirect(adminUrl("/?espace_cree=1"));
 }
 
 /**
@@ -224,5 +225,5 @@ export async function acceptInvitationAction(
     maxAge: 60 * 60 * 24 * 365,
   });
 
-  redirect("/admin?invitation_acceptee=1");
+  redirect(adminUrl("/?invitation_acceptee=1"));
 }

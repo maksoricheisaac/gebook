@@ -20,9 +20,12 @@ import { RevenueChart } from "@/src/components/admin/shell/revenue-chart";
 import { Button } from "@/src/components/ui/button";
 import { ErrorState } from "@/src/components/ui/states";
 import { adminFetch } from "@/src/lib/api/admin-api";
-import type { AdminTenantProfile, TenantStatistics } from "@/src/lib/shared/api-types";
-import { formatPrice } from "@/src/lib/utils/format";
-import type { CurrentUser } from "@/src/lib/shared/auth-shared";
+import type {
+  AdminTenantProfile,
+  TenantStatistics,
+} from "@gebook/shared/domain/api-types";
+import { formatPrice } from "@gebook/shared/utils/format";
+import type { CurrentUser } from "@gebook/shared/domain/auth-shared";
 import { useStatisticsDashboard } from "./use-statistics-dashboard";
 
 type TenantProfile = Pick<AdminTenantProfile, "name">;

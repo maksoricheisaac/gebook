@@ -5,7 +5,10 @@ import {
   API_SESSION_COOKIE_NAME,
   SESSION_COOKIE_NAME,
 } from "@/src/lib/shared/session-cookie";
-import { pickActiveTenant, type TenantMembership } from "@/src/lib/shared/tenant-shared";
+import {
+  pickActiveTenant,
+  type TenantMembership,
+} from "@gebook/shared/domain/tenant-shared";
 
 export { ACTIVE_TENANT_COOKIE_NAME, pickActiveTenant };
 export type { TenantMembership };

@@ -200,11 +200,17 @@ services:
   # ---------------------------------------------------------------------------
   web:
     build:
-      context: ./web
+      # Racine du dépôt : `web/` est un paquet du workspace pnpm depuis
+      # l'extraction de `packages/shared` (voir web/Dockerfile).
+      context: .
+      dockerfile: web/Dockerfile
       target: runtime
       args:
         NEXT_PUBLIC_API_URL: ${INTERNAL_API_URL:-http://api:3001}
         NEXT_PUBLIC_TURNSTILE_SITE_KEY: ${TURNSTILE_SITE_KEY:?TURNSTILE_SITE_KEY est obligatoire en production (clé site Turnstile, tableau de bord Cloudflare)}
+        # Origine du back-office, figée dans le bundle : elle alimente les liens
+        # « Administration » et « Mon espace éditeur » du site public.
+        NEXT_PUBLIC_ADMIN_URL: https://${STAGING_ADMIN_DOMAIN:?STAGING_ADMIN_DOMAIN est obligatoire depuis la séparation du back-office}
     restart: unless-stopped
     depends_on:
       api:
@@ -215,6 +221,40 @@ services:
       - internal
       - edge
     # Idem : `web/Dockerfile` déclare déjà son propre `HEALTHCHECK`.
+
+  # ---------------------------------------------------------------------------
+  # Back-office Next.js  —  https://${STAGING_ADMIN_DOMAIN}
+  #
+  # Absent de ce fichier jusqu'au retrait du back-office hérité de `web/` : tant
+  # que le site public portait `/admin`, le staging en héritait sans service
+  # dédié. Ce n'est plus le cas — sans ce bloc, la préproduction n'aurait plus
+  # aucune administration à tester.
+  #
+  # Comme le site public, il ne parle qu'à `api` sur le réseau interne : aucune
+  # variable de base de données, aucun `depends_on` de `migrate`.
+  # ---------------------------------------------------------------------------
+  admin:
+    build:
+      # Racine du dépôt : `admin/` est un paquet du workspace pnpm depuis
+      # l'extraction de `packages/shared` (voir admin/Dockerfile).
+      context: .
+      dockerfile: admin/Dockerfile
+      target: runtime
+      args:
+        NEXT_PUBLIC_API_URL: ${INTERNAL_API_URL:-http://api:3001}
+        NEXT_PUBLIC_TURNSTILE_SITE_KEY: ${TURNSTILE_SITE_KEY:?TURNSTILE_SITE_KEY est obligatoire en production (clé site Turnstile, tableau de bord Cloudflare)}
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+    environment:
+      # Décide du préfixe `__Host-` sur le cookie de session d'administration
+      # (voir admin/src/lib/shared/session-cookie.ts).
+      NODE_ENV: production
+    networks:
+      - internal
+      - edge
+    # Idem : `admin/Dockerfile` déclare déjà son propre `HEALTHCHECK`.
 
 networks:
   internal:

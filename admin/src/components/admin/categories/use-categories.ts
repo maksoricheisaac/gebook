@@ -4,7 +4,10 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 
 import { adminErrorMessage, adminFetch } from "@/src/lib/api/admin-api";
-import type { AdminCategory as Category, Paginated } from "@/src/lib/shared/api-types";
+import type {
+  AdminCategory as Category,
+  Paginated,
+} from "@gebook/shared/domain/api-types";
 import {
   buildCategoryTranslationsPayload,
   type CategoryFormValues,

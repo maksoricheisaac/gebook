@@ -15,7 +15,7 @@ import {
   PAYOUT_STATUS_LABELS,
   type AuthorSale,
 } from "@/src/lib/server/commissions";
-import { formatDate, formatPrice } from "@/src/lib/utils/format";
+import { formatDate, formatPrice } from "@gebook/shared/utils/format";
 
 export const dynamic = "force-dynamic";
 

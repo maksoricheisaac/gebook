@@ -17,10 +17,14 @@ import { useCart } from "@/src/components/providers/cart-provider";
 import { Button } from "@/src/components/ui/button";
 import { Field, FormError } from "@/src/components/ui/field";
 import { Input } from "@/src/components/ui/input";
-import { deliveryTypeLabel, formatPrice, formatTypeLabel } from "@/src/lib/utils/format";
-import type { WorkFormat } from "@/src/lib/shared/api-types";
+import {
+  deliveryTypeLabel,
+  formatPrice,
+  formatTypeLabel,
+} from "@gebook/shared/utils/format";
+import type { WorkFormat } from "@gebook/shared/domain/api-types";
 import { purchaseAction, type PurchaseFormState } from "@/src/lib/actions/order-actions";
-import { cn } from "@/src/lib/utils/utils";
+import { cn } from "@gebook/shared/utils/utils";
 
 const initialPurchaseState: PurchaseFormState = {};
 

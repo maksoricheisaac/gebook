@@ -8,7 +8,7 @@ import {
   API_SESSION_COOKIE_NAME,
   SESSION_COOKIE_NAME,
 } from "@/src/lib/shared/session-cookie";
-import { type TenantMembership } from "@/src/lib/shared/tenant-shared";
+import { type TenantMembership } from "@gebook/shared/domain/tenant-shared";
 import {
   parseFormData,
   parseInput,
@@ -87,7 +87,7 @@ export async function createTenantAction(
     maxAge: 60 * 60 * 24 * 365,
   });
 
-  redirect("/admin?espace_cree=1");
+  redirect("/?espace_cree=1");
 }
 
 /**
@@ -225,5 +225,5 @@ export async function acceptInvitationAction(
     maxAge: 60 * 60 * 24 * 365,
   });
 
-  redirect("/admin?invitation_acceptee=1");
+  redirect("/?invitation_acceptee=1");
 }

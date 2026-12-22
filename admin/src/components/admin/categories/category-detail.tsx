@@ -15,12 +15,12 @@ import type {
   AuthorOption,
   AdminCategory as Category,
   Paginated,
-} from "@/src/lib/shared/api-types";
+} from "@gebook/shared/domain/api-types";
 import {
   WORK_STATUS_LABELS,
   workStatusTone,
   type WorkStatus,
-} from "@/src/lib/shared/work-status";
+} from "@gebook/shared/domain/work-status";
 
 interface CategoryWork {
   id: string;

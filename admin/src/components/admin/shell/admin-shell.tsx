@@ -3,7 +3,7 @@ import { AdminTopbar } from "@/src/components/admin/shell/admin-topbar";
 import { SidebarInset, SidebarProvider } from "@/src/components/ui/sidebar";
 import { Toaster } from "@/src/components/ui/sonner";
 import { TooltipProvider } from "@/src/components/ui/tooltip";
-import type { CurrentUser } from "@/src/lib/shared/auth-shared";
+import type { CurrentUser } from "@gebook/shared/domain/auth-shared";
 
 /**
  * Coquille du back-office : barre latérale (repliable), topbar, contenu —

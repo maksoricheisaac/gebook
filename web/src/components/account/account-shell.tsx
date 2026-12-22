@@ -1,5 +1,5 @@
 import { Container } from "@/src/components/layout/page-shell";
-import type { CurrentUser } from "@/src/lib/shared/auth-shared";
+import type { CurrentUser } from "@gebook/shared/domain/auth-shared";
 import { getTenantMemberships } from "@/src/lib/server/tenant";
 import { AccountNav } from "./account-nav";
 

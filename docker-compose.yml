@@ -304,7 +304,10 @@ services:
   # ---------------------------------------------------------------------------
   web:
     build:
-      context: ./web
+      # Racine du dépôt : `web/` est un paquet du workspace pnpm depuis
+      # l'extraction de `packages/shared` (voir web/Dockerfile).
+      context: .
+      dockerfile: web/Dockerfile
       target: runtime
       args:
         # Figée dans le bundle au moment du build (voir web/Dockerfile).
@@ -320,6 +323,11 @@ services:
         # l'image reste utilisable mais retombe sur la clé de test Cloudflare
         # (voir web/Dockerfile), jamais souhaitable en production.
         NEXT_PUBLIC_TURNSTILE_SITE_KEY: ${TURNSTILE_SITE_KEY:?TURNSTILE_SITE_KEY est obligatoire en production (clé site Turnstile, tableau de bord Cloudflare)}
+        # Origine publique du back-office, figée dans le bundle : elle alimente
+        # les liens « Administration » et « Mon espace éditeur » du site public,
+        # qui pointent désormais vers une autre application sur un autre
+        # domaine. Dérivée de ADMIN_DOMAIN — un seul endroit où le déclarer.
+        NEXT_PUBLIC_ADMIN_URL: https://${ADMIN_DOMAIN:?ADMIN_DOMAIN est obligatoire depuis la séparation du back-office}
     restart: unless-stopped
     depends_on:
       api:
@@ -358,7 +366,10 @@ services:
   # ---------------------------------------------------------------------------
   admin:
     build:
-      context: ./admin
+      # Racine du dépôt : `admin/` est un paquet du workspace pnpm depuis
+      # l'extraction de `packages/shared` (voir admin/Dockerfile).
+      context: .
+      dockerfile: admin/Dockerfile
       target: runtime
       args:
         # Même raisonnement que pour `frontend` : le navigateur n'appelle jamais

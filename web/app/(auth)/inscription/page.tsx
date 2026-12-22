@@ -5,7 +5,7 @@ import type { Metadata } from "next";
 import { AuthLayout } from "@/src/components/auth/auth-layout";
 import { RegisterForm } from "@/src/components/auth/register-form";
 import { getCurrentUser, resolveDestination } from "@/src/lib/server/auth";
-import { safeRedirectPath } from "@/src/lib/shared/auth-shared";
+import { safeRedirectPath } from "@gebook/shared/domain/auth-shared";
 
 export const dynamic = "force-dynamic";
 

@@ -5,7 +5,7 @@ import {
   ACTIVE_TENANT_COOKIE_NAME,
   pickActiveTenant,
   type TenantMembership,
-} from "@/src/lib/shared/tenant-shared";
+} from "@gebook/shared/domain/tenant-shared";
 
 export { ACTIVE_TENANT_COOKIE_NAME, pickActiveTenant };
 export type { TenantMembership };

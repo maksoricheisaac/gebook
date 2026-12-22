@@ -2,7 +2,7 @@ import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { AdminOrderSummary, Paginated } from "@/src/lib/shared/api-types";
+import type { AdminOrderSummary, Paginated } from "@gebook/shared/domain/api-types";
 
 /**
  * Seul `adminFetch` est simulé ; `AdminApiError` reste la vraie classe, sinon

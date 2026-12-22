@@ -21,8 +21,8 @@ import { Input } from "@/src/components/ui/input";
 import { RichText } from "@/src/components/ui/rich-text";
 import { RichTextEditor } from "@/src/components/ui/rich-text-editor";
 import { AdminApiError } from "@/src/lib/api/admin-api";
-import { resolveAssetUrl } from "@/src/lib/utils/assets";
-import { cn } from "@/src/lib/utils/utils";
+import { resolveAssetUrl } from "@gebook/shared/utils/assets";
+import { cn } from "@gebook/shared/utils/utils";
 import { tenantCompleteness } from "./tenant-completeness";
 import {
   EMPTY_TENANT_SETTINGS,

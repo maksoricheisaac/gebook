@@ -1,8 +1,8 @@
 import { z } from "zod";
 
-import type { AdminWork as Work } from "@/src/lib/shared/api-types";
-import type { WorkStatus } from "@/src/lib/shared/work-status";
-import { emptyToUndefined, hasAnyValue } from "@/src/lib/utils/translation-form";
+import type { AdminWork as Work } from "@gebook/shared/domain/api-types";
+import type { WorkStatus } from "@gebook/shared/domain/work-status";
+import { emptyToUndefined, hasAnyValue } from "@gebook/shared/utils/translation-form";
 
 export const workTranslationFieldsSchema = z.object({
   title: z.string().trim().max(255).optional(),

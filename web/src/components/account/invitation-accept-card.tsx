@@ -8,8 +8,8 @@ import {
   acceptInvitationAction,
   type AcceptInvitationResult,
 } from "@/src/lib/actions/tenant-actions";
-import { TENANT_TYPE_LABELS } from "@/src/lib/shared/tenant-type";
-import type { TenantMembership } from "@/src/lib/shared/tenant-shared";
+import { TENANT_TYPE_LABELS } from "@gebook/shared/domain/tenant-type";
+import type { TenantMembership } from "@gebook/shared/domain/tenant-shared";
 
 const ROLE_LABELS: Record<string, string> = {
   owner: "Propriétaire",

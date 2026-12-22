@@ -1,13 +1,13 @@
 import { cookies } from "next/headers";
 import { apiFetch } from "@/src/lib/server/api";
-import type { OrderItem, Paginated } from "@/src/lib/shared/api-types";
+import type { OrderItem, Paginated } from "@gebook/shared/domain/api-types";
 import { SESSION_COOKIE_NAME } from "@/src/lib/shared/session-cookie";
 
 export type { OrderItem };
 export {
   ORDER_STATUS_LABELS,
   orderStatusLabel,
-} from "@/src/lib/shared/order-status-labels";
+} from "@gebook/shared/domain/order-status-labels";
 
 /*
  * Lecture des commandes, côté serveur.

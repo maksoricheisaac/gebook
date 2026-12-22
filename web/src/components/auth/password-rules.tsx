@@ -2,7 +2,7 @@
 
 import { Check } from "lucide-react";
 
-import { cn } from "@/src/lib/utils/utils";
+import { cn } from "@gebook/shared/utils/utils";
 
 /**
  * Règles de composition du mot de passe, cochées pendant la frappe.

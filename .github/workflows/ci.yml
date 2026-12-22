@@ -157,6 +157,50 @@ jobs:
         run: pnpm run test:e2e
 
   # ---------------------------------------------------------------------------
+  # ---------------------------------------------------------------------------
+  # Code partagé par le site public et le back-office. Vérifié une seule fois,
+  # ici : c'est précisément ce que l'extraction a rendu possible. Les six
+  # fichiers de test qui le couvrent tournaient auparavant deux fois, sur deux
+  # copies identiques des mêmes sources, et le seul garde-fou contre leur
+  # divergence était une comparaison octet pour octet en CI.
+  # ---------------------------------------------------------------------------
+  shared-verify:
+    name: Partagé — lint, archi, types, tests
+    runs-on: ubuntu-latest
+    container: node:24-bookworm
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: pnpm
+        run: |
+          corepack enable
+          pnpm config set store-dir "$PNPM_STORE_DIR"
+
+      - uses: actions/cache@v4
+        with:
+          path: ${{ env.PNPM_STORE_DIR }}
+          key: pnpm-shared-${{ hashFiles('pnpm-lock.yaml') }}
+          restore-keys: pnpm-shared-
+
+      - name: Dépendances
+        run: pnpm install --frozen-lockfile --filter @gebook/shared...
+
+      - name: Lint
+        run: pnpm --filter @gebook/shared lint
+
+      - name: Barrière architecturale
+        # Report de la règle `no-utils-to-shared` de `web/` : `utils/` ne peut
+        # pas dépendre de `domain/`. Les deux dossiers ayant quitté `web/`, la
+        # règle n'y matchait plus rien — sans ce contrôle, l'extraction aurait
+        # supprimé une garantie au lieu de la déplacer.
+        run: pnpm --filter @gebook/shared run lint:arch
+
+      - name: Typecheck
+        run: pnpm --filter @gebook/shared run typecheck
+
+      - name: Tests
+        run: pnpm --filter @gebook/shared test
+
   web-verify:
     name: Frontend — lint, types, tests, build
     runs-on: ubuntu-latest
@@ -172,16 +216,18 @@ jobs:
       - uses: actions/cache@v4
         with:
           path: ${{ env.PNPM_STORE_DIR }}
-          key: pnpm-web-${{ hashFiles('web/pnpm-lock.yaml') }}
+          key: pnpm-web-${{ hashFiles('pnpm-lock.yaml') }}
           restore-keys: pnpm-web-
 
       - name: Dépendances
-        working-directory: web
-        run: pnpm install --frozen-lockfile
+        # Depuis l'extraction de `packages/shared`, le verrou est à la racine
+        # du workspace et il n'y en a plus qu'un. `--filter web...` (trois
+        # points) installe le site public ET ses dépendances de workspace, sans
+        # tirer celles du back-office.
+        run: pnpm install --frozen-lockfile --filter web...
 
       - name: Lint
-        working-directory: web
-        run: pnpm lint
+        run: pnpm --filter web lint
 
       - name: Barrière architecturale
         # Deux contrôles enchaînés, parce qu'aucun ne couvre l'autre :
@@ -192,50 +238,36 @@ jobs:
         # indirectement. Celle-ci dépend des directives `"use client"` et
         # `"use server"`, donc du contenu des fichiers : aucun outil qui
         # raisonne par chemin ne peut l'exprimer.
-        working-directory: web
-        run: pnpm run lint:arch
+        run: pnpm --filter web run lint:arch
 
       - name: Typecheck
         # `pnpm run typecheck`, et non `tsc --noEmit` nu : le script exécute
         # d'abord `next typegen`, qui génère les types de routes dont dépendent
         # les signatures de pages.
-        working-directory: web
-        run: pnpm run typecheck
+        run: pnpm --filter web run typecheck
 
       - name: Tests
-        working-directory: web
-        run: pnpm test
+        run: pnpm --filter web test
 
       - name: Build
         # Aucune variable NEXT_PUBLIC_* n'est fournie : vérifié, le build
         # n'en a pas besoin (aucune page ne prérend à travers `apiBaseUrl()`,
         # et `turnstile-widget.tsx` a une valeur de repli). En fournir ici
         # laisserait croire qu'elles sont requises à la construction.
-        working-directory: web
-        run: pnpm build
+        run: pnpm --filter web build
 
   # ---------------------------------------------------------------------------
-  # Back-office : troisième projet pnpm indépendant, servi sur son propre
-  # sous-domaine (voir docs/ADMIN_SEPARATION.md).
+  # Back-office : application Next.js distincte, servie sur son propre
+  # sous-domaine (voir docs/ADMIN_SEPARATION.md). Elle partage désormais la
+  # racine pnpm du site public et le paquet `@gebook/shared`, mais ni bundle,
+  # ni image, ni conteneur.
   # ---------------------------------------------------------------------------
   admin-verify:
-    name: Admin — parité du code partagé, lint, types, tests, build
+    name: Admin — lint, types, tests, build
     runs-on: ubuntu-latest
     container: node:24-bookworm
     steps:
       - uses: actions/checkout@v4
-
-      - name: Parité du code partagé avec web/
-        # En premier, et avant l'installation : le back-office étant une
-        # application distincte, les règles métier communes (transitions de
-        # commande, statuts d'œuvre, types d'API) y sont physiquement
-        # dupliquées. Ce contrôle compare ces fichiers octet pour octet et
-        # échoue si l'un a divergé — c'est ce qui rend la duplication tenable :
-        # elle ne peut pas être silencieuse.
-        #
-        # Il ne dépend que du contenu des fichiers : il échoue en quelques
-        # secondes, et pour une raison lisible, plutôt qu'au milieu d'un build.
-        run: node admin/scripts/check-shared-parity.mjs
 
       - name: pnpm
         run: |
@@ -245,31 +277,27 @@ jobs:
       - uses: actions/cache@v4
         with:
           path: ${{ env.PNPM_STORE_DIR }}
-          key: pnpm-admin-${{ hashFiles('admin/pnpm-lock.yaml') }}
+          key: pnpm-admin-${{ hashFiles('pnpm-lock.yaml') }}
           restore-keys: pnpm-admin-
 
       - name: Dépendances
-        working-directory: admin
-        run: pnpm install --frozen-lockfile
+        # Voir la note équivalente du job `web-verify`.
+        run: pnpm install --frozen-lockfile --filter admin...
 
       - name: Lint
-        working-directory: admin
-        run: pnpm lint
+        run: pnpm --filter admin lint
 
       - name: Typecheck
         # `pnpm run typecheck`, et non `tsc --noEmit` nu : le script exécute
         # d'abord `next typegen`, qui génère les types de routes dont dépendent
         # les signatures de pages.
-        working-directory: admin
-        run: pnpm run typecheck
+        run: pnpm --filter admin run typecheck
 
       - name: Tests
-        working-directory: admin
-        run: pnpm test
+        run: pnpm --filter admin test
 
       - name: Build
-        working-directory: admin
-        run: pnpm build
+        run: pnpm --filter admin build
 
   # ---------------------------------------------------------------------------
   # Analyse des vulnérabilités de dépendances. Son absence est la raison pour
@@ -293,7 +321,15 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        project: [api, web, admin]
+        # Deux entrées et non trois : `web`, `admin` et `@gebook/shared`
+        # partagent un seul verrou depuis l'extraction, donc un seul audit les
+        # couvre tous les trois. `api` garde le sien, c'est un projet pnpm
+        # indépendant.
+        include:
+          - project: api
+            dir: api
+          - project: web + admin + partagé
+            dir: .
     steps:
       - uses: actions/checkout@v4
       - run: corepack enable
@@ -301,10 +337,10 @@ jobs:
         # `--ignore-scripts` : l'audit n'a pas besoin que les modules natifs se
         # compilent, et ne pas exécuter les scripts d'installation réduit
         # d'autant la surface de ce job.
-        working-directory: ${{ matrix.project }}
+        working-directory: ${{ matrix.dir }}
         run: pnpm install --frozen-lockfile --ignore-scripts
       - name: pnpm audit --prod
-        working-directory: ${{ matrix.project }}
+        working-directory: ${{ matrix.dir }}
         run: pnpm audit --prod --audit-level high
 
   # ---------------------------------------------------------------------------
@@ -327,12 +363,29 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        project: [api, web, admin]
+        # Contexte et Dockerfile explicites : depuis l'extraction de
+        # `packages/shared`, les deux images Next.js se construisent depuis la
+        # RACINE du dépôt — leur verrou de dépendances et une partie de leur
+        # code vivent au-dessus de leur propre dossier.
+        include:
+          - project: api
+            context: ./api
+            dockerfile: ./api/Dockerfile
+          - project: web
+            context: .
+            dockerfile: ./web/Dockerfile
+          - project: admin
+            context: .
+            dockerfile: ./admin/Dockerfile
     steps:
       - uses: actions/checkout@v4
 
       - name: Build
-        run: docker build -t gebook-${{ matrix.project }}:ci-${{ github.sha }} ./${{ matrix.project }}
+        run: >
+          docker build
+          -t gebook-${{ matrix.project }}:ci-${{ github.sha }}
+          -f ${{ matrix.dockerfile }}
+          ${{ matrix.context }}
 
       - name: Trivy — vulnérabilités OS et paquets
         # `--ignore-unfixed` évite de bloquer sur des CVE sans correctif amont

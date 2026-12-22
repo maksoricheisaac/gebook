@@ -4,7 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { adminErrorMessage, adminFetch } from "@/src/lib/api/admin-api";
 import { uploadWithProgress } from "@/src/lib/api/admin-upload";
-import type { AdminWorkFormat as WorkFormat } from "@/src/lib/shared/api-types";
+import type { AdminWorkFormat as WorkFormat } from "@gebook/shared/domain/api-types";
 
 export const FORMAT_TYPES = [
   { value: "pdf", label: "PDF", deliveryType: "digital_download" },

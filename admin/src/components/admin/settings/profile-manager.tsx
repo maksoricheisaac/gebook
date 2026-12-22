@@ -10,7 +10,7 @@ import { Badge } from "@/src/components/ui/badge";
 import { Button } from "@/src/components/ui/button";
 import { Field, FormError } from "@/src/components/ui/field";
 import { Input } from "@/src/components/ui/input";
-import type { CurrentUser } from "@/src/lib/shared/auth-shared";
+import type { CurrentUser } from "@gebook/shared/domain/auth-shared";
 import { useProfile } from "./use-profile";
 import {
   EMPTY_PASSWORD,

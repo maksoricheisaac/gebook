@@ -14,7 +14,7 @@ import {
 } from "@/src/components/ui/dialog";
 import { Button } from "@/src/components/ui/button";
 import { Label } from "@/src/components/ui/label";
-import { getCroppedImageBlob } from "@/src/lib/utils/crop-image";
+import { getCroppedImageBlob } from "@gebook/shared/utils/crop-image";
 
 /** Même proportion que la couverture affichée partout ailleurs (`aspect-2/3` — voir `book-cover.tsx`, `work-editor.tsx`). */
 const COVER_ASPECT = 2 / 3;

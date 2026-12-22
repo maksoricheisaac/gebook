@@ -17,8 +17,8 @@ import {
 import { Separator } from "@/src/components/ui/separator";
 import { SidebarTrigger } from "@/src/components/ui/sidebar";
 import { logoutAction } from "@/src/lib/actions/auth-actions";
-import type { CurrentUser } from "@/src/lib/shared/auth-shared";
-import { cn } from "@/src/lib/utils/utils";
+import type { CurrentUser } from "@gebook/shared/domain/auth-shared";
+import { cn } from "@gebook/shared/utils/utils";
 
 /**
  * Barre supérieure du back-office.

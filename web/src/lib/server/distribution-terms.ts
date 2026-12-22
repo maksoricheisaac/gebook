@@ -1,6 +1,6 @@
 import { cookies } from "next/headers";
 import { apiFetch, ApiError } from "@/src/lib/server/api";
-import type { DistributionTerms } from "@/src/lib/shared/api-types";
+import type { DistributionTerms } from "@gebook/shared/domain/api-types";
 import { SESSION_COOKIE_NAME } from "@/src/lib/shared/session-cookie";
 
 export type { DistributionTerms };

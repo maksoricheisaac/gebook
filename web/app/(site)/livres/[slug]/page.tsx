@@ -20,7 +20,7 @@ import {
   type WorkDetail,
   type WorkSummary,
 } from "@/src/lib/server/catalog";
-import { formatDate, formatPrice } from "@/src/lib/utils/format";
+import { formatDate, formatPrice } from "@gebook/shared/utils/format";
 
 /** Voir la note dans `app/(site)/page.tsx` : la CI construit sans API active. */
 export const dynamic = "force-dynamic";

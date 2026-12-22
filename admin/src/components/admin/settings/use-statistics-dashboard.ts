@@ -4,7 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 
 import type { DateRange } from "@/src/components/admin/shell/date-range-picker";
 import { adminFetch } from "@/src/lib/api/admin-api";
-import type { RevenueTimeseriesPoint } from "@/src/lib/shared/api-types";
+import type { RevenueTimeseriesPoint } from "@gebook/shared/domain/api-types";
 import { buildStatisticsQuery } from "./statistics.schema";
 
 interface UseStatisticsDashboardOptions {

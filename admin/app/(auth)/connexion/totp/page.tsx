@@ -5,7 +5,7 @@ import { ShieldCheck } from "lucide-react";
 
 import { AuthLayout } from "@/src/components/auth/auth-layout";
 import { TotpLoginForm } from "@/src/components/auth/totp-login-form";
-import { safeRedirectPath } from "@/src/lib/shared/auth-shared";
+import { safeRedirectPath } from "@gebook/shared/domain/auth-shared";
 import { PENDING_LOGIN_COOKIE_NAME } from "@/src/lib/shared/session-cookie";
 
 export const dynamic = "force-dynamic";

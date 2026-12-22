@@ -1,14 +1,10 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { apiFetch, ApiError } from "@/src/lib/server/api";
-import {
-  destinationFor,
-  resolveAccountLinks,
-  type CurrentUser,
-} from "@/src/lib/shared/auth-shared";
+import type { CurrentUser } from "@gebook/shared/domain/auth-shared";
+import { destinationFor, resolveAccountLinks } from "@/src/lib/shared/account-links";
 import { SESSION_COOKIE_NAME } from "@/src/lib/shared/session-cookie";
 import { resolveActiveTenant } from "@/src/lib/server/tenant";
-import type { TenantMembership } from "@/src/lib/shared/tenant-shared";
 
 export { destinationFor, resolveAccountLinks };
 export type { CurrentUser };
@@ -72,48 +68,4 @@ export async function requireRole(
 export async function resolveDestination(roles: string[]): Promise<string> {
   const { memberships } = await resolveActiveTenant();
   return resolveAccountLinks(roles, memberships).destination;
-}
-
-export interface AdminAccess {
-  user: CurrentUser;
-  /** Rôle plateforme (`admin`) — distinct du rôle de tenant porté par `activeTenant`. */
-  isPlatformAdmin: boolean;
-  memberships: TenantMembership[];
-  activeTenant: TenantMembership | null;
-}
-
-/**
- * Porte d'entrée du back-office (`(admin)/layout.tsx`) : un platform_admin
- * passe toujours, un membre de tenant passe s'il a au moins un espace actif,
- * n'importe qui d'autre repart vers l'espace lecteur. La protection réelle des
- * données reste RLS + `TenantAccessGuard` côté API — ceci ne fait qu'éviter
- * d'afficher un back-office à quelqu'un qui n'y a stricement rien à faire.
- */
-export async function requireAdminAccess(retour = "/admin"): Promise<AdminAccess> {
-  const user = await requireUser(retour);
-  const isPlatformAdmin = user.roles.includes("admin");
-
-  // La double authentification est obligatoire pour un administrateur
-  // plateforme (brief §2.4) : tant qu'elle n'est pas active, le back-office
-  // reste fermé et la personne est envoyée vers le parcours de configuration.
-  //
-  // Cette redirection rend le parcours praticable ; elle ne le protège pas.
-  // La protection réelle est côté API, dans `RolesGuard`, qui refuse toute
-  // route `@Roles('admin')` au même compte — un appel direct à l'API avec un
-  // cookie valide ne contourne donc rien.
-  //
-  // `/admin/securite` vit dans le groupe de routes `(securite)`, pas `(admin)` :
-  // sans cela, la cible de cette redirection repasserait par ce même contrôle,
-  // en boucle.
-  if (isPlatformAdmin && user.twoFactorRequired) {
-    redirect("/admin/securite");
-  }
-
-  const { memberships, activeTenant } = await resolveActiveTenant();
-
-  if (!isPlatformAdmin && memberships.length === 0) {
-    redirect("/mon-espace");
-  }
-
-  return { user, isPlatformAdmin, memberships, activeTenant };
 }

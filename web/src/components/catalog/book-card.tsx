@@ -4,9 +4,9 @@ import { Eye } from "lucide-react";
 import { BookPreview } from "@/src/components/preview/book-preview";
 import { Badge } from "@/src/components/ui/badge";
 import { Button } from "@/src/components/ui/button";
-import { formatPrice } from "@/src/lib/utils/format";
+import { formatPrice } from "@gebook/shared/utils/format";
 import type { WorkSummary } from "@/src/lib/server/catalog";
-import { cn } from "@/src/lib/utils/utils";
+import { cn } from "@gebook/shared/utils/utils";
 import { BookCover } from "./book-cover";
 
 /*

@@ -6,7 +6,7 @@ import { CheckCircle2 } from "lucide-react";
 import { AuthLayout } from "@/src/components/auth/auth-layout";
 import { LoginForm } from "@/src/components/auth/login-form";
 import { getCurrentUser } from "@/src/lib/server/auth";
-import { safeRedirectPath } from "@/src/lib/shared/auth-shared";
+import { safeRedirectPath } from "@gebook/shared/domain/auth-shared";
 
 export const dynamic = "force-dynamic";
 

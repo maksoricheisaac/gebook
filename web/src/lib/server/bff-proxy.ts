@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 
 import { apiBaseUrl } from "@/src/lib/server/api";
 import { SESSION_COOKIE_NAME } from "@/src/lib/shared/session-cookie";
-import { ACTIVE_TENANT_COOKIE_NAME } from "@/src/lib/shared/tenant-shared";
+import { ACTIVE_TENANT_COOKIE_NAME } from "@gebook/shared/domain/tenant-shared";
 
 type StreamingRequestInit = RequestInit & { duplex?: "half" };
 

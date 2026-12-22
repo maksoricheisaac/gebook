@@ -1,6 +1,6 @@
 import { cookies } from "next/headers";
 import { apiFetch } from "@/src/lib/server/api";
-import type { Paginated } from "@/src/lib/shared/api-types";
+import type { Paginated } from "@gebook/shared/domain/api-types";
 import { SESSION_COOKIE_NAME } from "@/src/lib/shared/session-cookie";
 
 /*

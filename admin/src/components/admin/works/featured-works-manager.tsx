@@ -12,8 +12,8 @@ import { DataRow, DataRowFull, DataTable } from "@/src/components/ui/data-table"
 import { Input } from "@/src/components/ui/input";
 import { RetryRow, TableSkeleton } from "@/src/components/ui/states";
 import { AdminApiError, adminFetch } from "@/src/lib/api/admin-api";
-import type { Paginated } from "@/src/lib/shared/api-types";
-import { resolveAssetUrl } from "@/src/lib/utils/assets";
+import type { Paginated } from "@gebook/shared/domain/api-types";
+import { resolveAssetUrl } from "@gebook/shared/utils/assets";
 
 interface FeaturableWork {
   id: string;

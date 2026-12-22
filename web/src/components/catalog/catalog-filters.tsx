@@ -7,8 +7,8 @@ import { Search, SlidersHorizontal, X } from "lucide-react";
 import { Button } from "@/src/components/ui/button";
 import { Input, Select } from "@/src/components/ui/input";
 import { Label } from "@/src/components/ui/label";
-import type { Category } from "@/src/lib/shared/api-types";
-import { FORMAT_OPTIONS } from "@/src/lib/shared/catalog-shared";
+import type { Category } from "@gebook/shared/domain/api-types";
+import { FORMAT_OPTIONS } from "@gebook/shared/domain/catalog-shared";
 
 /**
  * Recherche et filtres du catalogue.

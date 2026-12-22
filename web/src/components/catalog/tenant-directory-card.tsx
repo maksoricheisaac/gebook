@@ -1,8 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
 
-import { resolveAssetUrl } from "@/src/lib/utils/assets";
-import { TENANT_TYPE_LABELS } from "@/src/lib/shared/tenant-type";
+import { resolveAssetUrl } from "@gebook/shared/utils/assets";
+import { TENANT_TYPE_LABELS } from "@gebook/shared/domain/tenant-type";
 import type { TenantPublicSummary } from "@/src/lib/server/tenant-public";
 
 /**

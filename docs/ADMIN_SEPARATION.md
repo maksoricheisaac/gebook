@@ -110,34 +110,47 @@ Vérifié sur l'image construite : un cookie `__Host-gebook_admin_session`
 forgé obtient une page d'erreur de 8 Ko sans un seul lien de navigation
 d'administration — jamais un tableau de bord.
 
-## Duplication du code métier — compromis assumé
+## Code métier partagé — `@gebook/shared`
 
-`admin/` étant une application distincte, elle ne partage ni bundle ni
-`node_modules` avec `web/`. Les règles métier communes — transitions de
-commande, statuts d'œuvre, libellés, types d'API — y sont donc **physiquement
-dupliquées**, ce que le brief de migration interdit explicitement.
+`admin/` et `web/` appliquent les mêmes règles métier : transitions de commande,
+statuts d'œuvre, libellés, types d'API, formatage. Jusqu'à l'extraction, ces
+**vingt-quatre fichiers étaient physiquement dupliqués**, ce que le brief de
+migration interdit explicitement.
 
-Le garde-fou est
-[`admin/scripts/check-shared-parity.mjs`](../admin/scripts/check-shared-parity.mjs) :
-il compare 16 fichiers **octet pour octet** entre `web/` et `admin/` et
-échoue si l'un diverge. La CI l'exécute en premier, avant même l'installation
-des dépendances. La duplication n'est donc jamais silencieuse : toute
-modification doit être portée des deux côtés, sous peine de rompre le pipeline.
+Le compromis d'alors était un garde-fou de parité, `check-shared-parity.mjs`,
+qui comparait seize de ces fichiers octet pour octet et faisait échouer la CI à
+la moindre divergence. Il a rempli son office, mais il ne corrigeait rien — et
+il était incomplet : `cart-shared.ts` et `crop-image.ts` étaient dupliqués à
+l'identique sans y figurer.
 
-`session-cookie.ts` est volontairement hors de cette liste : c'est précisément
-le fichier qui **doit** différer.
+Ces fichiers vivent désormais dans [`packages/shared`](../packages/shared/),
+publié dans l'espace de travail sous le nom `@gebook/shared` et consommé par les
+deux applications. Le script de parité a été supprimé : il n'a plus de
+duplication à surveiller.
 
-**Ce n'est pas une solution, c'est un filet.** La correction est d'extraire ces
-fichiers dans un paquet d'espace de travail partagé (`packages/shared`) consommé
-par les deux applications. Elle n'a pas été faite ici parce qu'elle suppose de
-placer `web/` et `admin/` sous une racine pnpm commune, ce qui change le
-contexte de build de `web/Dockerfile` (aujourd'hui `./web`) et son
-installation depuis le lockfile — soit toucher au déploiement d'une application
-qui fonctionne. À traiter comme un chantier à part entière, pas en passant.
+```text
+packages/shared/src/domain/   règles et types métier
+packages/shared/src/utils/    fonctions pures sans notion de domaine
+```
 
-Les primitives d'interface (`src/components/ui/`) sont, elles, copiées sans
-garde-fou : ce sont des composants générés par shadcn, dont le modèle de
-distribution *est* la copie par application. Ce n'est pas de la logique métier.
+L'extraction a demandé de placer `web/` et `admin/` sous une **racine pnpm
+commune**, ce qui change deux choses au déploiement :
+
+- le **contexte de build** des deux images Next.js est désormais la racine du
+  dépôt, et non plus le dossier de l'application (`-f web/Dockerfile .`) ;
+- `outputFileTracingRoot` est posé dans les deux `next.config.ts`. Sans lui, le
+  build autonome réussit et l'image démarre, puis échoue à la première page qui
+  touche au code partagé — `MODULE_NOT_FOUND`, à l'exécution seulement.
+
+### Ce qui reste volontairement dupliqué
+
+**`session-cookie.ts`.** C'est le seul fichier qui *doit* différer : c'est lui
+qui cloisonne la session d'administration de celle du site public. Le
+mutualiser reviendrait à défaire la séparation que ce document décrit.
+
+**Les primitives d'interface** (`src/components/ui/`), copiées sans garde-fou :
+ce sont des composants générés par shadcn, dont le modèle de distribution *est*
+la copie par application. Ce n'est pas de la logique métier.
 
 ## Déploiement
 
@@ -168,9 +181,14 @@ source de vérité, aucune modification de code côté API.
 
 `.github/workflows/ci.yml` (le pipeline réellement exécuté) :
 
-- `admin-verify` : parité du code partagé, lint, typecheck, tests, build ;
-- `admin` ajouté aux matrices `audit` (`pnpm audit --prod --audit-level high`)
-  et `image` (build + analyse Trivy HIGH/CRITICAL).
+- `admin-verify` : lint, typecheck, tests, build ;
+- `shared-verify` : lint, barrière architecturale, typecheck et tests de
+  `@gebook/shared` — exécutés **une seule fois**, là où les deux applications
+  rejouaient les mêmes six fichiers de test sur deux copies des sources ;
+- `admin` ajouté à la matrice `image` (build + analyse Trivy HIGH/CRITICAL),
+  avec son contexte de build et son Dockerfile explicites ;
+- la matrice `audit` compte deux entrées et non trois : `web`, `admin` et
+  `@gebook/shared` partagent un verrou unique, donc un seul audit les couvre.
 
 `.gitlab-ci.yml` a reçu les mêmes jobs. Ce fichier **n'est pas exécuté** — le
 dépôt est sur GitHub — mais son en-tête exige que toute modification soit portée
@@ -178,8 +196,16 @@ dans les deux.
 
 ## Bascule
 
-L'ancien back-office (`web/app/(admin)/`) n'a pas été retiré, et c'est
-délibéré : il sert encore. Ordre à respecter :
+**L'ancien back-office a été retiré de `web/`** (étape 6 ci-dessous, faite le
+2026-12-22). Le site public n'expose plus aucune route `/admin` : les liens
+« Administration » et « Mon espace éditeur » pointent vers `NEXT_PUBLIC_ADMIN_URL`,
+dérivée de `ADMIN_DOMAIN` au build.
+
+Il n'y a donc plus de filet : si `admin.gebook.org` ne répond pas, il n'existe
+plus d'autre adresse où administrer la plateforme. Le retour arrière est un
+`git revert` du commit de suppression, suivi d'un redéploiement de `web`.
+
+Ordre d'origine, conservé pour mémoire :
 
 1. Faire pointer `admin.gebook.org` vers le serveur Dokploy (enregistrement A).
 2. Ajouter `ADMIN_DOMAIN` et la seconde origine de `CORS_ORIGINS` dans les
@@ -191,34 +217,37 @@ délibéré : il sert encore. Ordre à respecter :
    doit atterrir sur `/acces-refuse`.
 5. Vérifier que se connecter au back-office **ne déconnecte pas** une session de
    lecteur ouverte sur `gebook.org`, et inversement.
-6. Seulement ensuite : retirer `web/app/(admin)/`,
-   `web/src/components/admin/`, le relais `web/app/api/admin/` et
-   l'entrée `/admin/:path*` du `matcher` de `web/proxy.ts`. Retirer alors
-   `admin/scripts/check-shared-parity.mjs` de la CI n'aurait aucun sens : la
-   parité porte sur `src/lib/shared/`, qui reste utilisé par le site public.
+6. **Fait.** Retrait de `web/app/(admin)/`, `web/app/(securite)/`,
+   `web/src/components/admin/`, du relais `web/app/api/admin/`, des clients
+   `admin-api.ts`/`admin-upload.ts` et de l'entrée `/admin/:path*` du `matcher`
+   de `web/proxy.ts`.
 
-Tant que l'étape 6 n'est pas faite, le back-office reste joignable aux deux
-adresses. Ce n'est pas une faille — les deux passent par les mêmes gardes
-d'API — mais c'est une surface à refermer, et un retour arrière immédiat tant
-qu'elle est ouverte.
+   Six fichiers ont été **conservés** : ils servaient aussi hors du
+   back-office. `two-factor-manager` et son schéma ont rejoint
+   `components/account/` (la page « Sécurité » de l'espace lecteur en dépend),
+   `date-range-picker` et `revenue-chart` ont rejoint `components/author/`, et
+   `AdminPanel` est devenu la primitive `components/ui/panel.tsx`.
 
 ## État vérifié
 
-Exécuté sur ce dépôt, le 2026-12-21 :
+Exécuté sur ce dépôt, le 2026-12-22, après l'extraction de `@gebook/shared` et
+le retrait du back-office hérité de `web/` :
 
 | Contrôle | Commande | Résultat |
 |---|---|---|
-| Parité du code partagé | `node admin/scripts/check-shared-parity.mjs` | 16 fichiers identiques |
-| Typecheck | `pnpm run typecheck` | aucune erreur |
-| Lint | `pnpm lint` | aucune erreur, aucun avertissement |
-| Tests | `pnpm test` | 118 tests, 20 fichiers, tous passés |
-| Build | `pnpm build` | 28 routes |
-| Image Docker | `docker build ./admin` | construite |
+| Typecheck | `pnpm --filter admin run typecheck` | aucune erreur |
+| Lint | `pnpm --filter admin lint` | aucune erreur, aucun avertissement |
+| Tests | `pnpm --filter admin test` | 73 tests, 14 fichiers, tous passés |
+| Tests du code partagé | `pnpm --filter @gebook/shared test` | 45 tests, 6 fichiers, tous passés |
+| Build | `pnpm --filter admin build` | 28 routes |
+| Image Docker | `docker build -f admin/Dockerfile .` | construite, conteneur `healthy` |
 | Healthcheck | `docker run` + `docker inspect` | `healthy` |
 | Redirection anonyme | `curl /oeuvres` | 307 → `/connexion?retour=%2Foeuvres` |
 | Page de connexion | `curl /connexion` | 200 |
 | En-tête `X-Robots-Tag` | `curl -D -` | `noindex, nofollow` |
 | Cookie forgé | `curl --cookie` | page d'erreur, aucun lien d'administration |
+| Retrait côté site public | `curl /admin` sur l'image `web` | **404** — plus aucune route d'administration |
+| Code partagé à l'exécution | `curl /panier` sur l'image `web` | 200 — `@gebook/shared` résolu dans l'image autonome |
 
 **Non vérifié**, faute d'API et de base joignables dans cet environnement : la
 connexion réelle d'un administrateur, le parcours du second facteur, et le

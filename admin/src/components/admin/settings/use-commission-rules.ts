@@ -4,7 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 
 import { AdminApiError, adminFetch } from "@/src/lib/api/admin-api";
-import type { Paginated } from "@/src/lib/shared/api-types";
+import type { Paginated } from "@gebook/shared/domain/api-types";
 import {
   type AdminTenantOption,
   buildCommissionRuleScopeFields,

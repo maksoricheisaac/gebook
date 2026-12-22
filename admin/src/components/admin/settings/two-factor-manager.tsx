@@ -29,7 +29,7 @@ import {
 } from "@/src/components/ui/dialog";
 import { Field, FormError } from "@/src/components/ui/field";
 import { Input } from "@/src/components/ui/input";
-import { formatDate } from "@/src/lib/utils/format";
+import { formatDate } from "@gebook/shared/utils/format";
 import { useTwoFactor } from "./use-two-factor";
 import {
   EMPTY_CHALLENGE,

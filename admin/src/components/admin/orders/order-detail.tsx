@@ -11,10 +11,10 @@ import { DataRow, DataRowFull, DataTable } from "@/src/components/ui/data-table"
 import { FormError } from "@/src/components/ui/field";
 import { Select } from "@/src/components/ui/input";
 import { Skeleton } from "@/src/components/ui/states";
-import { formatDateTime, formatPrice } from "@/src/lib/utils/format";
+import { formatDateTime, formatPrice } from "@gebook/shared/utils/format";
 import { OrderStatusBadge } from "@/src/components/orders/order-status-badge";
-import { orderStatusLabel } from "@/src/lib/shared/order-status-labels";
-import { allowedTransitions, canRefund } from "@/src/lib/shared/order-transitions";
+import { orderStatusLabel } from "@gebook/shared/domain/order-status-labels";
+import { allowedTransitions, canRefund } from "@gebook/shared/domain/order-transitions";
 import { useOrderDetail } from "./use-orders";
 
 /**

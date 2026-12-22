@@ -39,9 +39,9 @@ import { Field, FormError } from "@/src/components/ui/field";
 import { Input, Select, Textarea } from "@/src/components/ui/input";
 import { RichTextEditor } from "@/src/components/ui/rich-text-editor";
 import { RetryRow, TableSkeleton } from "@/src/components/ui/states";
-import type { AdminAuthor as Author } from "@/src/lib/shared/api-types";
-import { slugify } from "@/src/lib/utils/slugify";
-import { hasAnyValue } from "@/src/lib/utils/translation-form";
+import type { AdminAuthor as Author } from "@gebook/shared/domain/api-types";
+import { slugify } from "@gebook/shared/utils/slugify";
+import { hasAnyValue } from "@gebook/shared/utils/translation-form";
 import {
   AUTHOR_STATUS_LABELS,
   AUTHOR_STATUS_TONES,

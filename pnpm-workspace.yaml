@@ -1,0 +1,17 @@
+# Racine pnpm commune au site public, au back-office et à leur code partagé.
+#
+# `api/` n'y figure volontairement pas : c'est un projet NestJS autonome, avec
+# son propre verrou de dépendances et son propre contexte de build Docker. Il
+# ne partage aucun paquet avec les deux applications Next.js, et l'inclure
+# n'apporterait qu'un verrou commun plus lourd à résoudre — pour un bénéfice
+# nul tant qu'aucun code n'est partagé avec lui.
+packages:
+  - web
+  - admin
+  - packages/*
+
+# Reporté depuis `web/pnpm-workspace.yaml` et `admin/pnpm-workspace.yaml`, que
+# cette racine remplace : les deux y déclaraient exactement la même liste.
+ignoredBuiltDependencies:
+  - sharp
+  - unrs-resolver

@@ -4,7 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 
 import { AdminApiError, adminFetch } from "@/src/lib/api/admin-api";
-import type { AdminWork as Work, Paginated } from "@/src/lib/shared/api-types";
+import type { AdminWork as Work, Paginated } from "@gebook/shared/domain/api-types";
 import { buildWorkTranslationsPayload, type WorkFormValues } from "./work-editor.schema";
 
 export interface WorkSelectOption {

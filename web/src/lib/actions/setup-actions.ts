@@ -1,6 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { adminUrl } from "@/src/lib/shared/admin-url";
 import { apiFetch } from "@/src/lib/server/api";
 import { type AuthFormState, proxyAuthRequest } from "@/src/lib/actions/auth-actions";
 import { parseFormData, toApiFieldErrors } from "@/src/lib/actions/form-validation";
@@ -30,5 +31,5 @@ export async function createSuperadminAction(
     return result.formState;
   }
 
-  redirect("/admin");
+  redirect(adminUrl());
 }

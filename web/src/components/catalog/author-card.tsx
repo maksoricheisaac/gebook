@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 
-import { resolveAssetUrl } from "@/src/lib/utils/assets";
+import { resolveAssetUrl } from "@gebook/shared/utils/assets";
 import { authorInitials, type AuthorSummary } from "@/src/lib/server/catalog";
 
 /*

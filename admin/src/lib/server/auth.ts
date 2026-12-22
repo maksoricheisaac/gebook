@@ -1,19 +1,14 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { apiFetch, ApiError } from "@/src/lib/server/api";
-import {
-  destinationFor,
-  resolveAccountLinks,
-  type CurrentUser,
-} from "@/src/lib/shared/auth-shared";
+import type { CurrentUser } from "@gebook/shared/domain/auth-shared";
 import {
   API_SESSION_COOKIE_NAME,
   SESSION_COOKIE_NAME,
 } from "@/src/lib/shared/session-cookie";
 import { resolveActiveTenant } from "@/src/lib/server/tenant";
-import type { TenantMembership } from "@/src/lib/shared/tenant-shared";
+import type { TenantMembership } from "@gebook/shared/domain/tenant-shared";
 
-export { destinationFor, resolveAccountLinks };
 export type { CurrentUser };
 
 /**

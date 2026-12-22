@@ -4,8 +4,8 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 
 import { adminErrorMessage, adminFetch } from "@/src/lib/api/admin-api";
-import type { AdminTenantProfile as TenantProfile } from "@/src/lib/shared/api-types";
-import { emptyToUndefined } from "@/src/lib/utils/translation-form";
+import type { AdminTenantProfile as TenantProfile } from "@gebook/shared/domain/api-types";
+import { emptyToUndefined } from "@gebook/shared/utils/translation-form";
 import type { TenantSettingsFormValues } from "./tenant-settings.schema";
 
 interface UseTenantSettingsOptions {

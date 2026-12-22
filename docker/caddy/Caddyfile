@@ -1,7 +1,10 @@
 # Reverse proxy du staging GeBook — TLS automatique (Let's Encrypt),
 # équivalent autonome des labels Traefik de docker-compose.yml (prod, sous
-# Dokploy). Deux blocs, un par domaine ; Caddy gère lui-même le renouvellement
-# des certificats, aucune tâche cron à prévoir.
+# Dokploy). Un bloc par domaine ; Caddy gère lui-même le renouvellement des
+# certificats, aucune tâche cron à prévoir.
+#
+# Trois blocs depuis la séparation du back-office : il est servi par sa propre
+# application, sur son propre domaine.
 
 {$STAGING_BACKEND_DOMAIN} {
 	tls {$ACME_EMAIL}
@@ -11,4 +14,9 @@
 {$STAGING_FRONTEND_DOMAIN} {
 	tls {$ACME_EMAIL}
 	reverse_proxy web:3000
+}
+
+{$STAGING_ADMIN_DOMAIN} {
+	tls {$ACME_EMAIL}
+	reverse_proxy admin:3000
 }

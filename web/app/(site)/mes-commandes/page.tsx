@@ -7,9 +7,9 @@ import { Pagination } from "@/src/components/catalog/pagination";
 import { Button } from "@/src/components/ui/button";
 import { EmptyState } from "@/src/components/ui/states";
 import { requireUser } from "@/src/lib/server/auth";
-import { formatDateTime, formatPrice } from "@/src/lib/utils/format";
+import { formatDateTime, formatPrice } from "@gebook/shared/utils/format";
 import { OrderStatusBadge } from "@/src/components/orders/order-status-badge";
-import { isPayable } from "@/src/lib/shared/order-transitions";
+import { isPayable } from "@gebook/shared/domain/order-transitions";
 import { fetchMyOrders, type Order } from "@/src/lib/server/orders";
 
 export const dynamic = "force-dynamic";

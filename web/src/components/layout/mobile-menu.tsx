@@ -8,10 +8,11 @@ import { BookText, LogOut, Menu, X } from "lucide-react";
 
 import { Button } from "@/src/components/ui/button";
 import { logoutAction } from "@/src/lib/actions/auth-actions";
-import type { CurrentUser } from "@/src/lib/shared/auth-shared";
+import { adminUrl } from "@/src/lib/shared/admin-url";
+import type { CurrentUser } from "@gebook/shared/domain/auth-shared";
 import { isActivePath, MAIN_NAVIGATION, READER_NAVIGATION } from "./navigation";
 import { SearchField } from "./search-field";
-import { cn } from "@/src/lib/utils/utils";
+import { cn } from "@gebook/shared/utils/utils";
 
 /*
  * Navigation mobile.
@@ -152,7 +153,7 @@ export function MobileMenu({
                     <div className="grid gap-2">
                       {user.roles.includes("admin") && (
                         <Button asChild variant="secondary" size="lg">
-                          <Link href="/admin">Administration</Link>
+                          <Link href={adminUrl()}>Administration</Link>
                         </Button>
                       )}
                       <Button asChild variant="outline" size="lg">

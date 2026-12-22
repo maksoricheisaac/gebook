@@ -1,12 +1,12 @@
 import { apiFetch } from "@/src/lib/server/api";
-import type { Category, Paginated, WorkFormat } from "@/src/lib/shared/api-types";
-export type { Category, Paginated, WorkFormat } from "@/src/lib/shared/api-types";
+import type { Category, Paginated, WorkFormat } from "@gebook/shared/domain/api-types";
+export type { Category, Paginated, WorkFormat } from "@gebook/shared/domain/api-types";
 export {
   authorInitials,
   FORMAT_OPTIONS,
   isFormatType,
   type FormatType,
-} from "@/src/lib/shared/catalog-shared";
+} from "@gebook/shared/domain/catalog-shared";
 
 /*
  * Types et appels du catalogue côté serveur.

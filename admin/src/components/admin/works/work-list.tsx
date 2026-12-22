@@ -41,9 +41,9 @@ import {
 import { Field, FormError } from "@/src/components/ui/field";
 import { Input, Select } from "@/src/components/ui/input";
 import { RetryRow, TableSkeleton } from "@/src/components/ui/states";
-import { formatDate } from "@/src/lib/utils/format";
-import { slugify } from "@/src/lib/utils/slugify";
-import { WORK_STATUS_LABELS, workStatusTone } from "@/src/lib/shared/work-status";
+import { formatDate } from "@gebook/shared/utils/format";
+import { slugify } from "@gebook/shared/utils/slugify";
+import { WORK_STATUS_LABELS, workStatusTone } from "@gebook/shared/domain/work-status";
 import {
   EMPTY_WORK_CREATE,
   type WorkCreateFormValues,

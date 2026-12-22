@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 import { boundedTextSchema, checkboxSchema } from "@/src/lib/actions/form-validation";
-import { TENANT_TYPE_LABELS } from "@/src/lib/shared/tenant-type";
+import { TENANT_TYPE_LABELS } from "@gebook/shared/domain/tenant-type";
 
 /**
  * Schémas d'entrée des Server Actions d'espace (tenant).

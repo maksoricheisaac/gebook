@@ -1,4 +1,4 @@
-import { ORDER_STATUS_LABELS } from "@/src/lib/shared/order-status-labels";
+import { ORDER_STATUS_LABELS } from "@gebook/shared/domain/order-status-labels";
 
 /**
  * Types et constantes du module Commandes du back-office.

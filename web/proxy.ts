@@ -23,5 +23,5 @@ export function proxy(request: NextRequest): NextResponse {
 }
 
 export const config = {
-  matcher: ["/mon-espace/:path*", "/auteur/:path*", "/admin/:path*"],
+  matcher: ["/mon-espace/:path*", "/auteur/:path*"],
 };

@@ -1,7 +1,7 @@
 import { cookies } from "next/headers";
 import { apiFetch } from "@/src/lib/server/api";
 import { SESSION_COOKIE_NAME } from "@/src/lib/shared/session-cookie";
-import type { TwoFactorStatus } from "@/src/components/admin/settings/two-factor.schema";
+import type { TwoFactorStatus } from "@/src/components/account/two-factor.schema";
 
 /**
  * État de la double authentification du compte connecté, lu côté serveur.

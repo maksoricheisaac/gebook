@@ -4,7 +4,7 @@ import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { apiBaseUrl } from "@/src/lib/server/api";
 import { resolveDestination } from "@/src/lib/server/auth";
-import { safeRedirectPath } from "@/src/lib/shared/auth-shared";
+import { safeRedirectPath } from "@gebook/shared/domain/auth-shared";
 import {
   API_PENDING_LOGIN_COOKIE_NAME,
   API_SESSION_COOKIE_NAME,

@@ -1,5 +1,5 @@
-import { resolveAssetUrl } from "@/src/lib/utils/assets";
-import { cn } from "@/src/lib/utils/utils";
+import { resolveAssetUrl } from "@gebook/shared/utils/assets";
+import { cn } from "@gebook/shared/utils/utils";
 import { CoverImage } from "./cover-image";
 
 /*

@@ -8,7 +8,7 @@ import { ShareButton, WhatsAppShareLink } from "@/src/components/catalog/share-b
 import { Breadcrumb, Container, SectionHeader } from "@/src/components/layout/page-shell";
 import { RichText } from "@/src/components/ui/rich-text";
 import { ApiError } from "@/src/lib/server/api";
-import { resolveAssetUrl } from "@/src/lib/utils/assets";
+import { resolveAssetUrl } from "@gebook/shared/utils/assets";
 import {
   authorInitials,
   fetchAuthor,

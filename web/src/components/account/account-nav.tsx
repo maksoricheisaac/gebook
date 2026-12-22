@@ -14,7 +14,8 @@ import {
 
 import { logoutAction } from "@/src/lib/actions/auth-actions";
 import { isActivePath } from "@/src/components/layout/navigation";
-import { cn } from "@/src/lib/utils/utils";
+import { adminUrl } from "@/src/lib/shared/admin-url";
+import { cn } from "@gebook/shared/utils/utils";
 
 const ITEMS = [
   // `exact` : sans cela, « Vue d'ensemble » resterait allumé sur
@@ -56,7 +57,7 @@ export function AccountNav({
   const items = [
     ...ITEMS,
     ...(hasTenantAccess
-      ? [{ href: "/admin" as const, label: "Mon espace éditeur", icon: Landmark }]
+      ? [{ href: adminUrl(), label: "Mon espace éditeur", icon: Landmark }]
       : []),
     ...(isAuthor
       ? [

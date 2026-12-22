@@ -10,9 +10,9 @@ import {
   createTenantAction,
   type CreateTenantFormState,
 } from "@/src/lib/actions/tenant-actions";
-import { slugify } from "@/src/lib/utils/slugify";
-import { TENANT_TYPE_OPTIONS } from "@/src/lib/shared/tenant-type";
-import type { DistributionTerms } from "@/src/lib/shared/api-types";
+import { slugify } from "@gebook/shared/utils/slugify";
+import { TENANT_TYPE_OPTIONS } from "@gebook/shared/domain/tenant-type";
+import type { DistributionTerms } from "@gebook/shared/domain/api-types";
 
 const initialState: CreateTenantFormState = {};
 

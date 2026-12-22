@@ -12,9 +12,10 @@
 # d'image : le déploiement reste manuel via Dokploy (prod) ou docker compose
 # (staging), voir docs/DEPLOYMENT.md.
 #
-# api/ et web/ sont deux projets pnpm indépendants (chacun son
-# propre pnpm-lock.yaml/pnpm-workspace.yaml, pas de workspace unifié à la
-# racine) : deux jobs distincts, chacun avec son propre cache.
+# api/ est un projet pnpm indépendant, avec son propre pnpm-lock.yaml.
+# web/, admin/ et packages/shared partagent depuis l'extraction une racine pnpm
+# commune et un verrou unique : leurs jobs installent depuis la racine, avec
+# `--filter <paquet>...` pour ne tirer que les dépendances utiles à chacun.
 
 stages:
   - test
@@ -108,17 +109,11 @@ security:api:
     - pnpm install --frozen-lockfile --ignore-scripts
     - pnpm audit --prod --audit-level high
 
-security:web:
+# Un seul audit pour web/, admin/ et packages/shared : ils partagent un verrou
+# unique depuis l'extraction, donc un audit les couvre tous les trois.
+security:workspace:
   extends: .audit_template
   script:
-    - cd web
-    - pnpm install --frozen-lockfile --ignore-scripts
-    - pnpm audit --prod --audit-level high
-
-security:admin:
-  extends: .audit_template
-  script:
-    - cd admin
     - pnpm install --frozen-lockfile --ignore-scripts
     - pnpm audit --prod --audit-level high
 
@@ -156,7 +151,7 @@ build:api-image:
 build:web-image:
   extends: .docker_build_template
   script:
-    - docker build -t gebook-web:ci-$CI_COMMIT_SHORT_SHA ./web
+    - docker build -t gebook-web:ci-$CI_COMMIT_SHORT_SHA -f ./web/Dockerfile .
     - docker save gebook-web:ci-$CI_COMMIT_SHORT_SHA -o gebook-web.tar
   artifacts:
     expire_in: 1 hour
@@ -166,7 +161,7 @@ build:web-image:
 build:admin-image:
   extends: .docker_build_template
   script:
-    - docker build -t gebook-admin:ci-$CI_COMMIT_SHORT_SHA ./admin
+    - docker build -t gebook-admin:ci-$CI_COMMIT_SHORT_SHA -f ./admin/Dockerfile .
     - docker save gebook-admin:ci-$CI_COMMIT_SHORT_SHA -o gebook-admin.tar
   artifacts:
     expire_in: 1 hour
@@ -204,47 +199,61 @@ scan:admin-image:
   script:
     - trivy image --input gebook-admin.tar --exit-code 1 --severity HIGH,CRITICAL --ignore-unfixed --no-progress
 
+# Code partagé par le site public et le back-office, vérifié une seule fois :
+# c'est ce que l'extraction a rendu possible. Ses six fichiers de test
+# tournaient auparavant deux fois, sur deux copies identiques des sources.
+shared:verify:
+  stage: test
+  cache:
+    key:
+      files:
+        - pnpm-lock.yaml
+    paths:
+      - $PNPM_STORE_DIR
+  before_script:
+    - !reference [.pnpm_setup, before_script]
+  script:
+    - pnpm install --frozen-lockfile --filter @gebook/shared...
+    - pnpm --filter @gebook/shared lint
+    - pnpm --filter @gebook/shared run lint:arch
+    - pnpm --filter @gebook/shared run typecheck
+    - pnpm --filter @gebook/shared test
+
 web:verify:
   stage: test
   cache:
     key:
       files:
-        - web/pnpm-lock.yaml
+        - pnpm-lock.yaml
     paths:
       - $PNPM_STORE_DIR
   before_script:
     - !reference [.pnpm_setup, before_script]
   script:
-    - cd web
-    - pnpm install --frozen-lockfile
-    - pnpm lint
-    - pnpm run lint:arch
-    - pnpm exec tsc --noEmit
-    - pnpm test
-    - pnpm build
+    - pnpm install --frozen-lockfile --filter web...
+    - pnpm --filter web lint
+    - pnpm --filter web run lint:arch
+    - pnpm --filter web run typecheck
+    - pnpm --filter web test
+    - pnpm --filter web build
 
-# Back-office : troisième projet pnpm indépendant, vérifié comme les deux autres.
-#
-# `shared:check` en premier, et avant même l'installation : c'est le garde-fou
-# anti-dérive du code métier dupliqué entre web/ et admin/ (transitions de
-# commande, statuts d'œuvre, types d'API). Il ne dépend que du contenu des
-# fichiers, donc il échoue vite et pour une raison lisible plutôt qu'au milieu
-# d'un build de vingt minutes. Voir admin/scripts/check-shared-parity.mjs.
+# Back-office : application Next.js distincte, vérifiée comme les deux autres.
+# Le contrôle de parité qui ouvrait ce job a disparu avec la duplication qu'il
+# surveillait — le code commun vit désormais dans `@gebook/shared`, vérifié par
+# `shared:verify`.
 admin:verify:
   stage: test
   cache:
     key:
       files:
-        - admin/pnpm-lock.yaml
+        - pnpm-lock.yaml
     paths:
       - $PNPM_STORE_DIR
   before_script:
     - !reference [.pnpm_setup, before_script]
   script:
-    - node admin/scripts/check-shared-parity.mjs
-    - cd admin
-    - pnpm install --frozen-lockfile
-    - pnpm lint
-    - pnpm exec tsc --noEmit
-    - pnpm test
-    - pnpm build
+    - pnpm install --frozen-lockfile --filter admin...
+    - pnpm --filter admin lint
+    - pnpm --filter admin run typecheck
+    - pnpm --filter admin test
+    - pnpm --filter admin build

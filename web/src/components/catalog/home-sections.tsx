@@ -7,7 +7,7 @@ import { HeroVisual } from "@/src/components/motion/hero-visual";
 import { Reveal } from "@/src/components/motion/reveal";
 import { Button } from "@/src/components/ui/button";
 import type { fetchWorks } from "@/src/lib/server/catalog";
-import { formatNumber } from "@/src/lib/utils/format";
+import { formatNumber } from "@gebook/shared/utils/format";
 
 /**
  * Hero.

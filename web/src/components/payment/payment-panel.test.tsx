@@ -2,7 +2,7 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 
-import type { Payment, PaymentChannel } from "@/src/lib/shared/payment-shared";
+import type { Payment, PaymentChannel } from "@gebook/shared/domain/payment-shared";
 
 /**
  * Les Server Actions ne peuvent pas s'exécuter dans jsdom : il n'y a pas de

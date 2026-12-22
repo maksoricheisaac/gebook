@@ -36,7 +36,7 @@ import {
 import { Field, FormError } from "@/src/components/ui/field";
 import { Input } from "@/src/components/ui/input";
 import { RetryRow, TableSkeleton } from "@/src/components/ui/states";
-import { formatDate } from "@/src/lib/utils/format";
+import { formatDate } from "@gebook/shared/utils/format";
 import {
   BASE_LABELS,
   type CommissionRule,

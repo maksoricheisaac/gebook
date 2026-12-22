@@ -10,10 +10,18 @@ import { DELIVERY_REQUIREMENTS } from "@/src/components/catalog/format-selector"
 import { Button } from "@/src/components/ui/button";
 import { FormError } from "@/src/components/ui/field";
 import { Skeleton } from "@/src/components/ui/states";
-import { cartLineSubtotal, cartTotal, groupByTenant } from "@/src/lib/shared/cart-shared";
+import {
+  cartLineSubtotal,
+  cartTotal,
+  groupByTenant,
+} from "@gebook/shared/domain/cart-shared";
 import { checkoutCartAction } from "@/src/lib/actions/order-actions";
-import { formatPrice, deliveryTypeLabel, formatTypeLabel } from "@/src/lib/utils/format";
-import { resolveAssetUrl } from "@/src/lib/utils/assets";
+import {
+  formatPrice,
+  deliveryTypeLabel,
+  formatTypeLabel,
+} from "@gebook/shared/utils/format";
+import { resolveAssetUrl } from "@gebook/shared/utils/assets";
 
 /**
  * Panier (mission — Tâches 4/5).

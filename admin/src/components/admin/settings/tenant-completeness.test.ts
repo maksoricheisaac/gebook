@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import type { AdminTenantProfile as TenantProfile } from "@/src/lib/shared/api-types";
+import type { AdminTenantProfile as TenantProfile } from "@gebook/shared/domain/api-types";
 import { tenantCompleteness } from "./tenant-completeness";
 
 function profile(overrides: Partial<TenantProfile> = {}): TenantProfile {

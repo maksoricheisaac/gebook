@@ -4,7 +4,7 @@ import {
   tenantSettingsSchema,
   toTenantSettingsFormValues,
 } from "./tenant-settings.schema";
-import type { AdminTenantProfile } from "@/src/lib/shared/api-types";
+import type { AdminTenantProfile } from "@gebook/shared/domain/api-types";
 
 describe("tenant-settings.schema", () => {
   it("accepte les URLs vides ou valides et refuse les URLs mal formées", () => {

@@ -8,7 +8,7 @@ import {
   getActiveDistributionTerms,
   type DistributionTerms,
 } from "@/src/lib/server/distribution-terms";
-import { TENANT_TYPE_OPTIONS } from "@/src/lib/shared/tenant-type";
+import { TENANT_TYPE_OPTIONS } from "@gebook/shared/domain/tenant-type";
 
 export const dynamic = "force-dynamic";
 

@@ -9,7 +9,7 @@ import { Badge } from "@/src/components/ui/badge";
 import { Button } from "@/src/components/ui/button";
 import { EmptyState } from "@/src/components/ui/states";
 import { requireUser } from "@/src/lib/server/auth";
-import { formatDate } from "@/src/lib/utils/format";
+import { formatDate } from "@gebook/shared/utils/format";
 import {
   canDownload,
   fetchMyLibrary,

@@ -1,7 +1,7 @@
 import { z } from "zod";
 
-import type { AdminCategory as Category } from "@/src/lib/shared/api-types";
-import { emptyToUndefined, hasAnyValue } from "@/src/lib/utils/translation-form";
+import type { AdminCategory as Category } from "@gebook/shared/domain/api-types";
+import { emptyToUndefined, hasAnyValue } from "@gebook/shared/utils/translation-form";
 
 export interface CategoryStats {
   total: number;
