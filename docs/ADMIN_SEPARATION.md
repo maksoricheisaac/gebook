@@ -1,9 +1,11 @@
 # Séparation du back-office
 
-> État : le back-office existe désormais **deux fois**. `admin/` est la nouvelle
-> application indépendante ; `web/app/(admin)/` est l'ancien groupe de
-> routes, **toujours en service et inchangé**. La bascule n'est pas faite — voir
-> « Bascule » en fin de document. Rien n'a été supprimé.
+> État : la séparation est **faite**. `admin/` est la seule application
+> d'administration ; l'ancien groupe de routes `web/app/(admin)/` a été
+> **retiré le 2026-12-22**, en même temps que l'extraction de `@gebook/shared`.
+> Le site public n'expose plus aucune route `/admin`, et il n'existe donc plus
+> d'autre adresse où administrer la plateforme — voir « Bascule » et
+> « État vérifié » en fin de document.
 
 ## Pourquoi
 
@@ -24,20 +26,26 @@ application :
 
 ## Ce que `admin/` est
 
-Un **troisième projet pnpm indépendant**, au même rang que `api/` et
-`web/` : son `package.json`, son `pnpm-lock.yaml`, son `node_modules`, son
-`Dockerfile`, son image, son conteneur, son sous-domaine.
+Une **application Next.js à part entière**, au même rang que `web/` : son
+`package.json`, son `Dockerfile`, son image, son conteneur, son sous-domaine.
+
+Depuis l'extraction de `@gebook/shared`, `admin/` et `web/` ne sont plus des
+projets pnpm séparés : ce sont deux paquets d'un même espace de travail piloté
+depuis la racine du dépôt, avec un seul `pnpm-lock.yaml` et un seul
+`node_modules` hissé. Seul `api/` reste un projet pnpm indépendant, avec son
+propre verrou et son propre contexte de build.
 
 ```text
 gebook/
-├── api/     API NestJS            api.gebook.org     (inchangé)
-├── web/    Site public           gebook.org         (inchangé)
-└── admin/       Back-office           admin.gebook.org   (nouveau)
+├── api/              API NestJS      api.gebook.org     (projet pnpm indépendant)
+├── web/              Site public     gebook.org
+├── admin/            Back-office     admin.gebook.org
+└── packages/shared/  Code métier partagé par web/ et admin/
 ```
 
-Les trois parlent à l'API et à rien d'autre. **Aucune des deux applications
-Next.js n'accède à PostgreSQL** : ni client Prisma, ni variable de base de
-données, ni dépendance de compose vers `database`.
+Les deux applications Next.js parlent à l'API et à rien d'autre. **Aucune
+n'accède à PostgreSQL** : ni client Prisma, ni variable de base de données, ni
+dépendance de compose vers `database`.
 
 ### Routes
 
