@@ -15,7 +15,8 @@ import { cn } from "../utils/utils";
  * donc les deux ne peuvent pas diverger.
  */
 const fieldBase = [
-  "w-full min-w-0 rounded-md border bg-card text-foreground",
+  /* 8 px : le rayon « boutons et champs » du document. */
+  "w-full min-w-0 rounded-control border bg-card text-foreground",
   "border-input placeholder:text-muted-foreground/70",
   "transition-[border-color,box-shadow] duration-[--duration-fast] ease-[--ease-out]",
   "outline-none",

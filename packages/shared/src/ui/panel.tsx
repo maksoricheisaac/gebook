@@ -24,7 +24,10 @@ export function Panel({
   className?: string;
 }) {
   return (
-    <section className={cn("border-border bg-card rounded-lg border", className)}>
+    /* 10 px, et aucune ombre : le document n'accorde d'ombre qu'aux couvertures
+       et aux superpositions — « les panneaux n'en ont pas ». Un panneau se
+       détache par son filet, pas par son élévation. */
+    <section className={cn("border-border bg-card rounded-panel border", className)}>
       {title && (
         <div className="border-border flex flex-wrap items-center justify-between gap-3 border-b px-5 py-4">
           <div>

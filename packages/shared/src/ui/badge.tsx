@@ -16,6 +16,12 @@ import { cn } from "../utils/utils";
  *
  * L'ancienne version affichait les formats en aplat navy plein, ce qui donnait
  * plus de poids visuel au mot « PDF » qu'au titre du livre.
+ *
+ * Chaque état pose sa teinte pâle en fond et sa teinte *sombre* en texte, et
+ * non la couleur de marque : sur la palette validée, le vert de marque ne tient
+ * que 4,37:1 sur le vert pâle, et le jaune de marque 1,56:1 sur le jaune pâle —
+ * un « En attente » proprement illisible. Les jetons `--*-foreground` existent
+ * pour ce cas précis et remontent les quatre états entre 4,95:1 et 12,23:1.
  */
 const badgeVariants = cva(
   "inline-flex w-fit shrink-0 items-center gap-1.5 whitespace-nowrap transition-colors [&>svg]:pointer-events-none [&>svg]:size-3",
@@ -29,13 +35,13 @@ const badgeVariants = cva(
           "bg-accent-muted text-accent-strong rounded-sm px-2 py-0.5 text-[0.6875rem] font-semibold tracking-[0.08em] uppercase",
         neutral:
           "bg-muted text-muted-foreground rounded-full py-1 pr-2.5 pl-2 text-xs font-medium",
-        info: "bg-ink-700/8 text-ink-700 rounded-full py-1 pr-2.5 pl-2 text-xs font-medium",
+        info: "bg-info-muted text-info-foreground rounded-full py-1 pr-2.5 pl-2 text-xs font-medium",
         success:
-          "bg-success-muted text-success rounded-full py-1 pr-2.5 pl-2 text-xs font-medium",
+          "bg-success-muted text-success-foreground rounded-full py-1 pr-2.5 pl-2 text-xs font-medium",
         warning:
-          "bg-warning-muted text-warning rounded-full py-1 pr-2.5 pl-2 text-xs font-medium",
+          "bg-warning-muted text-warning-foreground rounded-full py-1 pr-2.5 pl-2 text-xs font-medium",
         danger:
-          "bg-destructive-muted text-destructive rounded-full py-1 pr-2.5 pl-2 text-xs font-medium",
+          "bg-destructive-muted text-destructive-on-muted rounded-full py-1 pr-2.5 pl-2 text-xs font-medium",
       },
     },
     defaultVariants: {

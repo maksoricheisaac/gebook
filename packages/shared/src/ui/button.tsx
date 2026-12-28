@@ -13,12 +13,22 @@ import { cn } from "../utils/utils";
  * exigés au tactile, et une variante `destructive` en fond pâle qu'aucun
  * utilisateur ne lisait comme dangereuse.
  *
- * Hiérarchie :
- *   default     l'action principale de l'écran — une seule à la fois ;
- *   secondary   l'action structurante (navy), pour l'administration ;
- *   outline     l'action secondaire ;
- *   ghost       l'action tertiaire, dans une barre d'outils ;
- *   destructive l'action irréversible, en terre cuite pleine ;
+ * Les cinq styles du document validé — Principal, Secondaire, Discret, Danger,
+ * Accent — et leur nom dans le code :
+ *
+ *   default     Principal : l'action de l'écran. « Une seule action principale
+ *               par écran » : acheter, payer, soumettre, enregistrer ;
+ *   outline     Secondaire : l'action de repli, à côté de la principale ;
+ *   ghost       Discret : l'action tertiaire, dans une barre d'outils ;
+ *   destructive Danger : « réservé aux opérations sensibles » — supprimer,
+ *               suspendre, annuler une commande, et rien d'autre ;
+ *   accent      Accent : le jaune de marque. Il ne porte jamais de texte blanc
+ *               (1,71:1) mais le bleu marine (8,36:1) ; il signale l'attente et
+ *               l'action éditoriale mise en avant, pas une confirmation.
+ *
+ * Deux styles hors document, conservés parce qu'ils servent la structure :
+ *
+ *   secondary   l'aplat bleu marine des en-têtes et des sections sombres ;
  *   link        l'action qui est en réalité une navigation.
  *
  * `isLoading` fait partie de la primitive plutôt que d'être réinventé dans
@@ -28,7 +38,8 @@ import { cn } from "../utils/utils";
 const buttonVariants = cva(
   [
     "group/button relative inline-flex shrink-0 cursor-pointer items-center justify-center gap-2",
-    "rounded-md border border-transparent text-sm font-semibold whitespace-nowrap",
+    /* 8 px : le rayon « boutons et champs » du document. */
+    "rounded-control border border-transparent text-sm font-semibold whitespace-nowrap",
     "transition-[background-color,border-color,color,box-shadow,transform] duration-[--duration-fast] ease-[--ease-out]",
     "outline-none select-none",
     "focus-visible:ring-ring/40 focus-visible:ring-[3px] focus-visible:ring-offset-1 focus-visible:ring-offset-background",
@@ -42,11 +53,13 @@ const buttonVariants = cva(
       variant: {
         default:
           "bg-primary text-primary-foreground shadow-raised hover:bg-primary-hover",
-        secondary: "bg-secondary text-secondary-foreground hover:bg-ink-700",
+        secondary: "bg-secondary text-secondary-foreground hover:bg-secondary-hover",
         outline:
           "border-border-strong bg-card text-secondary hover:border-secondary/40 hover:bg-muted",
         ghost: "text-secondary hover:bg-muted",
-        destructive: "bg-destructive text-destructive-foreground hover:bg-destructive/90",
+        destructive:
+          "bg-destructive text-destructive-foreground hover:bg-destructive-hover",
+        accent: "bg-accent text-accent-foreground hover:bg-accent-hover",
         link: "text-primary h-auto rounded-sm px-0 underline-offset-4 hover:underline",
       },
       size: {

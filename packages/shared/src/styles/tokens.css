@@ -123,6 +123,11 @@
   /* L'accent est un signe (filet, puce, focus éditorial, état d'attente), pas
      un fond de bouton porteur de texte blanc. */
   --accent: var(--gold-500);
+  /* Survol du style Accent. Assombrir jusqu'à `--gold-600` (#B4820A) ferait
+     retomber le bleu marine à 4,17:1 et le blanc à 3,42:1 : aucune couleur de
+     texte ne tiendrait plus. Ce cran-ci se voit nettement et garde le bleu
+     marine à 6,83:1. */
+  --accent-hover: #e8a810;
   --accent-strong: var(--gold-600);
   --accent-foreground: var(--ink-900);
   --accent-muted: var(--gold-100);
@@ -306,6 +311,7 @@
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
   --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
   --color-accent-strong: var(--accent-strong);
   --color-accent-foreground: var(--accent-foreground);
   --color-accent-muted: var(--accent-muted);

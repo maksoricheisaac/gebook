@@ -71,7 +71,8 @@ function DialogContent({
         data-slot="dialog-content"
         className={cn(
           "bg-card shadow-overlay fixed top-1/2 left-1/2 z-50 -translate-x-1/2 -translate-y-1/2",
-          "flex max-h-[calc(100vh-3rem)] w-[calc(100vw-2rem)] flex-col rounded-xl",
+          /* 14 px : le rayon « modales » du document. */
+          "flex max-h-[calc(100vh-3rem)] w-[calc(100vw-2rem)] flex-col rounded-modal",
           // Un formulaire long (`<form>` enveloppant DialogBody + DialogFooter,
           // ex. commission-rule-manager.tsx) casse sinon la chaîne flex/overflow :
           // un <form> sans classe est un bloc ordinaire, pas un item flex
