@@ -14,8 +14,8 @@
     "test:watch": "vitest"
   },
   "dependencies": {
-    "@fontsource-variable/fraunces": "^5.3.0",
-    "@fontsource-variable/instrument-sans": "^5.3.0",
+    "@fontsource-variable/geist": "^6.0.1",
+    "@fontsource/instrument-serif": "^6.0.0",
     "@gebook/shared": "workspace:*",
     "@hookform/resolvers": "^5.7.1",
     "@tanstack/react-query": "^5.101.4",

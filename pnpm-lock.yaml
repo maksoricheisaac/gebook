@@ -37,12 +37,12 @@ importers:
 
   admin:
     dependencies:
-      '@fontsource-variable/fraunces':
-        specifier: ^5.3.0
-        version: 5.3.2
-      '@fontsource-variable/instrument-sans':
-        specifier: ^5.3.0
-        version: 5.3.1
+      '@fontsource-variable/geist':
+        specifier: ^6.0.1
+        version: 6.0.1
+      '@fontsource/instrument-serif':
+        specifier: ^6.0.0
+        version: 6.0.0
       '@gebook/shared':
         specifier: workspace:*
         version: link:../packages/shared
@@ -99,7 +99,7 @@ importers:
         version: 7.94.0(@types/react@19.3.4)(react@19.2.8)
       recharts:
         specifier: ^3.8.0
-        version: 3.11.3(@types/react@19.3.4)(react-dom@19.2.8(react@19.2.8))(react-is@16.13.1)(react@19.2.8)(redux@5.0.1)
+        version: 3.11.3(@types/react@19.3.4)(react-dom@19.2.8(react@19.2.8))(react-is@17.0.2)(react@19.2.8)(redux@5.0.1)
       sanitize-html:
         specifier: ^2.18.0
         version: 2.19.0
@@ -207,12 +207,12 @@ importers:
 
   web:
     dependencies:
-      '@fontsource-variable/fraunces':
-        specifier: ^5.3.0
-        version: 5.3.2
-      '@fontsource-variable/instrument-sans':
-        specifier: ^5.3.0
-        version: 5.3.1
+      '@fontsource-variable/geist':
+        specifier: ^6.0.1
+        version: 6.0.1
+      '@fontsource/instrument-serif':
+        specifier: ^6.0.0
+        version: 6.0.0
       '@gebook/shared':
         specifier: workspace:*
         version: link:../packages/shared
@@ -275,7 +275,7 @@ importers:
         version: 7.94.0(@types/react@19.3.4)(react@19.2.8)
       recharts:
         specifier: ^3.8.0
-        version: 3.11.3(@types/react@19.3.4)(react-dom@19.2.8(react@19.2.8))(react-is@16.13.1)(react@19.2.8)(redux@5.0.1)
+        version: 3.11.3(@types/react@19.3.4)(react-dom@19.2.8(react@19.2.8))(react-is@17.0.2)(react@19.2.8)(redux@5.0.1)
       sanitize-html:
         specifier: ^2.18.0
         version: 2.19.0
@@ -567,11 +567,11 @@ packages:
   '@floating-ui/utils@0.2.13':
     resolution: {integrity: sha512-5dSoJ3TQsGLtUbvINWs/cpQv8VIzMF7s3axJYsYdhE7D8CFVwT60c3RTEuXZVCmwlIp36dqaeBQ5mvy4c0A2jg==}
 
-  '@fontsource-variable/fraunces@5.3.2':
-    resolution: {integrity: sha512-OGyiJOTaae2Wf6PO26LGuXTAgZTV11gb0vqs+F6xpmk5OkUvnCArlIT//2yV78XgYGvrgDPUJzC4Gq9jdso7DQ==}
+  '@fontsource-variable/geist@6.0.1':
+    resolution: {integrity: sha512-4/ativG71vj54y7bqfHT6PvSzTmKAIQSg8h9ESi0PeSIdCzwrlrcGW/H9P3yE9UkJ3V1ef6U5XSqrZyKzYzgYw==}
 
-  '@fontsource-variable/instrument-sans@5.3.1':
-    resolution: {integrity: sha512-wzGCv+XcXpLmEGHols6perKNHgP9yzf4Qvrr2Q7z10wb2SxAHmYJDsVzXSGhBrabKMalfFHBC0zOIL6MiGkK9A==}
+  '@fontsource/instrument-serif@6.0.0':
+    resolution: {integrity: sha512-pUP1DxGYTtO3t8fmo7wSJwQa5wXtvyG+As1nTWqtwGuIdvfowd2TKgqTMiL7Vo3lKHsPr8bHi2vGLiCGhDBhXw==}
 
   '@gsap/react@2.1.2':
     resolution: {integrity: sha512-JqliybO1837UcgH2hVOM4VO+38APk3ECNrsuSM4MuXp+rbf+/2IG2K1YJiqfTcXQHH7XlA0m3ykniFYstfq0Iw==}
@@ -5122,9 +5122,9 @@ snapshots:
 
   '@floating-ui/utils@0.2.13': {}
 
-  '@fontsource-variable/fraunces@5.3.2': {}
+  '@fontsource-variable/geist@6.0.1': {}
 
-  '@fontsource-variable/instrument-sans@5.3.1': {}
+  '@fontsource/instrument-serif@6.0.0': {}
 
   '@gsap/react@2.1.2(gsap@3.15.1)(react@19.2.8)':
     dependencies:
@@ -8692,7 +8692,7 @@ snapshots:
       tiny-invariant: 1.3.3
       tslib: 2.9.1
 
-  recharts@3.11.3(@types/react@19.3.4)(react-dom@19.2.8(react@19.2.8))(react-is@16.13.1)(react@19.2.8)(redux@5.0.1):
+  recharts@3.11.3(@types/react@19.3.4)(react-dom@19.2.8(react@19.2.8))(react-is@17.0.2)(react@19.2.8)(redux@5.0.1):
     dependencies:
       '@reduxjs/toolkit': 2.16.0(@types/react@19.3.4)(react-redux@9.3.2(@types/react@19.3.4)(react@19.2.8)(redux@5.0.1))(react@19.2.8)
       decimal.js-light: 2.5.1
@@ -8701,7 +8701,7 @@ snapshots:
       immer: 11.2.16
       react: 19.2.8
       react-dom: 19.2.8(react@19.2.8)
-      react-is: 16.13.1
+      react-is: 17.0.2
       react-redux: 9.3.2(@types/react@19.3.4)(react@19.2.8)(redux@5.0.1)
       reselect: 5.2.0
       tiny-invariant: 1.3.3

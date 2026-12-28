@@ -1,17 +1,22 @@
-import "@fontsource-variable/fraunces/full-italic.css";
-import "@fontsource-variable/fraunces/full.css";
-import "@fontsource-variable/instrument-sans/index.css";
-import "@fontsource-variable/instrument-sans/wght-italic.css";
+import "@fontsource/instrument-serif/400-italic.css";
+import "@fontsource/instrument-serif/400.css";
+import "@fontsource-variable/geist/wght-italic.css";
+import "@fontsource-variable/geist/wght.css";
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
 /*
- * Le couple typographique de GeBook, auto-hébergé via `@fontsource-variable/*`
- * plutôt que `next/font/google` : aucun appel à Google ni au build (reproductible
- * hors-ligne / en CI isolée) ni depuis le navigateur du visiteur, tout en
- * conservant les sous-ensembles `latin` et `latin-ext` (`unicode-range`) et
- * tous les axes variables de Fraunces (`opsz`, `SOFT`, `WONK`) exploités par
- * `font-variation-settings` dans `globals.css`.
+ * Le couple typographique validé — Instrument Serif pour les titres, Geist pour
+ * l'interface (« option A » du document de maquettes) — est auto-hébergé via
+ * `@fontsource/*` plutôt que par `next/font/google` : aucun appel à Google, ni
+ * au build (reproductible hors-ligne et en CI isolée) ni depuis le navigateur
+ * du visiteur, tout en conservant les sous-ensembles `latin` et `latin-ext`
+ * (`unicode-range`).
+ *
+ * Instrument Serif n'existe qu'en une graisse : c'est voulu. Les maquettes ne
+ * lui demandent jamais de gras, et le faux-gras du navigateur dénaturerait son
+ * dessin. Les titres qui doivent peser davantage prennent une taille
+ * supérieure, pas une graisse.
  */
 
 export const metadata: Metadata = {
@@ -46,12 +51,13 @@ export const metadata: Metadata = {
 };
 
 /*
- * `themeColor` habille la barre d'adresse mobile avec l'ivoire du site plutôt
- * qu'avec le blanc par défaut du navigateur. `maximumScale` n'est volontairement
- * pas restreint : bloquer le zoom est une faute d'accessibilité.
+ * `themeColor` aligne la barre d'adresse mobile sur le fond du site — le blanc
+ * de la palette validée, qui est aussi le fond principal des pages publiques.
+ * `maximumScale` n'est volontairement pas restreint : bloquer le zoom est une
+ * faute d'accessibilité.
  */
 export const viewport: Viewport = {
-  themeColor: "#fdfcf9",
+  themeColor: "#ffffff",
   colorScheme: "light",
 };
 

@@ -1,7 +1,7 @@
-import "@fontsource-variable/fraunces/full-italic.css";
-import "@fontsource-variable/fraunces/full.css";
-import "@fontsource-variable/instrument-sans/index.css";
-import "@fontsource-variable/instrument-sans/wght-italic.css";
+import "@fontsource/instrument-serif/400-italic.css";
+import "@fontsource/instrument-serif/400.css";
+import "@fontsource-variable/geist/wght-italic.css";
+import "@fontsource-variable/geist/wght.css";
 import type { Metadata, Viewport } from "next";
 
 import "./globals.css";
@@ -14,7 +14,7 @@ import "./globals.css";
  * qui appelle `requireAdminAccess()`, et surtout dans l'API NestJS
  * (`AuthGuard` + `RolesGuard`), seule autorité sur les droits.
  *
- * Le couple typographique est auto-hébergé via `@fontsource-variable/*`, comme
+ * Le couple typographique validé (Instrument Serif / Geist) est auto-hébergé, comme
  * sur le site public : aucun appel à Google, ni au build ni depuis le
  * navigateur.
  */
@@ -35,7 +35,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#1c1917",
+  themeColor: "#fafaf8",
   colorScheme: "light",
 };
 

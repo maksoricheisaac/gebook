@@ -5,7 +5,8 @@
   "type": "module",
   "exports": {
     "./domain/*": "./src/domain/*.ts",
-    "./utils/*": "./src/utils/*.ts"
+    "./utils/*": "./src/utils/*.ts",
+    "./styles/*": "./src/styles/*"
   },
   "scripts": {
     "lint": "eslint",

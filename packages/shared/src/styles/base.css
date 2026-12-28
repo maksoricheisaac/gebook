@@ -1,0 +1,418 @@
+/*
+ * ============================================================================
+ * GeBook — Socle : typographie, états de base, composants d'interface
+ * ============================================================================
+ *
+ * Partagé par `web/` et `admin/`. À importer APRÈS `tokens.css`.
+ */
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  html {
+    @apply font-sans;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    @apply bg-background text-foreground antialiased;
+  }
+
+  /*
+   * ------------------------------------------------------------------------
+   * Échelle typographique
+   * ------------------------------------------------------------------------
+   *
+   * Reprise de la page « La typographie » du document validé. Les valeurs de
+   * référence y sont données pour le bureau (1440) ; les titres se fluidifient
+   * avec `clamp()` plutôt que d'empiler des variantes `sm:`, pour qu'un même
+   * titre garde son rapport de force à toutes les largeurs. La borne haute de
+   * chaque `clamp()` est la valeur du document.
+   *
+   *   Affiche        Instrument Serif  92 / 90
+   *   Titre d'écran  Instrument Serif  64 / 66
+   *   Titre 1        Instrument Serif  44 / 48
+   *   Titre 2        Instrument Serif  30 / 36
+   *   Titre 3        Instrument Serif  24 / 28
+   *   Titre 4        Geist SemiBold    20 / 28
+   *   Intertitre     Geist SemiBold    16 / 24
+   *   Introduction   Geist Regular     18 / 29
+   *   Texte          Geist Regular     16 / 24
+   *   Petit          Geist Regular     14 / 21
+   *   Légende        Geist Regular     13 / 19
+   *
+   * « Libellé » (Geist SemiBold 14 / 20) est la seule valeur dérivée : le
+   * document nomme le rôle sans en chiffrer la taille. 14 / 20 se déduit du
+   * cran « Petit » passé en SemiBold, ce qu'on lit sur les libellés de champ
+   * des maquettes.
+   *
+   * Les noms `type-h1`…`type-caption` sont ceux de la version précédente et
+   * sont conservés : ~300 appels existants basculent ainsi sur l'échelle
+   * validée sans être touchés. Les noms du document (`type-affiche`,
+   * `type-titre-2`…) sont disponibles pour le code nouveau.
+   */
+
+  .type-affiche,
+  .type-display {
+    font-family: var(--font-heading);
+    font-size: clamp(2.75rem, 1.6rem + 4.8vw, 5.75rem); /* 44 → 92 */
+    font-weight: 400;
+    line-height: 0.98;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  .type-titre-ecran,
+  .type-h1 {
+    font-family: var(--font-heading);
+    font-size: clamp(2rem, 1.4rem + 2.5vw, 4rem); /* 32 → 64 */
+    font-weight: 400;
+    line-height: 1.03;
+    letter-spacing: -0.018em;
+    text-wrap: balance;
+  }
+
+  .type-titre-1,
+  .type-h2 {
+    font-family: var(--font-heading);
+    font-size: clamp(1.75rem, 1.45rem + 1.2vw, 2.75rem); /* 28 → 44 */
+    font-weight: 400;
+    line-height: 1.09;
+    letter-spacing: -0.014em;
+    text-wrap: balance;
+  }
+
+  .type-titre-2,
+  .type-h3 {
+    font-family: var(--font-heading);
+    font-size: clamp(1.375rem, 1.25rem + 0.5vw, 1.875rem); /* 22 → 30 */
+    font-weight: 400;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+
+  .type-titre-3,
+  .type-h4 {
+    font-family: var(--font-heading);
+    font-size: 1.5rem; /* 24 / 28 */
+    font-weight: 400;
+    line-height: 1.167;
+    letter-spacing: -0.008em;
+  }
+
+  /* À partir d'ici, Geist : les petits titres d'interface ne sont plus des
+     titres éditoriaux, ils annoncent un bloc fonctionnel. */
+  .type-titre-4,
+  .type-h5 {
+    font-family: var(--font-sans);
+    font-size: 1.25rem; /* 20 / 28 */
+    font-weight: 600;
+    line-height: 1.4;
+    letter-spacing: -0.005em;
+  }
+
+  .type-intertitre {
+    font-family: var(--font-sans);
+    font-size: 1rem; /* 16 / 24 */
+    font-weight: 600;
+    line-height: 1.5;
+  }
+
+  .type-libelle {
+    font-family: var(--font-sans);
+    font-size: 0.875rem; /* 14 / 20 — dérivé, voir ci-dessus */
+    font-weight: 600;
+    line-height: 1.43;
+  }
+
+  .type-introduction,
+  .type-subtitle {
+    font-size: 1.125rem; /* 18 / 29 */
+    font-weight: 400;
+    line-height: 1.611;
+    color: var(--muted-foreground);
+    text-wrap: pretty;
+  }
+
+  .type-texte,
+  .type-body {
+    font-size: 1rem; /* 16 / 24 */
+    font-weight: 400;
+    line-height: 1.5;
+    text-wrap: pretty;
+  }
+
+  .type-petit,
+  .type-small {
+    font-size: 0.875rem; /* 14 / 21 */
+    line-height: 1.5;
+  }
+
+  .type-legende,
+  .type-caption {
+    font-size: 0.8125rem; /* 13 / 19 */
+    line-height: 1.462;
+    color: var(--muted-foreground);
+  }
+
+  /* Sur-titre de section, en capitales espacées. Un seul rôle, hors échelle :
+     c'est une étiquette, pas un niveau de titre. */
+  .type-label {
+    font-family: var(--font-sans);
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.333;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  /* Métadonnée : chiffres alignés, pour les prix, dates et totaux en colonne. */
+  .type-meta {
+    font-size: 0.8125rem;
+    line-height: 1.462;
+    font-variant-numeric: tabular-nums;
+    color: var(--muted-foreground);
+  }
+
+  /* Les montants ne doivent jamais danser d'une ligne à l'autre. Les maquettes
+     alignent systématiquement les colonnes « Montant », « Prix », « Part ». */
+  .tnum {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Les titres portent le bleu marine de structure, jamais le gris du texte. */
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-heading);
+    color: var(--secondary);
+  }
+
+  h5,
+  h6 {
+    font-family: var(--font-sans);
+    color: var(--secondary);
+  }
+
+  /* Le focus doit rester visible : sa disparition était l'un des défauts
+     d'accessibilité relevés sur la version précédente. */
+  :focus-visible {
+    @apply outline-ring outline-2 outline-offset-2;
+  }
+
+  /* Le lien d'évitement : sans lui, la navigation clavier traverse l'en-tête
+     entier avant d'atteindre le contenu, sur chaque page. */
+  .skip-link {
+    @apply bg-secondary text-secondary-foreground sr-only px-4 py-2 text-sm font-semibold;
+    border-radius: var(--radius-control);
+  }
+
+  .skip-link:focus-visible {
+    @apply not-sr-only fixed top-3 left-3 z-100;
+  }
+
+  ::selection {
+    background: var(--ink-100);
+    color: var(--ink-900);
+  }
+}
+
+@layer components {
+  /*
+   * Gabarit de grille du document : marges et gouttière changent aux trois
+   * points de rupture de référence (390 / 768 / 1440), la largeur utile est
+   * plafonnée à 1440. `.grid-site` donne les 12/8/4 colonnes aux pages qui en
+   * ont réellement besoin ; la plupart se contentent de `.container-site`.
+   */
+  .container-site {
+    width: 100%;
+    max-width: var(--grid-max);
+    margin-inline: auto;
+    padding-inline: var(--grid-margin);
+  }
+
+  .grid-site {
+    display: grid;
+    grid-template-columns: repeat(var(--grid-columns), minmax(0, 1fr));
+    gap: var(--grid-gutter);
+  }
+
+  /*
+   * Filet éditorial : le trait doré sous les sur-titres de section. C'est le
+   * seul usage systématique du jaune — « accent unique ».
+   */
+  .rule-accent::before {
+    content: "";
+    display: block;
+    width: 2.25rem;
+    height: 2px;
+    background: var(--accent);
+    margin-bottom: 0.875rem;
+  }
+
+  /*
+   * Texte long : le seul endroit du produit où l'on empile des paragraphes.
+   * Mesure limitée à ~68 caractères.
+   */
+  .prose-editorial {
+    max-width: 68ch;
+    font-size: 1.0625rem;
+    line-height: 1.7;
+    text-wrap: pretty;
+  }
+
+  .prose-editorial > * + * {
+    margin-top: 1.15em;
+  }
+
+  .prose-editorial h2 {
+    font-family: var(--font-heading);
+    color: var(--secondary);
+    font-size: 1.45em;
+    font-weight: 400;
+    line-height: 1.2;
+  }
+
+  .prose-editorial h3 {
+    font-family: var(--font-heading);
+    color: var(--secondary);
+    font-size: 1.18em;
+    font-weight: 400;
+    line-height: 1.25;
+  }
+
+  .prose-editorial ul,
+  .prose-editorial ol {
+    padding-left: 1.35em;
+  }
+
+  .prose-editorial ul {
+    list-style: disc;
+  }
+
+  .prose-editorial ol {
+    list-style: decimal;
+  }
+
+  .prose-editorial li + li {
+    margin-top: 0.35em;
+  }
+
+  .prose-editorial blockquote {
+    border-left: 2px solid var(--border-strong);
+    padding-left: 1em;
+    font-style: italic;
+    color: var(--muted-foreground);
+  }
+
+  .prose-editorial a {
+    color: var(--primary);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  /*
+   * Éditeur riche (Tiptap) : espace réservé affiché tant que le paragraphe de
+   * tête est vide — la règle recommandée par `@tiptap/extension-placeholder`,
+   * faute de composant React à styliser.
+   */
+  .ProseMirror p.is-editor-empty:first-child::before {
+    content: attr(data-placeholder);
+    float: left;
+    height: 0;
+    color: var(--muted-foreground);
+    opacity: 0.7;
+    pointer-events: none;
+  }
+
+  /*
+   * Chevron des listes déroulantes natives.
+   *
+   * Écrit en CSS plutôt qu'en `bg-[url(…)]` : l'échappement d'un SVG en ligne
+   * dans une valeur arbitraire Tailwind ne produit aucune image — et écrase au
+   * passage la couleur de fond du champ.
+   */
+  .select-chevron {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235C6570' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.7rem center;
+    background-size: 1.15rem;
+  }
+
+  /*
+   * Tranche de livre : le liseré vertical qui donne son épaisseur à une
+   * couverture. Deux dégradés très courts, aucune image — c'est ce qui fait
+   * qu'une vignette de catalogue se lit comme un objet et non comme un cadre.
+   * « La couverture n'est jamais recadrée, filtrée ni recouverte. »
+   */
+  .book-spine::before {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    left: 0;
+    width: 9%;
+    z-index: 2;
+    pointer-events: none;
+    background: linear-gradient(
+      90deg,
+      rgb(4 42 86 / 22%) 0%,
+      rgb(4 42 86 / 6%) 28%,
+      rgb(255 255 255 / 22%) 55%,
+      rgb(4 42 86 / 0%) 100%
+    );
+  }
+
+  /*
+   * Icônes Lucide : trait de 1,75 px, tailles 16, 20 et 24. Le trait par défaut
+   * de `lucide-react` est 2 px ; il est redéfini ici une fois pour toutes
+   * plutôt que par un `strokeWidth` répété sur chaque appel.
+   */
+  .lucide {
+    stroke-width: 1.75;
+  }
+}
+
+@layer utilities {
+  /*
+   * Point de départ des révélations GSAP.
+   *
+   * La règle est conditionnée à `html[data-motion="on"]`, attribut posé par un
+   * script synchrone du `<head>`. Ce détail règle les deux échecs classiques du
+   * « reveal on scroll » d'un seul coup : pas de clignotement, puisque
+   * l'attribut existe avant le premier rendu ; pas de page blanche, puisque
+   * sans JavaScript — ou en mouvement réduit — l'attribut n'est jamais posé et
+   * la règle ne s'applique pas.
+   *
+   * Une animation ratée ne doit jamais effacer une page.
+   */
+  [data-motion="on"] [data-reveal-root] > * {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0);
+    will-change: opacity, transform;
+  }
+
+  [data-motion="on"] [data-reveal-root] > [data-revealed="true"] {
+    opacity: 1;
+    transform: none;
+    will-change: auto;
+  }
+}
+
+/*
+ * Mouvement réduit : la préférence système coupe tout, y compris les
+ * transitions de survol. C'est une exigence d'accessibilité, pas une option.
+ */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
