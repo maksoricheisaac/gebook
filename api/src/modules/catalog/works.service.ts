@@ -70,17 +70,7 @@ export class WorksService {
       this.prisma.work.findMany({
         where,
         select: buildWorkSelection(query.locale),
-        // Les œuvres mises en avant remontent, dans l'ordre de priorité fixé
-        // par le SuperAdmin (`featuredRank`, `NULLS LAST` par défaut sur un
-        // tri ASC — une œuvre mise en avant sans priorité explicite passe
-        // donc après celles qui en ont une), puis les plus récentes. `id`
-        // départage pour garantir un ordre stable d'une page à l'autre.
-        orderBy: [
-          { featured: 'desc' },
-          { featuredRank: 'asc' },
-          { publishedAt: 'desc' },
-          { id: 'asc' },
-        ],
+        orderBy: this.buildOrder(query),
         skip,
         take: query.perPage,
       }),
@@ -122,6 +112,37 @@ export class WorksService {
     }
 
     return toWorkDetail(work, locale);
+  }
+
+  /**
+   * Ordre de lecture du catalogue.
+   *
+   * `featured` (par défaut) : les œuvres mises en avant remontent, dans l'ordre
+   * de priorité fixé par le SuperAdmin (`featuredRank`, `NULLS LAST` par défaut
+   * sur un tri ASC — une œuvre mise en avant sans priorité explicite passe donc
+   * après celles qui en ont une), puis les plus récentes.
+   *
+   * `newest` : la date de publication seule. La mise en avant n'y intervient
+   * pas, sinon « Nouveautés » afficherait d'abord une sélection éditoriale qui
+   * peut dater de six mois.
+   *
+   * Dans les deux cas `id` départage, pour garantir un ordre stable d'une page
+   * à l'autre : sans lui, deux œuvres publiées le même jour peuvent changer de
+   * place entre la page 1 et la page 2 et l'une d'elles n'apparaître nulle part.
+   */
+  private buildOrder(
+    query: ListWorksQuery,
+  ): Prisma.WorkOrderByWithRelationInput[] {
+    if (query.sort === 'newest') {
+      return [{ publishedAt: 'desc' }, { id: 'asc' }];
+    }
+
+    return [
+      { featured: 'desc' },
+      { featuredRank: 'asc' },
+      { publishedAt: 'desc' },
+      { id: 'asc' },
+    ];
   }
 
   private buildFilters(query: ListWorksQuery): Prisma.WorkWhereInput {
@@ -172,12 +193,28 @@ export class WorksService {
       filters.tenant = { slug: query.tenant };
     }
 
+    // Format et fourchette de prix portent sur un SEUL et même format, d'où un
+    // unique `some` : avec deux conditions séparées, une œuvre satisferait
+    // « broché » par son édition papier et « moins de 5 000 FCFA » par son PDF,
+    // alors qu'aucun broché à ce prix n'existe.
+    //
+    // Un format indisponible ne doit jamais faire apparaître l'œuvre dans un
+    // filtre : le lecteur ne pourrait pas l'acheter.
+    const formatFilter: Prisma.WorkFormatWhereInput = { isAvailable: true };
+
     if (query.format) {
-      // Un format indisponible ne doit pas faire apparaître l'œuvre dans un filtre
-      // par format : le lecteur ne pourrait pas l'acheter.
-      filters.formats = {
-        some: { formatType: query.format, isAvailable: true },
+      formatFilter.formatType = query.format;
+    }
+
+    if (query.priceMin !== undefined || query.priceMax !== undefined) {
+      formatFilter.price = {
+        ...(query.priceMin !== undefined ? { gte: query.priceMin } : {}),
+        ...(query.priceMax !== undefined ? { lte: query.priceMax } : {}),
       };
+    }
+
+    if (Object.keys(formatFilter).length > 1) {
+      filters.formats = { some: formatFilter };
     }
 
     if (query.featured !== undefined) {

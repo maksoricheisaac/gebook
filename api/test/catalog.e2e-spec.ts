@@ -451,6 +451,68 @@ describe('Catalogue public (e2e)', () => {
     it('refuse un paramètre non déclaré', async () => {
       await request(app.getHttpServer()).get('/works?limit=5').expect(400);
     });
+
+    it('place les œuvres mises en avant en tête par défaut', async () => {
+      const { data } = await listWorks('?perPage=48');
+      const lesNotres = data.filter((work) =>
+        work.slug.startsWith(SLUG_PREFIX),
+      );
+
+      expect(lesNotres.length).toBeGreaterThan(1);
+      expect(lesNotres[0].slug).toBe(workCoursSlug);
+    });
+
+    it('trie par date de publication decroissante avec « newest »', async () => {
+      const { data } = await listWorks('?sort=newest&perPage=48');
+
+      expect(data.length).toBeGreaterThan(1);
+
+      const dates = data.map((work) =>
+        work.publishedAt ? Date.parse(work.publishedAt) : 0,
+      );
+      const decroissant = [...dates].sort((a, b) => b - a);
+      expect(dates).toEqual(decroissant);
+    });
+
+    it('refuse un tri inconnu', async () => {
+      await request(app.getHttpServer()).get('/works?sort=prix').expect(400);
+    });
+
+    it('filtre par prix plafond', async () => {
+      const { data } = await listWorks('?priceMax=5500&perPage=48');
+      const slugs = data.map((work) => work.slug);
+
+      expect(slugs).toContain(workHarmonieSlug);
+      // « Entreprendre au Congo » n'existe qu'à 6 000 FCFA.
+      expect(slugs).not.toContain(workAutreSlug);
+    });
+
+    it('filtre par prix plancher', async () => {
+      const { data } = await listWorks('?priceMin=5500&perPage=48');
+      const slugs = data.map((work) => work.slug);
+
+      expect(slugs).toContain(workAutreSlug);
+      expect(slugs).not.toContain(workHarmonieSlug);
+    });
+
+    it('applique le format et la fourchette de prix au même format', async () => {
+      // « Cours de musique congolaise » a un PDF à 5 000 et un broché à 15 000.
+      // Un broché à moins de 6 000 FCFA n'existe donc pas : l'œuvre ne doit pas
+      // remonter sous prétexte que son PDF, lui, tient dans la fourchette.
+      const { data } = await listWorks(
+        '?format=paper&priceMax=6000&perPage=48',
+      );
+
+      expect(data.map((work) => work.slug)).not.toContain(workCoursSlug);
+    });
+
+    it('refuse un prix négatif', async () => {
+      const response = await request(app.getHttpServer())
+        .get('/works?priceMin=-1')
+        .expect(400);
+
+      expect(JSON.stringify(response.body)).toContain('priceMin');
+    });
   });
 
   describe('GET /works/:slug', () => {
