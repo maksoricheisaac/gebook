@@ -1,0 +1,319 @@
+# Refonte GeBook — correspondance maquettes / code
+
+Document de travail de la refonte sur les **maquettes haute fidélité validées**
+(`reports/GeBook-maquettes.pdf`, 102 écrans, 28 décembre 2026).
+
+Il répond à trois questions, et à elles seules :
+
+1. quel écran du document correspond à quelle route du dépôt ;
+2. ce que l'API sait déjà faire, et ce qu'elle ne sait pas encore faire ;
+3. les écarts entre le modèle métier dessiné et le modèle métier codé, qui
+   demandent une décision produit avant toute ligne de code.
+
+> Les livres, auteurs, portraits, prix et chiffres du document sont des
+> exemples. Aucun ne doit être recopié dans le produit.
+
+---
+
+## 1. Ce que contient réellement le dépôt
+
+Audit du 28 décembre 2026, sur la branche `develop`.
+
+| Application | Rôle | Pile |
+| --- | --- | --- |
+| `web/` | Site public, espace lecteur, espace auteur | Next.js 16.4.6, React 19.2, Tailwind v4 |
+| `admin/` | Back-office | Next.js 16.4.6, React 19.2, Tailwind v4 |
+| `api/` | API métier, **projet pnpm indépendant** | NestJS, Prisma, PostgreSQL |
+| `packages/shared` | Domaine, utilitaires, **design system et primitives d'interface** | TypeScript, CSS |
+
+`web/` et `admin/` sont deux applications Next.js distinctes depuis la
+séparation de décembre 2026 (voir [`ADMIN_SEPARATION.md`](ADMIN_SEPARATION.md)).
+Il n'existe **pas** d'application « éditeur » : l'espace éditeur du document est
+entièrement à construire, et le document le signale lui-même comme une
+proposition.
+
+Modules de l'API, dans l'ordre du dossier : `activity-log`, `auth`, `catalog`,
+`commissions`, `contact`, `files`, `health`, `library`, `mail`, `orders`,
+`payments`, `payouts`, `preview`, `settings`, `setup`, `system`, `tenants`.
+
+---
+
+## 2. Trois écarts de modèle métier à trancher
+
+Ces trois points ne sont pas des questions de mise en forme. Ils changent le
+produit, et aucun ne doit être tranché par le frontend.
+
+### 2.1 Le panier n'existe pas dans les maquettes
+
+Le dépôt a un panier complet : route `/panier`, `cart-provider.tsx`,
+`cart-client.tsx`, `cart-shared.ts` dans le domaine partagé, `cart-link.tsx`
+dans l'en-tête.
+
+Les 102 écrans du document n'en montrent **aucune trace**. L'en-tête y porte
+« Ma bibliothèque » et « Se connecter », et rien d'autre. Le parcours d'achat
+dessiné est mono-article :
+
+> Fiche livre → choix du format → **1 Récapitulatif → 2 Identification →
+> 3 Paiement → 4 Confirmation**
+
+Le fil d'Ariane à quatre étapes est affiché sur chacun des onze écrans d'achat,
+et le récapitulatif ne liste qu'un livre, un format, un prix et des frais.
+
+**À décider.** Supprimer le panier, ou le conserver et compléter les maquettes.
+Tant que la décision n'est pas prise, le parcours d'achat ne peut pas être
+implémenté : les deux modèles ne diffèrent pas seulement à l'écran, ils
+diffèrent dans la forme de la commande.
+
+### 2.2 « Espaces » (locataires) et « éditeurs » ne se recouvrent pas
+
+Le dépôt est multi-locataire : `/espaces`, `/espaces/[slug]`,
+`/creer-un-espace`, `/mon-espace`, `tenant-switcher.tsx`, module `tenants` côté
+API, avec invitations et équipe.
+
+Le document parle d'**éditeurs** : « Éditions Rive Haute », avec catalogue,
+auteurs associés, performances commerciales et finances. Il range lui-même
+l'espace éditeur dans ses « propositions à valider » :
+
+> L'espace éditeur entier est une proposition : il suppose que l'éditeur est une
+> entité avec son propre accès. Invitation d'auteurs et droits sur leurs
+> œuvres : à définir. Accès aux données financières par l'éditeur : à autoriser.
+
+**À décider.** L'« espace » du code est-il l'« éditeur » de la maquette ? Si
+oui, c'est un renommage et une refonte d'écrans. Sinon, ce sont deux notions à
+faire coexister, et le modèle de données est à revoir. Le brief interdit
+explicitement de « créer artificiellement des permissions ou des relations
+métier » : cette question précède l'implémentation.
+
+### 2.3 L'espace auteur est en lecture seule
+
+Le relais `web/app/api/author/[...path]/route.ts` n'expose que `GET`, et son
+commentaire l'assume : « l'espace auteur ne consomme que des statistiques et
+listes ». Côté API, `authors/me` offre trois routes, toutes en lecture :
+`GET sales`, `GET revenue`, `GET sales/timeseries`.
+
+Or le document consacre à l'auteur un assistant de création d'œuvre **en neuf
+étapes** (informations, description, auteurs, catégorie, couverture, formats,
+fichiers, prix, vérification), avec enregistrement automatique du brouillon,
+dépôt de fichiers, prix par format et soumission à relecture.
+
+Aujourd'hui, la création et la modification d'une œuvre n'existent que sous
+`/admin/works`, réservé à l'administration.
+
+**À décider.** Ouvrir un périmètre d'écriture `authors/me/works` (avec ses
+garde-fous : propriété de l'œuvre, quotas de fichiers, circuit de relecture),
+ou maintenir que seule l'administration dépose les œuvres — auquel cas la
+moitié de l'espace auteur dessiné tombe.
+
+---
+
+## 3. Correspondance écran par écran
+
+Légende : **✅** la route existe et couvre le besoin · **🔁** la route existe,
+l'écran est à refondre · **🆕** route à créer · **⛔** bloqué par un écart du §2
+ou par une API manquante.
+
+### 3.1 Site public — `web/app/(site)/`
+
+| Écran du document | Route | État |
+| --- | --- | --- |
+| Accueil | `/` | 🔁 |
+| Catalogue | `/livres` | 🔁 |
+| Recherche — résultats | `/livres?q=` | 🔁 |
+| Catalogue — aucun résultat | `/livres` (état vide) | 🔁 |
+| Fiche livre | `/livres/[slug]` | 🔁 |
+| Auteurs | `/auteurs` | 🔁 |
+| Profil auteur | `/auteurs/[slug]` | 🔁 |
+| Publier sur GeBook | — | 🆕 |
+| À propos | `/a-propos` | 🔁 |
+| Contact | `/contact` | 🔁 |
+| Questions fréquentes | — | 🆕 |
+| Conditions générales | `/cgu`, `/cgv` | 🔁 |
+| Politique de confidentialité | `/confidentialite` | 🔁 |
+| Erreur 404 | `app/not-found.tsx` | 🔁 |
+| Erreur 500 | `app/error.tsx` | 🔁 |
+
+Routes existantes **absentes du document** : `/espaces`, `/espaces/[slug]`,
+`/creer-un-espace`, `/cookies`, `/mentions-legales`, `/panier`. Les trois
+premières relèvent du §2.2, la dernière du §2.1.
+
+Le document laisse par ailleurs trois contenus à fournir par GeBook :
+coordonnées de contact, horaires, et l'intégralité du texte juridique (les
+pages CGU et confidentialité n'y sont que des gabarits de mise en page).
+
+### 3.2 Achat — onze écrans
+
+| Écran | Route | État |
+| --- | --- | --- |
+| 1 Récapitulatif et format | — | ⛔ §2.1 |
+| 2 Connexion / 2 bis Création de compte | `/connexion`, `/inscription` | 🔁 à replacer dans le tunnel |
+| 3 Moyen de paiement | `/paiement/[orderNumber]` | 🔁 |
+| 4 Initialisation | idem | 🔁 |
+| 5 Paiement en attente | idem | 🔁 |
+| 6 Vérification en cours | idem | 🔁 |
+| 7 Paiement réussi | idem | 🔁 |
+| États échoué / annulé / expiré / prestataire injoignable | idem | 🔁 |
+| 8 Confirmation de commande | idem | 🔁 |
+
+**L'API couvre déjà cette machine à états**, ce qui est le point important :
+`POST /orders`, `POST /payments`, `POST /payments/:id/status` (la vérification
+du statut, donc l'écran « Vérification en cours »), `GET /payments/channels`
+(les moyens de paiement réellement configurés, donc l'écran 3),
+`GET /orders/:orderNumber`, `GET /orders/:orderNumber/payments`,
+`POST /orders/:orderNumber/cancel`.
+
+Seul le point d'entrée du tunnel — un achat mono-article — dépend du §2.1.
+
+À faire confirmer, le document le signale : durée d'expiration et périodicité
+des vérifications automatiques, règle prix HT/TTC et frais éventuels, lecture
+en ligne des EPUB.
+
+### 3.3 Espace lecteur
+
+| Écran | Route | État |
+| --- | --- | --- |
+| Vue d'ensemble | — | 🆕 |
+| Ma bibliothèque (+ état vide) | `/bibliotheque` | 🔁 |
+| Mes commandes | `/mes-commandes` | 🔁 |
+| Commande — détail / en attente | — | 🆕 (API : `GET /orders/:orderNumber`) |
+| Mes paiements | — | 🆕 (API : `GET /orders/:n/payments`) |
+| Paiement — détail | — | 🆕 |
+| Mes téléchargements | — | 🆕 |
+| Notifications | — | ⛔ aucun module API |
+| Mon profil | `/mon-espace` | 🔁 |
+| Paramètres | `/mon-espace/securite` | 🔁 à scinder |
+
+L'écran « Mes téléchargements » affiche une colonne **« Dernier
+téléchargement »** par fichier. La donnée existe : le modèle Prisma `Download`
+(`api/prisma/schema.prisma`) horodate chaque téléchargement par `downloadedAt`,
+avec un index sur cette colonne. Il manque seulement une route de lecture —
+`GET /library/downloads` ou équivalent — car `library` n'expose aujourd'hui que
+la liste (`GET /`) et le téléchargement lui-même (`GET /:id/download`).
+
+### 3.4 Espace auteur
+
+| Écran | Route | État |
+| --- | --- | --- |
+| Tableau de bord auteur | `/auteur/tableau-de-bord` | 🔁 |
+| Ventes et revenus | — | 🆕 (API : `authors/me/sales`, `revenue`, `sales/timeseries`) |
+| Mes œuvres | — | ⛔ §2.3 |
+| Création d'une œuvre (9 étapes) | — | ⛔ §2.3 |
+| Œuvre — détail et suivi | — | ⛔ §2.3 |
+| Notifications | — | ⛔ aucun module API |
+
+La commission de 20 %, le solde à verser, le circuit de relecture avant
+publication et la notion de co-auteur sont tous signalés « à valider » par le
+document lui-même.
+
+### 3.5 Espace éditeur
+
+Les sept écrans (tableau de bord, catalogue, œuvres, suivi des publications,
+auteurs associés, performances, finances, paramètres) sont **⛔**, bloqués par
+le §2.2. Aucune route, aucun contrôleur dédié.
+
+### 3.6 Administration — `admin/app/(dashboard)/`
+
+| Écran du document | Route | État |
+| --- | --- | --- |
+| Tableau de bord | `/` | 🔁 |
+| Utilisateurs / détail | — | 🆕 |
+| Auteurs et éditeurs / détail | `/auteurs`, `/auteurs/[id]` | 🔁 |
+| Œuvres / détail / relecture | `/oeuvres`, `/oeuvres/[id]` | 🔁 |
+| Catégories (+ suppression) | `/categories`, `/categories/[id]` | 🔁 |
+| Commandes / détail / annulation | `/commandes`, `/commandes/[id]` | 🔁 |
+| Paiements / détail et événements | `/paiements` | 🔁 + 🆕 détail |
+| Commissions / règles / historique | `/commissions` | 🔁 |
+| Prestataires / configuration | `/paiements` (onglet) | 🔁 à extraire en page propre |
+| Journal d'activité | `/logs` | 🔁 |
+| Paramètres | `/parametres` | 🔁 |
+
+Routes d'administration **absentes du document** : `/retraits`,
+`/modele-economique`, `/mise-en-avant`, `/team`, `/profil`, `/securite`. Elles
+sont fonctionnelles et ne doivent pas être supprimées : le document ne les
+couvre simplement pas, et le brief demande de construire les écrans manquants
+« en respectant strictement le design system validé ».
+
+Le document signale comme à valider : règles de commission multiples, mode
+sandbox par prestataire, permission de marquer un paiement comme échoué à la
+main, réattribution des œuvres lors d'une suppression de catégorie.
+
+### 3.7 Expérience mobile
+
+Le document consacre 25 écrans au mobile (390 px), dont une **barre de
+navigation basse** à cinq entrées — Accueil, Catalogue, Bibliothèque,
+Commandes, Compte pour le lecteur ; Accueil, Œuvres, Publier, Ventes, Compte
+pour l'auteur ; Accueil, Commandes, Paiements, Œuvres, Plus pour
+l'administration. Ce composant n'existe pas : `mobile-menu.tsx` est un tiroir
+latéral.
+
+---
+
+## 4. Ce qui manque côté backend
+
+Récapitulatif, sans contournement possible côté frontend.
+
+| Besoin | Écrans concernés | État |
+| --- | --- | --- |
+| Module de notifications | Lecteur, auteur, administration | **Absent**. Aucun module, aucune table, aucun endpoint. |
+| Écriture d'œuvre par l'auteur | Tout l'espace auteur | **Absent**. `authors/me` est en lecture seule ; l'écriture n'existe que sous `/admin/works`. |
+| Entité éditeur | Tout l'espace éditeur | **À définir** (§2.2). |
+| Route de lecture des téléchargements | « Mes téléchargements » | **Absente**. La donnée est pourtant stockée (modèle `Download`, `downloadedAt`). |
+| Lettre d'information | Pied de page, accueil | Signalé « fonctionnalité à confirmer » par le document. |
+| Format broché : stock, livraison, retrait | Fiche livre, achat | Signalé « reste à définir » par le document. |
+
+Conformément au brief, aucune de ces fonctionnalités ne doit être simulée.
+L'écran qui en dépend n'est pas construit tant que l'API ne le porte pas.
+
+---
+
+## 5. Le design system
+
+Livré et vérifié. Source unique de vérité :
+
+- [`packages/shared/src/styles/tokens.css`](../packages/shared/src/styles/tokens.css) —
+  palette officielle, neutres, teintes dérivées, rayons, ombres, grilles,
+  échelle d'espacement ;
+- [`packages/shared/src/styles/base.css`](../packages/shared/src/styles/base.css) —
+  échelle typographique et socle commun ;
+- [`packages/shared/src/ui/`](../packages/shared/src/ui/) — 20 primitives,
+  partagées par les deux applications.
+
+### Décisions à retenir
+
+**Les noms de jetons existants ont été conservés.** `--primary`, `ink-*`,
+`paper-*`, `type-h2`… désignent désormais les valeurs validées. Les quelque 400
+appels en place ont ainsi basculé sur la nouvelle palette sans être modifiés,
+ce qui restyle les deux applications d'un seul tenant plutôt que page par page.
+
+**Un seul cran typographique est dérivé.** Le document nomme le rôle « Libellé »
+sans en chiffrer la taille ; il est fixé à Geist SemiBold 14 / 20, déduit du
+cran « Petit » passé en SemiBold. Tous les autres crans sont ceux du document.
+
+**Trois contrastes ont imposé une teinte hors palette.** Le vert de marque ne
+tient que 4,37:1 sur le vert pâle et le jaune de marque 1,56:1 sur le jaune
+pâle : les badges d'état posent donc une teinte sombre en texte
+(`--success-foreground`, `--warning-foreground`, `--destructive-on-muted`), ce
+qui les remonte entre 4,95:1 et 12,23:1. Le survol du bouton Accent est fixé à
+`#E8A810` : assombrir jusqu'au `--gold-600` ferait retomber le bleu marine à
+4,17:1.
+
+Le gris moyen officiel `#8B929B` reste à 3,14:1 — conforme pour un contour ou
+une icône, jamais pour du texte, comme le document le dit lui-même.
+
+---
+
+## 6. État d'avancement
+
+| Lot | État |
+| --- | --- |
+| 1 — Analyse et correspondance | **Fait** (ce document) |
+| 2 — Design system | **Fait et vérifié visuellement** |
+| 3 — Site public | À faire |
+| 4 — Achat | Bloqué par le §2.1 |
+| 5 — Espace lecteur | À faire ; notifications bloquées |
+| 6 — Espaces auteur et éditeur | Bloqués par les §2.2 et §2.3 |
+| 7 — Administration | À faire |
+| 8 — Responsive et recette | À faire |
+
+Le basculement du design system a restylé toutes les pages existantes des deux
+applications. Aucune n'a encore été **recomposée** sur les maquettes : c'est
+l'objet des lots 3 à 8.
