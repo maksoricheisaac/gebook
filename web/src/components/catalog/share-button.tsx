@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Check, Link as LinkIcon, Share2 } from "lucide-react";
 
-import { Button } from "@/src/components/ui/button";
+import { Button } from "@gebook/shared/ui/button";
 
 /**
  * Bouton de partage d'une page publique (auteur, espace…) — brief §3 :

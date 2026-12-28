@@ -3,7 +3,7 @@
 import { useId } from "react";
 import { Building2 } from "lucide-react";
 import { useTenant } from "@/src/components/providers/tenant-provider";
-import { Select } from "@/src/components/ui/input";
+import { Select } from "@gebook/shared/ui/input";
 
 /**
  * Sélecteur de tenant actif.

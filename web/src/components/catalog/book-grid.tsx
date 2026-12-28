@@ -1,7 +1,7 @@
 import Link from "next/link";
 
-import { Button } from "@/src/components/ui/button";
-import { EmptyState } from "@/src/components/ui/states";
+import { Button } from "@gebook/shared/ui/button";
+import { EmptyState } from "@gebook/shared/ui/states";
 import { Reveal } from "@/src/components/motion/reveal";
 import type { WorkSummary } from "@/src/lib/server/catalog";
 import { cn } from "@gebook/shared/utils/utils";

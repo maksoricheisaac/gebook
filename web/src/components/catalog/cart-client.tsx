@@ -7,9 +7,9 @@ import { Minus, Plus, ShoppingBag, Trash2 } from "lucide-react";
 
 import { useCart } from "@/src/components/providers/cart-provider";
 import { DELIVERY_REQUIREMENTS } from "@/src/components/catalog/format-selector";
-import { Button } from "@/src/components/ui/button";
-import { FormError } from "@/src/components/ui/field";
-import { Skeleton } from "@/src/components/ui/states";
+import { Button } from "@gebook/shared/ui/button";
+import { FormError } from "@gebook/shared/ui/field";
+import { Skeleton } from "@gebook/shared/ui/states";
 import {
   cartLineSubtotal,
   cartTotal,

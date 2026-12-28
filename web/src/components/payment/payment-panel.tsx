@@ -10,10 +10,10 @@ import {
   XCircle,
 } from "lucide-react";
 
-import { Button } from "@/src/components/ui/button";
-import { ConfirmDialog } from "@/src/components/ui/confirm-dialog";
-import { Field, FormError } from "@/src/components/ui/field";
-import { Input, Select } from "@/src/components/ui/input";
+import { Button } from "@gebook/shared/ui/button";
+import { ConfirmDialog } from "@gebook/shared/ui/confirm-dialog";
+import { Field, FormError } from "@gebook/shared/ui/field";
+import { Input, Select } from "@gebook/shared/ui/input";
 import { formatDateTime, formatPrice } from "@gebook/shared/utils/format";
 import {
   cancelOrderAction,

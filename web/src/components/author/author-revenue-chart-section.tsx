@@ -8,8 +8,8 @@ import {
   type DateRange,
 } from "@/src/components/author/date-range-picker";
 import { RevenueChart } from "@/src/components/author/revenue-chart";
-import { Button } from "@/src/components/ui/button";
-import { ErrorState } from "@/src/components/ui/states";
+import { Button } from "@gebook/shared/ui/button";
+import { ErrorState } from "@gebook/shared/ui/states";
 import { authorFetch } from "@/src/lib/api/author-api";
 import type { RevenueTimeseriesPoint } from "@gebook/shared/domain/api-types";
 

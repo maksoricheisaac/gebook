@@ -1,8 +1,8 @@
 import { AdminAppSidebar } from "@/src/components/admin/shell/admin-app-sidebar";
 import { AdminTopbar } from "@/src/components/admin/shell/admin-topbar";
-import { SidebarInset, SidebarProvider } from "@/src/components/ui/sidebar";
-import { Toaster } from "@/src/components/ui/sonner";
-import { TooltipProvider } from "@/src/components/ui/tooltip";
+import { SidebarInset, SidebarProvider } from "@gebook/shared/ui/sidebar";
+import { Toaster } from "@gebook/shared/ui/sonner";
+import { TooltipProvider } from "@gebook/shared/ui/tooltip";
 import type { CurrentUser } from "@gebook/shared/domain/auth-shared";
 
 /**

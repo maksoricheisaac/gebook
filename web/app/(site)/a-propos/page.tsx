@@ -4,7 +4,7 @@ import { BookMarked, Feather, Globe, Handshake, type LucideIcon } from "lucide-r
 
 import { Container, PageHeader, SectionHeader } from "@/src/components/layout/page-shell";
 import { Reveal } from "@/src/components/motion/reveal";
-import { Button } from "@/src/components/ui/button";
+import { Button } from "@gebook/shared/ui/button";
 
 export const metadata: Metadata = {
   title: "À propos",

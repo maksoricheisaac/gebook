@@ -31,10 +31,22 @@ module.exports = {
       from: { path: '^src/utils/' },
       to: { path: '^src/domain/' },
     },
+    {
+      name: 'no-logic-to-ui',
+      severity: 'error',
+      comment:
+        "`utils/` et `domain/` doivent rester utilisables hors navigateur : " +
+        "l'API NestJS et les tests unitaires les importent sans React. Une " +
+        'dépendance vers `ui/` y ferait entrer un composant, donc React et tout ' +
+        "son arbre de rendu. Le sens de lecture est à sens unique : l'interface " +
+        'connaît le domaine, le domaine ignore l’interface.',
+      from: { path: '^src/(utils|domain)/' },
+      to: { path: '^src/ui/' },
+    },
   ],
   options: {
     doNotFollow: { path: ['node_modules'] },
-    exclude: { path: ['\\.test\\.ts$'] },
+    exclude: { path: ['\\.test\\.tsx?$'] },
     tsPreCompilationDeps: true,
     tsConfig: { fileName: 'tsconfig.json' },
   },

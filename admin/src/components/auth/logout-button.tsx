@@ -1,5 +1,5 @@
 import { logoutAction } from "@/src/lib/actions/auth-actions";
-import { Button } from "@/src/components/ui/button";
+import { Button } from "@gebook/shared/ui/button";
 
 /**
  * Bouton de déconnexion autonome, pour les pages servies hors de la coquille

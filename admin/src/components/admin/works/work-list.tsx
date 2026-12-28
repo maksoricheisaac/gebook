@@ -25,11 +25,11 @@ import {
 } from "@/src/components/admin/shell/admin-page";
 import { DataTableActionMenu } from "@/src/components/admin/shell/data-table-action-menu";
 import { BookPreview } from "@/src/components/preview/book-preview";
-import { ConfirmDialog } from "@/src/components/ui/confirm-dialog";
+import { ConfirmDialog } from "@gebook/shared/ui/confirm-dialog";
 import { IdCell } from "@/src/components/admin/shell/id-cell";
-import { Badge } from "@/src/components/ui/badge";
-import { Button } from "@/src/components/ui/button";
-import { DataRow, DataRowFull, DataTable } from "@/src/components/ui/data-table";
+import { Badge } from "@gebook/shared/ui/badge";
+import { Button } from "@gebook/shared/ui/button";
+import { DataRow, DataRowFull, DataTable } from "@gebook/shared/ui/data-table";
 import {
   Dialog,
   DialogBody,
@@ -37,10 +37,10 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@/src/components/ui/dialog";
-import { Field, FormError } from "@/src/components/ui/field";
-import { Input, Select } from "@/src/components/ui/input";
-import { RetryRow, TableSkeleton } from "@/src/components/ui/states";
+} from "@gebook/shared/ui/dialog";
+import { Field, FormError } from "@gebook/shared/ui/field";
+import { Input, Select } from "@gebook/shared/ui/input";
+import { RetryRow, TableSkeleton } from "@gebook/shared/ui/states";
 import { formatDate } from "@gebook/shared/utils/format";
 import { slugify } from "@gebook/shared/utils/slugify";
 import { WORK_STATUS_LABELS, workStatusTone } from "@gebook/shared/domain/work-status";

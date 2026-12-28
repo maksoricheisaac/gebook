@@ -25,12 +25,12 @@ import {
 } from "@/src/components/admin/works/work-editor.schema";
 import { BookPreview } from "@/src/components/preview/book-preview";
 import { useTenant } from "@/src/components/providers/tenant-provider";
-import { Badge } from "@/src/components/ui/badge";
-import { Button } from "@/src/components/ui/button";
-import { Field, FormError } from "@/src/components/ui/field";
-import { Input, Select, Textarea } from "@/src/components/ui/input";
+import { Badge } from "@gebook/shared/ui/badge";
+import { Button } from "@gebook/shared/ui/button";
+import { Field, FormError } from "@gebook/shared/ui/field";
+import { Input, Select, Textarea } from "@gebook/shared/ui/input";
 import { RichTextEditor } from "@/src/components/ui/rich-text-editor";
-import { Skeleton } from "@/src/components/ui/states";
+import { Skeleton } from "@gebook/shared/ui/states";
 import { AdminApiError } from "@/src/lib/api/admin-api";
 import { resolveAssetUrl } from "@gebook/shared/utils/assets";
 import { slugify } from "@gebook/shared/utils/slugify";

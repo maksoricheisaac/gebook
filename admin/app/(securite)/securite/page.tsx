@@ -4,7 +4,7 @@ import { ArrowRight } from "lucide-react";
 
 import { AdminPageHeader } from "@/src/components/admin/shell/admin-page";
 import { TwoFactorManager } from "@/src/components/admin/settings/two-factor-manager";
-import { Button } from "@/src/components/ui/button";
+import { Button } from "@gebook/shared/ui/button";
 import { requireUser } from "@/src/lib/server/auth";
 import { getTwoFactorStatus } from "@/src/lib/server/two-factor";
 

@@ -8,9 +8,9 @@ import { BookGrid } from "@/src/components/catalog/book-grid";
 import { FormatSelector } from "@/src/components/catalog/format-selector";
 import { Breadcrumb, Container, SectionHeader } from "@/src/components/layout/page-shell";
 import { BookPreview } from "@/src/components/preview/book-preview";
-import { Badge } from "@/src/components/ui/badge";
-import { Button } from "@/src/components/ui/button";
-import { RichText } from "@/src/components/ui/rich-text";
+import { Badge } from "@gebook/shared/ui/badge";
+import { Button } from "@gebook/shared/ui/button";
+import { RichText } from "@gebook/shared/ui/rich-text";
 import { ApiError } from "@/src/lib/server/api";
 import { getCurrentUser } from "@/src/lib/server/auth";
 import {

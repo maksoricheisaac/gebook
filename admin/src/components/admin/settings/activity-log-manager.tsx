@@ -7,9 +7,9 @@ import { Search } from "lucide-react";
 import { AdminPagination } from "@/src/components/admin/shell/admin-pagination";
 import { AdminTablePanel } from "@/src/components/admin/shell/admin-page";
 import { IdCell } from "@/src/components/admin/shell/id-cell";
-import { DataRow, DataRowFull, DataTable } from "@/src/components/ui/data-table";
-import { Input } from "@/src/components/ui/input";
-import { ErrorState, RetryRow, TableSkeleton } from "@/src/components/ui/states";
+import { DataRow, DataRowFull, DataTable } from "@gebook/shared/ui/data-table";
+import { Input } from "@gebook/shared/ui/input";
+import { ErrorState, RetryRow, TableSkeleton } from "@gebook/shared/ui/states";
 import { AdminApiError, adminFetch } from "@/src/lib/api/admin-api";
 import {
   activityActionLabel,

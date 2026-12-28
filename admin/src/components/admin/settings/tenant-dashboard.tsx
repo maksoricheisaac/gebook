@@ -17,8 +17,8 @@ import {
   type DateRange,
 } from "@/src/components/admin/shell/date-range-picker";
 import { RevenueChart } from "@/src/components/admin/shell/revenue-chart";
-import { Button } from "@/src/components/ui/button";
-import { ErrorState } from "@/src/components/ui/states";
+import { Button } from "@gebook/shared/ui/button";
+import { ErrorState } from "@gebook/shared/ui/states";
 import { adminFetch } from "@/src/lib/api/admin-api";
 import type {
   AdminTenantProfile,

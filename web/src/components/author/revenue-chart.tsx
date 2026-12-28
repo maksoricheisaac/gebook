@@ -7,7 +7,7 @@ import {
   ChartTooltip,
   ChartTooltipContent,
   type ChartConfig,
-} from "@/src/components/ui/chart";
+} from "@gebook/shared/ui/chart";
 import type { RevenueTimeseriesPoint } from "@gebook/shared/domain/api-types";
 import { formatPrice } from "@gebook/shared/utils/format";
 

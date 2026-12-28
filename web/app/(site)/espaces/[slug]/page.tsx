@@ -7,7 +7,7 @@ import { AuthorCard } from "@/src/components/catalog/author-card";
 import { BookGrid } from "@/src/components/catalog/book-grid";
 import { ShareButton, WhatsAppShareLink } from "@/src/components/catalog/share-button";
 import { Breadcrumb, Container, SectionHeader } from "@/src/components/layout/page-shell";
-import { RichText } from "@/src/components/ui/rich-text";
+import { RichText } from "@gebook/shared/ui/rich-text";
 import { ApiError } from "@/src/lib/server/api";
 import { stripRichText } from "@gebook/shared/utils/rich-text";
 import { resolveAssetUrl } from "@gebook/shared/utils/assets";

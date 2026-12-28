@@ -5,9 +5,9 @@ import { Info } from "lucide-react";
 import { AccountShell } from "@/src/components/account/account-shell";
 import { AuthorRevenueChartSection } from "@/src/components/author/author-revenue-chart-section";
 import { TenantSwitcher } from "@/src/components/layout/tenant-switcher";
-import { Badge } from "@/src/components/ui/badge";
-import { Button } from "@/src/components/ui/button";
-import { EmptyState } from "@/src/components/ui/states";
+import { Badge } from "@gebook/shared/ui/badge";
+import { Button } from "@gebook/shared/ui/button";
+import { EmptyState } from "@gebook/shared/ui/states";
 import { requireUser } from "@/src/lib/server/auth";
 import {
   fetchAuthorRevenue,

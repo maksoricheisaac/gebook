@@ -1,6 +1,6 @@
 import { AlertTriangle, BookOpen, type LucideIcon } from "lucide-react";
 
-import { cn } from "@gebook/shared/utils/utils";
+import { cn } from "../utils/utils";
 
 /*
  * Les quatre états qu'une page peut afficher à la place de son contenu.

@@ -2,7 +2,7 @@ import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { Slot } from "radix-ui";
 
-import { cn } from "@gebook/shared/utils/utils";
+import { cn } from "../utils/utils";
 
 /*
  * Badge GeBook.

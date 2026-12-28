@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import { Check } from "lucide-react";
 
-import { Button } from "@/src/components/ui/button";
+import { Button } from "@gebook/shared/ui/button";
 import { resendVerificationAction } from "@/src/lib/actions/auth-actions";
 
 /**

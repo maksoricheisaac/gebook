@@ -4,7 +4,7 @@ import { ArrowRight, BookOpen, Library, Rocket } from "lucide-react";
 
 import { AccountShell } from "@/src/components/account/account-shell";
 import { InvitationAcceptCard } from "@/src/components/account/invitation-accept-card";
-import { Button } from "@/src/components/ui/button";
+import { Button } from "@gebook/shared/ui/button";
 import { OrderStatusBadge } from "@/src/components/orders/order-status-badge";
 import { isPayable } from "@gebook/shared/domain/order-transitions";
 import { requireRole } from "@/src/lib/server/auth";

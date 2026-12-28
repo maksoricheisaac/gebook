@@ -2,9 +2,9 @@
 
 import { useActionState, useState } from "react";
 
-import { Button } from "@/src/components/ui/button";
-import { Field, FormError } from "@/src/components/ui/field";
-import { Input, Select } from "@/src/components/ui/input";
+import { Button } from "@gebook/shared/ui/button";
+import { Field, FormError } from "@gebook/shared/ui/field";
+import { Input, Select } from "@gebook/shared/ui/input";
 import { RichTextEditor } from "@/src/components/ui/rich-text-editor";
 import {
   createTenantAction,

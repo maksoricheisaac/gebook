@@ -13,7 +13,7 @@ import {
 } from "@/src/components/catalog/home-sections";
 import { Container, SectionHeader } from "@/src/components/layout/page-shell";
 import { Reveal } from "@/src/components/motion/reveal";
-import { Button } from "@/src/components/ui/button";
+import { Button } from "@gebook/shared/ui/button";
 import { fetchAuthors, fetchCategories, fetchWorks } from "@/src/lib/server/catalog";
 
 /**

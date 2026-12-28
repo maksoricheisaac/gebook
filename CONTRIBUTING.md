@@ -30,8 +30,20 @@ commandes se lancent depuis `api/`.
 Le code commun aux deux applications Next.js vit dans `@gebook/shared`
 ([`packages/shared/`](packages/shared/)) : une règle métier modifiée l'est une
 seule fois. Deux exceptions délibérées — `session-cookie.ts`, qui **doit**
-différer parce qu'il cloisonne les sessions, et `src/components/ui/`, dont le
-modèle de distribution shadcn *est* la copie par application.
+différer parce qu'il cloisonne les sessions, et `rich-text-editor.tsx`, dont les
+deux versions n'exposent pas la même barre d'outils.
+
+Les primitives d'interface vivent elles aussi dans `@gebook/shared`
+([`packages/shared/src/ui/`](packages/shared/src/ui/)) : dix-neuf des vingt et un
+fichiers de `src/components/ui/` étaient des copies **au octet près** entre
+`web/` et `admin/`, et le design system validé de décembre 2026 impose un seul
+bouton, un seul badge et un seul tableau pour les quatre expériences.
+
+> **Ajouter une primitive.** `shadcn add` écrit dans `src/components/ui/` de
+> l'application courante, parce que c'est ce que désigne `components.json`.
+> Déplacez le fichier obtenu dans `packages/shared/src/ui/` et importez-le par
+> `@gebook/shared/ui/<nom>`, sauf si la primitive doit réellement différer
+> d'une application à l'autre — auquel cas dites en commentaire *pourquoi*.
 
 ## Les quatre commandes qui décident
 
@@ -165,6 +177,17 @@ server/          →  api/                          INTERDIT (le serveur n'appel
 "use client"     →  server/                       INTERDIT (frontière BFF, ADR 005)
 A                ↔  B                             INTERDIT (cycle, comme côté backend)
 ```
+
+`@gebook/shared` applique la même logique à son propre découpage, avec son
+`pnpm run lint:arch` :
+
+```text
+utils/           →  domain/                       INTERDIT (la pureté ne remonte pas)
+utils/, domain/  →  ui/                           INTERDIT (le domaine ignore l'interface)
+```
+
+La seconde garde `domain/` et `utils/` importables par l'API NestJS et par un
+test unitaire, sans embarquer React.
 
 La dernière règle est la plus importante et la seule qu'aucun outil du marché ne
 sait exprimer : elle dépend de la directive `"use client"`, c'est-à-dire du

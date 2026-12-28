@@ -13,9 +13,9 @@ import {
   BreadcrumbList,
   BreadcrumbPage,
   BreadcrumbSeparator,
-} from "@/src/components/ui/breadcrumb";
-import { Separator } from "@/src/components/ui/separator";
-import { SidebarTrigger } from "@/src/components/ui/sidebar";
+} from "@gebook/shared/ui/breadcrumb";
+import { Separator } from "@gebook/shared/ui/separator";
+import { SidebarTrigger } from "@gebook/shared/ui/sidebar";
 import { logoutAction } from "@/src/lib/actions/auth-actions";
 import type { CurrentUser } from "@gebook/shared/domain/auth-shared";
 import { cn } from "@gebook/shared/utils/utils";

@@ -15,9 +15,9 @@ import {
   Smartphone,
 } from "lucide-react";
 
-import { Panel } from "@/src/components/ui/panel";
-import { Badge } from "@/src/components/ui/badge";
-import { Button } from "@/src/components/ui/button";
+import { Panel } from "@gebook/shared/ui/panel";
+import { Badge } from "@gebook/shared/ui/badge";
+import { Button } from "@gebook/shared/ui/button";
 import {
   Dialog,
   DialogBody,
@@ -26,9 +26,9 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@/src/components/ui/dialog";
-import { Field, FormError } from "@/src/components/ui/field";
-import { Input } from "@/src/components/ui/input";
+} from "@gebook/shared/ui/dialog";
+import { Field, FormError } from "@gebook/shared/ui/field";
+import { Input } from "@gebook/shared/ui/input";
 import { formatDate } from "@gebook/shared/utils/format";
 import { useTwoFactor } from "./use-two-factor";
 import {

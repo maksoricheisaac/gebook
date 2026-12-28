@@ -4,8 +4,8 @@ import { ArrowRight } from "lucide-react";
 
 import { AccountShell } from "@/src/components/account/account-shell";
 import { Pagination } from "@/src/components/catalog/pagination";
-import { Button } from "@/src/components/ui/button";
-import { EmptyState } from "@/src/components/ui/states";
+import { Button } from "@gebook/shared/ui/button";
+import { EmptyState } from "@gebook/shared/ui/states";
 import { requireUser } from "@/src/lib/server/auth";
 import { formatDateTime, formatPrice } from "@gebook/shared/utils/format";
 import { OrderStatusBadge } from "@/src/components/orders/order-status-badge";

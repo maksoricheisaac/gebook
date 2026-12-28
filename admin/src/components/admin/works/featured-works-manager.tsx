@@ -7,10 +7,10 @@ import { toast } from "sonner";
 
 import { AdminPagination } from "@/src/components/admin/shell/admin-pagination";
 import { AdminTablePanel } from "@/src/components/admin/shell/admin-page";
-import { Badge } from "@/src/components/ui/badge";
-import { DataRow, DataRowFull, DataTable } from "@/src/components/ui/data-table";
-import { Input } from "@/src/components/ui/input";
-import { RetryRow, TableSkeleton } from "@/src/components/ui/states";
+import { Badge } from "@gebook/shared/ui/badge";
+import { DataRow, DataRowFull, DataTable } from "@gebook/shared/ui/data-table";
+import { Input } from "@gebook/shared/ui/input";
+import { RetryRow, TableSkeleton } from "@gebook/shared/ui/states";
 import { AdminApiError, adminFetch } from "@/src/lib/api/admin-api";
 import type { Paginated } from "@gebook/shared/domain/api-types";
 import { resolveAssetUrl } from "@gebook/shared/utils/assets";

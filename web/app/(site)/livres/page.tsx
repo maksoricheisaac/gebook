@@ -5,7 +5,7 @@ import { BookGrid } from "@/src/components/catalog/book-grid";
 import { CatalogFilters } from "@/src/components/catalog/catalog-filters";
 import { Pagination } from "@/src/components/catalog/pagination";
 import { Container, PageHeader } from "@/src/components/layout/page-shell";
-import { Button } from "@/src/components/ui/button";
+import { Button } from "@gebook/shared/ui/button";
 import { fetchCategories, fetchWorks, isFormatType } from "@/src/lib/server/catalog";
 import { stripRichText } from "@gebook/shared/utils/rich-text";
 

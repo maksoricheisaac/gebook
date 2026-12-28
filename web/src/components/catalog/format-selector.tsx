@@ -14,9 +14,9 @@ import {
 import { toast } from "sonner";
 
 import { useCart } from "@/src/components/providers/cart-provider";
-import { Button } from "@/src/components/ui/button";
-import { Field, FormError } from "@/src/components/ui/field";
-import { Input } from "@/src/components/ui/input";
+import { Button } from "@gebook/shared/ui/button";
+import { Field, FormError } from "@gebook/shared/ui/field";
+import { Input } from "@gebook/shared/ui/input";
 import {
   deliveryTypeLabel,
   formatPrice,

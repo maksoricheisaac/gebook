@@ -5,11 +5,11 @@ import Link from "next/link";
 import { ArrowLeft, BookText } from "lucide-react";
 
 import { AdminPageHeader, AdminPanel } from "@/src/components/admin/shell/admin-page";
-import { Badge } from "@/src/components/ui/badge";
-import { Button } from "@/src/components/ui/button";
-import { DataRow, DataRowFull, DataTable } from "@/src/components/ui/data-table";
-import { RichText } from "@/src/components/ui/rich-text";
-import { Skeleton } from "@/src/components/ui/states";
+import { Badge } from "@gebook/shared/ui/badge";
+import { Button } from "@gebook/shared/ui/button";
+import { DataRow, DataRowFull, DataTable } from "@gebook/shared/ui/data-table";
+import { RichText } from "@gebook/shared/ui/rich-text";
+import { Skeleton } from "@gebook/shared/ui/states";
 import { adminFetch } from "@/src/lib/api/admin-api";
 import type {
   AuthorOption,

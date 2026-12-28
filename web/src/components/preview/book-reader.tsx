@@ -3,8 +3,8 @@
 import Link from "next/link";
 import { Expand, Lock } from "lucide-react";
 
-import { Badge } from "@/src/components/ui/badge";
-import { Button } from "@/src/components/ui/button";
+import { Badge } from "@gebook/shared/ui/badge";
+import { Button } from "@gebook/shared/ui/button";
 import type { PreviewResponse } from "@/src/lib/api/preview";
 import { previewPageUrl } from "@/src/lib/api/preview";
 import { cn } from "@gebook/shared/utils/utils";

@@ -3,9 +3,9 @@
 import { useActionState, useState } from "react";
 import { KeyRound, ShieldCheck } from "lucide-react";
 
-import { Button } from "@/src/components/ui/button";
-import { Field, FormError } from "@/src/components/ui/field";
-import { Input } from "@/src/components/ui/input";
+import { Button } from "@gebook/shared/ui/button";
+import { Field, FormError } from "@gebook/shared/ui/field";
+import { Input } from "@gebook/shared/ui/input";
 import {
   verifyRecoveryCodeAction,
   verifyTotpAction,

@@ -1,6 +1,6 @@
 import * as React from "react";
 
-import { cn } from "@gebook/shared/utils/utils";
+import { cn } from "../utils/utils";
 
 /*
  * Champs de saisie.

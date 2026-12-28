@@ -5,9 +5,9 @@ import { Download, Info, Lock } from "lucide-react";
 import { AccountShell } from "@/src/components/account/account-shell";
 import { BookCover } from "@/src/components/catalog/book-cover";
 import { Pagination } from "@/src/components/catalog/pagination";
-import { Badge } from "@/src/components/ui/badge";
-import { Button } from "@/src/components/ui/button";
-import { EmptyState } from "@/src/components/ui/states";
+import { Badge } from "@gebook/shared/ui/badge";
+import { Button } from "@gebook/shared/ui/button";
+import { EmptyState } from "@gebook/shared/ui/states";
 import { requireUser } from "@/src/lib/server/auth";
 import { formatDate } from "@gebook/shared/utils/format";
 import {

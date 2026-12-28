@@ -6,10 +6,10 @@ import { useForm } from "react-hook-form";
 import { KeyRound, ShieldCheck, UserRound } from "lucide-react";
 
 import { AdminPanel } from "@/src/components/admin/shell/admin-page";
-import { Badge } from "@/src/components/ui/badge";
-import { Button } from "@/src/components/ui/button";
-import { Field, FormError } from "@/src/components/ui/field";
-import { Input } from "@/src/components/ui/input";
+import { Badge } from "@gebook/shared/ui/badge";
+import { Button } from "@gebook/shared/ui/button";
+import { Field, FormError } from "@gebook/shared/ui/field";
+import { Input } from "@gebook/shared/ui/input";
 import type { CurrentUser } from "@gebook/shared/domain/auth-shared";
 import { useProfile } from "./use-profile";
 import {

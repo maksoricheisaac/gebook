@@ -2,8 +2,8 @@
 
 import { useActionState } from "react";
 
-import { Button } from "@/src/components/ui/button";
-import { FormError } from "@/src/components/ui/field";
+import { Button } from "@gebook/shared/ui/button";
+import { FormError } from "@gebook/shared/ui/field";
 import {
   acceptInvitationAction,
   type AcceptInvitationResult,

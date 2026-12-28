@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { Button } from "@/src/components/ui/button";
+import { Button } from "@gebook/shared/ui/button";
 
 /** Limite de la couche gratuite : les erreurs de rendu sont interceptées, pas les erreurs de fond attendues comme les 404 (traitées par `not-found.tsx`). */
 export default function ErrorPage({

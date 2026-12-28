@@ -3,8 +3,8 @@
 import { useState } from "react";
 import { Calendar } from "lucide-react";
 
-import { Input, Select } from "@/src/components/ui/input";
-import { Label } from "@/src/components/ui/label";
+import { Input, Select } from "@gebook/shared/ui/input";
+import { Label } from "@gebook/shared/ui/label";
 import { cn } from "@gebook/shared/utils/utils";
 
 export interface DateRange {

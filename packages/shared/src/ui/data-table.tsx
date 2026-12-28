@@ -1,6 +1,6 @@
 import * as React from "react";
 
-import { cn } from "@gebook/shared/utils/utils";
+import { cn } from "../utils/utils";
 
 /*
  * Coquille de tableau.
@@ -28,6 +28,12 @@ export function DataTable({
 }) {
   return (
     <div
+      /* `jsx-a11y/no-noninteractive-tabindex` ne reconnaît pas le cas de la
+         zone défilante : le critère WCAG 2.1.1 impose au contraire qu'une
+         région qui défile soit atteignable au clavier, et le couple
+         `role="region"` + `aria-label` en fait un point d'arrêt légitime.
+         C'est la raison d'être du `tabindex` expliquée ci-dessus. */
+      // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
       tabIndex={0}
       role="region"
       aria-label={caption}

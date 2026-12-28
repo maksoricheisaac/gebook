@@ -1,4 +1,4 @@
-import { cn } from "@gebook/shared/utils/utils";
+import { cn } from "../utils/utils";
 
 /**
  * Carte de contenu : un titre, une description facultative, des actions, un

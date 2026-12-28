@@ -5,7 +5,7 @@ import { BookCover } from "@/src/components/catalog/book-cover";
 import { Container } from "@/src/components/layout/page-shell";
 import { HeroVisual } from "@/src/components/motion/hero-visual";
 import { Reveal } from "@/src/components/motion/reveal";
-import { Button } from "@/src/components/ui/button";
+import { Button } from "@gebook/shared/ui/button";
 import type { fetchWorks } from "@/src/lib/server/catalog";
 import { formatNumber } from "@gebook/shared/utils/format";
 

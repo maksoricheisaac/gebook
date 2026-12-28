@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-import { Button } from "@/src/components/ui/button";
+import { Button } from "@gebook/shared/ui/button";
 import { getCurrentUser, resolveAccountLinks } from "@/src/lib/server/auth";
 import { resolveActiveTenant } from "@/src/lib/server/tenant";
 import { CartLink } from "./cart-link";

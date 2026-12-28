@@ -1,4 +1,4 @@
-import { Badge } from "@/src/components/ui/badge";
+import { Badge } from "@gebook/shared/ui/badge";
 import { orderStatusLabel } from "@gebook/shared/domain/order-status-labels";
 import { orderStatusTone } from "@gebook/shared/domain/order-transitions";
 

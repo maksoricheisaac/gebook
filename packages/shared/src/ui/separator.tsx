@@ -3,7 +3,7 @@
 import * as React from "react";
 import { Separator as SeparatorPrimitive } from "radix-ui";
 
-import { cn } from "@gebook/shared/utils/utils";
+import { cn } from "../utils/utils";
 
 function Separator({
   className,

@@ -55,8 +55,9 @@ export default {
   // Code partagé par le site public et le back-office : vérifié dans son
   // propre paquet, avec sa propre configuration ESLint — celle des deux
   // applications s'appuie sur `eslint-config-next`, que ce paquet n'a pas.
-  "packages/shared/**/*.ts": perChunk("packages/shared", [
+  "packages/shared/**/*.{ts,tsx}": perChunk("packages/shared", [
     "eslint --fix",
     "prettier --write",
   ]),
+  "packages/shared/**/*.css": perChunk("packages/shared", ["prettier --write"]),
 };

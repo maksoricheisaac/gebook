@@ -1,7 +1,7 @@
 import sanitizeHtml from "sanitize-html";
 
-import { cn } from "@gebook/shared/utils/utils";
-import { normalizeRichText } from "@gebook/shared/utils/rich-text";
+import { cn } from "../utils/utils";
+import { normalizeRichText } from "../utils/rich-text";
 
 /**
  * Même liste blanche que `api/src/common/rich-text.ts` — à garder en

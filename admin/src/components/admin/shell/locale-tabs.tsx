@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useState } from "react";
-import { Badge } from "@/src/components/ui/badge";
+import { Badge } from "@gebook/shared/ui/badge";
 import { cn } from "@gebook/shared/utils/utils";
 
 /**

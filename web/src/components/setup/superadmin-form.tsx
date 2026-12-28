@@ -3,9 +3,9 @@
 import { useActionState, useState } from "react";
 import { KeyRound } from "lucide-react";
 
-import { Button } from "@/src/components/ui/button";
-import { Field, FormError } from "@/src/components/ui/field";
-import { Input } from "@/src/components/ui/input";
+import { Button } from "@gebook/shared/ui/button";
+import { Field, FormError } from "@gebook/shared/ui/field";
+import { Input } from "@gebook/shared/ui/input";
 import { PasswordInput } from "@/src/components/auth/password-input";
 import { PasswordRules } from "@/src/components/auth/password-rules";
 import { createSuperadminAction } from "@/src/lib/actions/setup-actions";

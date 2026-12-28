@@ -10,10 +10,10 @@ import {
   AdminStatGrid,
   AdminTablePanel,
 } from "@/src/components/admin/shell/admin-page";
-import { ConfirmDialog } from "@/src/components/ui/confirm-dialog";
+import { ConfirmDialog } from "@gebook/shared/ui/confirm-dialog";
 import { IdCell } from "@/src/components/admin/shell/id-cell";
-import { Button } from "@/src/components/ui/button";
-import { DataRow, DataRowFull, DataTable } from "@/src/components/ui/data-table";
+import { Button } from "@gebook/shared/ui/button";
+import { DataRow, DataRowFull, DataTable } from "@gebook/shared/ui/data-table";
 import {
   Dialog,
   DialogBody,
@@ -21,10 +21,10 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@/src/components/ui/dialog";
-import { Field, FormError } from "@/src/components/ui/field";
-import { Input, Select } from "@/src/components/ui/input";
-import { RetryRow, TableSkeleton } from "@/src/components/ui/states";
+} from "@gebook/shared/ui/dialog";
+import { Field, FormError } from "@gebook/shared/ui/field";
+import { Input, Select } from "@gebook/shared/ui/input";
+import { RetryRow, TableSkeleton } from "@gebook/shared/ui/states";
 import { useTeamManager } from "./use-team";
 import {
   EMPTY_TEAM_INVITE,

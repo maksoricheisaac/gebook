@@ -11,9 +11,9 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@/src/components/ui/dialog";
-import { Button } from "@/src/components/ui/button";
-import { Label } from "@/src/components/ui/label";
+} from "@gebook/shared/ui/dialog";
+import { Button } from "@gebook/shared/ui/button";
+import { Label } from "@gebook/shared/ui/label";
 import { getCroppedImageBlob } from "@gebook/shared/utils/crop-image";
 
 /** Même proportion que la couverture affichée partout ailleurs (`aspect-2/3` — voir `book-cover.tsx`, `work-editor.tsx`). */

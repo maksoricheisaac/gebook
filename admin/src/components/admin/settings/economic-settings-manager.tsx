@@ -5,10 +5,10 @@ import { useForm, useWatch } from "react-hook-form";
 import { AlertTriangle, Calculator, Save } from "lucide-react";
 
 import { AdminPanel } from "@/src/components/admin/shell/admin-page";
-import { Button } from "@/src/components/ui/button";
-import { Field, FormError } from "@/src/components/ui/field";
-import { Input, Select } from "@/src/components/ui/input";
-import { Skeleton } from "@/src/components/ui/states";
+import { Button } from "@gebook/shared/ui/button";
+import { Field, FormError } from "@gebook/shared/ui/field";
+import { Input, Select } from "@gebook/shared/ui/input";
+import { Skeleton } from "@gebook/shared/ui/states";
 import { useEconomicSettings } from "./use-economic-settings";
 import {
   ECONOMIC_FIELD_LABELS,

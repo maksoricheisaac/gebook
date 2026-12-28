@@ -6,7 +6,7 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { BookText, LogOut, Menu, X } from "lucide-react";
 
-import { Button } from "@/src/components/ui/button";
+import { Button } from "@gebook/shared/ui/button";
 import { logoutAction } from "@/src/lib/actions/auth-actions";
 import { adminUrl } from "@/src/lib/shared/admin-url";
 import type { CurrentUser } from "@gebook/shared/domain/auth-shared";

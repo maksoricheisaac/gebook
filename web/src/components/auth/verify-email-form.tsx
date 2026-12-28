@@ -2,7 +2,7 @@
 
 import { useActionState, useEffect, useRef } from "react";
 
-import { FormError } from "@/src/components/ui/field";
+import { FormError } from "@gebook/shared/ui/field";
 import { verifyEmailAction, type AuthFormState } from "@/src/lib/actions/auth-actions";
 
 const initialState: AuthFormState = {};

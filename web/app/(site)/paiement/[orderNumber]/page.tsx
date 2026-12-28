@@ -4,7 +4,7 @@ import { MapPin } from "lucide-react";
 
 import { Breadcrumb, Container } from "@/src/components/layout/page-shell";
 import { PaymentPanel } from "@/src/components/payment/payment-panel";
-import { DataRow, DataTable } from "@/src/components/ui/data-table";
+import { DataRow, DataTable } from "@gebook/shared/ui/data-table";
 import { ApiError } from "@/src/lib/server/api";
 import { requireUser } from "@/src/lib/server/auth";
 import {

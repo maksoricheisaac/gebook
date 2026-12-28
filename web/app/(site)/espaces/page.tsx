@@ -5,8 +5,8 @@ import { SimpleSearchForm } from "@/src/components/catalog/simple-search-form";
 import { TenantDirectoryCard } from "@/src/components/catalog/tenant-directory-card";
 import { Container, PageHeader } from "@/src/components/layout/page-shell";
 import { Reveal } from "@/src/components/motion/reveal";
-import { Button } from "@/src/components/ui/button";
-import { EmptyState } from "@/src/components/ui/states";
+import { Button } from "@gebook/shared/ui/button";
+import { EmptyState } from "@gebook/shared/ui/states";
 import { fetchTenantsPublic } from "@/src/lib/server/tenant-public";
 
 /** Voir la note dans `app/(site)/page.tsx` : la CI construit sans API active. */

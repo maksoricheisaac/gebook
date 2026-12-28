@@ -2,8 +2,8 @@
 
 import { useActionState, useState } from "react";
 
-import { Button } from "@/src/components/ui/button";
-import { Field, FormError } from "@/src/components/ui/field";
+import { Button } from "@gebook/shared/ui/button";
+import { Field, FormError } from "@gebook/shared/ui/field";
 import {
   resetPasswordAction,
   type PasswordResetFormState,

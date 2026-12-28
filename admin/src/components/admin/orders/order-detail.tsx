@@ -5,12 +5,12 @@ import { useState } from "react";
 import { ArrowLeft, Undo2 } from "lucide-react";
 
 import { AdminPageHeader, AdminPanel } from "@/src/components/admin/shell/admin-page";
-import { Button } from "@/src/components/ui/button";
-import { ConfirmDialog } from "@/src/components/ui/confirm-dialog";
-import { DataRow, DataRowFull, DataTable } from "@/src/components/ui/data-table";
-import { FormError } from "@/src/components/ui/field";
-import { Select } from "@/src/components/ui/input";
-import { Skeleton } from "@/src/components/ui/states";
+import { Button } from "@gebook/shared/ui/button";
+import { ConfirmDialog } from "@gebook/shared/ui/confirm-dialog";
+import { DataRow, DataRowFull, DataTable } from "@gebook/shared/ui/data-table";
+import { FormError } from "@gebook/shared/ui/field";
+import { Select } from "@gebook/shared/ui/input";
+import { Skeleton } from "@gebook/shared/ui/states";
 import { formatDateTime, formatPrice } from "@gebook/shared/utils/format";
 import { OrderStatusBadge } from "@/src/components/orders/order-status-badge";
 import { orderStatusLabel } from "@gebook/shared/domain/order-status-labels";

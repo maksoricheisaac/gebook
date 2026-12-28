@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { MoreVertical, type LucideIcon } from "lucide-react";
 
-import { Button } from "@/src/components/ui/button";
+import { Button } from "@gebook/shared/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -11,7 +11,7 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@/src/components/ui/dropdown-menu";
+} from "@gebook/shared/ui/dropdown-menu";
 import { cn } from "@gebook/shared/utils/utils";
 
 export interface DataTableAction {

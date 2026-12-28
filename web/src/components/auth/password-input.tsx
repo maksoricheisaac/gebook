@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Eye, EyeOff } from "lucide-react";
 
-import { Input } from "@/src/components/ui/input";
+import { Input } from "@gebook/shared/ui/input";
 import { cn } from "@gebook/shared/utils/utils";
 
 /**

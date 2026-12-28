@@ -7,7 +7,7 @@ import { Check, Copy, ExternalLink, Globe, ImagePlus, Link2, Pencil } from "luci
 import { toast } from "sonner";
 
 import { AdminPanel } from "@/src/components/admin/shell/admin-page";
-import { Button } from "@/src/components/ui/button";
+import { Button } from "@gebook/shared/ui/button";
 import {
   Dialog,
   DialogBody,
@@ -15,10 +15,10 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@/src/components/ui/dialog";
-import { Field, FormError } from "@/src/components/ui/field";
-import { Input } from "@/src/components/ui/input";
-import { RichText } from "@/src/components/ui/rich-text";
+} from "@gebook/shared/ui/dialog";
+import { Field, FormError } from "@gebook/shared/ui/field";
+import { Input } from "@gebook/shared/ui/input";
+import { RichText } from "@gebook/shared/ui/rich-text";
 import { RichTextEditor } from "@/src/components/ui/rich-text-editor";
 import { AdminApiError } from "@/src/lib/api/admin-api";
 import { resolveAssetUrl } from "@gebook/shared/utils/assets";

@@ -6,7 +6,7 @@ import { Link2 } from "lucide-react";
 import { BookGrid } from "@/src/components/catalog/book-grid";
 import { ShareButton, WhatsAppShareLink } from "@/src/components/catalog/share-button";
 import { Breadcrumb, Container, SectionHeader } from "@/src/components/layout/page-shell";
-import { RichText } from "@/src/components/ui/rich-text";
+import { RichText } from "@gebook/shared/ui/rich-text";
 import { ApiError } from "@/src/lib/server/api";
 import { resolveAssetUrl } from "@gebook/shared/utils/assets";
 import {

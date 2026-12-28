@@ -19,7 +19,7 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarRail,
-} from "@/src/components/ui/sidebar";
+} from "@gebook/shared/ui/sidebar";
 import {
   isAdminNavItemActive,
   SECURITY_NAV_ITEM,

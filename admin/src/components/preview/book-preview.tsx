@@ -3,8 +3,8 @@
 import { useState } from "react";
 import { AlertCircle } from "lucide-react";
 
-import { Button } from "@/src/components/ui/button";
-import { Dialog, DialogContent, DialogTitle } from "@/src/components/ui/dialog";
+import { Button } from "@gebook/shared/ui/button";
+import { Dialog, DialogContent, DialogTitle } from "@gebook/shared/ui/dialog";
 import { useQuery } from "@tanstack/react-query";
 import { fetchPreview, PreviewError } from "@/src/lib/api/preview";
 import { cn } from "@gebook/shared/utils/utils";

@@ -4,9 +4,9 @@ import { useActionState, useEffect, useRef } from "react";
 import { Send } from "lucide-react";
 import { toast } from "sonner";
 
-import { Button } from "@/src/components/ui/button";
-import { Field, FormError } from "@/src/components/ui/field";
-import { Input, Select, Textarea } from "@/src/components/ui/input";
+import { Button } from "@gebook/shared/ui/button";
+import { Field, FormError } from "@gebook/shared/ui/field";
+import { Input, Select, Textarea } from "@gebook/shared/ui/input";
 import {
   submitContactAction,
   type ContactFormState,

@@ -4,8 +4,8 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Search } from "lucide-react";
 
-import { Input } from "@/src/components/ui/input";
-import { Label } from "@/src/components/ui/label";
+import { Input } from "@gebook/shared/ui/input";
+import { Label } from "@gebook/shared/ui/label";
 
 /**
  * Barre de recherche minimale, partagée par `/auteurs` et `/espaces`.

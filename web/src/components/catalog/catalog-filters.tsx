@@ -4,9 +4,9 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { Search, SlidersHorizontal, X } from "lucide-react";
 
-import { Button } from "@/src/components/ui/button";
-import { Input, Select } from "@/src/components/ui/input";
-import { Label } from "@/src/components/ui/label";
+import { Button } from "@gebook/shared/ui/button";
+import { Input, Select } from "@gebook/shared/ui/input";
+import { Label } from "@gebook/shared/ui/label";
 import type { Category } from "@gebook/shared/domain/api-types";
 import { FORMAT_OPTIONS } from "@gebook/shared/domain/catalog-shared";
 

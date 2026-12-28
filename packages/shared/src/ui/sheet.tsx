@@ -3,8 +3,8 @@
 import * as React from "react";
 import { Dialog as SheetPrimitive } from "radix-ui";
 
-import { cn } from "@gebook/shared/utils/utils";
-import { Button } from "@/src/components/ui/button";
+import { cn } from "../utils/utils";
+import { Button } from "./button";
 import { XIcon } from "lucide-react";
 
 function Sheet({ ...props }: React.ComponentProps<typeof SheetPrimitive.Root>) {

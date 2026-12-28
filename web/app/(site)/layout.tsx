@@ -2,7 +2,7 @@ import { QueryProvider } from "@/src/components/providers/query-provider";
 import { CartProvider } from "@/src/components/providers/cart-provider";
 import { SiteFooter } from "@/src/components/layout/site-footer";
 import { SiteHeader } from "@/src/components/layout/site-header";
-import { Toaster } from "@/src/components/ui/sonner";
+import { Toaster } from "@gebook/shared/ui/sonner";
 
 /**
  * Coquille du site public et de l'espace lecteur.

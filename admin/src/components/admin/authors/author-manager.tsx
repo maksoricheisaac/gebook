@@ -21,12 +21,12 @@ import {
   AdminTablePanel,
 } from "@/src/components/admin/shell/admin-page";
 import { DataTableActionMenu } from "@/src/components/admin/shell/data-table-action-menu";
-import { ConfirmDialog } from "@/src/components/ui/confirm-dialog";
+import { ConfirmDialog } from "@gebook/shared/ui/confirm-dialog";
 import { IdCell } from "@/src/components/admin/shell/id-cell";
 import { LocaleTabs } from "@/src/components/admin/shell/locale-tabs";
-import { Badge } from "@/src/components/ui/badge";
-import { Button } from "@/src/components/ui/button";
-import { DataRow, DataRowFull, DataTable } from "@/src/components/ui/data-table";
+import { Badge } from "@gebook/shared/ui/badge";
+import { Button } from "@gebook/shared/ui/button";
+import { DataRow, DataRowFull, DataTable } from "@gebook/shared/ui/data-table";
 import {
   Dialog,
   DialogBody,
@@ -34,11 +34,11 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@/src/components/ui/dialog";
-import { Field, FormError } from "@/src/components/ui/field";
-import { Input, Select, Textarea } from "@/src/components/ui/input";
+} from "@gebook/shared/ui/dialog";
+import { Field, FormError } from "@gebook/shared/ui/field";
+import { Input, Select, Textarea } from "@gebook/shared/ui/input";
 import { RichTextEditor } from "@/src/components/ui/rich-text-editor";
-import { RetryRow, TableSkeleton } from "@/src/components/ui/states";
+import { RetryRow, TableSkeleton } from "@gebook/shared/ui/states";
 import type { AdminAuthor as Author } from "@gebook/shared/domain/api-types";
 import { slugify } from "@gebook/shared/utils/slugify";
 import { hasAnyValue } from "@gebook/shared/utils/translation-form";

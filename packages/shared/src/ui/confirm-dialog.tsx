@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 import { AlertTriangle } from "lucide-react";
 
-import { Button } from "@/src/components/ui/button";
+import { Button } from "./button";
 
 /**
  * Confirmation d'une action irréversible.

@@ -21,10 +21,10 @@ import {
 } from "@/src/components/admin/shell/admin-page";
 import { DataTableActionMenu } from "@/src/components/admin/shell/data-table-action-menu";
 import { IdCell } from "@/src/components/admin/shell/id-cell";
-import { DataRow, DataRowFull, DataTable } from "@/src/components/ui/data-table";
-import { FormError } from "@/src/components/ui/field";
-import { Input, Select } from "@/src/components/ui/input";
-import { TableSkeleton } from "@/src/components/ui/states";
+import { DataRow, DataRowFull, DataTable } from "@gebook/shared/ui/data-table";
+import { FormError } from "@gebook/shared/ui/field";
+import { Input, Select } from "@gebook/shared/ui/input";
+import { TableSkeleton } from "@gebook/shared/ui/states";
 import { formatDateTime, formatPrice } from "@gebook/shared/utils/format";
 import { OrderStatusBadge } from "@/src/components/orders/order-status-badge";
 import { orderStatusLabel } from "@gebook/shared/domain/order-status-labels";
