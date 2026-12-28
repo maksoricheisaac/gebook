@@ -76,7 +76,7 @@ montre pas — ils sont à construire en respectant strictement le design system
 
 ### 2.2 « Espaces » (locataires) et « éditeurs » ne se recouvrent pas
 
-Le dépôt est multi-locataire : `/espaces`, `/espaces/[slug]`,
+Le dépôt est multi-locataire : `/editeurs` (ex-`/espaces`), `/editeurs/[slug]`,
 `/creer-un-espace`, `/mon-espace`, `tenant-switcher.tsx`, module `tenants` côté
 API, avec invitations et équipe.
 
@@ -142,7 +142,7 @@ ou par une API manquante.
 | Erreur 404 | `app/not-found.tsx` | 🔁 |
 | Erreur 500 | `app/error.tsx` | 🔁 |
 
-Routes existantes **absentes du document** : `/espaces`, `/espaces/[slug]`,
+Routes existantes **absentes du document** : `/editeurs`, `/editeurs/[slug]`,
 `/creer-un-espace`, `/cookies`, `/mentions-legales`, `/panier`. Les trois
 premières relèvent du §2.2, la dernière du §2.1.
 

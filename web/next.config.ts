@@ -25,6 +25,22 @@ const nextConfig: NextConfig = {
     // largeurs prévues par défaut pour des visuels pleine page.
     imageSizes: [96, 128, 176, 220, 256, 320, 384],
   },
+  /*
+   * `/espaces` est devenu `/editeurs` (décision produit du 28 décembre 2026 :
+   * le produit adopte le vocabulaire des maquettes validées).
+   *
+   * Redirection permanente plutôt que simple suppression : ces adresses ont été
+   * publiées — la vitrine d'un éditeur est partageable depuis le back-office,
+   * et le bouton de partage du site produisait des liens `/espaces/<slug>`. Les
+   * casser enverrait sur une 404 des liens déjà envoyés par courriel ou par
+   * WhatsApp, et ferait perdre le référencement acquis.
+   */
+  async redirects() {
+    return [
+      { source: "/espaces", destination: "/editeurs", permanent: true },
+      { source: "/espaces/:slug", destination: "/editeurs/:slug", permanent: true },
+    ];
+  },
 };
 
 export default nextConfig;

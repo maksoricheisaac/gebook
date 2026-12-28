@@ -13,20 +13,31 @@ import { fetchTenantsPublic } from "@/src/lib/server/tenant-public";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Espaces",
+  title: "Éditeurs",
   description:
     "Les maisons d’édition, auteurs indépendants et collectifs qui publient sur GeBook.",
-  alternates: { canonical: "/espaces" },
+  alternates: { canonical: "/editeurs" },
 };
 
 /**
- * Annuaire public des espaces — jusqu'ici introuvable sans connaître déjà
- * l'adresse exacte d'une vitrine (`/espaces/[slug]`, qui existe depuis la
+ * Annuaire public des éditeurs — jusqu'ici introuvable sans connaître déjà
+ * l'adresse exacte d'une vitrine (`/editeurs/[slug]`, qui existe depuis la
  * Phase 5 mais n'avait aucun point d'entrée : ni lien de navigation, ni
  * page de liste). Même structure que `/auteurs`, l'autre répertoire de
  * découverte du site.
+ *
+ * « Éditeur » plutôt qu'« espace », décision produit du 28 décembre 2026 : les
+ * maquettes validées ne connaissent que ce mot. Un point de vigilance demeure,
+ * et il est volontairement laissé visible plutôt que masqué — un locataire a
+ * **quatre** types (`tenant-type.ts`) : maison d'édition, collectif,
+ * organisation culturelle… et **auteur indépendant**, qui n'est pas un éditeur.
+ * C'est pourquoi la carte de l'annuaire affiche toujours le type réel
+ * (`TENANT_TYPE_LABELS`) sous le nom : le titre de la page emploie le mot des
+ * maquettes, chaque ligne dit la vérité. Les maquettes font d'ailleurs la même
+ * chose, avec une colonne « Éditeur principal » dont l'une des valeurs est
+ * « Auteur indépendant ».
  */
-export default async function TenantsDirectoryPage(props: PageProps<"/espaces">) {
+export default async function TenantsDirectoryPage(props: PageProps<"/editeurs">) {
   const searchParams = await props.searchParams;
   const qParam = searchParams.q;
   const q = (Array.isArray(qParam) ? qParam[0] : qParam) ?? "";
@@ -37,14 +48,14 @@ export default async function TenantsDirectoryPage(props: PageProps<"/espaces">)
     <Container className="pb-20">
       <PageHeader
         eyebrow="Qui publie sur GeBook"
-        title="Les espaces de la plateforme"
-        description="Maisons d’édition, auteurs indépendants, collectifs et organisations culturelles. Chaque espace a sa propre vitrine et son propre catalogue."
+        title="Celles et ceux qui publient"
+        description="Maisons d’édition, auteurs indépendants, collectifs et organisations culturelles. Chaque éditeur a sa propre vitrine et son propre catalogue."
       />
 
       <SimpleSearchForm
-        action="/espaces"
-        label="Rechercher un espace"
-        placeholder="Nom de l’espace"
+        action="/editeurs"
+        label="Rechercher un éditeur"
+        placeholder="Nom de l’éditeur"
         initialQuery={q}
       />
 
@@ -52,17 +63,17 @@ export default async function TenantsDirectoryPage(props: PageProps<"/espaces">)
         <EmptyState
           title={
             q
-              ? "Aucun espace ne correspond à cette recherche"
-              : "Aucun espace n’est publié pour le moment"
+              ? "Aucun éditeur ne correspond à cette recherche"
+              : "Aucun éditeur n’est publié pour le moment"
           }
           description={
             q
               ? "Essayez un autre mot-clé."
-              : "Les premiers espaces arriveront avec les prochaines publications."
+              : "Les premiers éditeurs arriveront avec les prochaines publications."
           }
         >
           <Button asChild variant="outline">
-            <Link href={q ? "/espaces" : "/livres"}>
+            <Link href={q ? "/editeurs" : "/livres"}>
               {q ? "Réinitialiser la recherche" : "Voir le catalogue"}
             </Link>
           </Button>

@@ -43,7 +43,7 @@ const SECTIONS: FooterSection[] = [
     links: [
       { href: "/livres", label: "Tous les livres" },
       { href: "/auteurs", label: "Auteurs" },
-      { href: "/espaces", label: "Éditeurs" },
+      { href: "/editeurs", label: "Éditeurs" },
     ],
   },
   {

@@ -6,10 +6,15 @@ import { TENANT_TYPE_LABELS } from "@gebook/shared/domain/tenant-type";
 import type { TenantPublicSummary } from "@/src/lib/server/tenant-public";
 
 /**
- * Fiche d'un espace dans l'annuaire public (`/espaces`).
+ * Fiche d'un éditeur dans l'annuaire public (`/editeurs`).
+ *
+ * La ligne de méta affiche le type réel du locataire — maison d'édition,
+ * collectif, organisation culturelle ou auteur indépendant. C'est ce qui
+ * autorise la page à s'intituler « Éditeurs » sans mentir sur les fiches qui
+ * n'en sont pas.
  *
  * Même composition que `AuthorCard` (portrait ou initiales, nom, méta,
- * description tronquée) : les deux répertoires — auteurs, espaces —
+ * description tronquée) : les deux répertoires — auteurs, éditeurs —
  * doivent se lire comme une seule famille de pages, pas deux styles
  * différents pour la même idée de « fiche découverte ».
  */
@@ -21,7 +26,7 @@ export function TenantDirectoryCard({ tenant }: { tenant: TenantPublicSummary })
       <div className="min-w-0 flex-1">
         <h3 className="type-h3 text-secondary">
           <Link
-            href={`/espaces/${tenant.slug}`}
+            href={`/editeurs/${tenant.slug}`}
             className="after:absolute after:inset-0 after:content-[''] group-hover:text-primary transition-colors duration-[--duration-fast]"
           >
             {tenant.name}

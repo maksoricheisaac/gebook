@@ -33,7 +33,7 @@ async function loadTenant(slug: string): Promise<TenantPublicProfile> {
 }
 
 export async function generateMetadata(
-  props: PageProps<"/espaces/[slug]">,
+  props: PageProps<"/editeurs/[slug]">,
 ): Promise<Metadata> {
   const { slug } = await props.params;
 
@@ -46,7 +46,7 @@ export async function generateMetadata(
     return {
       title: tenant.name,
       description,
-      alternates: { canonical: `/espaces/${tenant.slug}` },
+      alternates: { canonical: `/editeurs/${tenant.slug}` },
       openGraph: { type: "website", title: tenant.name, description },
     };
   } catch {
@@ -65,7 +65,7 @@ export async function generateMetadata(
  * espace (contrairement au catalogue agrégé) : c'est très exactement ce que
  * cette visibilité est censée vouloir dire.
  */
-export default async function TenantStorefrontPage(props: PageProps<"/espaces/[slug]">) {
+export default async function TenantStorefrontPage(props: PageProps<"/editeurs/[slug]">) {
   const { slug } = await props.params;
   const tenant = await loadTenant(slug);
   const [authors, works] = await Promise.all([
@@ -95,8 +95,8 @@ export default async function TenantStorefrontPage(props: PageProps<"/espaces/[s
           <RichText html={tenant.description} className="text-foreground/85 mt-6" />
 
           <div className="mt-5 flex flex-wrap items-center gap-2">
-            <ShareButton title={tenant.name} path={`/espaces/${tenant.slug}`} />
-            <WhatsAppShareLink title={tenant.name} path={`/espaces/${tenant.slug}`} />
+            <ShareButton title={tenant.name} path={`/editeurs/${tenant.slug}`} />
+            <WhatsAppShareLink title={tenant.name} path={`/editeurs/${tenant.slug}`} />
           </div>
 
           {(tenant.website || socialEntries.length > 0) && (
