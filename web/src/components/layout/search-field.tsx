@@ -65,7 +65,7 @@ export function SearchField({
         value={query}
         autoFocus={autoFocus}
         onChange={(event) => setQuery(event.target.value)}
-        placeholder="Rechercher un livre, un auteur…"
+        placeholder="Titre, auteur, genre"
         className={cn(
           "border-input bg-card w-full rounded-md border text-base transition-[border-color,box-shadow] duration-[--duration-fast]",
           "placeholder:text-muted-foreground/70",

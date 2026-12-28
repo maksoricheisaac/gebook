@@ -38,10 +38,19 @@ Modules de l'API, dans l'ordre du dossier : `activity-log`, `auth`, `catalog`,
 
 ---
 
-## 2. Trois écarts de modèle métier à trancher
+## 2. Trois écarts de modèle métier — tranchés le 28 décembre 2026
 
-Ces trois points ne sont pas des questions de mise en forme. Ils changent le
-produit, et aucun ne doit être tranché par le frontend.
+Ces trois points ne sont pas des questions de mise en forme : ils changent le
+produit. Ils ont été soumis au porteur du projet, et voici ses décisions.
+
+| Écart | Décision |
+| --- | --- |
+| §2.1 Panier | **Conservé.** Le produit reste multi-article ; l'écran panier, absent des maquettes, est à construire par extrapolation du design system. |
+| §2.2 Espaces / éditeurs | **Un seul concept.** L'« espace » du code *est* l'« éditeur » de la maquette : renommage de l'interface et refonte des écrans, sans changement du modèle de données. |
+| §2.3 Écriture auteur | **Ouverte.** Un périmètre `authors/me/works` est à livrer côté API, en tâche backend distincte. L'espace auteur dessiné devient implémentable en entier. |
+
+Le détail de chaque écart est conservé ci-dessous : il documente *pourquoi* la
+question se posait, et ce que la décision engage.
 
 ### 2.1 Le panier n'existe pas dans les maquettes
 
@@ -59,10 +68,11 @@ dessiné est mono-article :
 Le fil d'Ariane à quatre étapes est affiché sur chacun des onze écrans d'achat,
 et le récapitulatif ne liste qu'un livre, un format, un prix et des frais.
 
-**À décider.** Supprimer le panier, ou le conserver et compléter les maquettes.
-Tant que la décision n'est pas prise, le parcours d'achat ne peut pas être
-implémenté : les deux modèles ne diffèrent pas seulement à l'écran, ils
-diffèrent dans la forme de la commande.
+**Décidé : le panier est conservé.** Le parcours d'achat garde donc son entrée
+multi-article. Les onze écrans dessinés restent la référence pour les étapes 2
+à 4 et pour les sept états de paiement ; l'écran panier et l'étape 1
+« Récapitulatif » doivent accueillir plusieurs lignes, ce que la maquette ne
+montre pas — ils sont à construire en respectant strictement le design system.
 
 ### 2.2 « Espaces » (locataires) et « éditeurs » ne se recouvrent pas
 
@@ -78,11 +88,10 @@ l'espace éditeur dans ses « propositions à valider » :
 > entité avec son propre accès. Invitation d'auteurs et droits sur leurs
 > œuvres : à définir. Accès aux données financières par l'éditeur : à autoriser.
 
-**À décider.** L'« espace » du code est-il l'« éditeur » de la maquette ? Si
-oui, c'est un renommage et une refonte d'écrans. Sinon, ce sont deux notions à
-faire coexister, et le modèle de données est à revoir. Le brief interdit
-explicitement de « créer artificiellement des permissions ou des relations
-métier » : cette question précède l'implémentation.
+**Décidé : une seule notion.** L'« espace » du code est l'« éditeur » de la
+maquette. Le modèle de données ne bouge pas ; c'est le vocabulaire de
+l'interface et la composition des écrans qui changent. Aucune permission ni
+relation métier n'est créée pour l'occasion, conformément au brief.
 
 ### 2.3 L'espace auteur est en lecture seule
 
@@ -99,10 +108,11 @@ dépôt de fichiers, prix par format et soumission à relecture.
 Aujourd'hui, la création et la modification d'une œuvre n'existent que sous
 `/admin/works`, réservé à l'administration.
 
-**À décider.** Ouvrir un périmètre d'écriture `authors/me/works` (avec ses
-garde-fous : propriété de l'œuvre, quotas de fichiers, circuit de relecture),
-ou maintenir que seule l'administration dépose les œuvres — auquel cas la
-moitié de l'espace auteur dessiné tombe.
+**Décidé : le périmètre d'écriture est ouvert.** `authors/me/works` est à livrer
+côté API, en **tâche backend distincte**, avec ses garde-fous : propriété de
+l'œuvre, quotas et validation des fichiers, circuit de relecture. Tant que ces
+routes n'existent pas, les écrans qui en dépendent ne sont pas construits — le
+brief interdit d'en simuler le fonctionnement.
 
 ---
 
@@ -144,7 +154,7 @@ pages CGU et confidentialité n'y sont que des gabarits de mise en page).
 
 | Écran | Route | État |
 | --- | --- | --- |
-| 1 Récapitulatif et format | — | ⛔ §2.1 |
+| 1 Récapitulatif et format | /panier puis tunnel | 🔁 à adapter au multi-article |
 | 2 Connexion / 2 bis Création de compte | `/connexion`, `/inscription` | 🔁 à replacer dans le tunnel |
 | 3 Moyen de paiement | `/paiement/[orderNumber]` | 🔁 |
 | 4 Initialisation | idem | 🔁 |
@@ -308,9 +318,9 @@ une icône, jamais pour du texte, comme le document le dit lui-même.
 | 1 — Analyse et correspondance | **Fait** (ce document) |
 | 2 — Design system | **Fait et vérifié visuellement** |
 | 3 — Site public | À faire |
-| 4 — Achat | Bloqué par le §2.1 |
+| 4 — Achat | À faire (panier conservé : écran panier à construire) |
 | 5 — Espace lecteur | À faire ; notifications bloquées |
-| 6 — Espaces auteur et éditeur | Bloqués par les §2.2 et §2.3 |
+| 6 — Espaces auteur et éditeur | Auteur : en attente des routes d'écriture. Éditeur : à refondre sous ce nom. |
 | 7 — Administration | À faire |
 | 8 — Responsive et recette | À faire |
 
