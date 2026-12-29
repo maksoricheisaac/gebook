@@ -117,7 +117,7 @@ export default function AboutPage() {
       </section>
 
       <Container size="wide" className="py-16 sm:py-24">
-        <div className="bg-muted border-border paper-grain relative overflow-hidden rounded-xl border px-6 py-16 text-center sm:px-14">
+        <div className="bg-muted border-border relative overflow-hidden rounded-xl border px-6 py-16 text-center sm:px-14">
           <div aria-hidden className="bg-accent absolute inset-x-0 top-0 h-0.5" />
           <h2 className="type-h1 text-secondary mx-auto max-w-2xl">
             Faire de chaque livre une passerelle entre un auteur, une culture et ses

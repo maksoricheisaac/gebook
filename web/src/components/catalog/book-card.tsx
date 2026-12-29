@@ -2,9 +2,8 @@ import Link from "next/link";
 import { Eye } from "lucide-react";
 
 import { BookPreview } from "@/src/components/preview/book-preview";
-import { Badge } from "@gebook/shared/ui/badge";
 import { Button } from "@gebook/shared/ui/button";
-import { formatPrice } from "@gebook/shared/utils/format";
+import { formatPrice, formatTypeLabel } from "@gebook/shared/utils/format";
 import type { WorkSummary } from "@/src/lib/server/catalog";
 import { cn } from "@gebook/shared/utils/utils";
 import { BookCover } from "./book-cover";
@@ -17,9 +16,10 @@ import { BookCover } from "./book-cover";
  * extraire un livre. Ici la couverture EST la carte, et le texte vit sur le
  * papier de la page, comme dans un catalogue d'éditeur.
  *
- * Ordre de lecture délibéré : couverture → catégorie → titre → auteur → prix.
- * La catégorie précède le titre parce qu'elle sert au balayage rapide ; le prix
- * ferme le bloc parce qu'il décide.
+ * Ordre de lecture du document validé : couverture → titre → auteur → prix →
+ * formats. La catégorie n'y figure pas : répétée sous chaque vignette d'une
+ * grille déjà filtrée par genre, elle n'apprenait rien et volait la ligne où
+ * les formats disponibles, eux, aident à décider.
  *
  * Un seul lien couvre la couverture ET le titre (`::after` étendu). Les deux
  * liens superposés de la version précédente faisaient entendre deux fois le même
@@ -39,6 +39,25 @@ export function BookCard({
 }) {
   const price = work.priceFrom ? formatPrice(work.priceFrom) : null;
   const hasPreviewableFormat = work.formats.some((format) => format.formatType === "pdf");
+
+  /*
+   * Seuls les formats réellement disponibles sont annoncés : afficher « broché »
+   * sous une œuvre dont le stock papier est épuisé est un mensonge que le
+   * lecteur découvre au moment d'acheter. C'est aussi ce qui décide du « dès »
+   * — il n'a de sens qu'avec plusieurs prix possibles.
+   */
+  const availableFormats = work.formats.filter((format) => format.isAvailable);
+
+  /*
+   * « Numérique, broché » : première lettre en capitale, les suivantes non —
+   * c'est une énumération, pas une liste d'étiquettes.
+   */
+  const formatsLabel = availableFormats
+    .map((format, index) => {
+      const label = formatTypeLabel(format.formatType);
+      return index === 0 ? label : label.toLocaleLowerCase("fr-FR");
+    })
+    .join(", ");
 
   return (
     <article className={cn("group relative flex flex-col", className)}>
@@ -70,10 +89,6 @@ export function BookCard({
       </div>
 
       <div className="mt-4 flex flex-1 flex-col gap-1.5">
-        {work.category && (
-          <p className="type-label text-muted-foreground">{work.category.name}</p>
-        )}
-
         <h3 className="type-h3 text-secondary">
           <Link
             href={`/livres/${work.slug}`}
@@ -84,32 +99,29 @@ export function BookCard({
             {work.title}
           </Link>
         </h3>
-
         <p className="text-muted-foreground text-sm">{work.author.penName}</p>
-
-        <div className="mt-auto flex items-end justify-between gap-2 pt-2.5">
+        {/*
+         * Prix puis formats, sur deux lignes et dans cet ordre : c'est la
+         * disposition du document validé. Les étiquettes en pastilles de la
+         * version précédente se renvoyaient à la ligne dès deux colonnes sur
+         * un téléphone et coupaient le prix en deux.
+         */}
+        <div className="mt-auto pt-2.5">
           {price ? (
-            <p className="text-secondary tnum text-[0.9375rem] font-semibold">{price}</p>
+            <p className="text-secondary tnum text-[0.9375rem] font-semibold">
+              {availableFormats.length > 1 && (
+                <span className="text-muted-foreground font-normal">dès </span>
+              )}
+              {price}
+            </p>
           ) : (
             <span className="type-caption">Bientôt disponible</span>
           )}
 
-          {/*
-           * Les étiquettes de format disparaissent sous 640 px : à deux colonnes
-           * sur un téléphone, elles se renvoyaient à la ligne et coupaient le
-           * prix en deux. Le format reste visible sur la fiche de l'ouvrage,
-           * là où il sert réellement à décider.
-           */}
-          {variant === "full" && work.formats.length > 0 && (
-            <ul className="hidden flex-wrap justify-end gap-1 sm:flex">
-              {work.formats.slice(0, 3).map((format) => (
-                <li key={format.id}>
-                  <Badge variant="tag">{format.formatType}</Badge>
-                </li>
-              ))}
-            </ul>
+          {variant === "full" && formatsLabel && (
+            <p className="type-caption mt-0.5">{formatsLabel}</p>
           )}
-        </div>
+        </div>{" "}
       </div>
     </article>
   );

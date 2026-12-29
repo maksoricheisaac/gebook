@@ -1,201 +1,124 @@
 import Link from "next/link";
-import { ArrowRight, BookOpen, Search, Truck, type LucideIcon } from "lucide-react";
+import { BadgeCheck, Library, PenLine, Wallet, type LucideIcon } from "lucide-react";
 
 import { BookCover } from "@/src/components/catalog/book-cover";
 import { Container } from "@/src/components/layout/page-shell";
-import { HeroVisual } from "@/src/components/motion/hero-visual";
 import { Reveal } from "@/src/components/motion/reveal";
 import { Button } from "@gebook/shared/ui/button";
-import type { fetchWorks } from "@/src/lib/server/catalog";
-import { formatNumber } from "@gebook/shared/utils/format";
+import type { WorkSummary } from "@/src/lib/server/catalog";
 
 /**
- * Hero.
+ * Hero de l'accueil.
  *
- * Deux colonnes sur grand écran : le discours à gauche, l'objet à droite. Le
- * texte n'est jamais posé sur le canvas — si la scène 3D ne se monte pas (petit
- * écran, mouvement réduit, WebGL absent), la colonne disparaît simplement et la
- * mise en page reste équilibrée.
+ * Le discours à gauche, « Notre lecture du mois » à droite — et cette colonne
+ * n'est pas un décor : c'est la première œuvre mise en avant par la plateforme,
+ * sa vraie couverture, son vrai auteur, et un lien vers sa fiche. Sans œuvre
+ * mise en avant, la colonne disparaît et le texte occupe toute la largeur,
+ * plutôt que de laisser un vide à côté de lui.
  */
-export function HomeHero({
-  workCount,
-  authorCount,
-  categoryCount,
-}: {
-  workCount: number;
-  authorCount: number;
-  categoryCount: number;
-}) {
+export function HomeHero({ spotlight }: { spotlight?: WorkSummary }) {
   return (
-    <section className="border-border paper-grain relative overflow-hidden border-b">
-      {/* Halo très doux, en fond : il donne de la profondeur sans dégradé visible. */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute top-[-30%] right-[-10%] size-[46rem] rounded-full bg-[radial-gradient(circle,var(--accent-muted)_0%,transparent_62%)] opacity-70"
-      />
-
+    <section className="border-border relative overflow-hidden border-b">
       <Container
         size="wide"
-        className="relative grid items-center gap-12 pt-16 pb-20 sm:pt-20 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.85fr)] lg:pt-24 lg:pb-28"
+        className={
+          spotlight
+            ? "relative grid items-center gap-12 pt-14 pb-16 sm:pt-20 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.7fr)] lg:pt-24 lg:pb-24"
+            : "relative pt-14 pb-16 sm:pt-20 lg:pt-24 lg:pb-24"
+        }
       >
         <Reveal stagger={0.1} className="max-w-2xl">
-          <p className="type-label rule-accent text-muted-foreground">
-            La plateforme des éditeurs africains
-          </p>
-
-          <h1 className="type-display text-secondary">
-            Les livres qui racontent
-            <span className="text-primary"> l’Afrique centrale</span>, dans le format qui
-            vous va.
+          <h1 className="type-h1 text-secondary text-balance">
+            Des livres qui prennent le large
           </h1>
 
-          <p className="type-subtitle mt-6 max-w-xl">
-            GeBook réunit les éditeurs, collectifs et auteurs indépendants d’Afrique sur
-            une seule librairie numérique. Romans, essais et manuels congolais et
-            africains en PDF ou en papier.
+          <p className="type-introduction text-muted-foreground mt-5 max-w-lg text-pretty">
+            Romans, essais, poésie, jeunesse : découvrez des voix indépendantes et
+            retrouvez vos livres dans votre bibliothèque.
           </p>
 
-          <div className="mt-9 flex flex-wrap gap-3">
+          <div className="mt-8 flex flex-wrap gap-3">
             <Button asChild size="lg">
-              <Link href="/livres">
-                <Search aria-hidden />
-                Explorer le catalogue
-              </Link>
+              <Link href="/livres">Parcourir les livres</Link>
             </Button>
             <Button asChild size="lg" variant="outline">
-              <Link href="/auteurs">Rencontrer les auteurs</Link>
+              <Link href="/publier">Publier un livre</Link>
             </Button>
           </div>
-
-          <dl className="border-border mt-12 flex flex-wrap gap-x-10 gap-y-4 border-t pt-6">
-            <Stat value={workCount} label="ouvrages publiés" />
-            <Stat value={authorCount} label="auteurs" />
-            <Stat value={categoryCount} label="domaines" />
-          </dl>
         </Reveal>
 
-        <div className="relative hidden h-[30rem] lg:block">
-          <HeroVisual />
-        </div>
+        {spotlight && <SpotlightWork work={spotlight} />}
       </Container>
     </section>
   );
 }
 
-function Stat({ value, label }: { value: number; label: string }) {
+/**
+ * « Notre lecture du mois ».
+ *
+ * Volontairement sobre : une couverture, un titre, un nom. La fiche de l'ouvrage
+ * dit le reste, et c'est là qu'on achète — un résumé tronqué ici n'aiderait
+ * personne à décider.
+ */
+function SpotlightWork({ work }: { work: WorkSummary }) {
   return (
-    <div className="flex items-baseline gap-2">
-      <dt className="sr-only">{label}</dt>
-      <dd className="flex items-baseline gap-2">
-        <span className="font-heading text-secondary tnum text-2xl font-semibold">
-          {formatNumber(value)}
-        </span>
-        <span className="type-caption">{label}</span>
-      </dd>
-    </div>
-  );
-}
+    <article className="group relative">
+      <p className="type-libelle text-muted-foreground">Notre lecture du mois</p>
 
-/** Mise en avant éditoriale du premier ouvrage en vedette. */
-export function SpotlightWork({
-  work,
-}: {
-  work: Awaited<ReturnType<typeof fetchWorks>>["data"][number];
-}) {
-  return (
-    <article className="group border-border bg-card relative flex flex-col gap-7 rounded-xl border p-6 sm:flex-row sm:items-center sm:p-8">
-      <div className="w-44 shrink-0 sm:w-52">
-        <BookCover
-          title={work.title}
-          authorName={work.author.penName}
-          coverPath={work.coverPath}
-          priority
-          sizes="176px"
-          className="transition-transform duration-[--duration-base] ease-[--ease-out] group-hover:-translate-y-1"
-        />
-      </div>
-
-      <div className="min-w-0">
-        {work.category && (
-          <p className="type-label text-muted-foreground">{work.category.name}</p>
-        )}
-        <h3 className="type-h2 text-secondary mt-1.5">
-          <Link
-            href={`/livres/${work.slug}`}
-            className="after:absolute after:inset-0 after:content-[''] hover:text-primary transition-colors duration-[--duration-fast]"
-          >
-            {work.title}
-          </Link>
-        </h3>
-        <p className="text-muted-foreground mt-1">{work.author.penName}</p>
-
-        {work.shortDescription && (
-          <p className="text-foreground/80 mt-4 line-clamp-4 leading-relaxed text-pretty">
-            {work.shortDescription}
-          </p>
-        )}
-
-        <p className="text-primary mt-6 inline-flex items-center gap-1.5 text-sm font-semibold">
-          Découvrir cet ouvrage
-          <ArrowRight
-            aria-hidden
-            className="size-4 transition-transform duration-[--duration-base] group-hover:translate-x-1"
+      <div className="mt-4 flex items-end gap-5">
+        <div className="w-32 shrink-0 sm:w-40">
+          <BookCover
+            title={work.title}
+            authorName={work.author.penName}
+            coverPath={work.coverPath}
+            priority
+            sizes="(max-width: 640px) 128px, 160px"
+            className="transition-transform duration-[--duration-base] ease-[--ease-out] group-hover:-translate-y-1"
           />
-        </p>
+        </div>
+
+        <div className="min-w-0 pb-1">
+          <h2 className="type-titre-2 text-secondary text-balance">
+            <Link
+              href={`/livres/${work.slug}`}
+              className="after:absolute after:inset-0 after:content-[''] hover:text-primary transition-colors duration-[--duration-fast]"
+            >
+              {work.title}
+            </Link>
+          </h2>
+          <p className="text-muted-foreground mt-1">{work.author.penName}</p>
+        </div>
       </div>
     </article>
   );
 }
 
-export const HOME_FORMATS: { icon: LucideIcon; title: string; description: string }[] = [
+/**
+ * « Comment fonctionne GeBook ».
+ *
+ * Les quatre temps du document validé, dans son texte. Le deuxième n'est pas une
+ * formule rassurante : c'est la règle du système — une commande ne donne accès à
+ * rien avant la confirmation du paiement par le prestataire.
+ */
+export const HOME_STEPS: { icon: LucideIcon; title: string; description: string }[] = [
   {
-    icon: BookOpen,
-    title: "PDF",
-    description:
-      "La mise en page d’origine, fidèle au livre imprimé. À lire sur ordinateur ou à imprimer.",
+    icon: Library,
+    title: "Choisissez",
+    description: "Parcourez le catalogue, lisez la présentation et comparez les formats.",
   },
   {
-    icon: Truck,
-    title: "Papier",
-    description:
-      "Le livre imprimé, livré à l’adresse que vous indiquez au moment de la commande.",
-  },
-];
-
-export function FormatNote({
-  icon: Icon,
-  title,
-  description,
-}: {
-  icon: LucideIcon;
-  title: string;
-  description: string;
-}) {
-  return (
-    <li className="border-border border-t pt-5">
-      <Icon aria-hidden className="text-primary size-5" />
-      <h3 className="type-h3 text-secondary mt-3">{title}</h3>
-      <p className="text-muted-foreground mt-1.5 text-[0.9375rem] leading-relaxed text-pretty">
-        {description}
-      </p>
-    </li>
-  );
-}
-
-export const HOME_STEPS: { title: string; description: string }[] = [
-  {
-    title: "Trouvez l’ouvrage",
-    description:
-      "Cherchez par titre, par auteur ou par domaine. Chaque fiche indique les formats réellement disponibles et leur prix.",
+    icon: Wallet,
+    title: "Payez en confiance",
+    description: "Votre commande n’est validée qu’après confirmation du paiement.",
   },
   {
-    title: "Choisissez votre format",
-    description:
-      "Numérique ou papier : le prix et le mode de remise sont affichés avant la commande, sans surprise à la fin.",
+    icon: BadgeCheck,
+    title: "Retrouvez vos livres",
+    description: "Chaque achat confirmé rejoint aussitôt votre bibliothèque.",
   },
   {
-    title: "Commandez et suivez",
-    description:
-      "La commande est enregistrée avec son numéro. Vous en suivez le statut à tout moment depuis « Mes commandes ».",
+    icon: PenLine,
+    title: "Publiez à votre tour",
+    description: "Auteurs et éditeurs déposent, vendent et suivent leurs œuvres.",
   },
 ];

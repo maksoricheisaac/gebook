@@ -62,10 +62,15 @@ export function formatNumber(value: number): string {
 /**
  * Libellés des formats d'achat. Les codes viennent de la base (`format_type`) et
  * restent en anglais ; l'utilisateur, lui, ne voit que du français.
+ *
+ * « Numérique » et « Broché » sont le vocabulaire du document validé, employé
+ * sans exception de la vignette du catalogue au bloc d'achat. Ils remplacent
+ * « Livre numérique » / « Livre imprimé » : plus courts, ils tiennent sur une
+ * ligne sous une couverture, là où les précédents se coupaient en deux.
  */
 export const FORMAT_LABELS: Record<string, string> = {
-  pdf: "Livre numérique",
-  paper: "Livre imprimé",
+  pdf: "Numérique",
+  paper: "Broché",
 };
 
 export function formatTypeLabel(formatType: string): string {

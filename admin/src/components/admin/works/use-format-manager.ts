@@ -5,10 +5,24 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { adminErrorMessage, adminFetch } from "@/src/lib/api/admin-api";
 import { uploadWithProgress } from "@/src/lib/api/admin-upload";
 import type { AdminWorkFormat as WorkFormat } from "@gebook/shared/domain/api-types";
+import { FORMAT_LABELS } from "@gebook/shared/utils/format";
 
+/*
+ * Les libellés viennent de `FORMAT_LABELS` : « Numérique » et « Broché » doivent
+ * désigner la même chose dans le back-office et sur le site public, sinon un
+ * éditeur crée un « PDF » et le lecteur achète un « Numérique ».
+ */
 export const FORMAT_TYPES = [
-  { value: "pdf", label: "PDF", deliveryType: "digital_download" },
-  { value: "paper", label: "Papier", deliveryType: "physical_delivery" },
+  {
+    value: "pdf",
+    label: FORMAT_LABELS.pdf,
+    deliveryType: "digital_download",
+  },
+  {
+    value: "paper",
+    label: FORMAT_LABELS.paper,
+    deliveryType: "physical_delivery",
+  },
 ] as const;
 
 export type WorkFormatChoice = (typeof FORMAT_TYPES)[number]["value"];

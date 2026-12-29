@@ -74,12 +74,23 @@ export async function SiteHeader() {
               worksHref={accountLinks.worksHref}
             />
           ) : (
+            /*
+             * Les deux actions du document validé : « Ma bibliothèque » puis
+             * « Se connecter ». La bibliothèque est protégée côté serveur —
+             * un visiteur non connecté qui la demande est renvoyé vers la
+             * connexion, puis ramené où il allait. Le lien n'est donc pas un
+             * leurre : il conduit à ses livres, en passant par la porte.
+             *
+             * « Créer un compte » disparaît de la barre : l'inscription reste
+             * à un clic depuis la page de connexion, et le document met en
+             * avant le retour du lecteur plutôt que l'ouverture d'un compte.
+             */
             <div className="hidden items-center gap-2 lg:flex">
               <Button asChild variant="ghost">
-                <Link href="/connexion">Connexion</Link>
+                <Link href="/bibliotheque">Ma bibliothèque</Link>
               </Button>
               <Button asChild>
-                <Link href="/inscription">Créer un compte</Link>
+                <Link href="/connexion">Se connecter</Link>
               </Button>
             </div>
           )}

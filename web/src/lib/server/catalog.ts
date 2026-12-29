@@ -1,11 +1,16 @@
 import { apiFetch } from "@/src/lib/server/api";
 import type { Category, Paginated, WorkFormat } from "@gebook/shared/domain/api-types";
+import type { WorksSort } from "@gebook/shared/domain/catalog-shared";
 export type { Category, Paginated, WorkFormat } from "@gebook/shared/domain/api-types";
 export {
   authorInitials,
   FORMAT_OPTIONS,
   isFormatType,
+  isWorksSort,
+  SORT_OPTIONS,
+  WORKS_SORTS,
   type FormatType,
+  type WorksSort,
 } from "@gebook/shared/domain/catalog-shared";
 
 /*
@@ -63,6 +68,10 @@ export interface WorksFilters {
   tenant?: string;
   format?: string;
   featured?: boolean;
+  /** Bornes de prix, dans l'unité de la devise affichée (le FCFA n'a pas de centime). */
+  priceMin?: number;
+  priceMax?: number;
+  sort?: WorksSort;
   page?: number;
   perPage?: number;
 }

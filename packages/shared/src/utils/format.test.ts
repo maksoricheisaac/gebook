@@ -92,8 +92,8 @@ describe("formatNumber", () => {
 
 describe("libellés", () => {
   it("traduit les codes de format connus", () => {
-    expect(formatTypeLabel("pdf")).toBe("Livre numérique");
-    expect(formatTypeLabel("paper")).toBe("Livre imprimé");
+    expect(formatTypeLabel("pdf")).toBe("Numérique");
+    expect(formatTypeLabel("paper")).toBe("Broché");
   });
 
   it("traduit les modes de livraison connus", () => {

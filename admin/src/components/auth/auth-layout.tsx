@@ -41,7 +41,7 @@ export function AuthLayout({
         </div>
       </div>
 
-      <aside className="bg-muted paper-grain border-border relative hidden flex-col justify-between overflow-hidden border-l p-12 lg:flex">
+      <aside className="bg-muted border-border relative hidden flex-col justify-between overflow-hidden border-l p-12 lg:flex">
         <div aria-hidden className="bg-accent absolute inset-x-0 top-0 h-0.5" />
 
         <LogoLink variant="light" />

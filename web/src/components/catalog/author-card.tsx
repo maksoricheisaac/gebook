@@ -3,6 +3,7 @@ import Link from "next/link";
 
 import { resolveAssetUrl } from "@gebook/shared/utils/assets";
 import { authorInitials, type AuthorSummary } from "@/src/lib/server/catalog";
+import { cn } from "@gebook/shared/utils/utils";
 
 /*
  * Fiche d'auteur.
@@ -14,23 +15,35 @@ import { authorInitials, type AuthorSummary } from "@/src/lib/server/catalog";
  *
  * Un auteur est une personne : la photo (ou ses initiales) est ronde et grande,
  * le nom porte la typographie de titre, et la biographie a droit à sa place.
+ *
+ * Deux dispositions, parce que le document validé en montre deux : `inline`
+ * (portrait à gauche du texte) dans une liste à une ou deux colonnes, `stacked`
+ * (portrait au-dessus) dans la rangée à quatre colonnes de l'accueil, où une
+ * disposition horizontale ne laisserait au nom qu'une poignée de caractères.
  */
 export function AuthorCard({
   author,
   variant = "full",
+  layout = "inline",
 }: {
   author: AuthorSummary;
   /** `compact` retire la biographie, pour les rangées de découverte. */
   variant?: "full" | "compact";
+  layout?: "inline" | "stacked";
 }) {
   const location = [author.city, author.country].filter(Boolean).join(", ");
 
   return (
-    <article className="group relative flex gap-4">
+    <article
+      className={cn(
+        "group relative flex",
+        layout === "stacked" ? "flex-col gap-4" : "gap-4",
+      )}
+    >
       <AuthorAvatar author={author} />
 
       <div className="min-w-0 flex-1">
-        <h3 className="type-h3 text-secondary">
+        <h3 className="type-titre-4 text-secondary">
           <Link
             href={`/auteurs/${author.slug}`}
             className="after:absolute after:inset-0 after:content-[''] group-hover:text-primary transition-colors duration-[--duration-fast]"
@@ -39,16 +52,18 @@ export function AuthorCard({
           </Link>
         </h3>
 
-        <p className="type-meta mt-0.5">
-          {author.workCount} {author.workCount > 1 ? "ouvrages" : "ouvrage"}
-          {location && ` · ${location}`}
-        </p>
-
         {variant === "full" && author.shortBiography && (
-          <p className="text-muted-foreground mt-2.5 line-clamp-3 text-sm leading-relaxed text-pretty">
+          <p className="text-muted-foreground type-petit mt-2 line-clamp-3 leading-relaxed text-pretty">
             {author.shortBiography}
           </p>
         )}
+
+        {/* Le décompte ferme le bloc, comme dans le document validé : c'est une
+            donnée de contexte, pas le titre de la fiche. */}
+        <p className="type-legende text-muted-foreground mt-2">
+          {author.workCount} {author.workCount > 1 ? "livres" : "livre"}
+          {location && ` · ${location}`}
+        </p>
       </div>
     </article>
   );
