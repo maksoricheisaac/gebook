@@ -448,6 +448,24 @@ Tant que B12 n'est pas livrée, ces colonnes et ces blocs ne sont pas construits
 | 4d | Auteur — tableau de bord, mes œuvres, ventes et revenus |
 | 4e | Auteur — assistant de création en neuf étapes, œuvre : détail et suivi |
 
+#### Passe de design des espaces de compte (intercalée après 4b)
+
+Demandée en cours de lot : la couleur des barres, le placement des liens, des
+cartes et des tableaux, et les paginations.
+
+- Barres de navigation au marine dominant (`--sidebar` sur `--ink-900`), barre
+  supérieure blanche, zone de travail sur l'ivoire ; l'entrée courante porte un
+  filet or. L'espace lecteur reçoit le même traitement à partir de `lg`, où sa
+  navigation est une colonne.
+- Pagination unifiée dans `@gebook/shared/domain/pagination` : numéros
+  condensés, et la ligne de repère du document — « Œuvres 1 à 3 sur 7 ». Les six
+  listes du back-office et les quatre listes du site la portent.
+- Rayons de panneau corrigés (`rounded-lg` → `rounded-panel`), tuiles de chiffres
+  alignées, colonne d'identifiants tronqués retirée des tableaux.
+
+Reste : la passe 768 / 390 px, qui attend toujours que le navigateur accepte de
+se redimensionner (lot 6).
+
 #### 4.4 Jeu de données de développement
 
 Ce lot et le précédent ne se contrôlent pas visuellement avec un faux backend :
