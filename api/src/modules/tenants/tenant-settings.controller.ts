@@ -17,7 +17,14 @@ import { CurrentUser } from '@modules/auth/decorators/current-user.decorator';
 import { AuthGuard } from '@modules/auth/guards/auth.guard';
 import type { AuthenticatedUser } from '@modules/auth/auth.types';
 import { DateRangeQuery } from '@modules/commissions/dto/date-range.query';
-import type { TenantStatisticsResponse } from '@modules/commissions/dto/statistics.response';
+import type {
+  SalesTimeseriesPoint,
+  TenantAuthorSalesResponse,
+  TenantFormatSalesResponse,
+  TenantStatisticsResponse,
+  TenantWorkSalesResponse,
+} from '@modules/commissions/dto/statistics.response';
+import { WorkSalesQuery } from '@modules/commissions/dto/work-sales.query';
 import { RevenueStatisticsService } from '@modules/commissions/revenue-statistics.service';
 import { CurrentTenant } from '@common/tenancy/current-tenant.decorator';
 import { TenantAccessGuard } from './guards/tenant-access.guard';
@@ -56,6 +63,54 @@ export class TenantSettingsController {
     @CurrentTenant() tenant: TenantContext,
   ) {
     return this.statisticsService.tenantRevenueTimeseries(admin, tenant, range);
+  }
+
+  /**
+   * Ventes par œuvre (tâche B12b) — « Les plus vendus » de la vue d'ensemble,
+   * et le tableau de l'écran « Finances ».
+   */
+  @Get('statistics/works')
+  workSales(
+    @Query() query: WorkSalesQuery,
+    @CurrentUser() admin: AuthenticatedUser,
+    @CurrentTenant() tenant: TenantContext,
+  ): Promise<TenantWorkSalesResponse[]> {
+    return this.statisticsService.tenantWorkSales(
+      admin,
+      tenant,
+      query,
+      query.limit,
+    );
+  }
+
+  /** Répartition des exemplaires par format — « Par format » (B12b). */
+  @Get('statistics/formats')
+  formatSales(
+    @Query() range: DateRangeQuery,
+    @CurrentUser() admin: AuthenticatedUser,
+    @CurrentTenant() tenant: TenantContext,
+  ): Promise<TenantFormatSalesResponse[]> {
+    return this.statisticsService.tenantFormatSales(admin, tenant, range);
+  }
+
+  /** Ventes par auteur de l'espace — colonne « Ventes » des auteurs associés (B12b). */
+  @Get('statistics/authors')
+  authorSales(
+    @Query() range: DateRangeQuery,
+    @CurrentUser() admin: AuthenticatedUser,
+    @CurrentTenant() tenant: TenantContext,
+  ): Promise<TenantAuthorSalesResponse[]> {
+    return this.statisticsService.tenantAuthorSales(admin, tenant, range);
+  }
+
+  /** Exemplaires vendus jour par jour — graphe de l'écran « Performances » (B12b). */
+  @Get('statistics/sales-timeseries')
+  salesTimeseries(
+    @Query() range: DateRangeQuery,
+    @CurrentUser() admin: AuthenticatedUser,
+    @CurrentTenant() tenant: TenantContext,
+  ): Promise<SalesTimeseriesPoint[]> {
+    return this.statisticsService.tenantSalesTimeseries(admin, tenant, range);
   }
 
   @Get()

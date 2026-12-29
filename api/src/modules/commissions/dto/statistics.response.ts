@@ -63,3 +63,45 @@ export interface AuthorRevenueResponse {
   /** Part disponible pour un reversement, aucun n'ayant encore réellement eu lieu. */
   availableBalance: string;
 }
+
+/**
+ * Ventes agrégées par œuvre, pour un espace (tâche B12b).
+ *
+ * Les libellés viennent des instantanés de `order_items` — le titre et la
+ * signature tels qu'ils étaient au moment de l'achat, jamais le catalogue
+ * d'aujourd'hui (règle n° 6).
+ */
+export interface TenantWorkSalesResponse {
+  workId: string;
+  workTitle: string;
+  authorName: string;
+  /** Exemplaires, pas lignes de commande : somme des quantités. */
+  unitsSold: number;
+  grossTotal: string;
+  /** Frais du prestataire de paiement, retranchés du brut avant la commission.
+   * Exposé pour que le tableau se referme : brut = frais + commission + net. */
+  providerFeeTotal: string;
+  commissionTotal: string;
+  netTotal: string;
+}
+
+/** Répartition des exemplaires vendus par format (B12b). */
+export interface TenantFormatSalesResponse {
+  formatType: string;
+  unitsSold: number;
+  grossTotal: string;
+}
+
+/** Ventes agrégées par auteur d'un espace (B12b). */
+export interface TenantAuthorSalesResponse {
+  authorId: string;
+  authorName: string;
+  unitsSold: number;
+  grossTotal: string;
+}
+
+/** Exemplaires vendus jour par jour, pour le graphe « Performances ». */
+export interface SalesTimeseriesPoint {
+  date: string;
+  unitsSold: number;
+}

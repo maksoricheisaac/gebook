@@ -838,4 +838,151 @@ describe('Commissions (e2e)', () => {
       await readerAgent.get('/admin/tenant/statistics/timeseries').expect(403);
     });
   });
+  /*
+   * Tâche B12b : agrégations par œuvre, par format et par auteur. Chacune est
+   * recalculée ici à partir des lignes brutes, jamais comparée au résultat
+   * d'une autre route de la même famille — sinon deux requêtes fausses de la
+   * même façon se valideraient l'une l'autre.
+   */
+  describe('Répartition des ventes (B12b)', () => {
+    const tenantOfAuthor = async (): Promise<string> => {
+      const { tenantId } = await adminPrisma.author.findUniqueOrThrow({
+        where: { id: authorId },
+        select: { tenantId: true },
+      });
+      return tenantId;
+    };
+
+    /** Exemplaires et ventes brutes du tenant, lus directement en base. */
+    const rawTotals = async (
+      tenantId: string,
+    ): Promise<{ units: number; gross: number }> => {
+      const rows = await adminPrisma.saleDistribution.findMany({
+        where: { orderItem: { tenantId }, payoutStatus: { not: 'cancelled' } },
+        select: {
+          grossAmount: true,
+          orderItem: { select: { quantity: true } },
+        },
+      });
+      return {
+        units: rows.reduce((sum, row) => sum + row.orderItem.quantity, 0),
+        gross: rows.reduce((sum, row) => sum + Number(row.grossAmount), 0),
+      };
+    };
+
+    it('agrège les ventes par œuvre, de la plus vendue à la moins vendue', async () => {
+      const tenantId = await tenantOfAuthor();
+      const response = await adminAgent
+        .get('/admin/tenant/statistics/works')
+        .set('Cookie', `gebook_active_tenant=${tenantId}`)
+        .expect(200);
+
+      const rows = response.body as {
+        workId: string;
+        workTitle: string;
+        unitsSold: number;
+        grossTotal: string;
+        providerFeeTotal: string;
+        commissionTotal: string;
+        netTotal: string;
+      }[];
+
+      expect(rows.length).toBeGreaterThan(0);
+
+      const expected = await rawTotals(tenantId);
+      const units = rows.reduce((sum, row) => sum + row.unitsSold, 0);
+      const gross = rows.reduce((sum, row) => sum + Number(row.grossTotal), 0);
+      expect(units).toBe(expected.units);
+      expect(gross.toFixed(2)).toBe(expected.gross.toFixed(2));
+
+      const sorted = [...rows].sort((a, b) => b.unitsSold - a.unitsSold);
+      expect(rows.map((row) => row.workId)).toEqual(
+        sorted.map((row) => row.workId),
+      );
+
+      // Brut = frais prestataire + commission + net, ligne à ligne : la
+      // répartition ne perd ni n'invente un franc en chemin.
+      for (const row of rows) {
+        expect(
+          (
+            Number(row.providerFeeTotal) +
+            Number(row.commissionTotal) +
+            Number(row.netTotal)
+          ).toFixed(2),
+        ).toBe(Number(row.grossTotal).toFixed(2));
+      }
+    });
+
+    it('borne la répartition par œuvre au nombre demandé', async () => {
+      const tenantId = await tenantOfAuthor();
+      const response = await adminAgent
+        .get('/admin/tenant/statistics/works?limit=1')
+        .set('Cookie', `gebook_active_tenant=${tenantId}`)
+        .expect(200);
+
+      expect((response.body as unknown[]).length).toBe(1);
+    });
+
+    it('refuse une limite hors bornes', async () => {
+      const tenantId = await tenantOfAuthor();
+      await adminAgent
+        .get('/admin/tenant/statistics/works?limit=0')
+        .set('Cookie', `gebook_active_tenant=${tenantId}`)
+        .expect(400);
+    });
+
+    it('répartit les mêmes exemplaires par format', async () => {
+      const tenantId = await tenantOfAuthor();
+      const response = await adminAgent
+        .get('/admin/tenant/statistics/formats')
+        .set('Cookie', `gebook_active_tenant=${tenantId}`)
+        .expect(200);
+
+      const rows = response.body as { formatType: string; unitsSold: number }[];
+      const expected = await rawTotals(tenantId);
+      expect(rows.reduce((sum, row) => sum + row.unitsSold, 0)).toBe(
+        expected.units,
+      );
+      // Un format n'apparaît qu'une fois.
+      expect(new Set(rows.map((row) => row.formatType)).size).toBe(rows.length);
+    });
+
+    it('répartit les mêmes exemplaires par auteur', async () => {
+      const tenantId = await tenantOfAuthor();
+      const response = await adminAgent
+        .get('/admin/tenant/statistics/authors')
+        .set('Cookie', `gebook_active_tenant=${tenantId}`)
+        .expect(200);
+
+      const rows = response.body as { authorId: string; unitsSold: number }[];
+      const expected = await rawTotals(tenantId);
+      expect(rows.reduce((sum, row) => sum + row.unitsSold, 0)).toBe(
+        expected.units,
+      );
+      expect(rows.some((row) => row.authorId === authorId)).toBe(true);
+    });
+
+    it('étale les mêmes exemplaires jour par jour', async () => {
+      const tenantId = await tenantOfAuthor();
+      const response = await adminAgent
+        .get('/admin/tenant/statistics/sales-timeseries')
+        .set('Cookie', `gebook_active_tenant=${tenantId}`)
+        .expect(200);
+
+      const points = response.body as { date: string; unitsSold: number }[];
+      const expected = await rawTotals(tenantId);
+      expect(points.reduce((sum, point) => sum + point.unitsSold, 0)).toBe(
+        expected.units,
+      );
+    });
+
+    it('refuse ces répartitions à un lecteur', async () => {
+      await readerAgent.get('/admin/tenant/statistics/works').expect(403);
+      await readerAgent.get('/admin/tenant/statistics/formats').expect(403);
+      await readerAgent.get('/admin/tenant/statistics/authors').expect(403);
+      await readerAgent
+        .get('/admin/tenant/statistics/sales-timeseries')
+        .expect(403);
+    });
+  });
 });

@@ -11,7 +11,11 @@ import type { DateRangeQuery } from './dto/date-range.query';
 import type {
   PlatformStatisticsResponse,
   RevenueTimeseriesPoint,
+  SalesTimeseriesPoint,
+  TenantAuthorSalesResponse,
+  TenantFormatSalesResponse,
   TenantStatisticsResponse,
+  TenantWorkSalesResponse,
 } from './dto/statistics.response';
 
 /** Plafond de points renvoyés : une période personnalisée trop large dégrade
@@ -19,6 +23,10 @@ import type {
  * (le mois glissant, l'année entière) sans exposer une requête arbitrairement
  * coûteuse. */
 const MAX_TIMESERIES_DAYS = 366;
+
+/** Plafond des répartitions (par œuvre, par auteur) : un catalogue d’éditeur
+ * tient largement dessous, et au-delà un tableau cesse d’être lisible. */
+const MAX_BREAKDOWN_ROWS = 100;
 
 /**
  * Résout une période demandée en bornes concrètes, par défaut les 30 derniers
@@ -79,6 +87,32 @@ function fillMissingDays(
   ) {
     const key = toDateKey(day);
     points.push({ date: key, revenueCollected: byDay.get(key) ?? '0.00' });
+  }
+
+  return points;
+}
+
+/** Même remplissage que `fillMissingDays`, pour une série d’entiers. */
+function fillMissingUnitDays(
+  byDay: Map<string, number>,
+  from: Date,
+  to: Date,
+): SalesTimeseriesPoint[] {
+  const points: SalesTimeseriesPoint[] = [];
+  const start = new Date(
+    Date.UTC(from.getUTCFullYear(), from.getUTCMonth(), from.getUTCDate()),
+  );
+  const end = new Date(
+    Date.UTC(to.getUTCFullYear(), to.getUTCMonth(), to.getUTCDate()),
+  );
+
+  for (
+    let day = start, count = 0;
+    day <= end && count < MAX_TIMESERIES_DAYS;
+    day = new Date(day.getTime() + 24 * 60 * 60 * 1000), count += 1
+  ) {
+    const key = toDateKey(day);
+    points.push({ date: key, unitsSold: byDay.get(key) ?? 0 });
   }
 
   return points;
@@ -343,5 +377,200 @@ export class RevenueStatisticsService {
     );
 
     return fillMissingDays(byDay, from, to);
+  }
+  /**
+   * Ventes agrégées par œuvre, pour l'espace actif (tâche B12b).
+   *
+   * Jointure `sale_distributions` × `order_items` : les montants vivent sur la
+   * distribution, les exemplaires et les libellés sur la ligne de commande.
+   * Prisma ne sait pas trier sur un agrégat de relation, donc l'agrégation est
+   * écrite en SQL — comme la série temporelle juste au-dessus.
+   *
+   * Le titre et la signature sont ceux figés à l'achat : une œuvre renommée
+   * depuis garde ses ventes sous son ancien titre, et une œuvre supprimée du
+   * catalogue reste comptée.
+   */
+  async tenantWorkSales(
+    admin: AuthenticatedUser,
+    tenant: TenantContext,
+    range?: DateRangeQuery,
+    limit?: number,
+  ): Promise<TenantWorkSalesResponse[]> {
+    const tenantId = assertCanViewTenantFinance(tenant);
+    const { from, to } = resolveDateRange(range);
+    const take = Math.min(
+      Math.max(limit ?? MAX_BREAKDOWN_ROWS, 1),
+      MAX_BREAKDOWN_ROWS,
+    );
+
+    const rows = await this.prisma.withRlsContext(
+      buildRlsContext(admin, tenantId),
+      (tx) =>
+        tx.$queryRaw<
+          {
+            work_id: string;
+            work_title: string;
+            author_name: string;
+            units: bigint;
+            gross: Prisma.Decimal;
+            fee: Prisma.Decimal;
+            commission: Prisma.Decimal;
+            net: Prisma.Decimal;
+          }[]
+        >`
+        SELECT oi.work_id,
+               MAX(oi.work_title) AS work_title,
+               MAX(oi.author_name) AS author_name,
+               SUM(oi.quantity) AS units,
+               SUM(sd.gross_amount) AS gross,
+               SUM(sd.provider_fee) AS fee,
+               SUM(sd.gebook_commission_amount) AS commission,
+               SUM(sd.author_net_amount) AS net
+        FROM sale_distributions sd
+        JOIN order_items oi ON oi.id = sd.order_item_id
+        WHERE oi.tenant_id = ${tenantId}
+          AND sd.payout_status != 'cancelled'
+          AND sd.calculated_at >= ${from}
+          AND sd.calculated_at <= ${to}
+        GROUP BY oi.work_id
+        ORDER BY units DESC, work_title ASC
+        LIMIT ${take}
+      `,
+    );
+
+    return rows.map((row) => ({
+      workId: row.work_id,
+      workTitle: row.work_title,
+      authorName: row.author_name,
+      unitsSold: Number(row.units),
+      grossTotal: decimalToString(row.gross),
+      providerFeeTotal: decimalToString(row.fee),
+      commissionTotal: decimalToString(row.commission),
+      netTotal: decimalToString(row.net),
+    }));
+  }
+
+  /** Exemplaires et ventes brutes par format, pour l'espace actif (B12b). */
+  async tenantFormatSales(
+    admin: AuthenticatedUser,
+    tenant: TenantContext,
+    range?: DateRangeQuery,
+  ): Promise<TenantFormatSalesResponse[]> {
+    const tenantId = assertCanViewTenantFinance(tenant);
+    const { from, to } = resolveDateRange(range);
+
+    const rows = await this.prisma.withRlsContext(
+      buildRlsContext(admin, tenantId),
+      (tx) =>
+        tx.$queryRaw<
+          { format_type: string; units: bigint; gross: Prisma.Decimal }[]
+        >`
+        SELECT oi.format_type,
+               SUM(oi.quantity) AS units,
+               SUM(sd.gross_amount) AS gross
+        FROM sale_distributions sd
+        JOIN order_items oi ON oi.id = sd.order_item_id
+        WHERE oi.tenant_id = ${tenantId}
+          AND sd.payout_status != 'cancelled'
+          AND sd.calculated_at >= ${from}
+          AND sd.calculated_at <= ${to}
+        GROUP BY oi.format_type
+        ORDER BY units DESC
+      `,
+    );
+
+    return rows.map((row) => ({
+      formatType: row.format_type,
+      unitsSold: Number(row.units),
+      grossTotal: decimalToString(row.gross),
+    }));
+  }
+
+  /**
+   * Ventes agrégées par auteur de l'espace actif (B12b).
+   *
+   * Groupées sur `order_items.author_id` : un auteur sans aucune vente sur la
+   * période n'apparaît pas — c'est à l'appelant de joindre la liste des
+   * auteurs s'il veut les montrer tous, avec un zéro honnête.
+   */
+  async tenantAuthorSales(
+    admin: AuthenticatedUser,
+    tenant: TenantContext,
+    range?: DateRangeQuery,
+  ): Promise<TenantAuthorSalesResponse[]> {
+    const tenantId = assertCanViewTenantFinance(tenant);
+    const { from, to } = resolveDateRange(range);
+
+    const rows = await this.prisma.withRlsContext(
+      buildRlsContext(admin, tenantId),
+      (tx) =>
+        tx.$queryRaw<
+          {
+            author_id: string;
+            author_name: string;
+            units: bigint;
+            gross: Prisma.Decimal;
+          }[]
+        >`
+        SELECT oi.author_id,
+               MAX(oi.author_name) AS author_name,
+               SUM(oi.quantity) AS units,
+               SUM(sd.gross_amount) AS gross
+        FROM sale_distributions sd
+        JOIN order_items oi ON oi.id = sd.order_item_id
+        WHERE oi.tenant_id = ${tenantId}
+          AND sd.payout_status != 'cancelled'
+          AND sd.calculated_at >= ${from}
+          AND sd.calculated_at <= ${to}
+        GROUP BY oi.author_id
+        ORDER BY units DESC, author_name ASC
+        LIMIT ${MAX_BREAKDOWN_ROWS}
+      `,
+    );
+
+    return rows.map((row) => ({
+      authorId: row.author_id,
+      authorName: row.author_name,
+      unitsSold: Number(row.units),
+      grossTotal: decimalToString(row.gross),
+    }));
+  }
+
+  /**
+   * Exemplaires vendus jour par jour (B12b).
+   *
+   * Distincte de `tenantRevenueTimeseries` : le document valide trace deux
+   * courbes différentes — l'encaissement sur la vue d'ensemble, les
+   * exemplaires sur « Performances ». Les mêlerait qui voudrait, mais 3 000
+   * FCFA et 3 exemplaires ne se lisent pas sur la même échelle.
+   */
+  async tenantSalesTimeseries(
+    admin: AuthenticatedUser,
+    tenant: TenantContext,
+    range?: DateRangeQuery,
+  ): Promise<SalesTimeseriesPoint[]> {
+    const tenantId = assertCanViewTenantFinance(tenant);
+    const { from, to } = resolveDateRange(range);
+
+    const rows = await this.prisma.withRlsContext(
+      buildRlsContext(admin, tenantId),
+      (tx) =>
+        tx.$queryRaw<{ day: Date; units: bigint }[]>`
+        SELECT date_trunc('day', sd.calculated_at) AS day, SUM(oi.quantity) AS units
+        FROM sale_distributions sd
+        JOIN order_items oi ON oi.id = sd.order_item_id
+        WHERE oi.tenant_id = ${tenantId}
+          AND sd.payout_status != 'cancelled'
+          AND sd.calculated_at >= ${from}
+          AND sd.calculated_at <= ${to}
+        GROUP BY 1
+        ORDER BY 1
+      `,
+    );
+
+    const byDay = new Map(
+      rows.map((row) => [toDateKey(row.day), Number(row.units)]),
+    );
+    return fillMissingUnitDays(byDay, from, to);
   }
 }
