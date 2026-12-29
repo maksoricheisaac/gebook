@@ -52,9 +52,13 @@ export async function fetchOrder(orderNumber: string): Promise<Order> {
   });
 }
 
-export async function fetchMyOrders(page = 1): Promise<Paginated<Order>> {
+export async function fetchMyOrders(
+  page = 1,
+  /** `ListOrdersQuery` plafonne à 100 côté API : au-delà, la requête est refusée. */
+  perPage?: number,
+): Promise<Paginated<Order>> {
   return apiFetch<Paginated<Order>>("/orders/me", {
-    query: { page },
+    query: { page, ...(perPage ? { perPage } : {}) },
     headers: await authHeaders(),
     revalidate: 0,
   });

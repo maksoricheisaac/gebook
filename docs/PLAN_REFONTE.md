@@ -295,13 +295,40 @@ attend »), `/mes-commandes`, `/mon-espace`, `/mon-espace/securite` à scinder e
 (`GET /orders/:orderNumber/payments`).
 
 **Tâche backend du lot** : « Mes téléchargements » n'a pas de route de lecture.
-Spécification à écrire et à faire valider avant d'être implémentée :
-`GET /library/downloads`, paginée, triée par `downloadedAt` décroissant, limitée
-au lecteur courant. L'écran n'est pas construit avant.
+Spécification écrite et **en attente de validation** :
+[`SPEC_B2_LIBRARY_DOWNLOADS.md`](./SPEC_B2_LIBRARY_DOWNLOADS.md) —
+`GET /library/downloads`, paginée, triée par `downloadedAt` décroissant
+(`NULLS LAST`), limitée au lecteur courant. L'écran n'est pas construit avant,
+et aucune entrée de navigation n'y mène.
 
 *Terminé quand* : chaque écran lit une vraie route, l'état vide est traité, et
 « Mes téléchargements » est soit livré sur une route réelle, soit absent et
 documenté.
+
+### Lot 3 — livré
+
+Huit écrans, tous sur des routes réelles :
+
+| Écran | Route | Lecture |
+| --- | --- | --- |
+| Vue d'ensemble | `/mon-espace` | `/orders/me`, `/library`, `/tenants/me`, `/orders/:n/payments` (commandes en attente seulement) |
+| Ma bibliothèque (+ état vide) | `/bibliotheque` | `/library`, `/works` pour « Pour commencer » |
+| Mes commandes | `/mes-commandes` | `/orders/me` |
+| Commande — détail / en attente | `/mes-commandes/[orderNumber]` | `/orders/:n`, `/orders/:n/payments`, `/library` |
+| Mes paiements | `/mes-paiements` | `/orders/me` + `/orders/:n/payments` |
+| Paiement — détail | `/mes-paiements/[orderNumber]/[paymentId]` | idem |
+| Mon profil | `/mon-espace/profil` | `/auth/me`, écriture `PATCH /auth/me` |
+| Paramètres | `/mon-espace/parametres` | `/auth/me/2fa`, écritures `POST /auth/me/password`, 2FA, déconnexion |
+
+Deux fonctions pures nouvelles, testées : `orderTimeline()` et
+`paymentTimeline()` (suivi d'une commande et d'une tentative),
+`paymentTotals()` (les trois totaux de « Mes paiements », additionnés en
+centimes entiers). Vingt-deux cas de test.
+
+Quatre nouvelles tâches backend ouvertes par ce lot, documentées dans
+`REFONTE_DESIGN_VALIDE.md` §4 : **B8** confirmation d'un changement d'adresse,
+**B9** téléphone dans le profil, **B10** `GET /payments/me`, **B11** filtres et
+recherche sur `/orders/me` et `/library`.
 
 ### Lot 4 — Espace auteur et éditeur, dans `admin/`
 
@@ -398,7 +425,7 @@ Lot 1  Pages éditoriales          ✅ fait
 Lot 2  Tunnel d'achat             ✅ fait
 B1     Jeu de données de dev      ✅ fait — `pnpm db:dev-data`
 Recette du lot 2 contre NestJS    ✅ faite — 4 défauts corrigés
-Lot 3  Espace lecteur             (+ B2)
+Lot 3  Espace lecteur             ✅ fait — B2 spécifiée, en attente de validation
 Lot 4  Espaces auteur et éditeur  long
 Lot 5  Administration GeBook      long
 Lot 6  Responsive et recette      moyen

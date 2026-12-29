@@ -231,7 +231,7 @@ export const FAQ_ENTRIES: FaqEntry[] = [
       <p>
         Activez la double authentification depuis{" "}
         <Link
-          href="/mon-espace/securite"
+          href="/mon-espace/parametres"
           className="text-primary font-medium underline-offset-4 hover:underline"
         >
           Sécurité

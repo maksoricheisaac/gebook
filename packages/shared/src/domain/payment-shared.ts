@@ -33,8 +33,30 @@ export function paymentStatusLabel(status: string): string {
   return PAYMENT_STATUS_LABELS[status] ?? status;
 }
 
+/**
+ * Teinte d'affichage d'un statut de paiement — pendant de `orderStatusTone()`.
+ *
+ * `cancelled` et `refunded` restent neutres : ni l'un ni l'autre n'est un
+ * échec, et les peindre en rouge ferait lire comme un problème un
+ * remboursement obtenu ou une tentative abandonnée volontairement.
+ */
+export type PaymentStatusTone = "neutral" | "info" | "success" | "warning" | "danger";
+
+const PAYMENT_STATUS_TONES: Record<string, PaymentStatusTone> = {
+  initialized: "info",
+  pending: "warning",
+  successful: "success",
+  failed: "danger",
+  cancelled: "neutral",
+  refunded: "neutral",
+};
+
+export function paymentStatusTone(status: string): PaymentStatusTone {
+  return PAYMENT_STATUS_TONES[status] ?? "neutral";
+}
+
 /** Une tentative dans l'un de ces états attend encore une réponse du prestataire. */
-export function isPaymentInFlight(payment: Payment): boolean {
+export function isPaymentInFlight(payment: Pick<Payment, "status">): boolean {
   return payment.status === "initialized" || payment.status === "pending";
 }
 

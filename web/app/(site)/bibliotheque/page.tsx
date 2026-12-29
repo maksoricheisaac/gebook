@@ -1,15 +1,16 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { Download, Info, Lock } from "lucide-react";
+import { Download, Info, Library, Lock } from "lucide-react";
 
 import { AccountShell } from "@/src/components/account/account-shell";
 import { BookCover } from "@/src/components/catalog/book-cover";
+import { BookGrid } from "@/src/components/catalog/book-grid";
 import { Pagination } from "@/src/components/catalog/pagination";
 import { Badge } from "@gebook/shared/ui/badge";
 import { Button } from "@gebook/shared/ui/button";
-import { EmptyState } from "@gebook/shared/ui/states";
 import { requireUser } from "@/src/lib/server/auth";
-import { formatDate } from "@gebook/shared/utils/format";
+import { fetchWorks, type WorkSummary } from "@/src/lib/server/catalog";
+import { formatDate, formatTypeLabel } from "@gebook/shared/utils/format";
 import {
   canDownload,
   fetchMyLibrary,
@@ -33,11 +34,23 @@ const DOWNLOAD_FAILURES: Record<string, string> = {
 };
 
 /**
- * Bibliothèque du lecteur.
+ * « Ma bibliothèque » du document validé : une étagère, pas une liste
+ * administrative. La couverture porte la vignette, le titre et l'auteur se
+ * lisent dessous, et l'action est au même endroit sur chaque ouvrage.
  *
  * Chaque fiche dit trois choses : ce que le lecteur possède, s'il peut le
  * télécharger maintenant, et sinon pourquoi. Le motif du refus est affiché
  * franchement plutôt que masqué derrière un bouton qui échouerait.
+ *
+ * Deux éléments du document sont absents, faute de route : le champ « Titre ou
+ * auteur » et les filtres « Tous / EPUB / PDF / Récents ». `ListLibraryQuery`
+ * n'accepte que `page` et `perPage` — un filtre qui ne porterait que sur la
+ * page affichée mentirait dès la deuxième page. Voir
+ * `docs/REFONTE_DESIGN_VALIDE.md` §4.
+ *
+ * Le bouton « Lire » du document n'est pas construit non plus : il suppose un
+ * lecteur intégré, que le document lui-même signale « à confirmer ». Seul le
+ * téléchargement est proposé, et il fonctionne.
  */
 export default async function LibraryPage(props: PageProps<"/bibliotheque">) {
   const user = await requireUser("/bibliotheque");
@@ -53,25 +66,28 @@ export default async function LibraryPage(props: PageProps<"/bibliotheque">) {
 
   const library = await fetchMyLibrary(page);
 
+  /*
+   * « Pour commencer » : la suggestion qui accompagne l'étagère vide dans le
+   * document. Chargée seulement dans ce cas — inutile d'interroger le catalogue
+   * pour une bibliothèque garnie — et sans faire échouer la page si le catalogue
+   * est momentanément illisible.
+   */
+  const suggestions = library.meta.total === 0 ? await fetchSuggestions() : [];
+
   return (
     <AccountShell
       user={user}
       title="Ma bibliothèque"
       description={
         library.meta.total > 0
-          ? `${library.meta.total} ${library.meta.total > 1 ? "ouvrages accessibles" : "ouvrage accessible"} depuis votre compte.`
+          ? `${library.meta.total} ${library.meta.total > 1 ? "livres" : "livre"}, classés par date d’achat.`
           : undefined
-      }
-      actions={
-        <Button asChild variant="outline">
-          <Link href="/livres">Parcourir le catalogue</Link>
-        </Button>
       }
     >
       {failure && (
         <p
           role="alert"
-          className="border-destructive/30 bg-destructive-muted/40 text-secondary mb-8 rounded-lg border px-4 py-3 text-sm"
+          className="border-destructive/30 bg-destructive-muted/40 text-secondary rounded-panel mb-8 border px-4 py-3 text-sm"
         >
           {DOWNLOAD_FAILURES[failure] ??
             "Le téléchargement n’a pas abouti. Veuillez réessayer."}
@@ -79,19 +95,12 @@ export default async function LibraryPage(props: PageProps<"/bibliotheque">) {
       )}
 
       {library.data.length === 0 ? (
-        <EmptyState
-          title="Votre bibliothèque est vide"
-          description="Les ouvrages numériques que vous achetez s’ajoutent ici automatiquement, dès que le paiement est confirmé."
-        >
-          <Button asChild>
-            <Link href="/livres">Découvrir le catalogue</Link>
-          </Button>
-        </EmptyState>
+        <EmptyShelf suggestions={suggestions} />
       ) : (
-        <ul className="space-y-4">
+        <ul className="grid grid-cols-2 gap-x-5 gap-y-9 sm:grid-cols-3 sm:gap-x-7 lg:grid-cols-4">
           {library.data.map((entry) => (
             <li key={entry.id}>
-              <LibraryCard entry={entry} />
+              <LibraryItem entry={entry} />
             </li>
           ))}
         </ul>
@@ -108,53 +117,75 @@ export default async function LibraryPage(props: PageProps<"/bibliotheque">) {
   );
 }
 
-function LibraryCard({ entry }: { entry: LibraryEntry }) {
+/**
+ * « Votre première étagère vous attend » — l'état vide du document validé, avec
+ * sa suggestion d'ouvrages. Un état vide sans porte de sortie laisse le lecteur
+ * bloqué ; celui-ci en propose deux, le catalogue entier et six titres.
+ */
+function EmptyShelf({ suggestions }: { suggestions: WorkSummary[] }) {
+  return (
+    <div className="space-y-12">
+      <div className="border-border-strong bg-card rounded-panel border border-dashed px-6 py-14 text-center">
+        <Library aria-hidden className="text-ink-300 mx-auto size-8" />
+        <h2 className="type-h2 text-secondary mx-auto mt-4 max-w-sm text-balance">
+          Votre première étagère vous attend
+        </h2>
+        <p className="text-muted-foreground mx-auto mt-3 max-w-md text-sm text-pretty">
+          Les livres que vous achetez apparaissent ici, prêts à être téléchargés, dès que
+          le paiement est confirmé.
+        </p>
+        <Button asChild className="mt-6">
+          <Link href="/livres">Parcourir les livres</Link>
+        </Button>
+      </div>
+
+      {suggestions.length > 0 && (
+        <section>
+          <h2 className="type-h3 text-secondary mb-5">Pour commencer</h2>
+          <BookGrid works={suggestions} variant="compact" />
+        </section>
+      )}
+    </div>
+  );
+}
+
+function LibraryItem({ entry }: { entry: LibraryEntry }) {
   const available = canDownload(entry);
   const reason = unavailableReason(entry);
 
   return (
-    <article className="border-border bg-card flex gap-5 rounded-lg border p-4 sm:p-5">
+    <article className="flex h-full flex-col gap-3">
       <Link
         href={`/livres/${entry.workSlug}`}
-        className="w-20 shrink-0 sm:w-24"
-        tabIndex={-1}
-        aria-hidden
+        className="block"
+        aria-label={`Fiche de ${entry.workTitle}`}
       >
         <BookCover
           title={entry.workTitle}
           authorName={entry.authorName}
           coverPath={entry.coverPath}
-          sizes="96px"
+          sizes="(min-width: 1024px) 220px, (min-width: 640px) 30vw, 45vw"
         />
       </Link>
 
-      <div className="flex min-w-0 flex-1 flex-col justify-between gap-4">
-        <div className="min-w-0">
-          <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
-            <div className="min-w-0">
-              <h2 className="text-secondary leading-snug font-semibold">
-                <Link href={`/livres/${entry.workSlug}`} className="hover:underline">
-                  {entry.workTitle}
-                </Link>
-              </h2>
-              <p className="type-caption">{entry.authorName}</p>
-            </div>
-            <Badge variant="tag">{entry.formatType}</Badge>
-          </div>
+      <div className="min-w-0 flex-1">
+        <h3 className="text-secondary leading-snug font-semibold">
+          <Link href={`/livres/${entry.workSlug}`} className="hover:underline">
+            {entry.workTitle}
+          </Link>
+        </h3>
+        <p className="type-caption">{entry.authorName}</p>
+        <p className="type-meta mt-1">
+          Ajouté le {formatDate(entry.grantedAt)}
+          {entry.downloadLimit !== null &&
+            ` · ${entry.downloadCount}/${entry.downloadLimit} téléchargements`}
+        </p>
+      </div>
 
-          <p className="type-meta mt-2">
-            Ajouté le {formatDate(entry.grantedAt)}
-            {entry.downloadLimit !== null &&
-              ` · ${entry.downloadCount}/${entry.downloadLimit} téléchargements`}
-            {entry.downloadLimit === null &&
-              entry.downloadCount > 0 &&
-              ` · ${entry.downloadCount} téléchargement${entry.downloadCount > 1 ? "s" : ""}`}
-          </p>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-3">
-          {available ? (
-            <Button asChild size="sm">
+      <div className="flex items-center gap-2">
+        {available ? (
+          <>
+            <Button asChild size="sm" className="flex-1">
               {/*
                * Lien direct plutôt que Server Action : le navigateur doit
                * recevoir un flux de fichier, pas naviguer vers une page.
@@ -166,18 +197,28 @@ function LibraryCard({ entry }: { entry: LibraryEntry }) {
                 <span className="sr-only"> — {entry.workTitle}</span>
               </a>
             </Button>
-          ) : (
-            <p className="text-muted-foreground flex items-start gap-2 text-sm">
-              {entry.accessStatus === "active" ? (
-                <Info aria-hidden className="mt-0.5 size-4 shrink-0" />
-              ) : (
-                <Lock aria-hidden className="mt-0.5 size-4 shrink-0" />
-              )}
-              {reason}
-            </p>
-          )}
-        </div>
+            <Badge variant="tag">{formatTypeLabel(entry.formatType)}</Badge>
+          </>
+        ) : (
+          <p className="text-muted-foreground flex items-start gap-2 text-xs leading-snug">
+            {entry.accessStatus === "active" ? (
+              <Info aria-hidden className="mt-0.5 size-3.5 shrink-0" />
+            ) : (
+              <Lock aria-hidden className="mt-0.5 size-3.5 shrink-0" />
+            )}
+            {reason}
+          </p>
+        )}
       </div>
     </article>
   );
+}
+
+async function fetchSuggestions(): Promise<WorkSummary[]> {
+  try {
+    const works = await fetchWorks({ perPage: 6 });
+    return works.data;
+  } catch {
+    return [];
+  }
 }

@@ -316,23 +316,54 @@ durées seront fixées.
 
 | Écran | Route | État |
 | --- | --- | --- |
-| Vue d'ensemble | — | 🆕 |
-| Ma bibliothèque (+ état vide) | `/bibliotheque` | 🔁 |
-| Mes commandes | `/mes-commandes` | 🔁 |
-| Commande — détail / en attente | — | 🆕 (API : `GET /orders/:orderNumber`) |
-| Mes paiements | — | 🆕 (API : `GET /orders/:n/payments`) |
-| Paiement — détail | — | 🆕 |
-| Mes téléchargements | — | 🆕 |
+| Vue d'ensemble | `/mon-espace` | ✅ |
+| Ma bibliothèque (+ état vide) | `/bibliotheque` | ✅ |
+| Mes commandes | `/mes-commandes` | ✅ |
+| Commande — détail / en attente | `/mes-commandes/[orderNumber]` | ✅ |
+| Mes paiements | `/mes-paiements` | ✅ |
+| Paiement — détail | `/mes-paiements/[orderNumber]/[paymentId]` | ✅ |
+| Mon profil | `/mon-espace/profil` | ✅ |
+| Paramètres | `/mon-espace/parametres` | ✅ |
+| Mes téléchargements | — | ⛔ aucune route de lecture (spécification B2 à valider) |
 | Notifications | — | ⛔ aucun module API |
-| Mon profil | `/mon-espace` | 🔁 |
-| Paramètres | `/mon-espace/securite` | 🔁 à scinder |
+
+`/mon-espace/securite` redirige en 308 vers `/mon-espace/parametres` : la route
+a été liée pendant plusieurs semaines, un favori ne doit pas tomber sur une 404.
+
+#### Écarts assumés sur l'espace lecteur
+
+Ce que le document montre et qui n'est **pas** construit, faute de source :
+
+| Élément du document | Écran | Raison |
+| --- | --- | --- |
+| Filtres « Toutes / Confirmées / En attente / Annulées », champ « Référence ou titre » | Mes commandes | `ListOrdersQuery` n'ouvre `status` et `q` qu'à l'administration (`AdminListOrdersQuery`). Un filtre portant sur la seule page affichée mentirait dès la deuxième. |
+| Champ « Titre ou auteur », filtres « Tous / EPUB / PDF / Récents » | Ma bibliothèque | `ListLibraryQuery` n'accepte que `page` et `perPage`. Même raison. |
+| Bouton « Lire » | Ma bibliothèque | Suppose un lecteur intégré, que le document marque lui-même « à confirmer ». Seul le téléchargement est proposé. |
+| Flux « Activité » | Vue d'ensemble | `activity_logs` n'est lisible que par l'administration. |
+| Bouton « Suivre » (un auteur) | Vue d'ensemble | Aucune relation d'abonnement dans le modèle. |
+| Lignes « Moyen » et « Transaction » | Commande — détail, Paiement — détail | `PaymentResponse` écarte `paymentMethod` (B4) et, **volontairement**, `providerTransactionId`. |
+| « Numéro » du payeur (06 555 •• 23) | Paiement — détail | Jamais exposé par l'API. |
+| « Télécharger le reçu » | Commande — détail, Paiement — détail | Marqué « à confirmer » par le document ; aucune route. |
+| Photo de profil | Mon profil | Aucune colonne dans `users`, aucune route de téléversement. L'initiale tient ce rôle. |
+| Téléphone | Mon profil | `users.phone` existe mais `UpdateProfileDto` ne l'accepte pas et `AuthUserResponse` ne le rend pas (B9). |
+| Lien de confirmation avant changement d'adresse | Mon profil | `AuthService.updateProfile()` remplace l'adresse immédiatement (B8). L'écran dit ce qui se passe réellement. |
+| Réglages de notifications par e-mail | Paramètres | Aucun module de notifications (B3). |
+| Tuile « Expiré » | Mes paiements | `PaymentStatus` n'a pas de valeur `expired` (B5). La tuile dit « Non abouti », ce que l'API sait établir. |
+| « Dernière vérification à 20:40 » | Commande — en attente | Aucune date de dernière interrogation du prestataire n'est conservée. |
+
+« Mes paiements » n'a **aucune route dédiée** : la liste est reconstituée depuis
+les commandes du lecteur (`fetchMyPayments()`, jusqu'à cent requêtes). Au-delà
+de cent commandes, la page le dit plutôt que de présenter un total partiel comme
+un total. Une route `GET /payments/me` est proposée en B10.
 
 L'écran « Mes téléchargements » affiche une colonne **« Dernier
 téléchargement »** par fichier. La donnée existe : le modèle Prisma `Download`
-(`api/prisma/schema.prisma`) horodate chaque téléchargement par `downloadedAt`,
-avec un index sur cette colonne. Il manque seulement une route de lecture —
-`GET /library/downloads` ou équivalent — car `library` n'expose aujourd'hui que
-la liste (`GET /`) et le téléchargement lui-même (`GET /:id/download`).
+horodate chaque téléchargement par `downloadedAt`, avec un index sur cette
+colonne, et `WorkFile.fileSize` porte la taille. Il manque une route de lecture :
+`library` n'expose aujourd'hui que la liste (`GET /`) et le téléchargement
+lui-même (`GET /:id/download`). Le contrat proposé est écrit en entier dans
+[`SPEC_B2_LIBRARY_DOWNLOADS.md`](./SPEC_B2_LIBRARY_DOWNLOADS.md) et **attend
+validation** ; l'écran n'est pas construit avant.
 
 ### 3.4 Espace auteur
 
@@ -401,13 +432,17 @@ Récapitulatif, sans contournement possible côté frontend.
 | Module de notifications | Lecteur, auteur, administration | **Absent**. Aucun module, aucune table, aucun endpoint. |
 | Écriture d'œuvre par l'auteur | Tout l'espace auteur | **Absent**. `authors/me` est en lecture seule ; l'écriture n'existe que sous `/admin/works`. |
 | Entité éditeur | Tout l'espace éditeur | **À définir** (§2.2). |
-| Route de lecture des téléchargements | « Mes téléchargements » | **Absente**. La donnée est pourtant stockée (modèle `Download`, `downloadedAt`). |
+| **B2** — Route de lecture des téléchargements | « Mes téléchargements » | **Absente**. La donnée est stockée (`Download.downloadedAt`, `WorkFile.fileSize`). Spécification écrite : `docs/SPEC_B2_LIBRARY_DOWNLOADS.md`, **à valider**. |
 | Lettre d'information | Pied de page, accueil | Signalé « fonctionnalité à confirmer » par le document. |
 | Format broché : stock, livraison, retrait | Fiche livre, achat | Signalé « reste à définir » par le document. |
 | **B4** — Mémoriser et exposer le moyen de paiement | Les huit écrans d'état du tunnel, la confirmation | **Absent**. Le canal choisi n'est pas persisté, et `PaymentResponse` n'expose pas `paymentMethod`. |
 | **B5** — Statut de paiement expiré | État « Transaction expirée » | **Absent**. `PaymentStatus` n'a pas de valeur `expired`. |
 | **B6** — Nature du canal de paiement | Écran « Comment souhaitez-vous payer ? » | **Absente**. `PaymentChannel` ne distingue pas une carte d'un Mobile Money. |
 | **B7** — `workSlug` sur une ligne de commande | « Revenir au livre » depuis un écran d'état | **Absent** de `OrderItemResponse`. Le lien renvoie au catalogue. |
+| **B8** — Confirmer un changement d'adresse e-mail | « Mon profil » | **Absent**. `updateProfile()` remplace l'adresse sans revérification : le document promet un lien de confirmation préalable. |
+| **B9** — Téléphone dans le profil | « Mon profil » | **Absent des DTO**. La colonne `users.phone` existe et sert déjà à pré-remplir un paiement, mais ni `UpdateProfileDto` ni `AuthUserResponse` ne la portent. |
+| **B10** — `GET /payments/me` | « Mes paiements » | **Absente**. La page reconstitue la liste depuis les commandes, une requête par commande. |
+| **B11** — Filtre et recherche sur `/orders/me` et `/library` | « Mes commandes », « Ma bibliothèque » | **Absents**. Les filtres du document ne sont pas construits. |
 
 Conformément au brief, aucune de ces fonctionnalités ne doit être simulée.
 L'écran qui en dépend n'est pas construit tant que l'API ne le porte pas.
@@ -458,7 +493,7 @@ une icône, jamais pour du texte, comme le document le dit lui-même.
 | 2 — Design system | **Fait et vérifié visuellement** |
 | 3 — Site public | **Fait** |
 | 4 — Achat | **Fait** — onze écrans sur douze ; « transaction expirée » reste inatteignable (B5) |
-| 5 — Espace lecteur | À faire ; notifications bloquées |
+| 5 — Espace lecteur | **Fait** — huit écrans sur dix ; « Mes téléchargements » (B2) et « Notifications » (B3) restent dehors |
 | 6 — Espaces auteur et éditeur | Auteur : en attente des routes d'écriture. Éditeur : à refondre sous ce nom. |
 | 7 — Administration | À faire |
 | 8 — Responsive et recette | À faire |

@@ -1,49 +1,15 @@
-import type { Metadata } from "next";
-
-import { AccountShell } from "@/src/components/account/account-shell";
-import { QueryProvider } from "@/src/components/providers/query-provider";
-import { TwoFactorManager } from "@/src/components/account/two-factor-manager";
-import { requireUser } from "@/src/lib/server/auth";
-import { getTwoFactorStatus } from "@/src/lib/server/two-factor";
-
-export const dynamic = "force-dynamic";
-
-export const metadata: Metadata = {
-  title: "Sécurité du compte",
-  robots: { index: false, follow: false },
-};
+import { permanentRedirect } from "next/navigation";
 
 /**
- * Section « Sécurité du compte » de l'espace lecteur.
+ * Ancienne page « Sécurité du compte », scindée en « Mon profil » et
+ * « Paramètres » comme le demande le document validé.
  *
- * Ouverte à tout compte connecté, sans condition de rôle : la double
- * authentification est facultative pour un lecteur comme pour un auteur
- * (brief §2.4), mais elle doit leur être proposée — une protection réservée aux
- * administrateurs ne protégerait que les comptes qui ne détiennent pas les
- * bibliothèques et les commandes des autres.
- *
- * `QueryProvider` est monté ici et non dans le layout `(site)` : c'est la seule
- * page de l'espace public qui interroge l'API depuis le navigateur, et le reste
- * du site se rend entièrement côté serveur.
+ * La route n'est pas supprimée mais redirigée : elle a été liée depuis la
+ * navigation de l'espace lecteur pendant plusieurs semaines, et un favori ou un
+ * e-mail qui la porte ne doit pas tomber sur une 404. `permanentRedirect`
+ * répond 308 — les moteurs et les navigateurs retiennent la nouvelle adresse,
+ * et la page n'est de toute façon pas indexable.
  */
-export default async function AccountSecurityPage() {
-  const [user, status] = await Promise.all([
-    requireUser("/mon-espace/securite"),
-    getTwoFactorStatus(),
-  ]);
-
-  return (
-    <AccountShell
-      user={user}
-      title="Sécurité du compte"
-      description="Renforcez l’accès à votre compte avec un second facteur, en plus de votre mot de passe."
-    >
-      <QueryProvider>
-        {/* Voir le commentaire équivalent dans `(securite)/admin/securite` :
-            l'état local (QR Code, codes affichés) ne doit pas survivre à un
-            changement de compte dans le même onglet. */}
-        <TwoFactorManager key={user.id} status={status} />
-      </QueryProvider>
-    </AccountShell>
-  );
+export default function AccountSecurityRedirect(): never {
+  permanentRedirect("/mon-espace/parametres");
 }

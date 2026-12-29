@@ -9,7 +9,7 @@ import { CheckoutSteps } from "@/src/components/checkout/checkout-steps";
 import { orderItemsLabel } from "@/src/components/checkout/order-items-label";
 import { ApiError } from "@/src/lib/server/api";
 import { requireUser } from "@/src/lib/server/auth";
-import { fetchMyLibrary } from "@/src/lib/server/library";
+import { fetchLibraryIndex, libraryKey } from "@/src/lib/server/library";
 import { fetchOrder, type Order } from "@/src/lib/server/orders";
 import { fetchOrderPayments } from "@/src/lib/server/payments";
 import { paymentStage } from "@gebook/shared/domain/checkout-state";
@@ -151,13 +151,8 @@ export default async function OrderConfirmationPage(
 
 /**
  * Ce que la bibliothèque du lecteur contient réellement, ou `null` si elle n'a
- * pas pu être lue.
- *
- * Le rapprochement se fait sur le titre et le format, faute de mieux :
- * `GET /library` n'expose ni `workFormatId` ni la ligne de commande d'origine
- * (`LibraryEntryResponse`). C'est une limite documentée, pas une approximation
- * de confort — et elle ne porte que sur l'énumération des titres, jamais sur le
- * fait qu'un paiement a eu lieu.
+ * pas pu être lue — voir `fetchLibraryIndex()` pour la limite du rapprochement
+ * par titre et format, partagée avec le détail de commande.
  *
  * L'invariant qui compte, lui, est tenu côté serveur : `readerLibrary` est
  * alimentée dans la **même transaction** que le passage de la commande à
@@ -165,20 +160,8 @@ export default async function OrderConfirmationPage(
  * accès numériques ouverts ; cette lecture sert seulement à savoir lesquels.
  */
 async function fetchGrantedKeys(): Promise<Set<string> | null> {
-  try {
-    const library = await fetchMyLibrary();
-    return new Set(
-      library.data
-        .filter((entry) => entry.accessStatus === "active")
-        .map((entry) => libraryKey(entry.workTitle, entry.formatType)),
-    );
-  } catch {
-    return null;
-  }
-}
-
-function libraryKey(workTitle: string, formatType: string): string {
-  return `${workTitle}\u0000${formatType}`;
+  const index = await fetchLibraryIndex();
+  return index === null ? null : new Set(index.keys());
 }
 
 /** « A, B et C » — l'énumération française, pas une liste à virgules. */

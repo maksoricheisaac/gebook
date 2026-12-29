@@ -187,6 +187,14 @@ export async function verifyPaymentAction(
     return { error: result.message };
   }
 
+  /*
+   * Les trois écrans qui montrent l'issue d'une tentative. L'espace lecteur
+   * (« Commande — détail », « Mes paiements ») déclenche la même vérification
+   * que le tunnel : sans ces lignes, la page d'où part la demande continuerait
+   * d'afficher l'état d'avant, et la vérification paraîtrait sans effet.
+   */
   revalidatePath(`/paiement/${orderNumber}`);
+  revalidatePath(`/mes-commandes/${orderNumber}`);
+  revalidatePath("/mes-paiements");
   return {};
 }

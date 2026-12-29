@@ -51,7 +51,7 @@ type OpenDialog = "enrollment" | "recoveryCodes" | "disable" | "regenerate" | nu
  * activation, codes de récupération et désactivation.
  *
  * Partagée par l'espace d'administration (`/admin/securite`) et l'espace
- * lecteur (`/mon-espace/securite`) : la 2FA d'un compte ne dépend pas de l'écran
+ * lecteur (`/mon-espace/parametres`) : la 2FA d'un compte ne dépend pas de l'écran
  * depuis lequel on la configure, et deux copies divergeraient à la première
  * correction. Seule l'obligation liée au rôle change, et elle vient de
  * `status.required`, calculé par l'API.
