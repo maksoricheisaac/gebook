@@ -4,12 +4,14 @@ import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useRouter, useSearchParams } from "next/navigation";
 import { toast } from "sonner";
-import { BookText, Percent, ReceiptText, Users, UserSquare2 } from "lucide-react";
+import Link from "next/link";
+import { BookText, Coins, ShoppingBag, UserSquare2 } from "lucide-react";
 
 import {
   AdminPageHeader,
   AdminStatCard,
   AdminStatGrid,
+  AdminTablePanel,
 } from "@/src/components/admin/shell/admin-page";
 import {
   DateRangePicker,
@@ -17,6 +19,7 @@ import {
   type DateRange,
 } from "@/src/components/admin/shell/date-range-picker";
 import { RevenueChart } from "@/src/components/admin/shell/revenue-chart";
+import { Badge } from "@gebook/shared/ui/badge";
 import { Button } from "@gebook/shared/ui/button";
 import { ErrorState } from "@gebook/shared/ui/states";
 import { adminFetch } from "@/src/lib/api/admin-api";
@@ -24,14 +27,20 @@ import type {
   AdminTenantProfile,
   TenantStatistics,
 } from "@gebook/shared/domain/api-types";
+import type {
+  WorkListItem,
+  WorkStats,
+} from "@/src/components/admin/works/work-create.schema";
+import type { AuthorOption, Paginated } from "@gebook/shared/domain/api-types";
+import { WORK_STATUS_LABELS, workStatusTone } from "@gebook/shared/domain/work-status";
 import { formatPrice } from "@gebook/shared/utils/format";
-import type { CurrentUser } from "@gebook/shared/domain/auth-shared";
 import { useStatisticsDashboard } from "./use-statistics-dashboard";
 
 type TenantProfile = Pick<AdminTenantProfile, "name">;
 
 /**
- * Tableau de bord d'un espace (brief §7 "Tenant Dashboard").
+ * « Vue d'ensemble » de l'espace éditeur — l'écran « Éditions Rive Haute » du
+ * document validé.
  *
  * Distinct du tableau de bord plateforme : les chiffres viennent de
  * `/admin/tenant/statistics`, scopés au tenant actif par RLS — un membre
@@ -40,7 +49,7 @@ type TenantProfile = Pick<AdminTenantProfile, "name">;
  * que le tenant actif dépend d'un cookie que seul un composant client relit
  * de façon cohérente avec le reste du back-office.
  */
-export function TenantDashboard({ user }: { user: CurrentUser }) {
+export function TenantDashboard() {
   const [range, setRange] = useState<DateRange>(() => rangeForPreset("30d"));
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -49,6 +58,33 @@ export function TenantDashboard({ user }: { user: CurrentUser }) {
     queryKey: ["admin", "tenant-settings"],
     queryFn: () => adminFetch<TenantProfile>("/tenant"),
   });
+
+  /*
+   * « 6 publiées, 1 en relecture » : la répartition vient de
+   * `/admin/works/stats`, qui compte sur tout le catalogue de l'espace. Elle
+   * ne dépend donc pas de la période choisie plus bas, et ne doit pas être
+   * recalculée avec elle — un catalogue n'est pas une vente.
+   */
+  const { data: workStats } = useQuery({
+    queryKey: ["admin", "works", "stats"],
+    queryFn: () => adminFetch<WorkStats>("/works/stats"),
+  });
+
+  // « Le catalogue » du document : les cinq dernières œuvres, pas le tableau
+  // entier — celui-ci a sa page, et l'aperçu doit y mener plutôt que la
+  // recopier.
+  const { data: works } = useQuery({
+    queryKey: ["admin", "works", "overview"],
+    queryFn: () => adminFetch<Paginated<WorkListItem>>("/works?perPage=5"),
+  });
+
+  const { data: authors } = useQuery({
+    queryKey: ["admin", "authors", "options"],
+    queryFn: () => adminFetch<Paginated<AuthorOption>>("/authors?perPage=100"),
+  });
+
+  const authorName = (authorId: string): string =>
+    authors?.data.find((author) => author.id === authorId)?.penName ?? "—";
 
   // Moment d'accueil après « Créer mon espace » (Phase 2, onboarding) :
   // `createTenantAction` redirige ici avec `?espace_cree=1`. Le nom de
@@ -87,12 +123,18 @@ export function TenantDashboard({ user }: { user: CurrentUser }) {
 
   return (
     <>
+      {/*
+       * Le document met le nom de la maison en titre, pas le prénom de la
+       * personne : on arrive ici pour voir où en est le catalogue, et il y a
+       * autant de membres que de rôles dans un espace.
+       */}
       <AdminPageHeader
-        title={`Bonjour, ${user.firstName}.`}
-        description={
-          profile
-            ? `Vue d’ensemble de « ${profile.name} ».`
-            : "Vue d’ensemble de votre espace."
+        title={profile?.name ?? "Votre espace"}
+        description="Vue d’ensemble du catalogue et de ses ventes."
+        actions={
+          <Button asChild>
+            <Link href="/oeuvres">Gérer le catalogue</Link>
+          </Button>
         }
       />
 
@@ -129,39 +171,51 @@ export function TenantDashboard({ user }: { user: CurrentUser }) {
            * seulement 2 cartes, entourées de deux emplacements vides. 3
            * colonnes remplissent exactement deux lignes pleines.
            */}
-          <AdminStatGrid columns={3}>
+          {/*
+           * Les quatre chiffres du document : Œuvres au catalogue, Auteurs
+           * associés, Exemplaires vendus, Ventes brutes.
+           *
+           * « Exemplaires vendus » compte les lignes vendues (`salesCount`,
+           * une `SaleDistribution` par ligne de commande) et non les
+           * commandes : c'est bien le nombre d'exemplaires partis.
+           */}
+          <AdminStatGrid columns={4}>
             <AdminStatCard
-              label="Œuvres publiées"
-              value={statistics.publishedWorks}
+              label="Œuvres au catalogue"
+              value={workStats?.total ?? statistics.publishedWorks}
+              hint={
+                workStats
+                  ? `${workStats.published} publiée${workStats.published > 1 ? "s" : ""}, ${workStats.submitted} en relecture`
+                  : undefined
+              }
               icon={BookText}
             />
             <AdminStatCard
-              label="Auteurs actifs"
+              label="Auteurs associés"
               value={statistics.activeAuthors}
+              hint="à au moins une œuvre vendue sur la période"
               icon={UserSquare2}
             />
-            <AdminStatCard label="Ventes" value={statistics.salesCount} icon={Percent} />
             <AdminStatCard
-              label="Commandes"
-              value={statistics.ordersCount}
-              icon={ReceiptText}
+              label="Exemplaires vendus"
+              value={statistics.salesCount}
+              hint={`${statistics.ordersCount} commande${statistics.ordersCount > 1 ? "s" : ""}, ${statistics.readersCount} lecteur${statistics.readersCount > 1 ? "s" : ""}`}
+              icon={ShoppingBag}
             />
             <AdminStatCard
-              label="Lecteurs"
-              value={statistics.readersCount}
-              icon={Users}
-            />
-            <AdminStatCard
-              label="Encaissé"
+              label="Ventes brutes"
               value={formatPrice(statistics.revenueCollected)}
+              hint="sur la période choisie"
+              icon={Coins}
             />
           </AdminStatGrid>
 
           <section className="mt-6">
             <dl className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               <AdminStatCard
-                label="Commission GeBook"
+                label="Commissions GeBook"
                 value={formatPrice(statistics.commissionTotal)}
+                hint="prélevées sur les ventes de la période"
               />
               <AdminStatCard
                 label="Dû aux auteurs"
@@ -205,6 +259,70 @@ export function TenantDashboard({ user }: { user: CurrentUser }) {
                 <RevenueChart data={timeseries} />
               )}
             </div>
+          </section>
+
+          {/*
+           * « Le catalogue » du document, avec son bouton « Gérer le
+           * catalogue ».
+           *
+           * Le bloc « Les plus vendus » qui l'accompagne n'est pas construit :
+           * aucune route n'agrège les ventes par œuvre (tâche B12,
+           * `docs/REFONTE_DESIGN_VALIDE.md` §4). Un classement bâti sur la
+           * seule page affichée ne serait pas un classement.
+           */}
+          <section className="mt-10">
+            <AdminTablePanel
+              title="Le catalogue"
+              description="Les cinq dernières œuvres de l’espace."
+              actions={
+                <Button asChild variant="outline" size="sm">
+                  <Link href="/oeuvres">Gérer le catalogue</Link>
+                </Button>
+              }
+            >
+              {!works ? (
+                <div className="space-y-3 p-5">
+                  {Array.from({ length: 3 }).map((_, index) => (
+                    <div
+                      key={index}
+                      className="bg-paper-200 h-10 animate-pulse rounded-md"
+                    />
+                  ))}
+                </div>
+              ) : works.data.length === 0 ? (
+                <div className="px-5 py-10 text-center">
+                  <p className="text-muted-foreground text-sm">
+                    Aucune œuvre dans cet espace pour le moment.
+                  </p>
+                  <Button asChild size="sm" className="mt-4">
+                    <Link href="/oeuvres">Ajouter une œuvre</Link>
+                  </Button>
+                </div>
+              ) : (
+                <ul className="divide-border divide-y">
+                  {works.data.map((work) => (
+                    <li key={work.id}>
+                      <Link
+                        href={`/oeuvres/${work.id}`}
+                        className="hover:bg-muted/60 flex items-center justify-between gap-4 px-5 py-3 transition-colors duration-[--duration-fast]"
+                      >
+                        <span className="min-w-0">
+                          <span className="text-secondary block truncate text-sm font-semibold">
+                            {work.title}
+                          </span>
+                          <span className="type-caption block truncate">
+                            {authorName(work.authorId)}
+                          </span>
+                        </span>
+                        <Badge variant={workStatusTone(work.status)} className="shrink-0">
+                          {WORK_STATUS_LABELS[work.status]}
+                        </Badge>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </AdminTablePanel>
           </section>
         </>
       )}

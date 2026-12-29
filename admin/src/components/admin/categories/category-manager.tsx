@@ -238,7 +238,7 @@ export function CategoryManager() {
                             {
                               label: "Voir",
                               icon: Eye,
-                              href: `/admin/categories/${category.id}`,
+                              href: `/categories/${category.id}`,
                             },
                             {
                               label: "Modifier",

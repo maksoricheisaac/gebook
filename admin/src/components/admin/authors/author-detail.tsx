@@ -344,7 +344,7 @@ export function AuthorDetail({ authorId }: { authorId: string }) {
                 </td>
                 <td className="text-right">
                   <Button asChild variant="outline" size="sm">
-                    <Link href={`/admin/oeuvres/${work.id}`}>
+                    <Link href={`/oeuvres/${work.id}`}>
                       <BookText aria-hidden />
                       Gérer
                     </Link>

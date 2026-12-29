@@ -350,6 +350,79 @@ describe('Back-office Œuvres — accès par tenant (e2e)', () => {
     expect(slugsSeenByB).not.toContain(`tenant-works-owner-${RUN_ID}`);
   });
 
+  describe('filtre par statut (B12)', () => {
+    /*
+     * Les onglets « Toutes / Publiées / En relecture / Brouillons » des espaces
+     * éditeur et auteur reposent sur ce filtre. Sans lui, un onglet ne pourrait
+     * trier que la page affichée, et mentirait dès la deuxième.
+     */
+    it('ne rend que les œuvres du statut demandé', async () => {
+      const brouillon = await ownerAgent
+        .post('/admin/works')
+        .set('Origin', ORIGIN)
+        .send(workPayload(`tenant-works-statut-draft-${RUN_ID}`, authorOtherId))
+        .expect(201);
+      const brouillonSlug = `tenant-works-statut-draft-${RUN_ID}`;
+
+      const publiee = await ownerAgent
+        .post('/admin/works')
+        .set('Origin', ORIGIN)
+        .send(
+          workPayload(`tenant-works-statut-published-${RUN_ID}`, authorOtherId),
+        )
+        .expect(201);
+      await ownerAgent
+        .patch(`/admin/works/${(publiee.body as { id: string }).id}`)
+        .set('Origin', ORIGIN)
+        .send({ status: 'published' })
+        .expect(200);
+
+      expect((brouillon.body as { status: string }).status).toBe('draft');
+
+      const drafts = await ownerAgent
+        .get('/admin/works?perPage=100&status=draft')
+        .expect(200);
+      const draftSlugs = (drafts.body as { data: { slug: string }[] }).data.map(
+        (work) => work.slug,
+      );
+      expect(draftSlugs).toContain(brouillonSlug);
+      expect(draftSlugs).not.toContain(
+        `tenant-works-statut-published-${RUN_ID}`,
+      );
+
+      const published = await ownerAgent
+        .get('/admin/works?perPage=100&status=published')
+        .expect(200);
+      const publishedSlugs = (
+        published.body as { data: { slug: string }[] }
+      ).data.map((work) => work.slug);
+      expect(publishedSlugs).toContain(
+        `tenant-works-statut-published-${RUN_ID}`,
+      );
+      expect(publishedSlugs).not.toContain(brouillonSlug);
+    });
+
+    it('refuse un statut inconnu plutôt que de l’ignorer', async () => {
+      // Ignorer un filtre invalide rendrait la liste entière là où l'appelant
+      // en attendait une partie : un refus est plus honnête qu'un sur-ensemble.
+      await ownerAgent.get('/admin/works?status=en_cours').expect(400);
+    });
+
+    /*
+     * Le filtre ne doit rien ouvrir : il se combine au périmètre du tenant, il
+     * ne le remplace pas.
+     */
+    it('reste enfermé dans le tenant de l’appelant', async () => {
+      const asOutsider = await outsiderOwnerAgent
+        .get('/admin/works?perPage=100&status=draft')
+        .expect(200);
+      const slugs = (asOutsider.body as { data: { slug: string }[] }).data.map(
+        (work) => work.slug,
+      );
+      expect(slugs).not.toContain(`tenant-works-statut-draft-${RUN_ID}`);
+    });
+  });
+
   it('un owner de tenant A ne peut ni voir ni modifier une œuvre brouillon du tenant B', async () => {
     const workB = await adminPrisma.work.create({
       data: {

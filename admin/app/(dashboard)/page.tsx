@@ -34,7 +34,7 @@ export default async function AdminDashboardPage() {
     // marketing, viewer) n'ont rien à faire d'un tableau de chiffres qu'ils
     // n'ont pas le droit de voir — leur porte d'entrée reste Auteurs.
     if (activeTenant && FINANCE_ROLES.includes(activeTenant.role)) {
-      return <TenantDashboard user={user} />;
+      return <TenantDashboard />;
     }
     // Un auteur arrive sur ses œuvres, pas sur la liste des auteurs de
     // l'espace : c'est son travail à lui qu'il vient voir. Sa vue d'ensemble

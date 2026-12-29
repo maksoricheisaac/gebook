@@ -43,7 +43,12 @@ import { Input, Select } from "@gebook/shared/ui/input";
 import { RetryRow, TableSkeleton } from "@gebook/shared/ui/states";
 import { formatDate } from "@gebook/shared/utils/format";
 import { slugify } from "@gebook/shared/utils/slugify";
-import { WORK_STATUS_LABELS, workStatusTone } from "@gebook/shared/domain/work-status";
+import { cn } from "@gebook/shared/utils/utils";
+import {
+  WORK_STATUS_LABELS,
+  workStatusTone,
+  type WorkStatus,
+} from "@gebook/shared/domain/work-status";
 import {
   EMPTY_WORK_CREATE,
   type WorkCreateFormValues,
@@ -51,6 +56,35 @@ import {
   type WorkListItem,
 } from "./work-create.schema";
 import { useWorkList } from "./use-work-list";
+
+/**
+ * Les quatre onglets du document validé.
+ *
+ * « En relecture » compte les œuvres `submitted` : c'est ce que
+ * `/works/stats` sait compter, et ce que l'auteur vient de faire en
+ * soumettant. Les états intermédiaires du circuit éditorial
+ * (`under_review`, `approved`) ne sont pas des onglets du document et
+ * n'ont pas de compteur — les inventer donnerait un total faux.
+ */
+const STATUS_TABS: {
+  label: string;
+  status: WorkStatus | null;
+  count: (stats?: {
+    total: number;
+    published: number;
+    submitted: number;
+    draft: number;
+  }) => number | null;
+}[] = [
+  { label: "Toutes", status: null, count: (stats) => stats?.total ?? null },
+  { label: "Publiées", status: "published", count: (stats) => stats?.published ?? null },
+  {
+    label: "En relecture",
+    status: "submitted",
+    count: (stats) => stats?.submitted ?? null,
+  },
+  { label: "Brouillons", status: "draft", count: (stats) => stats?.draft ?? null },
+];
 
 /**
  * Liste des œuvres et création rapide.
@@ -65,6 +99,7 @@ export function WorkList() {
   const router = useRouter();
   const [serverError, setServerError] = useState<string | null>(null);
   const [search, setSearch] = useState("");
+  const [status, setStatus] = useState<WorkStatus | null>(null);
   const [page, setPage] = useState(1);
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [toDelete, setToDelete] = useState<WorkListItem | null>(null);
@@ -73,6 +108,13 @@ export function WorkList() {
 
   function handleSearchChange(value: string): void {
     setSearch(value);
+    setPage(1);
+  }
+
+  function handleStatusChange(value: WorkStatus | null): void {
+    setStatus(value);
+    // Changer d'onglet sans revenir en page 1 laisserait une liste vide dès
+    // que le nouvel onglet compte moins de pages que l'ancien.
     setPage(1);
   }
 
@@ -92,10 +134,11 @@ export function WorkList() {
     useWorkList({
       page,
       search,
+      status,
       onCreated: (workId) => {
         setIsFormOpen(false);
         reset(EMPTY_WORK_CREATE);
-        router.push(`/admin/oeuvres/${workId}`);
+        router.push(`/oeuvres/${workId}`);
       },
       onDeleteReset: () => setToDelete(null),
       onServerError: setServerError,
@@ -133,10 +176,48 @@ export function WorkList() {
         <AdminStatCard label="Brouillons" value={stats?.draft ?? 0} icon={FileEdit} />
       </AdminStatGrid>
 
+      {/*
+       * Onglets « Toutes / Publiées / En relecture / Brouillons » du document
+       * validé. Les compteurs viennent de `/works/stats` (tout le catalogue),
+       * le filtrage du paramètre `status` de `/admin/works` (tâche B12) : un
+       * onglet qui ne trierait que la page affichée mentirait dès la deuxième.
+       */}
+      <div
+        className="flex flex-wrap gap-2"
+        role="tablist"
+        aria-label="Filtrer par statut"
+      >
+        {STATUS_TABS.map((tab) => {
+          const count = tab.count(stats);
+          const isActive = status === tab.status;
+
+          return (
+            <button
+              key={tab.label}
+              type="button"
+              role="tab"
+              aria-selected={isActive}
+              onClick={() => handleStatusChange(tab.status)}
+              className={cn(
+                "rounded-control border px-3 py-1.5 text-sm transition-colors duration-[--duration-fast]",
+                isActive
+                  ? "border-secondary bg-secondary text-secondary-foreground"
+                  : "border-border text-muted-foreground hover:bg-muted cursor-pointer",
+              )}
+            >
+              {tab.label}
+              {count !== null && <span className="tnum"> ({count})</span>}
+            </button>
+          );
+        })}
+      </div>
+
       <AdminTablePanel
-        title="Toutes les œuvres"
+        title={STATUS_TABS.find((tab) => tab.status === status)?.label ?? "Œuvres"}
         description={
-          works ? `${works.meta.total} au total, tous statuts confondus.` : undefined
+          works
+            ? `${works.meta.total} œuvre${works.meta.total > 1 ? "s" : ""}${status ? "" : ", tous statuts confondus"}.`
+            : undefined
         }
         actions={
           <div className="flex w-full flex-wrap items-center gap-2.5 sm:w-auto">
@@ -185,7 +266,9 @@ export function WorkList() {
                 <DataRowFull colSpan={4}>
                   {search
                     ? "Aucune œuvre ne correspond à cette recherche."
-                    : "Aucune œuvre pour le moment. Créez la première avec le bouton ci-dessus."}
+                    : status
+                      ? "Aucune œuvre dans cet état."
+                      : "Aucune œuvre pour le moment. Créez la première avec le bouton ci-dessus."}
                 </DataRowFull>
               ) : (
                 items.map((work) => (
@@ -220,7 +303,7 @@ export function WorkList() {
                             {
                               label: "Gérer",
                               icon: Pencil,
-                              href: `/admin/oeuvres/${work.id}`,
+                              href: `/oeuvres/${work.id}`,
                             },
                             { type: "separator" },
                             {
@@ -363,7 +446,7 @@ export function WorkList() {
             </Button>
             {toView && (
               <Button asChild>
-                <Link href={`/admin/oeuvres/${toView.id}`}>Gérer cette œuvre</Link>
+                <Link href={`/oeuvres/${toView.id}`}>Gérer cette œuvre</Link>
               </Button>
             )}
           </DialogFooter>

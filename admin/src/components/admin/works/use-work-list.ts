@@ -5,6 +5,7 @@ import { toast } from "sonner";
 
 import { adminErrorMessage, adminFetch } from "@/src/lib/api/admin-api";
 import type { AuthorOption, Paginated } from "@gebook/shared/domain/api-types";
+import type { WorkStatus } from "@gebook/shared/domain/work-status";
 import type {
   WorkCategoryOption,
   WorkCreateFormValues,
@@ -17,6 +18,8 @@ export const WORK_PER_PAGE = 20;
 interface UseWorkListOptions {
   page: number;
   search: string;
+  /** Onglet de statut, `null` pour « Toutes ». */
+  status: WorkStatus | null;
   onCreated: (workId: string) => void;
   onDeleteReset: () => void;
   onServerError: (message: string) => void;
@@ -25,6 +28,7 @@ interface UseWorkListOptions {
 export function useWorkList({
   page,
   search,
+  status,
   onCreated,
   onDeleteReset,
   onServerError,
@@ -32,10 +36,10 @@ export function useWorkList({
   const queryClient = useQueryClient();
 
   const worksQuery = useQuery({
-    queryKey: ["admin", "works", page, search],
+    queryKey: ["admin", "works", page, search, status],
     queryFn: () =>
       adminFetch<Paginated<WorkListItem>>(
-        `/works?page=${page}&perPage=${WORK_PER_PAGE}${search ? `&q=${encodeURIComponent(search)}` : ""}`,
+        `/works?page=${page}&perPage=${WORK_PER_PAGE}${search ? `&q=${encodeURIComponent(search)}` : ""}${status ? `&status=${status}` : ""}`,
       ),
   });
 

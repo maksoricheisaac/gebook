@@ -47,7 +47,7 @@ export default async function AdminSecurityPage() {
       {!status.required && (
         <div className="mt-8 flex justify-end">
           <Button asChild variant="outline">
-            <Link href="/admin">
+            <Link href="/">
               Retour à l’administration
               <ArrowRight aria-hidden />
             </Link>

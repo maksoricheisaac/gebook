@@ -171,6 +171,7 @@ export class AdminWorksService {
       }),
       ...(query.authorId && { authorId: query.authorId }),
       ...(query.categoryId && { categoryId: query.categoryId }),
+      ...(query.status && { status: query.status }),
       ...(tenant.tenantId !== null && { tenantId: tenant.tenantId }),
     };
 

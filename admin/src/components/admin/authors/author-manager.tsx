@@ -88,7 +88,7 @@ export function AuthorManager() {
       reset(EMPTY_AUTHOR_CREATE);
       setServerError(null);
       setIsFormOpen(false);
-      router.push(`/admin/auteurs/${authorId}`);
+      router.push(`/auteurs/${authorId}`);
     },
     onDeleteReset: () => setToDelete(null),
     onServerError: setServerError,
@@ -215,7 +215,7 @@ export function AuthorManager() {
                             {
                               label: "Gérer",
                               icon: Pencil,
-                              href: `/admin/auteurs/${author.id}`,
+                              href: `/auteurs/${author.id}`,
                             },
                             { type: "separator" },
                             {
