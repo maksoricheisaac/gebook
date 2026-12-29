@@ -36,7 +36,10 @@ export default async function AdminDashboardPage() {
     if (activeTenant && FINANCE_ROLES.includes(activeTenant.role)) {
       return <TenantDashboard user={user} />;
     }
-    redirect("/auteurs");
+    // Un auteur arrive sur ses œuvres, pas sur la liste des auteurs de
+    // l'espace : c'est son travail à lui qu'il vient voir. Sa vue d'ensemble
+    // (document validé) arrive à l'étape 4d.
+    redirect(activeTenant?.role === "author" ? "/oeuvres" : "/auteurs");
   }
 
   const [published, featured, authors, categories] = await Promise.all([

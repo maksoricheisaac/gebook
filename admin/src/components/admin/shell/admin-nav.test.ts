@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { adminBreadcrumb } from "@/src/components/admin/shell/admin-nav";
+import { adminBreadcrumb, adminSpaceKind } from "@/src/components/admin/shell/admin-nav";
 
 /**
  * `useAdminNav()` dépend du contexte tenant et se teste avec un rendu ;
@@ -59,6 +59,74 @@ describe("adminBreadcrumb", () => {
   it("retombe sur « Administration » pour une route inconnue", () => {
     expect(adminBreadcrumb("/section-inexistante")).toEqual([
       { label: "Administration", href: "/" },
+    ]);
+  });
+});
+
+/**
+ * Le back-office abrite trois espaces. Se tromper d'espace ne casse rien de
+ * visible tout de suite : la barre latérale montre simplement les entrées de
+ * quelqu'un d'autre, ce qui est exactement le genre de défaut qu'on ne
+ * remarque qu'une fois en ligne.
+ */
+describe("adminSpaceKind", () => {
+  it("donne la priorité à l'administration de la plateforme", () => {
+    expect(adminSpaceKind(true, null)).toBe("platform");
+    // Un administrateur plateforme qui a aussi un espace reste du côté
+    // plateforme : c'est son rôle le plus large.
+    expect(adminSpaceKind(true, "author")).toBe("platform");
+  });
+
+  it("distingue l'auteur de l'éditeur par son rôle dans l'espace", () => {
+    expect(adminSpaceKind(false, "author")).toBe("author");
+    expect(adminSpaceKind(false, "owner")).toBe("publisher");
+    expect(adminSpaceKind(false, "editor")).toBe("publisher");
+    expect(adminSpaceKind(false, "viewer")).toBe("publisher");
+  });
+
+  /**
+   * Sans espace actif ni droit plateforme, `TenantAccessGuard` refuse déjà
+   * tout côté API. La navigation ne doit pas pour autant se retrouver sans
+   * forme : elle retombe sur l'éditeur, le plus restreint des deux.
+   */
+  it("retombe sur l'éditeur sans rôle connu", () => {
+    expect(adminSpaceKind(false, null)).toBe("publisher");
+  });
+});
+
+describe("adminBreadcrumb — par espace", () => {
+  it("part de l'espace où l'on se trouve", () => {
+    expect(adminBreadcrumb("/oeuvres", "publisher")).toEqual([
+      { label: "Éditeur", href: "/" },
+      { label: "Catalogue" },
+      { label: "Œuvres", href: undefined },
+    ]);
+  });
+
+  /** L'auteur voit « Mes œuvres » : la route est la même, pas l'intitulé. */
+  it("reprend l'intitulé de l'espace auteur", () => {
+    expect(adminBreadcrumb("/oeuvres", "author")).toEqual([
+      { label: "Auteur", href: "/" },
+      { label: "Publication" },
+      { label: "Mes œuvres", href: undefined },
+    ]);
+  });
+
+  /**
+   * Une entrée qu'un espace ne montre pas garde son intitulé mais perd son
+   * groupe : le fil reste juste plutôt que d'inventer une section.
+   */
+  it("n'invente pas de section pour une route d'un autre espace", () => {
+    expect(adminBreadcrumb("/commandes", "author")).toEqual([
+      { label: "Auteur", href: "/" },
+      { label: "Commandes", href: undefined },
+    ]);
+  });
+
+  it("nomme la racine de chaque espace", () => {
+    expect(adminBreadcrumb("/", "publisher")).toEqual([{ label: "Vue d’ensemble" }]);
+    expect(adminBreadcrumb("/inconnue", "publisher")).toEqual([
+      { label: "Éditeur", href: "/" },
     ]);
   });
 });

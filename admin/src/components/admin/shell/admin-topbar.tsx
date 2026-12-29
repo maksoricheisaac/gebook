@@ -5,7 +5,8 @@ import { usePathname } from "next/navigation";
 import { Fragment, useEffect, useRef, useState } from "react";
 import { ChevronDown, Home, LogOut, UserRound } from "lucide-react";
 
-import { adminBreadcrumb } from "@/src/components/admin/shell/admin-nav";
+import { adminBreadcrumb, adminSpaceKind } from "@/src/components/admin/shell/admin-nav";
+import { useTenant } from "@/src/components/providers/tenant-provider";
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -17,6 +18,7 @@ import {
 import { Separator } from "@gebook/shared/ui/separator";
 import { SidebarTrigger } from "@gebook/shared/ui/sidebar";
 import { logoutAction } from "@/src/lib/actions/auth-actions";
+import { siteUrl } from "@/src/lib/shared/site-url";
 import type { CurrentUser } from "@gebook/shared/domain/auth-shared";
 import { cn } from "@gebook/shared/utils/utils";
 
@@ -36,9 +38,18 @@ import { cn } from "@gebook/shared/utils/utils";
  * dans quelle section on se trouvait. Il est dérivé de `ADMIN_NAV`
  * (`adminBreadcrumb()`), donc d'une seule liste d'intitulés, pas de deux.
  */
-export function AdminTopbar({ user }: { user: CurrentUser }) {
+export function AdminTopbar({
+  user,
+  isPlatformAdmin,
+}: {
+  user: CurrentUser;
+  isPlatformAdmin: boolean;
+}) {
   const pathname = usePathname();
-  const trail = adminBreadcrumb(pathname);
+  const { role } = useTenant();
+  // Le fil part de l'espace où l'on se trouve : « Éditeur » ou « Auteur »
+  // plutôt que « Administration », qui ne désigne pas le même endroit.
+  const trail = adminBreadcrumb(pathname, adminSpaceKind(isPlatformAdmin, role));
   const [isOpen, setIsOpen] = useState(false);
   const container = useRef<HTMLDivElement>(null);
 
@@ -160,14 +171,19 @@ export function AdminTopbar({ user }: { user: CurrentUser }) {
                 <UserRound aria-hidden className="text-muted-foreground size-4" />
                 Mon profil
               </Link>
-              <Link
-                href="/"
+              {/*
+               * `siteUrl()` et non "/" : depuis la séparation du back-office,
+               * la racine de CETTE application est le tableau de bord. Le lien
+               * ramenait donc à l'administration, jamais au site.
+               */}
+              <a
+                href={siteUrl()}
                 role="menuitem"
                 className="text-secondary hover:bg-muted flex items-center gap-2.5 rounded-md px-2.5 py-2 text-sm transition-colors duration-[--duration-fast]"
               >
                 <Home aria-hidden className="text-muted-foreground size-4" />
                 Retour au site public
-              </Link>
+              </a>
             </div>
 
             <form action={logoutAction} className="border-border border-t p-1.5">

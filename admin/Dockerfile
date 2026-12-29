@@ -38,6 +38,11 @@ ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL
 # reste utilisable plutôt que de casser silencieusement la connexion.
 ARG NEXT_PUBLIC_TURNSTILE_SITE_KEY=1x00000000000000000000000000000000AA
 ENV NEXT_PUBLIC_TURNSTILE_SITE_KEY=$NEXT_PUBLIC_TURNSTILE_SITE_KEY
+
+# Origine publique du site : les espaces éditeur et auteur y renvoient depuis
+# chaque écran. Repli de développement, remplacé au build par docker-compose.
+ARG NEXT_PUBLIC_SITE_URL=http://localhost:3000
+ENV NEXT_PUBLIC_SITE_URL=$NEXT_PUBLIC_SITE_URL
 ENV NEXT_TELEMETRY_DISABLED=1
 COPY packages/shared ./packages/shared
 COPY admin ./admin

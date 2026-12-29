@@ -11,32 +11,31 @@ import {
   Settings,
   ShieldCheck,
   Star,
+  UserRound,
   Users,
   UserSquare2,
   type LucideIcon,
 } from "lucide-react";
 
 import { useTenant } from "@/src/components/providers/tenant-provider";
+import {
+  adminSpaceKind,
+  SPACE_LABEL,
+  type AdminSpaceKind,
+} from "@/src/components/admin/shell/admin-space";
+import type { TenantMemberRole } from "@gebook/shared/domain/tenant-shared";
+
+/*
+ * Réexportés pour que la barre latérale et le fil d'Ariane n'aient qu'un seul
+ * module à connaître. La définition, elle, vit dans `admin-space.ts` : sans
+ * `useTenant`, donc lisible aussi depuis un composant serveur.
+ */
+export { adminSpaceKind, SPACE_LABEL, type AdminSpaceKind };
 
 /** Aligné sur `TENANT_FINANCE_ROLES` côté API (policy RLS `sale_distributions_select`). */
-const FINANCE_ROLES = ["owner", "admin", "finance"];
+const FINANCE_ROLES: TenantMemberRole[] = ["owner", "admin", "finance"];
 /** Aligné sur `TENANT_MANAGEMENT_ROLES` côté API (policy RLS `activity_logs_select`). */
-const MANAGEMENT_ROLES = ["owner", "admin"];
-
-/**
- * Regroupements de contenu.
- *
- * Quatre, et non deux : « Opérations » rassemblait sept entrées allant des
- * commandes au journal d'activité en passant par les règles de commission —
- * un intitulé qui ne distinguait plus rien, et une liste qu'il fallait relire
- * en entier pour y trouver quoi que ce soit. Les quatre ci-dessous
- * correspondent à des moments de travail différents : on gère son catalogue,
- * on suit ses ventes, on règle ses finances, on administre son espace. Ce
- * sont aussi des rôles différents (voir `FINANCE_ROLES` /
- * `MANAGEMENT_ROLES`), donc des groupes qui apparaissent et disparaissent
- * ensemble plutôt qu'à moitié.
- */
-type AdminNavGroup = "Catalogue" | "Ventes" | "Finance" | "Espace";
+const MANAGEMENT_ROLES: TenantMemberRole[] = ["owner", "admin"];
 
 export interface AdminNavItem {
   href: string;
@@ -44,94 +43,148 @@ export interface AdminNavItem {
   icon: LucideIcon;
   /** Le tableau de bord ne doit pas s'allumer sur ses sous-sections. */
   exact?: boolean;
-  /** Ressource plateforme (catégories, commandes…) : invisible pour un simple membre de tenant. */
-  platformOnly?: boolean;
-  /** Tableau de bord de tenant : visible aussi pour owner/admin/finance, pas seulement platform_admin. */
-  financeOnly?: boolean;
-  /** Journal d'activité : visible aussi pour owner/admin de tenant, pas seulement platform_admin. */
-  managementOnly?: boolean;
-  /** `undefined` = hors groupe (le tableau de bord, affiché seul en tête). */
-  group?: AdminNavGroup;
+  /** Rôles de tenant autorisés à voir l'entrée. `undefined` : tous. */
+  roles?: TenantMemberRole[];
 }
 
-const ADMIN_NAV: AdminNavItem[] = [
+export interface AdminNavSection {
+  /** `null` pour la tête de liste, que le document laisse sans titre. */
+  title: string | null;
+  items: AdminNavItem[];
+}
+
+/**
+ * Administration GeBook — inchangée (lot 5).
+ *
+ * Quatre groupes et non deux : « Opérations » rassemblait sept entrées allant
+ * des commandes au journal d'activité, un intitulé qui ne distinguait plus
+ * rien. Les quatre ci-dessous correspondent à des moments de travail
+ * différents : on gère son catalogue, on suit ses ventes, on règle ses
+ * finances, on administre la plateforme.
+ */
+const PLATFORM_NAV: AdminNavSection[] = [
   {
-    href: "/",
-    label: "Tableau de bord",
-    icon: LayoutDashboard,
-    exact: true,
-    platformOnly: true,
-    financeOnly: true,
-  },
-  { href: "/oeuvres", label: "Œuvres", icon: BookText, group: "Catalogue" },
-  {
-    href: "/mise-en-avant",
-    label: "Mise en avant",
-    icon: Star,
-    platformOnly: true,
-    group: "Catalogue",
-  },
-  { href: "/auteurs", label: "Auteurs", icon: UserSquare2, group: "Catalogue" },
-  {
-    href: "/categories",
-    label: "Catégories",
-    icon: FolderTree,
-    platformOnly: true,
-    group: "Catalogue",
+    title: null,
+    items: [{ href: "/", label: "Tableau de bord", icon: LayoutDashboard, exact: true }],
   },
   {
-    href: "/commandes",
-    label: "Commandes",
-    icon: ReceiptText,
-    platformOnly: true,
-    group: "Ventes",
+    title: "Catalogue",
+    items: [
+      { href: "/oeuvres", label: "Œuvres", icon: BookText },
+      { href: "/mise-en-avant", label: "Mise en avant", icon: Star },
+      { href: "/auteurs", label: "Auteurs", icon: UserSquare2 },
+      { href: "/categories", label: "Catégories", icon: FolderTree },
+    ],
   },
   {
-    // `CreditCard` et non `Wallet` : « Paiements » et « Retraits » portaient
-    // la même icône, ce qui les rendait indistinguables une fois la barre
-    // repliée en rail — là où l'icône est la seule chose qui reste.
-    href: "/paiements",
-    label: "Paiements",
-    icon: CreditCard,
-    platformOnly: true,
-    group: "Ventes",
+    title: "Ventes",
+    items: [
+      { href: "/commandes", label: "Commandes", icon: ReceiptText },
+      // `CreditCard` et non `Wallet` : « Paiements » et « Retraits » portaient
+      // la même icône, ce qui les rendait indistinguables une fois la barre
+      // repliée en rail — là où l'icône est la seule chose qui reste.
+      { href: "/paiements", label: "Paiements", icon: CreditCard },
+      { href: "/retraits", label: "Retraits", icon: Banknote },
+    ],
   },
   {
-    href: "/retraits",
-    label: "Retraits",
-    icon: Banknote,
-    platformOnly: true,
-    financeOnly: true,
-    group: "Ventes",
+    title: "Finance",
+    items: [
+      { href: "/commissions", label: "Commissions", icon: Percent },
+      { href: "/modele-economique", label: "Modèle économique", icon: Coins },
+    ],
   },
   {
-    href: "/commissions",
-    label: "Commissions",
-    icon: Percent,
-    platformOnly: true,
-    group: "Finance",
-  },
-  {
-    href: "/modele-economique",
-    label: "Modèle économique",
-    icon: Coins,
-    platformOnly: true,
-    group: "Finance",
-  },
-  { href: "/team", label: "Équipe", icon: Users, group: "Espace" },
-  {
-    href: "/logs",
-    label: "Journal d'activité",
-    icon: ListChecks,
-    platformOnly: true,
-    managementOnly: true,
-    group: "Espace",
+    title: "Espace",
+    items: [
+      { href: "/team", label: "Équipe", icon: Users },
+      { href: "/logs", label: "Journal d'activité", icon: ListChecks },
+    ],
   },
 ];
 
-const NAV_GROUPS: AdminNavGroup[] = ["Catalogue", "Ventes", "Finance", "Espace"];
+/**
+ * Espace éditeur — « Éditions Rive Haute » du document validé.
+ *
+ * Les intitulés sont ceux du document : Vue d'ensemble, Catalogue (Œuvres,
+ * Publications, Auteurs associés), Activité (Performances, Finances), Compte
+ * (Paramètres).
+ *
+ * Deux entrées s'y ajoutent, absentes du document mais bien réelles :
+ * « Équipe », qui gère les membres de l'espace quel que soit leur rôle, et
+ * « Journal d'activité ». Les supprimer ferait disparaître des pages qui
+ * fonctionnent ; le document ne les couvre simplement pas.
+ *
+ * « Publications », « Performances » et « Finances » n'y figurent pas encore :
+ * leurs pages arrivent aux étapes 4b et 4c, et une entrée de navigation ne
+ * précède jamais la page qu'elle ouvre.
+ */
+const PUBLISHER_NAV: AdminNavSection[] = [
+  {
+    title: null,
+    items: [
+      {
+        href: "/",
+        label: "Vue d’ensemble",
+        icon: LayoutDashboard,
+        exact: true,
+        roles: FINANCE_ROLES,
+      },
+    ],
+  },
+  {
+    title: "Catalogue",
+    items: [
+      { href: "/oeuvres", label: "Œuvres", icon: BookText },
+      { href: "/auteurs", label: "Auteurs associés", icon: UserSquare2 },
+    ],
+  },
+  {
+    title: "Espace",
+    items: [
+      { href: "/team", label: "Équipe", icon: Users },
+      {
+        href: "/logs",
+        label: "Journal d'activité",
+        icon: ListChecks,
+        roles: MANAGEMENT_ROLES,
+      },
+    ],
+  },
+];
 
-/** Séparé du reste : un réglage de l'espace, pas une section de contenu qu'on visite aussi souvent. */
+/**
+ * Espace auteur — « Mireille Okemba » du document validé.
+ *
+ * Le document donne : Vue d'ensemble, Publication (Mes œuvres, Nouvelle
+ * œuvre), Activité (Ventes et revenus), Compte (Notifications, Mon profil,
+ * Paramètres).
+ *
+ * « Notifications » n'y figure pas : aucun module API ne la porte (tâche B3).
+ * « Vue d'ensemble », « Nouvelle œuvre » et « Ventes et revenus » arrivent aux
+ * étapes 4d et 4e, avec leurs pages.
+ *
+ * Un auteur voit « Mes œuvres » et non « Œuvres » : la liste est la même route,
+ * mais RLS ne lui rend que les siennes, et l'intitulé doit le dire.
+ */
+const AUTHOR_NAV: AdminNavSection[] = [
+  {
+    title: "Publication",
+    items: [{ href: "/oeuvres", label: "Mes œuvres", icon: BookText }],
+  },
+  {
+    title: "Compte",
+    items: [{ href: "/profil", label: "Mon profil", icon: UserRound }],
+  },
+];
+
+const NAV_BY_SPACE: Record<AdminSpaceKind, AdminNavSection[]> = {
+  platform: PLATFORM_NAV,
+  publisher: PUBLISHER_NAV,
+  author: AUTHOR_NAV,
+};
+
+/** Séparé du reste : un réglage de l'espace, pas une section qu'on visite aussi souvent. */
 export const SETTINGS_NAV_ITEM: AdminNavItem = {
   href: "/parametres",
   label: "Paramètres",
@@ -143,16 +196,24 @@ export const SETTINGS_NAV_ITEM: AdminNavItem = {
  * pour activer la double authentification ou régénérer ses codes de
  * récupération, pas en naviguant au quotidien.
  *
- * Visible pour tout le monde dans le back-office, y compris un membre de
- * tenant : la page elle-même n'exige aucun rôle (voir
- * `(securite)/admin/securite`), et la 2FA n'a pas de raison d'être réservée aux
- * administrateurs plateforme.
+ * Visible pour tout le monde, y compris un membre de tenant : la page
+ * elle-même n'exige aucun rôle, et la 2FA n'a pas de raison d'être réservée
+ * aux administrateurs de la plateforme.
  */
 export const SECURITY_NAV_ITEM: AdminNavItem = {
   href: "/securite",
   label: "Sécurité",
   icon: ShieldCheck,
 };
+
+/** Toutes les entrées connues, tous espaces confondus — pour le fil d'Ariane. */
+const ALL_ITEMS: AdminNavItem[] = [
+  ...Object.values(NAV_BY_SPACE).flatMap((sections) =>
+    sections.flatMap((section) => section.items),
+  ),
+  SECURITY_NAV_ITEM,
+  SETTINGS_NAV_ITEM,
+];
 
 /** Le tableau de bord ne doit pas s'allumer sur ses sous-sections. */
 export function isAdminNavItemActive(pathname: string, item: AdminNavItem): boolean {
@@ -162,67 +223,88 @@ export function isAdminNavItemActive(pathname: string, item: AdminNavItem): bool
 }
 
 /**
- * Filtrage par rôle (plateforme vs. membre de tenant) et regroupement — même
- * liste, quel que soit l'écran (grand écran : `AdminAppSidebar` en rail
- * complet ; petit écran : le même composant, rendu en panneau `Sheet` par le
- * primitif `Sidebar` de shadcn/ui) : la dupliquer aurait fini par diverger
- * silencieusement entre les deux, comme avant le passage à `Sidebar`.
+ * Sections visibles pour l'espace et le rôle courants — même liste quel que
+ * soit l'écran (grand écran : rail complet ; petit écran : le même composant
+ * rendu en panneau `Sheet` par le primitif `Sidebar`). La dupliquer aurait
+ * fini par la laisser diverger entre les deux.
  */
-export function useAdminNav(isPlatformAdmin: boolean) {
+export function useAdminNav(isPlatformAdmin: boolean): {
+  space: AdminSpaceKind;
+  sections: AdminNavSection[];
+} {
   const { role } = useTenant();
-  const isFinanceRole = role !== null && FINANCE_ROLES.includes(role);
-  const isManagementRole = role !== null && MANAGEMENT_ROLES.includes(role);
-  const items = ADMIN_NAV.filter((item) => {
-    if (!item.platformOnly) return true;
-    if (isPlatformAdmin) return true;
-    if (item.financeOnly && isFinanceRole) return true;
-    return Boolean(item.managementOnly) && isManagementRole;
-  });
-  const ungroupedItems = items.filter((item) => !item.group);
-  const groupedItems = NAV_GROUPS.map((name) => ({
-    name,
-    items: items.filter((item) => item.group === name),
-  })).filter((group) => group.items.length > 0);
+  const space = adminSpaceKind(isPlatformAdmin, role);
 
-  return { ungroupedItems, groupedItems };
+  const sections = NAV_BY_SPACE[space]
+    .map((section) => ({
+      ...section,
+      items: section.items.filter(
+        (item) => !item.roles || (role !== null && item.roles.includes(role)),
+      ),
+    }))
+    .filter((section) => section.items.length > 0);
+
+  return { space, sections };
 }
 
 /**
  * Fil d'Ariane de la page courante, dérivé de la **même** liste que la barre
  * latérale.
  *
- * La barre supérieure du back-office n'affichait rien d'autre qu'un bouton de
- * repli et un avatar : sur une page profonde, rien ne disait où l'on était
- * quand la barre latérale était repliée ou fermée (mobile). Le dériver ici
- * évite une seconde liste d'intitulés qui aurait divergé de la première au
- * premier renommage.
+ * La barre supérieure n'affichait rien d'autre qu'un bouton de repli et un
+ * avatar : sur une page profonde, rien ne disait où l'on était quand la barre
+ * latérale était repliée ou fermée. Le dériver ici évite une seconde liste
+ * d'intitulés qui aurait divergé de la première au premier renommage.
  *
- * Les pages de détail (`/admin/oeuvres/{id}`) héritent du fil de leur section :
- * seule la section est connue de cette liste, le titre de l'élément lui-même
- * appartient à la page.
+ * Les pages de détail (`/oeuvres/{id}`) héritent du fil de leur section : seule
+ * la section est connue de cette liste, le titre de l'élément appartient à la
+ * page.
  */
-export function adminBreadcrumb(pathname: string): { label: string; href?: string }[] {
+export function adminBreadcrumb(
+  pathname: string,
+  space: AdminSpaceKind = "platform",
+): { label: string; href?: string }[] {
+  const sections = NAV_BY_SPACE[space];
+  const root = SPACE_LABEL[space];
+
   if (pathname === "/") {
-    return [{ label: "Tableau de bord" }];
+    const home = sections[0]?.items.find((item) => item.href === "/");
+    return [{ label: home?.label ?? root }];
   }
 
-  const footerItems = [SECURITY_NAV_ITEM, SETTINGS_NAV_ITEM];
-  const item = [...ADMIN_NAV, ...footerItems]
-    // Le plus spécifique d'abord : `/admin` préfixe tout le reste.
-    .filter((candidate) => candidate.href !== "/")
-    .sort((a, b) => b.href.length - a.href.length)
-    .find(
-      (candidate) =>
-        pathname === candidate.href || pathname.startsWith(`${candidate.href}/`),
-    );
+  const groupOf = (href: string): string | null =>
+    sections.find((section) => section.items.some((item) => item.href === href))?.title ??
+    null;
+
+  // Le plus spécifique d'abord : « / » préfixe tout le reste.
+  const match = (candidates: AdminNavItem[]): AdminNavItem | undefined =>
+    candidates
+      .filter((candidate) => candidate.href !== "/")
+      .sort((a, b) => b.href.length - a.href.length)
+      .find(
+        (candidate) =>
+          pathname === candidate.href || pathname.startsWith(`${candidate.href}/`),
+      );
+
+  /*
+   * Les entrées de l'espace courant passent en premier : `/oeuvres` existe
+   * dans les trois, et l'auteur y lit « Mes œuvres ». Chercher d'abord dans la
+   * liste commune lui aurait servi l'intitulé d'un autre espace.
+   *
+   * Le repli sur la liste commune garde un fil juste pour une route que
+   * l'espace ne montre pas — une page atteinte par un lien direct, par exemple.
+   */
+  const item = match(sections.flatMap((section) => section.items)) ?? match(ALL_ITEMS);
 
   if (!item) {
-    return [{ label: "Administration", href: "/" }];
+    return [{ label: root, href: "/" }];
   }
 
+  const group = groupOf(item.href);
+
   return [
-    { label: "Administration", href: "/" },
-    ...(item.group ? [{ label: item.group }] : []),
+    { label: root, href: "/" },
+    ...(group ? [{ label: group }] : []),
     { label: item.label, href: pathname === item.href ? undefined : item.href },
   ];
 }

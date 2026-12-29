@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 
 import { AdminShell } from "@/src/components/admin/shell/admin-shell";
+import { adminSpaceKind } from "@/src/components/admin/shell/admin-space";
 import { QueryProvider } from "@/src/components/providers/query-provider";
 import { TenantProvider } from "@/src/components/providers/tenant-provider";
 import { requireAdminAccess } from "@/src/lib/server/auth";
@@ -33,7 +34,11 @@ export default async function AdminLayout({ children }: LayoutProps<"/">) {
         memberships={memberships}
         initialActiveTenantId={activeTenant?.tenantId ?? null}
       >
-        <AdminShell user={user} isPlatformAdmin={isPlatformAdmin}>
+        <AdminShell
+          user={user}
+          isPlatformAdmin={isPlatformAdmin}
+          space={adminSpaceKind(isPlatformAdmin, activeTenant?.role ?? null)}
+        >
           {children}
         </AdminShell>
       </TenantProvider>

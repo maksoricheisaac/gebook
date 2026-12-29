@@ -378,6 +378,11 @@ services:
         # réseau interne au lieu de le faire ressortir par Traefik.
         NEXT_PUBLIC_API_URL: ${INTERNAL_API_URL:-http://api:3001}
         NEXT_PUBLIC_TURNSTILE_SITE_KEY: ${TURNSTILE_SITE_KEY:?TURNSTILE_SITE_KEY est obligatoire en production (clé site Turnstile, tableau de bord Cloudflare)}
+        # Origine publique du site, figée dans le bundle : elle alimente
+        # « Retour à la librairie » et « Découvrir des livres », présents sur
+        # chaque écran des espaces éditeur et auteur. Dérivée de
+        # FRONTEND_DOMAIN — un seul endroit où le déclarer.
+        NEXT_PUBLIC_SITE_URL: https://${FRONTEND_DOMAIN:?FRONTEND_DOMAIN est obligatoire : le back-office y renvoie depuis chaque écran}
     restart: unless-stopped
     depends_on:
       api:

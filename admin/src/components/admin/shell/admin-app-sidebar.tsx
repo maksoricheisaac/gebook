@@ -24,6 +24,7 @@ import {
   isAdminNavItemActive,
   SECURITY_NAV_ITEM,
   SETTINGS_NAV_ITEM,
+  SPACE_LABEL,
   useAdminNav,
 } from "@/src/components/admin/shell/admin-nav";
 
@@ -41,9 +42,19 @@ import {
  * jour la coquille devient un composant serveur), et une bulle d'aide au
  * survol de chaque lien quand la barre est repliée en rail d'icônes.
  */
+/** Initiales d'un nom d'espace : « Éditions Rive Haute » → « ÉR ». */
+function initials(name: string): string {
+  return name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((word) => word.charAt(0).toUpperCase())
+    .join("");
+}
+
 export function AdminAppSidebar({ isPlatformAdmin }: { isPlatformAdmin: boolean }) {
   const pathname = usePathname();
-  const { ungroupedItems, groupedItems } = useAdminNav(isPlatformAdmin);
+  const { space, sections } = useAdminNav(isPlatformAdmin);
   const { activeTenant, memberships } = useTenant();
   // `TenantSwitcher` ne s'affiche qu'à partir de deux espaces : avec un seul,
   // rien n'indiquait lequel on administrait.
@@ -83,33 +94,17 @@ export function AdminAppSidebar({ isPlatformAdmin }: { isPlatformAdmin: boolean 
       </SidebarHeader>
 
       <SidebarContent>
-        <SidebarGroup>
-          <SidebarGroupContent>
-            <SidebarMenu>
-              {ungroupedItems.map((item) => (
-                <SidebarMenuItem key={item.href}>
-                  <SidebarMenuButton
-                    asChild
-                    isActive={isAdminNavItemActive(pathname, item)}
-                    tooltip={item.label}
-                  >
-                    <Link href={item.href}>
-                      <item.icon aria-hidden />
-                      <span>{item.label}</span>
-                    </Link>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              ))}
-            </SidebarMenu>
-          </SidebarGroupContent>
-        </SidebarGroup>
-
-        {groupedItems.map((group) => (
-          <SidebarGroup key={group.name}>
-            <SidebarGroupLabel>{group.name}</SidebarGroupLabel>
+        {/*
+         * Une seule boucle pour les trois espaces : la tête de liste du
+         * document n'a pas de titre, les autres sections en ont un, et c'est
+         * la seule différence de rendu.
+         */}
+        {sections.map((section, index) => (
+          <SidebarGroup key={section.title ?? `section-${index}`}>
+            {section.title && <SidebarGroupLabel>{section.title}</SidebarGroupLabel>}
             <SidebarGroupContent>
               <SidebarMenu>
-                {group.items.map((item) => (
+                {section.items.map((item) => (
                   <SidebarMenuItem key={item.href}>
                     <SidebarMenuButton
                       asChild
@@ -133,6 +128,30 @@ export function AdminAppSidebar({ isPlatformAdmin }: { isPlatformAdmin: boolean 
           contenu qu'on visite aussi souvent — même raison que dans
           l'ancienne barre latérale. */}
       <SidebarFooter>
+        {/*
+         * « ÉR Éditions Rive Haute / Éditeur » du document : au pied de la
+         * barre, l'espace dans lequel on travaille et à quel titre. Masqué en
+         * rail, où il ne resterait qu'une pastille sans son intitulé.
+         */}
+        {activeTenant && (
+          <div className="flex items-center gap-2 px-2 py-1 group-data-[collapsible=icon]:hidden">
+            <span
+              aria-hidden
+              className="bg-secondary text-secondary-foreground grid size-8 shrink-0 place-items-center rounded-md text-xs font-semibold"
+            >
+              {initials(activeTenant.tenantName)}
+            </span>
+            <span className="min-w-0">
+              <span className="text-secondary block truncate text-sm font-semibold">
+                {activeTenant.tenantName}
+              </span>
+              <span className="text-muted-foreground block text-xs">
+                {SPACE_LABEL[space]}
+              </span>
+            </span>
+          </div>
+        )}
+
         <SidebarMenu>
           {[SECURITY_NAV_ITEM, SETTINGS_NAV_ITEM].map((item) => (
             <SidebarMenuItem key={item.href}>
