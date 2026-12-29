@@ -415,6 +415,39 @@ La commission de 20 %, le circuit de relecture et la notion de co-auteur sont
 marqués « à valider » par le document : aucun chiffre n'est écrit en dur,
 chacun vient du réglage que l'API expose.
 
+#### Audit d'ouverture du lot 4
+
+L'écriture d'une œuvre par un auteur **n'est pas bloquée** : le §2.3 du document
+d'analyse se trompait, et la correction y est écrite. `/admin/works` est gardé
+par `TenantAccessGuard`, pas par `@Roles('admin')`, et la policy RLS
+`works_insert` autorise nommément un membre de rôle `author` à créer une œuvre
+pour son propre profil d'auteur — ce que `admin-works-tenant.e2e-spec.ts`
+vérifie déjà. Rien n'est à livrer côté API pour ouvrir l'assistant en neuf
+étapes.
+
+Deux manques réels, ouverts en **B12** :
+
+- `AdminListWorksQuery` n'a pas de filtre `status` — les onglets « Publiées /
+  En relecture / Brouillons » des deux espaces en dépendent. `GET /admin/works/stats`
+  donne déjà les compteurs, mais pas la liste filtrée.
+- aucune route n'agrège les ventes par œuvre ni par auteur : « Ventes par
+  œuvre » (auteur), « Les plus vendus » (éditeur), le tableau « Finances » et la
+  colonne « Ventes 2026 » des listes d'œuvres n'ont pas de source. Les totaux,
+  eux, existent (`/admin/tenant/statistics`, `/authors/me/revenue`).
+
+Tant que B12 n'est pas livrée, ces colonnes et ces blocs ne sont pas construits
+— aucun chiffre n'est inventé, aucune moyenne n'est présentée pour un total.
+
+#### Ordre de construction
+
+| Étape | Contenu |
+| --- | --- |
+| 4a | Coquille et navigation : trois barres latérales (plateforme, éditeur, auteur) issues d'une seule liste, selon le rôle dans l'espace actif |
+| 4b | Éditeur — vue d'ensemble, œuvres, suivi des publications |
+| 4c | Éditeur — auteurs associés, performances, finances, paramètres |
+| 4d | Auteur — tableau de bord, mes œuvres, ventes et revenus |
+| 4e | Auteur — assistant de création en neuf étapes, œuvre : détail et suivi |
+
 #### 4.4 Jeu de données de développement
 
 Ce lot et le précédent ne se contrôlent pas visuellement avec un faux backend :

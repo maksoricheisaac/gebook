@@ -108,11 +108,44 @@ dépôt de fichiers, prix par format et soumission à relecture.
 Aujourd'hui, la création et la modification d'une œuvre n'existent que sous
 `/admin/works`, réservé à l'administration.
 
-**Décidé : le périmètre d'écriture est ouvert.** `authors/me/works` est à livrer
-côté API, en **tâche backend distincte**, avec ses garde-fous : propriété de
-l'œuvre, quotas et validation des fichiers, circuit de relecture. Tant que ces
-routes n'existent pas, les écrans qui en dépendent ne sont pas construits — le
-brief interdit d'en simuler le fonctionnement.
+**Correction (audit du lot 4).** Ce constat était faux, et il faut le dire
+franchement : il ne regardait que `authors/me` et le relais `web/`. L'écriture
+d'une œuvre par un auteur **existe déjà**, sous `/admin/works`, et le back-office
+est l'application que le document donne à l'espace auteur.
+
+`AdminWorksController` n'est pas gardé par `@Roles('admin')` mais par
+`TenantAccessGuard`, qui laisse passer tout membre d'un espace et confie le
+détail des droits à PostgreSQL. Et la politique RLS `works_insert` prévoit
+explicitement le cas de l'auteur :
+
+```sql
+app_is_tenant_member(tenant_id, ARRAY['owner','admin','editor'])
+OR (
+  app_is_tenant_member(tenant_id, ARRAY['author'])
+  AND EXISTS (SELECT 1 FROM authors a
+              WHERE a.id = works.author_id AND a.user_id = app_current_user_id())
+)
+```
+
+Un membre de rôle `author` crée donc une œuvre **pour son propre profil
+d'auteur**, et pour lui seul. `api/test/admin-works-tenant.e2e-spec.ts` le
+vérifie déjà, ligne à ligne : « un membre "author" crée une œuvre pour SON
+PROPRE profil auteur », « … NE PEUT PAS créer une œuvre pour un AUTRE auteur du
+même tenant », « … peut soumettre sa propre œuvre à la relecture, mais pas la
+publier lui-même ». Le circuit de relecture que le document supposait existe
+lui aussi.
+
+**Décidé : aucune route n'est à créer pour ouvrir l'écriture.** L'assistant en
+neuf étapes se construit sur `POST /admin/works`, `POST /admin/works/:id/cover`,
+`POST /admin/works/:id/formats`, `POST /admin/works/:id/formats/:formatId/file`
+et `PATCH /admin/works/:id`. Le relais `web/app/api/author/[...path]` reste en
+lecture seule : il sert le tableau de bord de `web/`, pas l'espace auteur.
+
+Deux manques subsistent, réels ceux-là, et aucun ne bloque l'écriture :
+`AdminListWorksQuery` n'a pas de filtre `status` (onglets « Publiées / En
+relecture / Brouillons »), et aucune route n'agrège les ventes par œuvre ni par
+auteur (« Ventes par œuvre », « Les plus vendus », tableau « Finances »). Ils
+sont ouverts en **B12** au §4.
 
 ---
 
@@ -368,14 +401,20 @@ ni n'élargit aucun droit : le fichier ne sort toujours que par
 
 ### 3.4 Espace auteur
 
+Dans `admin/`, comme l'espace éditeur : le document leur donne la même
+application et deux barres latérales différentes.
+
 | Écran | Route | État |
 | --- | --- | --- |
-| Tableau de bord auteur | `/auteur/tableau-de-bord` | 🔁 |
-| Ventes et revenus | — | 🆕 (API : `authors/me/sales`, `revenue`, `sales/timeseries`) |
-| Mes œuvres | — | ⛔ §2.3 |
-| Création d'une œuvre (9 étapes) | — | ⛔ §2.3 |
-| Œuvre — détail et suivi | — | ⛔ §2.3 |
+| Tableau de bord auteur | `/` (membre de rôle `author`) | 🆕 |
+| Mes œuvres | `/oeuvres` | 🔁 |
+| Création d'une œuvre (9 étapes) | `/oeuvres/nouvelle` | 🆕 (API : `admin/works`, voir §2.3) |
+| Œuvre — détail et suivi | `/oeuvres/[id]` | 🔁 |
+| Ventes et revenus | `/ventes` | 🆕 (API : `authors/me/sales`, `revenue`, `sales/timeseries`) |
 | Notifications | — | ⛔ aucun module API |
+
+`web/app/(site)/auteur/tableau-de-bord` reste en place : c'est la porte d'entrée
+depuis le site public, pas un second espace auteur.
 
 La commission de 20 %, le solde à verser, le circuit de relecture avant
 publication et la notion de co-auteur sont tous signalés « à valider » par le
@@ -383,9 +422,21 @@ document lui-même.
 
 ### 3.5 Espace éditeur
 
-Les sept écrans (tableau de bord, catalogue, œuvres, suivi des publications,
-auteurs associés, performances, finances, paramètres) sont **⛔**, bloqués par
-le §2.2. Aucune route, aucun contrôleur dédié.
+Le §2.2 a tranché : l'« espace » du code **est** l'éditeur du document. Rien
+n'est donc bloqué, et chaque écran lit une route qui existe.
+
+| Écran | Route | Lecture |
+| --- | --- | --- |
+| Vue d'ensemble | `/` (membre owner/admin/editor/finance) | `GET /admin/tenant`, `/admin/tenant/statistics`, `/statistics/timeseries`, `/admin/works/stats` |
+| Œuvres | `/oeuvres` | `GET /admin/works`, `/admin/works/stats` |
+| Suivi des publications | `/publications` | `GET /admin/works`, `/admin/works/stats` |
+| Auteurs associés | `/auteurs` | `GET /admin/authors`, `/admin/team` |
+| Performances commerciales | `/performances` | `GET /admin/tenant/statistics`, `/statistics/timeseries` |
+| Finances | `/finances` | `GET /admin/tenant/statistics`, `/admin/tenant/payouts/balance` |
+| Paramètres éditeur | `/parametres` | `GET`/`PATCH /admin/tenant` |
+
+Aucune permission ni relation métier n'est créée pour l'occasion : les routes
+ci-dessus passent toutes par `TenantAccessGuard`, et RLS décide du reste.
 
 ### 3.6 Administration — `admin/app/(dashboard)/`
 
@@ -431,9 +482,10 @@ Récapitulatif, sans contournement possible côté frontend.
 | Besoin | Écrans concernés | État |
 | --- | --- | --- |
 | Module de notifications | Lecteur, auteur, administration | **Absent**. Aucun module, aucune table, aucun endpoint. |
-| Écriture d'œuvre par l'auteur | Tout l'espace auteur | **Absent**. `authors/me` est en lecture seule ; l'écriture n'existe que sous `/admin/works`. |
-| Entité éditeur | Tout l'espace éditeur | **À définir** (§2.2). |
+| ~~Écriture d'œuvre par l'auteur~~ | Tout l'espace auteur | **Faux constat, corrigé au §2.3.** `/admin/works` est gardé par `TenantAccessGuard`, et la policy `works_insert` autorise déjà un membre de rôle `author` à écrire ses propres œuvres. |
+| ~~Entité éditeur~~ | Tout l'espace éditeur | **Tranché au §2.2** : l'espace du code est l'éditeur du document. Aucune entité à créer. |
 | **B2** — Route de lecture des téléchargements | « Mes téléchargements » | **Livrée**. `GET /library/downloads` (`docs/SPEC_B2_LIBRARY_DOWNLOADS.md`), sept cas e2e dans `api/test/library.e2e-spec.ts`. |
+| **B12** — Filtre `status` sur `/admin/works` et agrégation des ventes par œuvre | « Mes œuvres », « Œuvres », « Suivi des publications », « Ventes par œuvre », « Les plus vendus », « Finances » | **Absents**. `AdminListWorksQuery` n'accepte que `q`, `authorId`, `categoryId` ; aucune route n'agrège les ventes par œuvre ni par auteur. |
 | Lettre d'information | Pied de page, accueil | Signalé « fonctionnalité à confirmer » par le document. |
 | Format broché : stock, livraison, retrait | Fiche livre, achat | Signalé « reste à définir » par le document. |
 | **B4** — Mémoriser et exposer le moyen de paiement | Les huit écrans d'état du tunnel, la confirmation | **Absent**. Le canal choisi n'est pas persisté, et `PaymentResponse` n'expose pas `paymentMethod`. |
