@@ -6,6 +6,7 @@ import {
   MAX_LINE_QUANTITY,
   cartItemCount,
   readCartFromStorage,
+  replaceLineFormat,
   writeCartToStorage,
   type CartLine,
 } from "@gebook/shared/domain/cart-shared";
@@ -25,6 +26,8 @@ interface CartContextValue {
   /** Fusionne avec la ligne existante (même format) en additionnant la quantité, sinon ajoute une nouvelle ligne. */
   addItem: (line: Omit<CartLine, "quantity">, quantity?: number) => void;
   removeItem: (workFormatId: string) => void;
+  /** Change le format d'une ligne sans la déplacer ni perdre sa quantité. */
+  replaceFormat: (workFormatId: string, next: Omit<CartLine, "quantity">) => void;
   setQuantity: (workFormatId: string, quantity: number) => void;
   clear: () => void;
 }
@@ -88,6 +91,10 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     setLines((current) => current.filter((l) => l.workFormatId !== workFormatId));
   };
 
+  const replaceFormat: CartContextValue["replaceFormat"] = (workFormatId, next) => {
+    setLines((current) => replaceLineFormat(current, workFormatId, next));
+  };
+
   const setQuantity = (workFormatId: string, quantity: number): void => {
     if (quantity < 1) {
       removeItem(workFormatId);
@@ -110,6 +117,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     isHydrated: hydrated,
     addItem,
     removeItem,
+    replaceFormat,
     setQuantity,
     clear,
   };

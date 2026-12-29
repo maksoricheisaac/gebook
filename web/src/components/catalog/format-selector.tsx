@@ -2,62 +2,19 @@
 
 import Link from "next/link";
 import { useActionState, useId, useState } from "react";
-import {
-  BookOpen,
-  Check,
-  FileText,
-  Lock,
-  ShoppingCart,
-  Truck,
-  type LucideIcon,
-} from "lucide-react";
+import { Lock, ShoppingCart, Truck } from "lucide-react";
 import { toast } from "sonner";
 
 import { useCart } from "@/src/components/providers/cart-provider";
 import { Button } from "@gebook/shared/ui/button";
 import { Field, FormError } from "@gebook/shared/ui/field";
 import { Input } from "@gebook/shared/ui/input";
-import {
-  deliveryTypeLabel,
-  formatPrice,
-  formatTypeLabel,
-} from "@gebook/shared/utils/format";
+import { formatPrice, formatTypeLabel } from "@gebook/shared/utils/format";
 import type { WorkFormat } from "@gebook/shared/domain/api-types";
 import { purchaseAction, type PurchaseFormState } from "@/src/lib/actions/order-actions";
-import { cn } from "@gebook/shared/utils/utils";
+import { FormatOption } from "@/src/components/catalog/format-option";
 
 const initialPurchaseState: PurchaseFormState = {};
-
-const FORMAT_ICONS: Record<string, LucideIcon> = {
-  pdf: FileText,
-  paper: BookOpen,
-};
-
-/**
- * Ce que ce format est, en une ligne, sous son nom — comme le document validé.
- *
- * La description du support précède toujours le mode de remise : l'une dit sur
- * quoi on lira, l'autre comment on l'obtient, et c'est dans cet ordre qu'on
- * choisit. Le nombre de pages n'apparaît que sur l'imprimé et seulement s'il
- * est renseigné : annoncer « 0 pages » serait pire que de ne rien dire.
- */
-function describeFormat(
-  format: WorkFormat,
-  pageCount: number | null | undefined,
-): string {
-  const parts: string[] = [];
-
-  if (format.formatType === "pdf") {
-    parts.push("Mise en page fixe, à lire sur écran");
-  }
-  if (format.formatType === "paper" && pageCount) {
-    parts.push(`${pageCount} pages`);
-  }
-
-  parts.push(deliveryTypeLabel(format.deliveryType));
-
-  return parts.join(" · ");
-}
 
 /**
  * Modes de remise qui exigent des coordonnées.
@@ -178,71 +135,17 @@ export function FormatSelector({
         <legend className="type-h3 text-secondary mb-4">Choisissez votre format</legend>
 
         <div className="grid gap-2.5">
-          {available.map((format) => {
-            const Icon = FORMAT_ICONS[format.formatType] ?? BookOpen;
-            const isSelected = format.id === selected.id;
-            const inputId = `${groupId}-${format.id}`;
-
-            return (
-              <label
-                key={format.id}
-                htmlFor={inputId}
-                className={cn(
-                  "relative flex cursor-pointer items-center gap-4 rounded-lg border p-4",
-                  "transition-[border-color,background-color] duration-[--duration-fast]",
-                  "has-focus-visible:ring-ring/40 has-focus-visible:ring-[3px]",
-                  isSelected
-                    ? "border-primary bg-primary/[0.04]"
-                    : "border-border hover:border-border-strong hover:bg-paper-100/60",
-                )}
-              >
-                <input
-                  id={inputId}
-                  type="radio"
-                  name="workFormatId"
-                  value={format.id}
-                  checked={isSelected}
-                  onChange={() => setSelectedId(format.id)}
-                  className="sr-only"
-                />
-
-                {/* Pastille dessinée : le radio natif ignore nos couleurs, mais
-                    il reste dans le DOM et porte le focus et l'état coché. */}
-                <span
-                  aria-hidden
-                  className={cn(
-                    "grid size-5 shrink-0 place-items-center rounded-full border-2 transition-colors duration-[--duration-fast]",
-                    isSelected ? "border-primary bg-primary" : "border-border-strong",
-                  )}
-                >
-                  {isSelected && (
-                    <Check className="size-3 text-white" strokeWidth={3.5} />
-                  )}
-                </span>
-
-                <Icon
-                  aria-hidden
-                  className={cn(
-                    "size-5 shrink-0",
-                    isSelected ? "text-primary" : "text-muted-foreground",
-                  )}
-                />
-
-                <span className="flex min-w-0 flex-1 flex-col">
-                  <span className="text-secondary text-[0.9375rem] font-semibold">
-                    {format.label ?? formatTypeLabel(format.formatType)}
-                  </span>
-                  <span className="type-caption">
-                    {describeFormat(format, pageCount)}
-                  </span>
-                </span>
-
-                <span className="text-secondary tnum text-base font-semibold whitespace-nowrap">
-                  {formatPrice(format.price)}
-                </span>
-              </label>
-            );
-          })}
+          {available.map((format) => (
+            <FormatOption
+              key={format.id}
+              format={format}
+              isSelected={format.id === selected.id}
+              inputId={`${groupId}-${format.id}`}
+              name="workFormatId"
+              onSelect={() => setSelectedId(format.id)}
+              pageCount={pageCount}
+            />
+          ))}
         </div>
       </fieldset>
 

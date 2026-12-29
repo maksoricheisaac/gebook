@@ -4,6 +4,7 @@ import {
   cartLineSubtotal,
   cartTotal,
   groupByTenant,
+  replaceLineFormat,
   type CartLine,
 } from "./cart-shared";
 
@@ -109,5 +110,64 @@ describe("groupByTenant", () => {
     expect(groups.map((group) => group.tenantSlug)).toEqual(["mampouya", "kongo"]);
     expect(groups[0].lines).toHaveLength(2);
     expect(groups[1].lines).toHaveLength(1);
+  });
+});
+
+describe("replaceLineFormat", () => {
+  const base: Omit<CartLine, "quantity"> = {
+    workFormatId: "fmt-epub",
+    workSlug: "les-eaux-du-kouilou",
+    workTitle: "Les Eaux du Kouilou",
+    authorName: "Mireille Okemba",
+    coverPath: null,
+    formatType: "pdf",
+    formatLabel: "EPUB",
+    deliveryType: "digital_download",
+    price: "6500",
+    tenantSlug: "rive-haute",
+    tenantName: "Éditions Rive Haute",
+  };
+
+  const paper: Omit<CartLine, "quantity"> = {
+    ...base,
+    workFormatId: "fmt-paper",
+    formatType: "paper",
+    formatLabel: "Broché",
+    deliveryType: "physical_delivery",
+    price: "11000",
+  };
+
+  it("garde la position et la quantité de la ligne changée", () => {
+    const lines: CartLine[] = [
+      { ...base, workFormatId: "autre", workTitle: "Sables", quantity: 1 },
+      { ...base, quantity: 3 },
+    ];
+
+    const next = replaceLineFormat(lines, "fmt-epub", paper);
+
+    expect(next).toHaveLength(2);
+    expect(next[1].workFormatId).toBe("fmt-paper");
+    expect(next[1].quantity).toBe(3);
+    expect(next[0].workFormatId).toBe("autre");
+  });
+
+  it("fusionne quand le format visé est déjà au panier", () => {
+    const lines: CartLine[] = [
+      { ...base, quantity: 2 },
+      { ...paper, quantity: 1 },
+    ];
+
+    const next = replaceLineFormat(lines, "fmt-epub", paper);
+
+    expect(next).toHaveLength(1);
+    expect(next[0].workFormatId).toBe("fmt-paper");
+    expect(next[0].quantity).toBe(3);
+  });
+
+  it("ne change rien quand la ligne est absente ou le format identique", () => {
+    const lines: CartLine[] = [{ ...base, quantity: 2 }];
+
+    expect(replaceLineFormat(lines, "inconnu", paper)).toBe(lines);
+    expect(replaceLineFormat(lines, "fmt-epub", base)).toBe(lines);
   });
 });

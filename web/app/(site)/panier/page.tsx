@@ -1,35 +1,28 @@
 import type { Metadata } from "next";
 
-import { CartClient } from "@/src/components/catalog/cart-client";
-import { Container, PageHeader } from "@/src/components/layout/page-shell";
+import { CartRecap } from "@/src/components/checkout/cart-recap";
+import { CheckoutSteps } from "@/src/components/checkout/checkout-steps";
+import { Container } from "@/src/components/layout/page-shell";
 import { getCurrentUser } from "@/src/lib/server/auth";
 
 export const metadata: Metadata = {
-  title: "Panier",
+  title: "Vérifiez votre achat",
   robots: { index: false, follow: false },
 };
 
 /**
- * Page panier (mission — Tâche 4).
+ * Étape 1 du tunnel d'achat — récapitulatif et format.
  *
- * Accessible sans connexion — un visiteur peut composer son panier avant de
- * s'identifier ; seul le passage au paiement l'exige (`CartClient`, comme le
- * reste du parcours d'achat existant, `format-selector.tsx`).
+ * Accessible sans connexion : un visiteur compose son panier avant de
+ * s'identifier, et l'identification est l'étape 2 du tunnel, pas son préalable.
  */
 export default async function CartPage() {
   const user = await getCurrentUser();
 
   return (
     <Container size="wide" className="pb-20">
-      <PageHeader
-        eyebrow="Panier"
-        title="Mes articles"
-        description="Vérifiez votre sélection avant de passer au paiement. Les œuvres de plusieurs éditeurs peuvent cohabiter dans le même panier."
-      />
-
-      <div className="mt-10">
-        <CartClient isAuthenticated={user !== null} />
-      </div>
+      <CheckoutSteps current="Récapitulatif" className="mt-6" />
+      <CartRecap isAuthenticated={user !== null} />
     </Container>
   );
 }

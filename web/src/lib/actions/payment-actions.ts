@@ -9,6 +9,7 @@ import { parseFormData } from "@/src/lib/actions/form-validation";
 import {
   simulatePaymentSchema,
   startPaymentSchema,
+  verifyPaymentSchema,
 } from "@/src/lib/actions/payment.schema";
 
 export interface PaymentFormState {
@@ -34,10 +35,14 @@ export interface PaymentFormState {
 async function postToApi(
   path: string,
   body: unknown,
-): Promise<{ ok: true; data: unknown } | { ok: false; message: string }> {
+): Promise<{ ok: true; data: unknown } | { ok: false; message: string; status: number }> {
   const token = (await cookies()).get(SESSION_COOKIE_NAME)?.value;
   if (!token) {
-    return { ok: false, message: "Votre session a expiré. Veuillez vous reconnecter." };
+    return {
+      ok: false,
+      message: "Votre session a expiré. Veuillez vous reconnecter.",
+      status: 401,
+    };
   }
 
   const origin = (await headers()).get("origin") ?? "";
@@ -59,6 +64,7 @@ async function postToApi(
     return {
       ok: false,
       message: record.message ?? "Une erreur est survenue. Veuillez réessayer.",
+      status: response.status,
     };
   }
 
@@ -131,6 +137,53 @@ export async function simulatePaymentAction(
 
   const result = await postToApi(`/payments/${paymentId}/simulate`, { outcome });
   if (!result.ok) {
+    return { error: result.message };
+  }
+
+  revalidatePath(`/paiement/${orderNumber}`);
+  return {};
+}
+
+export interface VerifyPaymentState {
+  error?: string;
+  /**
+   * Le prestataire n'a pas répondu. Ce n'est **pas** un échec de paiement :
+   * l'issue reste inconnue, et proposer de payer à nouveau risquerait un double
+   * débit. L'écran « Statut inconnu » du document validé est exactement cet
+   * état-là.
+   */
+  unreachable?: boolean;
+}
+
+/**
+ * Demande à l'API de relire l'état du paiement chez le prestataire.
+ *
+ * C'est ce que déclenchent « J'ai validé, vérifier » et « Vérifier à nouveau »
+ * du document validé. L'action ne conclut rien par elle-même : elle relaie la
+ * demande, et c'est `PaymentsService.syncStatus()` qui interroge le
+ * prestataire, puis fait suivre l'issue par le même chemin de vérification que
+ * les notifications signées. Aucun accès n'est ouvert ici.
+ *
+ * Le 503 de `syncStatus()` (« Impossible de vérifier le paiement pour le
+ * moment ») est distingué des autres erreurs : il signifie que le prestataire
+ * est injoignable, pas que le paiement a échoué.
+ */
+export async function verifyPaymentAction(
+  _previous: VerifyPaymentState,
+  formData: FormData,
+): Promise<VerifyPaymentState> {
+  const parsed = parseFormData(verifyPaymentSchema, formData);
+  if (!parsed.ok) {
+    return { error: Object.values(parsed.fieldErrors)[0] };
+  }
+
+  const { paymentId, orderNumber } = parsed.data;
+
+  const result = await postToApi(`/payments/${paymentId}/status`, {});
+  if (!result.ok) {
+    if (result.status === 503) {
+      return { unreachable: true };
+    }
     return { error: result.message };
   }
 

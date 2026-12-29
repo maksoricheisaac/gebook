@@ -75,6 +75,14 @@ export const simulatePaymentSchema = z.object({
   }),
 });
 
+export const verifyPaymentSchema = z.object({
+  orderNumber: orderNumberSchema,
+  paymentId: z
+    .string("Vérification impossible : informations manquantes.")
+    .trim()
+    .uuid("Vérification impossible : informations manquantes."),
+});
+
 export const cancelOrderSchema = z.object({ orderNumber: orderNumberSchema });
 
 export type StartPaymentInput = z.infer<typeof startPaymentSchema>;

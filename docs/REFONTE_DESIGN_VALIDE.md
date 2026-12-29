@@ -242,28 +242,75 @@ pages CGU et confidentialité n'y sont que des gabarits de mise en page).
 
 | Écran | Route | État |
 | --- | --- | --- |
-| 1 Récapitulatif et format | /panier puis tunnel | 🔁 à adapter au multi-article |
-| 2 Connexion / 2 bis Création de compte | `/connexion`, `/inscription` | 🔁 à replacer dans le tunnel |
-| 3 Moyen de paiement | `/paiement/[orderNumber]` | 🔁 |
-| 4 Initialisation | idem | 🔁 |
-| 5 Paiement en attente | idem | 🔁 |
-| 6 Vérification en cours | idem | 🔁 |
-| 7 Paiement réussi | idem | 🔁 |
-| États échoué / annulé / expiré / prestataire injoignable | idem | 🔁 |
-| 8 Confirmation de commande | idem | 🔁 |
+| 1 Récapitulatif et format | `/panier` | ✅ fait |
+| 2 Connexion / 2 bis Création de compte | `/connexion?retour=`, `/inscription?retour=` | ✅ fait |
+| 3 Moyen de paiement | `/paiement/[orderNumber]` | ✅ fait |
+| 4 Initialisation | idem | ✅ fait |
+| 5 Paiement en attente | idem | ✅ fait |
+| 6 Vérification en cours | idem | ✅ fait |
+| 7 Paiement réussi | idem | ✅ fait |
+| État échoué | idem | ✅ fait |
+| État annulé | idem | ✅ fait |
+| État prestataire injoignable | idem | ✅ fait |
+| État transaction expirée | — | ❌ inatteignable (voir écarts) |
+| 8 Confirmation de commande | `/paiement/[orderNumber]/confirmation` | ✅ fait |
 
-**L'API couvre déjà cette machine à états**, ce qui est le point important :
-`POST /orders`, `POST /payments`, `POST /payments/:id/status` (la vérification
-du statut, donc l'écran « Vérification en cours »), `GET /payments/channels`
-(les moyens de paiement réellement configurés, donc l'écran 3),
-`GET /orders/:orderNumber`, `GET /orders/:orderNumber/payments`,
-`POST /orders/:orderNumber/cancel`.
+Les écrans 3 à 7 et les états d'échec ne sont **pas** des pages : ce sont des
+lectures de l'état serveur. `paymentStage()`
+(`packages/shared/src/domain/checkout-state.ts`) est le seul endroit qui décide
+lequel s'affiche, à partir du statut de la commande et de ses tentatives de
+paiement. Aucun n'est atteignable autrement.
 
-Seul le point d'entrée du tunnel — un achat mono-article — dépend du §2.1.
+Deux écrans font exception et c'est volontaire : « Initialisation » est le temps
+que dure la demande d'ouverture de paiement, « Vérification en cours » celui que
+dure l'interrogation du prestataire. Les tirer d'un statut serveur supposerait
+un statut que l'API ne connaît pas.
 
-À faire confirmer, le document le signale : durée d'expiration et périodicité
-des vérifications automatiques, règle prix HT/TTC et frais éventuels, lecture
-en ligne des EPUB.
+**Routes réellement appelées** : `POST /orders`, `POST /payments`,
+`POST /payments/:id/status` (les boutons « J'ai validé, vérifier » et
+« Vérifier à nouveau »), `GET /payments/channels`, `GET /orders/:orderNumber`,
+`GET /orders/:orderNumber/payments`, `POST /orders/:orderNumber/cancel`,
+`GET /library` (la confirmation vérifie l'accès au lieu de le supposer),
+`GET /works/:slug` (les autres formats, à l'étape 1).
+
+#### Écarts assumés sur le tunnel d'achat
+
+| Maquette | Ce qui est livré | Pourquoi | Suite |
+| --- | --- | --- | --- |
+| Ligne « Moyen de paiement : MTN Mobile Money » sur les huit écrans d'état et sur la confirmation | Ligne absente | L'opérateur choisi n'est conservé **nulle part** : `providerChannel` part au pilote et n'est pas persisté ; `Payment.paymentMethod` ne retient qu'une famille (`mobile_money`, `simulation`) et n'est de toute façon pas exposée par `PaymentResponse`. | Tâche backend **B4** |
+| « La demande expire dans 03:06 » | Absent | Aucune échéance n'est exposée. `UNREFERENCED_ATTEMPT_TTL_MS` (10 min) ne vaut que pour une tentative jamais référencée par le prestataire, et reste interne. Le document marque lui-même ces durées « à fixer ». | Décision produit, puis tâche backend |
+| État « Transaction expirée » | Inatteignable | `PaymentStatus` n'a pas de valeur `expired` (initialized, pending, successful, failed, cancelled, refunded). Aucun état serveur ne le produit. | Tâche backend **B5** |
+| « Une demande a été envoyée au 06 555 01 23 » | « Une demande de paiement a été envoyée sur votre téléphone. » | Le numéro saisi n'est pas renvoyé par l'API. | Couvert par **B4** |
+| « Réessayer » **et** « Changer de moyen de paiement » sur l'écran d'échec | Un seul bouton, « Choisir un moyen de paiement » | Les deux mèneraient au même écran : l'opérateur n'étant pas conservé, il n'y a rien à « refaire à l'identique ». Deux boutons identiques seraient décoratifs. | Résolu par **B4** |
+| « Annuler le paiement » | « Annuler la commande » | `POST /orders/:n/cancel` annule la **commande**, définitivement. Le bouton porte son effet réel ; le dialogue de confirmation le disait déjà. | — |
+| « Validation par code sur votre téléphone », « Visa ou Mastercard » sous chaque moyen | Ligne affichée seulement quand le canal exige un code préalable, avec la marche à suivre du prestataire | `PaymentChannel` expose libellé, pays, devise et `otpRequired` — rien qui distingue une carte d'un Mobile Money. Écrire « validation par code sur votre téléphone » sous « Carte bancaire » serait faux. | Tâche backend **B6** |
+| Ligne « Frais : 0 FCFA » | Affichée seulement si elle n'est pas nulle, et jamais avant la création de la commande | `OrdersService` pose `deliveryFee` à zéro pour toute commande ; afficher la ligne d'office laisserait croire à un barème. Le document marque la règle « à confirmer ». | Décision produit |
+| « 212 pages, 14 × 21 cm » sous le broché, à l'étape 1 | Mode de remise seul | Le panier ne retient pas la pagination, et la relire pour l'afficher demanderait un second appel. La fiche livre, elle, l'affiche. | — |
+| Champ « Numéro Mobile Money » imbriqué dans la carte de l'opérateur choisi | Champ placé sous la liste, intitulé au nom de l'opérateur | Un champ de saisie à l'intérieur d'un `<label>` casse l'association du libellé et le comportement du clavier. | — |
+| Récapitulatif à un seul article | Un article : mise en page du document, choix du format compris. Plusieurs : même coquille, liste des lignes à la place de la liste des formats. | Le panier du dépôt est multi-article et multi-éditeur (§2.1). Le total reste exact dans les deux cas. | — |
+
+**Ce que le tunnel ne fait jamais**, et qui a été vérifié :
+
+- Il ne conclut pas d'un retour de navigation qu'un paiement a réussi. Seul un
+  statut de commande que la notification signée fait basculer l'autorise — et le
+  test `payment-flow.test.tsx` vérifie qu'une tentative `successful` sur une
+  commande non basculée n'affiche rien de tel.
+- La page de confirmation n'est pas atteignable sur une commande impayée : elle
+  redirige vers l'écran de paiement (vérifié en HTTP : 307).
+- Elle n'annonce « est dans votre bibliothèque » qu'après avoir lu `GET /library`.
+- Tant qu'une tentative est en vol, aucun nouveau règlement n'est proposé.
+- Un 503 de `POST /payments/:id/status` donne « Statut inconnu », jamais
+  « échoué » : l'issue n'est pas connue, et reproposer un paiement risquerait un
+  double débit.
+
+Reste à faire confirmer, le document le signale lui-même : durée d'expiration et
+périodicité des vérifications automatiques, règle prix HT/TTC et frais
+éventuels, lecture en ligne des EPUB.
+
+La relecture automatique de l'écran d'attente — toutes les 8 secondes, 20 fois
+au plus — est une décision d'interface, pas une règle métier : le contrôleur
+demande explicitement au frontend de borner ses appels. Elle sera revue quand les
+durées seront fixées.
 
 ### 3.3 Espace lecteur
 
@@ -357,6 +404,10 @@ Récapitulatif, sans contournement possible côté frontend.
 | Route de lecture des téléchargements | « Mes téléchargements » | **Absente**. La donnée est pourtant stockée (modèle `Download`, `downloadedAt`). |
 | Lettre d'information | Pied de page, accueil | Signalé « fonctionnalité à confirmer » par le document. |
 | Format broché : stock, livraison, retrait | Fiche livre, achat | Signalé « reste à définir » par le document. |
+| **B4** — Mémoriser et exposer le moyen de paiement | Les huit écrans d'état du tunnel, la confirmation | **Absent**. Le canal choisi n'est pas persisté, et `PaymentResponse` n'expose pas `paymentMethod`. |
+| **B5** — Statut de paiement expiré | État « Transaction expirée » | **Absent**. `PaymentStatus` n'a pas de valeur `expired`. |
+| **B6** — Nature du canal de paiement | Écran « Comment souhaitez-vous payer ? » | **Absente**. `PaymentChannel` ne distingue pas une carte d'un Mobile Money. |
+| **B7** — `workSlug` sur une ligne de commande | « Revenir au livre » depuis un écran d'état | **Absent** de `OrderItemResponse`. Le lien renvoie au catalogue. |
 
 Conformément au brief, aucune de ces fonctionnalités ne doit être simulée.
 L'écran qui en dépend n'est pas construit tant que l'API ne le porte pas.
@@ -405,8 +456,8 @@ une icône, jamais pour du texte, comme le document le dit lui-même.
 | --- | --- |
 | 1 — Analyse et correspondance | **Fait** (ce document) |
 | 2 — Design system | **Fait et vérifié visuellement** |
-| 3 — Site public | À faire |
-| 4 — Achat | À faire (panier conservé : écran panier à construire) |
+| 3 — Site public | **Fait** |
+| 4 — Achat | **Fait** — onze écrans sur douze ; « transaction expirée » reste inatteignable (B5) |
 | 5 — Espace lecteur | À faire ; notifications bloquées |
 | 6 — Espaces auteur et éditeur | Auteur : en attente des routes d'écriture. Éditeur : à refondre sous ce nom. |
 | 7 — Administration | À faire |

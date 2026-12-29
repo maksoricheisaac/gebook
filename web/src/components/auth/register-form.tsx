@@ -12,7 +12,14 @@ import { TurnstileWidget } from "./turnstile-widget";
 
 const initialState: AuthFormState = {};
 
-export function RegisterForm({ retour }: { retour?: string }) {
+export function RegisterForm({
+  retour,
+  inCheckout = false,
+}: {
+  retour?: string;
+  /** La création de compte est l'étape 2 bis d'un achat en cours. */
+  inCheckout?: boolean;
+}) {
   const [state, formAction, pending] = useActionState(registerAction, initialState);
   const [password, setPassword] = useState("");
 
@@ -116,7 +123,16 @@ export function RegisterForm({ retour }: { retour?: string }) {
       <TurnstileWidget />
 
       <Button type="submit" size="lg" isLoading={pending} className="w-full">
-        {pending ? "Création du compte…" : "Créer mon compte"}
+        {/*
+         * Dans le tunnel d'achat, le libellé dit où l'on va : on ne se connecte
+         * pas pour se connecter, on se connecte pour finir son achat. C'est la
+         * formulation du document validé.
+         */}
+        {pending
+          ? "Création du compte…"
+          : inCheckout
+            ? "Créer mon compte et continuer"
+            : "Créer mon compte"}
       </Button>
     </form>
   );

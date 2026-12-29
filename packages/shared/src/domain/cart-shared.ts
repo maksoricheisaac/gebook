@@ -104,3 +104,46 @@ export function cartTotal(lines: CartLine[]): number {
 export function cartItemCount(lines: CartLine[]): number {
   return lines.reduce((sum, line) => sum + line.quantity, 0);
 }
+
+/**
+ * Change le format d'une ligne sans la déplacer dans le panier.
+ *
+ * Le récapitulatif d'achat laisse changer de format (« Vous pouvez encore
+ * changer de format », document validé). Le faire en retirant puis rajoutant
+ * la ligne la renverrait en fin de panier, sous les yeux de quelqu'un qui
+ * vient simplement de passer de l'EPUB au broché : la ligne reste donc à sa
+ * place, avec sa quantité.
+ *
+ * Si le format visé est déjà présent sur une autre ligne, les deux fusionnent —
+ * c'est le même article, et `POST /orders` refuserait de toute façon deux
+ * lignes pour un même `workFormatId`.
+ */
+export function replaceLineFormat(
+  lines: CartLine[],
+  workFormatId: string,
+  next: Omit<CartLine, "quantity">,
+): CartLine[] {
+  const index = lines.findIndex((line) => line.workFormatId === workFormatId);
+  if (index === -1) return lines;
+  if (workFormatId === next.workFormatId) return lines;
+
+  const quantity = lines[index].quantity;
+  const existing = lines.find((line) => line.workFormatId === next.workFormatId);
+
+  return lines
+    .map((line, position) => {
+      if (position === index) {
+        return {
+          ...next,
+          quantity: Math.min(
+            MAX_LINE_QUANTITY,
+            quantity + (existing ? existing.quantity : 0),
+          ),
+        };
+      }
+      return line;
+    })
+    .filter(
+      (line, position) => position === index || line.workFormatId !== next.workFormatId,
+    );
+}

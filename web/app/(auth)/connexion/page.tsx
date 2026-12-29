@@ -4,6 +4,9 @@ import type { Metadata } from "next";
 import { CheckCircle2 } from "lucide-react";
 
 import { AuthLayout } from "@/src/components/auth/auth-layout";
+import { CheckoutSteps } from "@/src/components/checkout/checkout-steps";
+import { CartSummaryCard } from "@/src/components/checkout/cart-summary-card";
+import { isCheckoutReturn } from "@/src/components/checkout/checkout-return";
 import { LoginForm } from "@/src/components/auth/login-form";
 import { getCurrentUser, resolveDestination } from "@/src/lib/server/auth";
 import { safeRedirectPath } from "@gebook/shared/domain/auth-shared";
@@ -23,6 +26,13 @@ export default async function LoginPage(props: PageProps<"/connexion">) {
   // Posé par `resetPasswordAction` : la réinitialisation n'ouvre aucune
   // session, il faut donc dire pourquoi on se retrouve ici à se reconnecter.
   const passwordChanged = motDePasse === "change";
+  /*
+   * Étape 2 du tunnel d'achat. La page de connexion est la même, mais elle
+   * change de contexte : l'indicateur d'étapes et le récapitulatif de commande
+   * remplacent les arguments génériques du compte, pour qu'on sache qu'un achat
+   * est en cours et lequel.
+   */
+  const inCheckout = isCheckoutReturn(retourPath);
 
   const user = await getCurrentUser();
   if (user) {
@@ -31,11 +41,17 @@ export default async function LoginPage(props: PageProps<"/connexion">) {
 
   return (
     <AuthLayout
-      title="Content de vous revoir."
-      description="Connectez-vous pour retrouver vos commandes et poursuivre vos achats."
+      title={inCheckout ? "Connectez-vous" : "Content de vous revoir."}
+      description={
+        inCheckout
+          ? "Votre livre sera rangé dans votre bibliothèque personnelle."
+          : "Connectez-vous pour retrouver vos commandes et poursuivre vos achats."
+      }
+      banner={inCheckout ? <CheckoutSteps current="Identification" /> : undefined}
+      asideContent={inCheckout ? <CartSummaryCard /> : undefined}
       footer={
         <p className="text-muted-foreground text-sm">
-          Pas encore de compte ?{" "}
+          {inCheckout ? "Première visite ?" : "Pas encore de compte ?"}{" "}
           <Link
             href={
               retourPath
@@ -44,7 +60,7 @@ export default async function LoginPage(props: PageProps<"/connexion">) {
             }
             className="text-primary font-semibold underline-offset-4 hover:underline"
           >
-            Créer un compte gratuit
+            {inCheckout ? "Créer un compte" : "Créer un compte gratuit"}
           </Link>
         </p>
       }
@@ -61,7 +77,7 @@ export default async function LoginPage(props: PageProps<"/connexion">) {
         </div>
       )}
 
-      <LoginForm retour={retourPath} />
+      <LoginForm retour={retourPath} inCheckout={inCheckout} />
     </AuthLayout>
   );
 }

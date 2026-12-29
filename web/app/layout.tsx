@@ -5,6 +5,8 @@ import "@fontsource-variable/geist/wght.css";
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
+import { CartProvider } from "@/src/components/providers/cart-provider";
+
 /*
  * Le couple typographique validé — Instrument Serif pour les titres, Geist pour
  * l'interface (« option A » du document de maquettes) — est auto-hébergé via
@@ -92,7 +94,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <a href="#contenu" className="skip-link">
           Aller au contenu principal
         </a>
-        {children}
+        {/*
+         * Le panier est monté ici, et non dans la coquille du site public :
+         * le tunnel d'achat traverse les groupes de routes. L'identification
+         * (étape 2) vit dans `(auth)`, et son récapitulatif de commande se lit
+         * dans le même panier que l'étape 1.
+         */}
+        <CartProvider>{children}</CartProvider>
       </body>
     </html>
   );

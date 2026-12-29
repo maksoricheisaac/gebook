@@ -12,7 +12,14 @@ import { TurnstileWidget } from "./turnstile-widget";
 
 const initialState: AuthFormState = {};
 
-export function LoginForm({ retour }: { retour?: string }) {
+export function LoginForm({
+  retour,
+  inCheckout = false,
+}: {
+  retour?: string;
+  /** L'identification est l'étape 2 d'un achat en cours. */
+  inCheckout?: boolean;
+}) {
   const [state, formAction, pending] = useActionState(loginAction, initialState);
 
   return (
@@ -65,7 +72,16 @@ export function LoginForm({ retour }: { retour?: string }) {
       <TurnstileWidget />
 
       <Button type="submit" size="lg" isLoading={pending} className="w-full">
-        {pending ? "Connexion en cours…" : "Se connecter"}
+        {/*
+         * Dans le tunnel d'achat, le libellé dit où l'on va : on ne se connecte
+         * pas pour se connecter, on se connecte pour finir son achat. C'est la
+         * formulation du document validé.
+         */}
+        {pending
+          ? "Connexion en cours…"
+          : inCheckout
+            ? "Se connecter et continuer"
+            : "Se connecter"}
       </Button>
     </form>
   );

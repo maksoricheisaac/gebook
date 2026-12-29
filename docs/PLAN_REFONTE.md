@@ -23,6 +23,8 @@ Référence visuelle : `reports/GeBook-maquettes.pdf` (102 écrans).
 | Filtre auteurs par genre côté API | `GET /authors?category=` | `e307c7e` |
 | Fiche livre et auteurs | `/livres/[slug]`, `/auteurs`, `/auteurs/[slug]` | `74c8d48` |
 | FAQ et pages d'erreur | `/faq`, 404, 500 | `e706534` |
+| Pages éditoriales | `/a-propos`, `/contact`, pages juridiques | `eb6b534` |
+| Tunnel d'achat | `/panier`, identification, `/paiement/[n]`, confirmation | ce lot |
 
 ---
 
@@ -167,6 +169,27 @@ backend séparée, soumise avant d'être écrite.
 en mode test, chaque état d'échec est atteint pour de vrai et affiché, et
 aucun accès n'est ouvert sans webhook.
 
+**État au 29 décembre 2026 : fait, avec une réserve nommée.** Les onze écrans
+atteignables sont construits et chacun a été atteint pour de vrai en
+navigateur, par l'état serveur qui le justifie : choix du moyen de paiement,
+ouverture d'une tentative, attente, vérification, confirmation, échec,
+annulation, statut inconnu (un vrai 503 de
+`POST /payments/:id/status`), commande sans suite, et le passage complet
+achat → notification de règlement → confirmation. La page de confirmation
+refuse une commande impayée (redirection 307 vérifiée).
+
+La réserve : ce parcours a été joué contre un **faux backend** jouant les
+réponses de l'API, pas contre NestJS. La base de développement ne contient ni
+œuvre, ni compte lecteur vérifié, et `seed.ts` refuse à raison d'en semer —
+c'est exactement ce que la tâche **B1** doit régler. Le parcours contre l'API
+réelle, pilote de paiement factice compris, reste donc à faire et sera fait
+juste après B1. Le plan plaçait B1 après ce lot : c'était une erreur, le tunnel
+en a besoin pour être éprouvé pour de bon.
+
+Quatre manques backend relevés en construisant ce lot sont décrits dans
+`REFONTE_DESIGN_VALIDE.md` (B4 à B7) et repris au §5 ci-dessous. Aucun n'a été
+contourné : l'écran dit moins, plutôt que de dire faux.
+
 ### Lot 3 — Espace lecteur
 
 À reprendre : `/bibliotheque` (et son état vide « Votre première étagère vous
@@ -263,6 +286,10 @@ Chacune sera proposée séparément, avec sa spécification, avant toute écritu
 | B1 | Jeu de données de développement (hors `seed.ts`) | le contrôle visuel des espaces | avant lot 3 |
 | B2 | `GET /library/downloads` | « Mes téléchargements » | lot 3 |
 | B3 | Module de notifications | notifications auteur et éditeur | lot 4 |
+| B4 | Mémoriser et exposer le moyen de paiement retenu | la ligne « Moyen de paiement » des écrans d'état, et « Réessayer » à l'identique | ouverte par le lot 2 |
+| B5 | Statut de paiement `expired` | l'état « Transaction expirée » du document | ouverte par le lot 2 |
+| B6 | Nature du canal (carte / Mobile Money) sur `PaymentChannel` | la description de chaque moyen de paiement | ouverte par le lot 2 |
+| B7 | `workSlug` sur `OrderItemResponse` | « Revenir au livre » depuis un écran d'état | ouverte par le lot 2 |
 
 Et, déjà documentées, sans lot assigné : classement public des ventes, champ
 `quote` sur l'auteur, inscription à la lettre d'information, taille de fichier
@@ -274,8 +301,8 @@ sur `WorkFormatResponse`, tri par prix du catalogue.
 
 ```
 Lot 1  Pages éditoriales          ✅ fait
-Lot 2  Tunnel d'achat             long, sensible
-B1     Jeu de données de dev      préalable aux espaces
+Lot 2  Tunnel d'achat             ✅ fait (recette réelle en attente de B1)
+B1     Jeu de données de dev      préalable à la recette du lot 2 ET aux espaces
 Lot 3  Espace lecteur             (+ B2)
 Lot 4  Espaces auteur et éditeur  long
 Lot 5  Administration GeBook      long

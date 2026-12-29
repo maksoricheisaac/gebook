@@ -9,6 +9,10 @@ const push = vi.fn();
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
 
 const checkoutCartAction = vi.fn();
+const fetchWorkFormatsAction = vi.fn();
+vi.mock("@/src/lib/actions/catalog-actions", () => ({
+  fetchWorkFormatsAction: (...args: unknown[]) => fetchWorkFormatsAction(...args),
+}));
 vi.mock("@/src/lib/actions/order-actions", () => ({
   checkoutCartAction: (...args: unknown[]) => checkoutCartAction(...args),
 }));
@@ -31,6 +35,7 @@ const cart = {
   isHydrated: true,
   addItem: vi.fn(),
   removeItem: vi.fn(),
+  replaceFormat: vi.fn(),
   setQuantity: vi.fn(),
   clear: vi.fn(),
 };
@@ -39,7 +44,7 @@ vi.mock("@/src/components/providers/cart-provider", () => ({
   useCart: () => cart,
 }));
 
-const { CartClient } = await import("@/src/components/catalog/cart-client");
+const { CartRecap } = await import("@/src/components/checkout/cart-recap");
 
 /**
  * Montant tel que Testing Library le verra.
@@ -73,12 +78,14 @@ function line(overrides: Partial<CartLine> = {}): CartLine {
 
 beforeEach(() => {
   vi.clearAllMocks();
+  // Par défaut, l'ouvrage n'a qu'un format : aucune liste d'alternatives.
+  fetchWorkFormatsAction.mockResolvedValue({ formats: [] });
   cart.lines = [];
   cart.itemCount = 0;
   cart.isHydrated = true;
 });
 
-describe("<CartClient />", () => {
+describe("<CartRecap />", () => {
   /**
    * Le défaut que cette branche corrige a été constaté en navigateur : à
    * chaque rechargement, un panier réellement plein affichait un instant
@@ -90,17 +97,17 @@ describe("<CartClient />", () => {
     cart.isHydrated = false;
     cart.lines = [];
 
-    render(<CartClient isAuthenticated />);
+    render(<CartRecap isAuthenticated />);
 
     expect(screen.queryByText("Votre panier est vide.")).toBeNull();
-    expect(screen.queryByRole("button", { name: /Passer au paiement/ })).toBeNull();
+    expect(screen.queryByRole("button", { name: /^Continuer$/ })).toBeNull();
   });
 
   it("annonce le panier vide une fois le stockage lu, et renvoie au catalogue", () => {
     cart.isHydrated = true;
     cart.lines = [];
 
-    render(<CartClient isAuthenticated />);
+    render(<CartRecap isAuthenticated />);
 
     expect(screen.getByText("Votre panier est vide.")).toBeVisible();
     expect(screen.getByRole("link", { name: "Parcourir le catalogue" })).toHaveAttribute(
@@ -116,7 +123,7 @@ describe("<CartClient />", () => {
     ];
     cart.itemCount = 3;
 
-    render(<CartClient isAuthenticated />);
+    render(<CartRecap isAuthenticated />);
 
     // 2 × 5 000 = 10 000 ; 1 × 3 000 = 3 000 ; total 13 000. Les montants
     // attendus sont produits par `formatPrice`, déjà testé à part
@@ -126,17 +133,129 @@ describe("<CartClient />", () => {
     // d'ICU.
     expect(screen.getByText(priceText(10000))).toBeVisible();
     expect(screen.getByText(priceText(3000))).toBeVisible();
-    expect(screen.getByText(priceText(13000))).toBeVisible();
-    expect(screen.getByText("3 articles")).toBeVisible();
+    // Le total paraît deux fois, comme dans le document validé : « Sous-total »
+    // puis « Total à payer ». Aucun frais n'est intercalé — il n'en existe pas
+    // encore à cette étape, aucune commande n'ayant été créée.
+    expect(screen.getAllByText(priceText(13000))).toHaveLength(2);
+    expect(screen.getByText("3 articles de 1 éditeur.")).toBeVisible();
   });
 
-  it("accorde le décompte au singulier pour un seul article", () => {
+  it("accorde le décompte aux éditeurs du panier", () => {
+    cart.lines = [
+      line({ workFormatId: "fmt-1", quantity: 1 }),
+      line({
+        workFormatId: "fmt-2",
+        quantity: 1,
+        workTitle: "Sables",
+        tenantSlug: "kongo-books",
+        tenantName: "Kongo Books",
+      }),
+    ];
+    cart.itemCount = 2;
+
+    render(<CartRecap isAuthenticated />);
+
+    expect(screen.getByText("2 articles de 2 éditeurs.")).toBeVisible();
+  });
+
+  /**
+   * Le document validé décrit un récapitulatif à un article : la colonne
+   * « Votre commande » y nomme l'ouvrage plutôt que d'en compter.
+   */
+  it("nomme l'ouvrage au lieu de le compter quand il est seul", async () => {
     cart.lines = [line({ quantity: 1 })];
     cart.itemCount = 1;
 
-    render(<CartClient isAuthenticated />);
+    render(<CartRecap isAuthenticated />);
 
-    expect(screen.getByText("1 article")).toBeVisible();
+    await waitFor(() =>
+      expect(fetchWorkFormatsAction).toHaveBeenCalledWith("le-cercle-des-pluies"),
+    );
+    expect(screen.queryByText(/article de/)).toBeNull();
+    expect(screen.getByRole("link", { name: "Revenir au livre" })).toHaveAttribute(
+      "href",
+      "/livres/le-cercle-des-pluies",
+    );
+  });
+
+  /**
+   * « Vous pouvez encore changer de format » ne s'affiche que lorsqu'il y a
+   * réellement un autre format : annoncer une alternative inexistante sur un
+   * ouvrage publié en un seul format serait un bouton décoratif déguisé en
+   * phrase.
+   */
+  it("n'annonce aucun changement de format quand l'ouvrage n'en a qu'un", async () => {
+    cart.lines = [line({ quantity: 1 })];
+    cart.itemCount = 1;
+    fetchWorkFormatsAction.mockResolvedValue({
+      formats: [
+        {
+          id: "fmt-1",
+          formatType: "pdf",
+          label: "EPUB",
+          price: "5000",
+          currency: "XAF",
+          deliveryType: "digital_download",
+          isAvailable: true,
+          hasSample: false,
+        },
+      ],
+    });
+
+    render(<CartRecap isAuthenticated />);
+
+    await waitFor(() => expect(fetchWorkFormatsAction).toHaveBeenCalled());
+    expect(screen.queryByText("Vous pouvez encore changer de format.")).toBeNull();
+    expect(screen.queryByRole("heading", { name: "Format" })).toBeNull();
+  });
+
+  it("change le format de la ligne sans la retirer du panier", async () => {
+    const user = userEvent.setup();
+    cart.lines = [line({ workFormatId: "fmt-1", quantity: 1, price: "5000" })];
+    cart.itemCount = 1;
+    fetchWorkFormatsAction.mockResolvedValue({
+      formats: [
+        {
+          id: "fmt-1",
+          formatType: "pdf",
+          label: "EPUB",
+          price: "5000",
+          currency: "XAF",
+          deliveryType: "digital_download",
+          isAvailable: true,
+          hasSample: false,
+        },
+        {
+          id: "fmt-2",
+          formatType: "paper",
+          label: "Broché",
+          price: "11000",
+          currency: "XAF",
+          deliveryType: "physical_delivery",
+          isAvailable: true,
+          hasSample: false,
+        },
+      ],
+    });
+
+    render(<CartRecap isAuthenticated />);
+
+    const paper = await screen.findByRole("radio", { name: /Broché/ });
+    await user.click(paper);
+
+    expect(cart.replaceFormat).toHaveBeenCalledWith(
+      "fmt-1",
+      expect.objectContaining({
+        workFormatId: "fmt-2",
+        formatType: "paper",
+        formatLabel: "Broché",
+        deliveryType: "physical_delivery",
+        price: "11000",
+      }),
+    );
+    // La ligne n'est jamais retirée puis rajoutée : elle garderait sa place
+    // et sa quantité, mais passerait en fin de panier.
+    expect(cart.removeItem).not.toHaveBeenCalled();
   });
 
   it("ajuste la quantité d'une ligne de un, dans les deux sens", async () => {
@@ -144,7 +263,7 @@ describe("<CartClient />", () => {
     cart.lines = [line({ workFormatId: "fmt-1", quantity: 2 })];
     cart.itemCount = 2;
 
-    render(<CartClient isAuthenticated />);
+    render(<CartRecap isAuthenticated />);
 
     await user.click(screen.getByRole("button", { name: "Augmenter la quantité" }));
     expect(cart.setQuantity).toHaveBeenCalledWith("fmt-1", 3);
@@ -158,7 +277,7 @@ describe("<CartClient />", () => {
     cart.lines = [line()];
     cart.itemCount = 2;
 
-    render(<CartClient isAuthenticated={false} />);
+    render(<CartRecap isAuthenticated={false} />);
 
     await user.click(screen.getByRole("button", { name: "Se connecter pour continuer" }));
 
@@ -179,8 +298,8 @@ describe("<CartClient />", () => {
     cart.itemCount = 2;
     checkoutCartAction.mockResolvedValue({ error: "Stock insuffisant." });
 
-    render(<CartClient isAuthenticated />);
-    await user.click(screen.getByRole("button", { name: "Passer au paiement" }));
+    render(<CartRecap isAuthenticated />);
+    await user.click(screen.getByRole("button", { name: "Continuer" }));
 
     expect(await screen.findByText("Stock insuffisant.")).toBeVisible();
     expect(cart.clear).not.toHaveBeenCalled();
@@ -193,18 +312,57 @@ describe("<CartClient />", () => {
     cart.itemCount = 2;
     checkoutCartAction.mockResolvedValue({ orderNumber: "CMD-0007" });
 
-    render(<CartClient isAuthenticated />);
-    await user.click(screen.getByRole("button", { name: "Passer au paiement" }));
+    render(<CartRecap isAuthenticated />);
+    await user.click(screen.getByRole("button", { name: "Continuer" }));
 
     await waitFor(() => expect(cart.clear).toHaveBeenCalledTimes(1));
     expect(push).toHaveBeenCalledWith("/paiement/CMD-0007");
+  });
+
+  /**
+   * Défaut constaté en navigateur : après être passé de l'EPUB au broché, le
+   * récapitulatif continuait d'annoncer « Accessible dans votre bibliothèque ».
+   * Un exemplaire imprimé n'y entre jamais — le webhook n'inscrit dans
+   * `reader_library` que les formats `digital_download`.
+   */
+  it("ne promet la bibliothèque que pour ce qui s'y range vraiment", () => {
+    cart.lines = [line({ deliveryType: "physical_delivery" })];
+    cart.itemCount = 1;
+
+    const view = render(<CartRecap isAuthenticated />);
+
+    expect(
+      screen.queryByText(
+        "Accessible dans votre bibliothèque après confirmation du paiement.",
+      ),
+    ).toBeNull();
+    expect(
+      screen.getByText(
+        "Les exemplaires imprimés sont préparés par le vendeur, puis remis.",
+      ),
+    ).toBeVisible();
+    view.unmount();
+
+    cart.lines = [line({ deliveryType: "digital_download" })];
+    render(<CartRecap isAuthenticated />);
+
+    expect(
+      screen.getByText(
+        "Accessible dans votre bibliothèque après confirmation du paiement.",
+      ),
+    ).toBeVisible();
+    expect(
+      screen.queryByText(
+        "Les exemplaires imprimés sont préparés par le vendeur, puis remis.",
+      ),
+    ).toBeNull();
   });
 
   it("demande une adresse de livraison dès qu'une ligne en exige une", () => {
     cart.lines = [line({ deliveryType: "physical_delivery" })];
     cart.itemCount = 1;
 
-    render(<CartClient isAuthenticated />);
+    render(<CartRecap isAuthenticated />);
 
     expect(screen.getByText("Où livrer votre commande ?")).toBeVisible();
     expect(screen.getByLabelText("Adresse")).toBeVisible();
@@ -224,7 +382,7 @@ describe("<CartClient />", () => {
     ];
     cart.itemCount = 2;
 
-    render(<CartClient isAuthenticated />);
+    render(<CartRecap isAuthenticated />);
 
     expect(screen.getByText("Où livrer votre commande ?")).toBeVisible();
     expect(screen.queryByText("Qui vient retirer la commande ?")).toBeNull();
