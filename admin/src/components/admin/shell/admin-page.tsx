@@ -112,16 +112,22 @@ export function AdminStatCard({
   icon?: LucideIcon;
 }) {
   return (
-    <div className="border-border bg-card rounded-panel border p-5">
-      <dt className="type-label text-muted-foreground flex items-center gap-1.5">
-        {Icon && <Icon aria-hidden className="size-3.5" />}
+    /*
+     * Colonne à hauteur pleine, intitulé sur deux lignes réservées : sans
+     * cela, une tuile dont le libellé passe à la ligne descendait son nombre
+     * d'un cran et la rangée de chiffres ne s'alignait plus. La légende est
+     * poussée en pied pour la même raison.
+     */
+    <div className="border-border bg-card rounded-panel flex h-full flex-col border p-5">
+      <dt className="type-label text-muted-foreground flex min-h-8 items-start gap-1.5">
+        {Icon && <Icon aria-hidden className="mt-0.5 size-3.5 shrink-0" />}
         {label}
       </dt>
-      <dd className="mt-2">
+      <dd className="mt-2 flex flex-1 flex-col">
         <span className="font-heading text-secondary tnum block text-2xl font-semibold sm:text-3xl">
           {value}
         </span>
-        {hint && <span className="type-caption">{hint}</span>}
+        {hint && <span className="type-caption mt-auto pt-1">{hint}</span>}
       </dd>
     </div>
   );

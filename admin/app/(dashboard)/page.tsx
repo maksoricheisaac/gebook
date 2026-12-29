@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 
 import { PlatformDashboard } from "@/src/components/admin/settings/platform-dashboard";
 import { TenantDashboard } from "@/src/components/admin/settings/tenant-dashboard";
+import { adminSpaceKind, SPACE_LABEL } from "@/src/components/admin/shell/admin-space";
 import { requireAdminAccess } from "@/src/lib/server/auth";
 import { fetchAuthors, fetchCategories, fetchWorks } from "@/src/lib/server/catalog";
 
@@ -12,11 +13,19 @@ export const dynamic = "force-dynamic";
  * « Tableau de bord » côté plateforme, « Vue d'ensemble » côté éditeur : c'est
  * l'intitulé que porte la barre latérale de chaque espace, et l'onglet ne doit
  * pas en annoncer un autre.
+ *
+ * Titre absolu, et non un simple intitulé : un gabarit de titre ne s'applique
+ * qu'aux segments ENFANTS du layout qui le déclare. Cette page vit dans le
+ * segment du layout « (dashboard) », donc elle héritait du gabarit de la
+ * racine — « Vue d'ensemble · Administration GeBook » servi à une éditrice,
+ * exactement le malentendu que le lot 4a avait corrigé partout ailleurs.
  */
 export async function generateMetadata(): Promise<Metadata> {
-  const { isPlatformAdmin } = await requireAdminAccess();
+  const { isPlatformAdmin, activeTenant } = await requireAdminAccess();
+  const space = SPACE_LABEL[adminSpaceKind(isPlatformAdmin, activeTenant?.role ?? null)];
+  const label = isPlatformAdmin ? "Tableau de bord" : "Vue d’ensemble";
 
-  return { title: isPlatformAdmin ? "Tableau de bord" : "Vue d’ensemble" };
+  return { title: { absolute: `${label} · ${space} GeBook` } };
 }
 
 /** Aligné sur `TENANT_FINANCE_ROLES` côté API (policy RLS `sale_distributions_select`). */

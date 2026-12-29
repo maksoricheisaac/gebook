@@ -7,6 +7,7 @@ import { Controller, useForm, useWatch } from "react-hook-form";
 import {
   BookText,
   CheckCircle2,
+  ImageOff,
   Pencil,
   Plus,
   Search,
@@ -22,7 +23,6 @@ import {
 } from "@/src/components/admin/shell/admin-page";
 import { DataTableActionMenu } from "@/src/components/admin/shell/data-table-action-menu";
 import { ConfirmDialog } from "@gebook/shared/ui/confirm-dialog";
-import { IdCell } from "@/src/components/admin/shell/id-cell";
 import { LocaleTabs } from "@/src/components/admin/shell/locale-tabs";
 import { Badge } from "@gebook/shared/ui/badge";
 import { Button } from "@gebook/shared/ui/button";
@@ -124,7 +124,7 @@ export function AuthorManager() {
           icon={UserSquare2}
         />
         <AdminStatCard label="Actifs" value={stats?.active ?? 0} icon={CheckCircle2} />
-        <AdminStatCard label="Sans photo" value={stats?.noPhoto ?? 0} />
+        <AdminStatCard label="Sans photo" value={stats?.noPhoto ?? 0} icon={ImageOff} />
         <AdminStatCard
           label="Livres / auteur"
           value={
@@ -176,7 +176,6 @@ export function AuthorManager() {
               className="rounded-none border-0"
               head={
                 <>
-                  <th scope="col">#</th>
                   <th scope="col">Nom de plume</th>
                   <th scope="col">Adresse</th>
                   <th scope="col">Statut</th>
@@ -188,7 +187,7 @@ export function AuthorManager() {
               }
             >
               {authors.length === 0 ? (
-                <DataRowFull colSpan={6}>
+                <DataRowFull colSpan={5}>
                   {search
                     ? "Aucun auteur ne correspond à cette recherche."
                     : "Aucun auteur pour le moment."}
@@ -196,9 +195,6 @@ export function AuthorManager() {
               ) : (
                 authors.map((author) => (
                   <DataRow key={author.id}>
-                    <td>
-                      <IdCell id={author.id} />
-                    </td>
                     <td className="text-secondary font-medium">{author.penName}</td>
                     <td className="text-muted-foreground">/auteurs/{author.slug}</td>
                     <td>

@@ -23,7 +23,6 @@ import {
 } from "@/src/components/admin/shell/admin-page";
 import { DataTableActionMenu } from "@/src/components/admin/shell/data-table-action-menu";
 import { ConfirmDialog } from "@gebook/shared/ui/confirm-dialog";
-import { IdCell } from "@/src/components/admin/shell/id-cell";
 import { LocaleTabs } from "@/src/components/admin/shell/locale-tabs";
 import { Badge } from "@gebook/shared/ui/badge";
 import { Button } from "@gebook/shared/ui/button";
@@ -197,7 +196,6 @@ export function CategoryManager() {
               className="rounded-none border-0"
               head={
                 <>
-                  <th scope="col">#</th>
                   <th scope="col">Nom</th>
                   <th scope="col">Adresse</th>
                   <th scope="col">Statut</th>
@@ -209,7 +207,7 @@ export function CategoryManager() {
               }
             >
               {categories.length === 0 ? (
-                <DataRowFull colSpan={6}>
+                <DataRowFull colSpan={5}>
                   {search
                     ? "Aucune catégorie ne correspond à cette recherche."
                     : "Aucune catégorie pour le moment."}
@@ -217,9 +215,6 @@ export function CategoryManager() {
               ) : (
                 categories.map((category) => (
                   <DataRow key={category.id}>
-                    <td>
-                      <IdCell id={category.id} />
-                    </td>
                     <td className="text-secondary font-medium">{category.name}</td>
                     <td className="text-muted-foreground">/{category.slug}</td>
                     <td>

@@ -20,7 +20,6 @@ import {
   AdminTablePanel,
 } from "@/src/components/admin/shell/admin-page";
 import { DataTableActionMenu } from "@/src/components/admin/shell/data-table-action-menu";
-import { IdCell } from "@/src/components/admin/shell/id-cell";
 import { DataRow, DataRowFull, DataTable } from "@gebook/shared/ui/data-table";
 import { FormError } from "@gebook/shared/ui/field";
 import { Input, Select } from "@gebook/shared/ui/input";
@@ -109,8 +108,12 @@ export function OrderList() {
     );
   };
 
-  const sortableHeader = (field: OrderSortField, label: string): React.ReactNode => (
-    <th scope="col">
+  const sortableHeader = (
+    field: OrderSortField,
+    label: string,
+    className?: string,
+  ): React.ReactNode => (
+    <th scope="col" className={className}>
       <button
         type="button"
         onClick={() => toggleSort(field)}
@@ -204,13 +207,10 @@ export function OrderList() {
               className="rounded-none border-0"
               head={
                 <>
-                  <th scope="col">#</th>
                   {sortableHeader("orderNumber", "Commande")}
                   <th scope="col">Client</th>
                   {sortableHeader("createdAt", "Date")}
-                  <th scope="col" className="text-right!">
-                    {sortableHeader("totalAmount", "Total")}
-                  </th>
+                  {sortableHeader("totalAmount", "Total", "text-right!")}
                   <th scope="col">Statut</th>
                   <th scope="col" className="text-right!">
                     Actions
@@ -219,7 +219,7 @@ export function OrderList() {
               }
             >
               {orders.length === 0 ? (
-                <DataRowFull colSpan={7}>
+                <DataRowFull colSpan={6}>
                   {statusFilter || search
                     ? "Aucune commande ne correspond à ces critères."
                     : "Aucune commande pour le moment."}
@@ -230,9 +230,6 @@ export function OrderList() {
                     key={order.id}
                     className={pendingId === order.id ? "opacity-55" : undefined}
                   >
-                    <td>
-                      <IdCell id={order.id} />
-                    </td>
                     <td className="text-secondary tnum font-medium">
                       {order.orderNumber}
                     </td>

@@ -21,7 +21,6 @@ import {
 } from "@/src/components/admin/shell/admin-page";
 import { DataTableActionMenu } from "@/src/components/admin/shell/data-table-action-menu";
 import { ConfirmDialog } from "@gebook/shared/ui/confirm-dialog";
-import { IdCell } from "@/src/components/admin/shell/id-cell";
 import { Badge } from "@gebook/shared/ui/badge";
 import { Button } from "@gebook/shared/ui/button";
 import { DataRow, DataRowFull, DataTable } from "@gebook/shared/ui/data-table";
@@ -195,7 +194,6 @@ export function CommissionRuleManager() {
             className="rounded-none border-0"
             head={
               <>
-                <th scope="col">#</th>
                 <th scope="col">Règle</th>
                 <th scope="col">Taux</th>
                 <th scope="col">Base de calcul</th>
@@ -208,7 +206,7 @@ export function CommissionRuleManager() {
             }
           >
             {filtered.length === 0 ? (
-              <DataRowFull colSpan={7}>
+              <DataRowFull colSpan={6}>
                 {search
                   ? "Aucune règle ne correspond à cette recherche."
                   : "Aucune règle de commission pour le moment."}
@@ -216,9 +214,6 @@ export function CommissionRuleManager() {
             ) : (
               filtered.map((rule) => (
                 <DataRow key={rule.id}>
-                  <td>
-                    <IdCell id={rule.id} />
-                  </td>
                   <td>
                     <span className="text-secondary font-medium">{rule.name}</span>
                     <span className="type-caption block">
