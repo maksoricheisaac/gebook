@@ -84,17 +84,23 @@ function toDateInputValue(iso: string): string {
 export function DateRangePicker({
   value,
   onChange,
+  initialPreset = "30d",
   className,
 }: {
   value: DateRange;
   onChange: (range: DateRange) => void;
+  /**
+   * Préréglage affiché au premier rendu. À donner quand l’appelant a
+   * initialisé sa période avec autre chose que « 30 derniers jours » : sans
+   * lui, l’écran afficherait une période et en interrogerait une autre.
+   */
+  initialPreset?: Exclude<Preset, "custom">;
   className?: string;
 }) {
   // Le préréglage actif n'est pas dérivable de `value` seul (deux préréglages
   // peuvent en théorie produire des bornes identiques à la seconde près) : il
-  // reste donc un état local, initialisé sur « 30 derniers jours » — le
-  // comportement historique du tableau de bord avant ce sélecteur.
-  const [preset, setPreset] = useState<Preset>("30d");
+  // reste donc un état local.
+  const [preset, setPreset] = useState<Preset>(initialPreset);
 
   const handlePresetChange = (next: Preset): void => {
     setPreset(next);

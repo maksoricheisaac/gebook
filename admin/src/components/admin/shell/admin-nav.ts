@@ -7,10 +7,12 @@ import {
   LayoutDashboard,
   ListChecks,
   Percent,
+  PiggyBank,
   ReceiptText,
   Settings,
   ShieldCheck,
   Star,
+  TrendingUp,
   UserRound,
   Users,
   UserSquare2,
@@ -33,7 +35,7 @@ import type { TenantMemberRole } from "@gebook/shared/domain/tenant-shared";
 export { adminSpaceKind, SPACE_LABEL, type AdminSpaceKind };
 
 /** Aligné sur `TENANT_FINANCE_ROLES` côté API (policy RLS `sale_distributions_select`). */
-const FINANCE_ROLES: TenantMemberRole[] = ["owner", "admin", "finance"];
+export const FINANCE_ROLES: TenantMemberRole[] = ["owner", "admin", "finance"];
 /** Aligné sur `TENANT_MANAGEMENT_ROLES` côté API (policy RLS `activity_logs_select`). */
 const MANAGEMENT_ROLES: TenantMemberRole[] = ["owner", "admin"];
 
@@ -115,9 +117,10 @@ const PLATFORM_NAV: AdminNavSection[] = [
  * « Journal d'activité ». Les supprimer ferait disparaître des pages qui
  * fonctionnent ; le document ne les couvre simplement pas.
  *
- * « Performances » et « Finances » n'y figurent pas encore : leurs pages
- * arrivent à l'étape 4c, et une entrée de navigation ne précède jamais la page
- * qu'elle ouvre.
+ * « Performances » et « Finances » sont réservées aux rôles financiers : les
+ * mêmes que ceux que la policy RLS `sale_distributions_select` laisse lire les
+ * ventes. Masquer l'entrée évite de mener un membre vers une page qui lui
+ * répondrait 403.
  */
 const PUBLISHER_NAV: AdminNavSection[] = [
   {
@@ -138,6 +141,18 @@ const PUBLISHER_NAV: AdminNavSection[] = [
       { href: "/oeuvres", label: "Œuvres", icon: BookText },
       { href: "/publications", label: "Publications", icon: ListChecks },
       { href: "/auteurs", label: "Auteurs associés", icon: UserSquare2 },
+    ],
+  },
+  {
+    title: "Activité",
+    items: [
+      {
+        href: "/performances",
+        label: "Performances",
+        icon: TrendingUp,
+        roles: FINANCE_ROLES,
+      },
+      { href: "/finances", label: "Finances", icon: PiggyBank, roles: FINANCE_ROLES },
     ],
   },
   {

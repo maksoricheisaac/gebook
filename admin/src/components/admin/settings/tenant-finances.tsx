@@ -1,0 +1,204 @@
+"use client";
+
+import { useState } from "react";
+import { Download } from "lucide-react";
+
+import {
+  AdminStatCard,
+  AdminStatGrid,
+  AdminTablePanel,
+} from "@/src/components/admin/shell/admin-page";
+import {
+  DateRangePicker,
+  rangeForPreset,
+  type DateRange,
+} from "@/src/components/admin/shell/date-range-picker";
+import { Button } from "@gebook/shared/ui/button";
+import { DataRow, DataRowFull, DataTable } from "@gebook/shared/ui/data-table";
+import { ErrorState, TableSkeleton } from "@gebook/shared/ui/states";
+import { formatPrice } from "@gebook/shared/utils/format";
+import type { TenantWorkSales } from "@gebook/shared/domain/api-types";
+import { useTenantWorkSales } from "./use-tenant-sales";
+
+/**
+ * « Finances » de l'espace éditeur.
+ *
+ * Les trois totaux sont recomposés depuis la répartition par œuvre, et non
+ * demandés à une seconde route : un écran qui additionne ses propres lignes
+ * ne peut pas afficher un total qui contredit son tableau.
+ *
+ * La colonne « Frais » n'est pas dans le document validé, mais sans elle la
+ * ligne ne se referme pas : le prestataire de paiement prélève sa part avant
+ * la commission GeBook. Mieux vaut une colonne de plus qu'une soustraction
+ * fausse.
+ */
+export function TenantFinances() {
+  const [range, setRange] = useState<DateRange>(() => rangeForPreset("year"));
+  const { data, isLoading, isError, refetch } = useTenantWorkSales(range);
+
+  const rows = data ?? [];
+  const totals = rows.reduce(
+    (sum, row) => ({
+      gross: sum.gross + Number(row.grossTotal),
+      fee: sum.fee + Number(row.providerFeeTotal),
+      commission: sum.commission + Number(row.commissionTotal),
+      net: sum.net + Number(row.netTotal),
+      units: sum.units + row.unitsSold,
+    }),
+    { gross: 0, fee: 0, commission: 0, net: 0, units: 0 },
+  );
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-end justify-end gap-3">
+        <DateRangePicker value={range} onChange={setRange} initialPreset="year" />
+      </div>
+
+      <AdminStatGrid columns={3}>
+        <AdminStatCard
+          label="Ventes brutes"
+          value={isLoading ? "—" : formatPrice(totals.gross.toFixed(2))}
+          hint={`${totals.units} exemplaire${totals.units > 1 ? "s" : ""} sur la période`}
+        />
+        <AdminStatCard
+          label="Commissions GeBook"
+          value={isLoading ? "—" : formatPrice(totals.commission.toFixed(2))}
+          hint="prélevées sur les ventes de la période"
+        />
+        <AdminStatCard
+          label="Revenus nets"
+          value={isLoading ? "—" : formatPrice(totals.net.toFixed(2))}
+          hint="part revenant aux auteurs de l’espace"
+        />
+      </AdminStatGrid>
+
+      <AdminTablePanel
+        title="Par œuvre"
+        description="Ventes brutes, frais, commission et net, œuvre par œuvre."
+        actions={
+          <Button
+            variant="outline"
+            size="sm"
+            disabled={rows.length === 0}
+            onClick={() => downloadCsv(rows, range)}
+          >
+            <Download aria-hidden className="size-4" />
+            Exporter en CSV
+          </Button>
+        }
+      >
+        {isLoading ? (
+          <TableSkeleton rows={5} />
+        ) : isError ? (
+          <ErrorState
+            className="m-5"
+            description="Les ventes de l’espace n’ont pas pu être chargées."
+          >
+            <Button variant="outline" onClick={() => void refetch()}>
+              Réessayer
+            </Button>
+          </ErrorState>
+        ) : (
+          <DataTable
+            caption="Ventes par œuvre"
+            className="rounded-none border-0"
+            head={
+              <>
+                <th scope="col">Œuvre</th>
+                <th scope="col" className="text-right!">
+                  Exemplaires
+                </th>
+                <th scope="col" className="text-right!">
+                  Ventes brutes
+                </th>
+                <th scope="col" className="text-right!">
+                  Frais
+                </th>
+                <th scope="col" className="text-right!">
+                  Commission
+                </th>
+                <th scope="col" className="text-right!">
+                  Net
+                </th>
+              </>
+            }
+          >
+            {rows.length === 0 ? (
+              <DataRowFull colSpan={6}>Aucune vente sur la période choisie.</DataRowFull>
+            ) : (
+              rows.map((row) => (
+                <DataRow key={row.workId}>
+                  <td>
+                    <span className="text-secondary block font-medium">
+                      {row.workTitle}
+                    </span>
+                    <span className="type-caption">{row.authorName}</span>
+                  </td>
+                  <td className="tnum text-right">{row.unitsSold}</td>
+                  <td className="tnum text-right">{formatPrice(row.grossTotal)}</td>
+                  <td className="text-muted-foreground tnum text-right">
+                    {formatPrice(row.providerFeeTotal)}
+                  </td>
+                  <td className="text-muted-foreground tnum text-right">
+                    {formatPrice(row.commissionTotal)}
+                  </td>
+                  <td className="text-secondary tnum text-right font-semibold">
+                    {formatPrice(row.netTotal)}
+                  </td>
+                </DataRow>
+              ))
+            )}
+          </DataTable>
+        )}
+      </AdminTablePanel>
+    </div>
+  );
+}
+
+/** Échappe une valeur pour un CSV : guillemets doublés, champ entre guillemets. */
+function csvField(value: string | number): string {
+  return `"${String(value).replace(/"/g, '""')}"`;
+}
+
+/**
+ * Export CSV des lignes déjà affichées.
+ *
+ * Construit dans le navigateur à partir des données chargées : rien n'est
+ * redemandé, donc le fichier contient exactement ce que l'écran montre — pas
+ * une autre période, pas d'autres arrondis. Séparateur point-virgule et BOM :
+ * c'est ce qu'attend un Excel en français, qui sinon colle toute la ligne
+ * dans une seule cellule et abîme les accents.
+ */
+function downloadCsv(rows: TenantWorkSales[], range: DateRange): void {
+  const header = [
+    "Œuvre",
+    "Auteur",
+    "Exemplaires",
+    "Ventes brutes",
+    "Frais prestataire",
+    "Commission GeBook",
+    "Net",
+  ];
+  const lines = rows.map((row) =>
+    [
+      row.workTitle,
+      row.authorName,
+      row.unitsSold,
+      row.grossTotal,
+      row.providerFeeTotal,
+      row.commissionTotal,
+      row.netTotal,
+    ]
+      .map(csvField)
+      .join(";"),
+  );
+
+  const content = `\uFEFF${header.map(csvField).join(";")}\n${lines.join("\n")}\n`;
+  const blob = new Blob([content], { type: "text/csv;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `gebook-ventes-${range.from.slice(0, 10)}-${range.to.slice(0, 10)}.csv`;
+  link.click();
+  URL.revokeObjectURL(url);
+}

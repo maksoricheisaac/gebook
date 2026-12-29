@@ -466,6 +466,25 @@ cartes et des tableaux, et les paginations.
 Reste : la passe 768 / 390 px, qui attend toujours que le navigateur accepte de
 se redimensionner (lot 6).
 
+#### Étape 4c livrée
+
+- **B12b d'abord** : sans agrégation des ventes, « Performances » et
+  « Finances » n'auraient été que des titres. Quatre routes livrées côté API
+  (voir `REFONTE_DESIGN_VALIDE.md` §4).
+- **Performances commerciales** : exemplaires vendus jour par jour (en barres —
+  un exemplaire est une unité entière), répartition par œuvre et par format.
+- **Finances** : ventes brutes, commissions, revenus nets, et le tableau par
+  œuvre du document. Une colonne « Frais » s'y ajoute : le prestataire de
+  paiement prélève sa part avant la commission, et sans elle la ligne ne se
+  referme pas. Export CSV construit depuis les lignes affichées.
+- **Auteurs associés** : colonne « Ventes » (exemplaires de l'année), visible
+  seulement pour les rôles que la policy RLS laisse lire les ventes.
+- **Vue d'ensemble** : le bloc « Les plus vendus » du document, enfin fondé sur
+  un vrai classement.
+- **Paramètres éditeur** : déjà livrés avant ce lot, et plus complets que le
+  document (logo, couverture, réseaux). Le bloc « Notifications » de la maquette
+  reste absent : aucun module API ne le porte (tâche B3).
+
 #### 4.4 Jeu de données de développement
 
 Ce lot et le précédent ne se contrôlent pas visuellement avec un faux backend :

@@ -212,6 +212,39 @@ export interface RevenueTimeseriesPoint {
   revenueCollected: string;
 }
 
+/** Exemplaires vendus jour par jour (B12b) — graphe « Performances ». */
+export interface SalesTimeseriesPoint {
+  date: string;
+  unitsSold: number;
+}
+
+/** Ventes agrégées par œuvre pour un espace (B12b). */
+export interface TenantWorkSales {
+  workId: string;
+  workTitle: string;
+  authorName: string;
+  unitsSold: number;
+  grossTotal: string;
+  providerFeeTotal: string;
+  commissionTotal: string;
+  netTotal: string;
+}
+
+/** Exemplaires et brut par format (B12b). */
+export interface TenantFormatSales {
+  formatType: string;
+  unitsSold: number;
+  grossTotal: string;
+}
+
+/** Exemplaires et brut par auteur de l’espace (B12b). */
+export interface TenantAuthorSales {
+  authorId: string;
+  authorName: string;
+  unitsSold: number;
+  grossTotal: string;
+}
+
 export interface DistributionTerms {
   id: string;
   tenantType: string;

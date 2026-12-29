@@ -35,6 +35,7 @@ import type { AuthorOption, Paginated } from "@gebook/shared/domain/api-types";
 import { WORK_STATUS_LABELS, workStatusTone } from "@gebook/shared/domain/work-status";
 import { formatPrice } from "@gebook/shared/utils/format";
 import { useStatisticsDashboard } from "./use-statistics-dashboard";
+import { useTenantWorkSales } from "./use-tenant-sales";
 
 type TenantProfile = Pick<AdminTenantProfile, "name">;
 
@@ -113,6 +114,10 @@ export function TenantDashboard() {
   });
 
   const { data: statistics, isLoading, isError, refetch } = summaryQuery;
+
+  // Cinq lignes : le document en montre quatre ou cinq, et au-delà ce n’est
+  // plus un aperçu mais le tableau de l’écran « Performances ».
+  const topSales = useTenantWorkSales(range, 5);
 
   const {
     data: timeseries,
@@ -262,14 +267,63 @@ export function TenantDashboard() {
           </section>
 
           {/*
-           * « Le catalogue » du document, avec son bouton « Gérer le
-           * catalogue ».
-           *
-           * Le bloc « Les plus vendus » qui l'accompagne n'est pas construit :
-           * aucune route n'agrège les ventes par œuvre (tâche B12,
-           * `docs/REFONTE_DESIGN_VALIDE.md` §4). Un classement bâti sur la
-           * seule page affichée ne serait pas un classement.
+           * « Les plus vendus » du document : le classement vient de
+           * `/admin/tenant/statistics/works` (tâche B12b), donc de toutes les
+           * ventes de la période — pas de la seule page affichée, qui n'aurait
+           * pas été un classement.
            */}
+          <section className="mt-10">
+            <AdminTablePanel
+              title="Les plus vendus"
+              description="Sur la période choisie."
+              actions={
+                <Button asChild variant="outline" size="sm">
+                  <Link href="/performances">Voir les performances</Link>
+                </Button>
+              }
+            >
+              {topSales.isLoading ? (
+                <div className="space-y-3 p-5">
+                  {Array.from({ length: 3 }).map((_, index) => (
+                    <div
+                      key={index}
+                      className="bg-paper-200 h-10 animate-pulse rounded-md"
+                    />
+                  ))}
+                </div>
+              ) : (topSales.data ?? []).length === 0 ? (
+                <p className="text-muted-foreground px-5 py-10 text-center text-sm">
+                  Aucune vente sur cette période.
+                </p>
+              ) : (
+                <ol className="divide-border divide-y">
+                  {(topSales.data ?? []).map((row, index) => (
+                    <li key={row.workId} className="flex items-center gap-4 px-5 py-3">
+                      <span
+                        aria-hidden
+                        className="text-muted-foreground tnum w-4 shrink-0 text-sm"
+                      >
+                        {index + 1}
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="text-secondary block truncate text-sm font-semibold">
+                          {row.workTitle}
+                        </span>
+                        <span className="type-caption block truncate">
+                          {row.authorName}
+                        </span>
+                      </span>
+                      <span className="text-secondary tnum shrink-0 text-sm font-semibold">
+                        {row.unitsSold}
+                      </span>
+                    </li>
+                  ))}
+                </ol>
+              )}
+            </AdminTablePanel>
+          </section>
+
+          {/* « Le catalogue » du document, avec son bouton « Gérer le catalogue ». */}
           <section className="mt-10">
             <AdminTablePanel
               title="Le catalogue"

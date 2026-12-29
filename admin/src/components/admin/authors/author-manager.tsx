@@ -2,7 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import {
   BookText,
@@ -16,6 +16,10 @@ import {
 } from "lucide-react";
 
 import { AdminPagination } from "@/src/components/admin/shell/admin-pagination";
+import { rangeForPreset } from "@/src/components/admin/shell/date-range-picker";
+import { FINANCE_ROLES } from "@/src/components/admin/shell/admin-nav";
+import { useTenantAuthorSales } from "@/src/components/admin/settings/use-tenant-sales";
+import { useTenant } from "@/src/components/providers/tenant-provider";
 import {
   AdminStatCard,
   AdminStatGrid,
@@ -115,6 +119,24 @@ export function AuthorManager() {
 
   const authors = data?.data ?? EMPTY_AUTHORS;
 
+  /*
+   * « Ventes » du document validé : les exemplaires vendus par chaque auteur
+   * de l’espace sur l’année en cours (tâche B12b).
+   *
+   * La colonne n’apparaît que pour un rôle qui a le droit de lire les ventes
+   * — ceux de la policy RLS `sale_distributions_select`. Pour les autres, la
+   * route répondrait 403 : mieux vaut ne rien promettre qu’afficher une
+   * colonne vide.
+   */
+  const { role } = useTenant();
+  const showSales = role !== null && FINANCE_ROLES.includes(role);
+  const salesRange = useMemo(() => rangeForPreset("year"), []);
+  const { data: sales } = useTenantAuthorSales(salesRange, showSales);
+  const salesByAuthor = useMemo(
+    () => new Map((sales ?? []).map((row) => [row.authorId, row.unitsSold])),
+    [sales],
+  );
+
   return (
     <div className="space-y-6">
       <AdminStatGrid>
@@ -180,6 +202,11 @@ export function AuthorManager() {
                   <th scope="col">Adresse</th>
                   <th scope="col">Statut</th>
                   <th scope="col">Livres</th>
+                  {showSales && (
+                    <th scope="col" className="text-right!">
+                      Ventes
+                    </th>
+                  )}
                   <th scope="col" className="text-right!">
                     Actions
                   </th>
@@ -187,7 +214,7 @@ export function AuthorManager() {
               }
             >
               {authors.length === 0 ? (
-                <DataRowFull colSpan={5}>
+                <DataRowFull colSpan={showSales ? 6 : 5}>
                   {search
                     ? "Aucun auteur ne correspond à cette recherche."
                     : "Aucun auteur pour le moment."}
@@ -203,6 +230,11 @@ export function AuthorManager() {
                       </Badge>
                     </td>
                     <td className="tabular-nums">{author._count.works}</td>
+                    {showSales && (
+                      <td className="tnum text-right">
+                        {salesByAuthor.get(author.id) ?? 0}
+                      </td>
+                    )}
                     <td>
                       <div className="flex justify-end">
                         <DataTableActionMenu

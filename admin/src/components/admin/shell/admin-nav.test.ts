@@ -130,3 +130,21 @@ describe("adminBreadcrumb — par espace", () => {
     ]);
   });
 });
+
+describe("adminBreadcrumb — Activité de l'éditeur", () => {
+  it("situe « Performances » dans Activité", () => {
+    expect(adminBreadcrumb("/performances", "publisher")).toEqual([
+      { label: "Éditeur", href: "/" },
+      { label: "Activité" },
+      { label: "Performances" },
+    ]);
+  });
+
+  it("situe « Finances » dans Activité", () => {
+    expect(adminBreadcrumb("/finances", "publisher")).toEqual([
+      { label: "Éditeur", href: "/" },
+      { label: "Activité" },
+      { label: "Finances" },
+    ]);
+  });
+});
