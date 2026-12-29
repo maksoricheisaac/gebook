@@ -76,7 +76,12 @@ function Badge({
           className="size-1.5 shrink-0 rounded-full bg-current opacity-70"
         />
       )}
-      {children}
+      {/*
+       * `Slottable` est indispensable : avec une variante à pastille, le Slot
+       * reçoit deux enfants et refuse de fusionner. Il marque donc celui qui
+       * porte réellement l'élément cible, la pastille restant à côté.
+       */}
+      <Slot.Slottable>{children}</Slot.Slottable>
     </Comp>
   );
 }

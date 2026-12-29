@@ -369,7 +369,7 @@ function Chip({
       href={href}
       aria-pressed={active}
       className={cn(
-        "type-petit inline-flex shrink-0 items-center rounded-full border px-3.5 py-1.5 transition-colors duration-[--duration-fast]",
+        "type-petit inline-flex shrink-0 items-center whitespace-nowrap rounded-full border px-3.5 py-1.5 transition-colors duration-[--duration-fast]",
         active
           ? "border-primary bg-primary text-primary-foreground font-semibold"
           : "border-border text-secondary hover:border-primary hover:text-primary",

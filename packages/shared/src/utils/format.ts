@@ -77,6 +77,22 @@ export function formatTypeLabel(formatType: string): string {
   return FORMAT_LABELS[formatType] ?? formatType;
 }
 
+/**
+ * Langues du contenu éditorial (`ContentLocale` côté API).
+ *
+ * Deux entrées seulement, parce que le modèle n'en connaît que deux : y mettre
+ * la terre entière laisserait croire qu'une œuvre peut être publiée en lingala
+ * aujourd'hui, ce qui est faux.
+ */
+export const LANGUAGE_LABELS: Record<string, string> = {
+  fr: "Français",
+  en: "Anglais",
+};
+
+export function languageLabel(language: string): string {
+  return LANGUAGE_LABELS[language] ?? language;
+}
+
 /** Libellés des modes de livraison. */
 export const DELIVERY_LABELS: Record<string, string> = {
   digital_download: "Téléchargement immédiat",

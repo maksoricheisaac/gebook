@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { Check, Link as LinkIcon, Share2 } from "lucide-react";
 
 import { Button } from "@gebook/shared/ui/button";
@@ -48,10 +48,37 @@ export function ShareButton({ title, path }: { title: string; path: string }) {
   );
 }
 
+/*
+ * L'origine ne peut pas être lue pendant le rendu : le serveur ne la connaît
+ * pas, et lire `window` directement produisait deux `href` différents entre le
+ * HTML envoyé et l'hydratation. React signalait l'écart et conservait
+ * l'attribut du serveur — soit un lien WhatsApp sans adresse.
+ *
+ * `useSyncExternalStore` donne exactement les deux instantanés attendus : une
+ * chaîne vide côté serveur et au premier rendu client, l'origine réelle
+ * ensuite. L'origine ne changeant jamais, l'abonnement ne notifie rien.
+ */
+const noop = () => () => {};
+function useClientOrigin(): string {
+  return useSyncExternalStore(
+    noop,
+    () => window.location.origin,
+    () => "",
+  );
+}
+
 /** Lien direct « Partager sur WhatsApp », affiché à côté du bouton générique
  * ci-dessus — WhatsApp étant explicitement le canal prioritaire visé (brief §3). */
 export function WhatsAppShareLink({ title, path }: { title: string; path: string }) {
-  const origin = typeof window !== "undefined" ? window.location.origin : "";
+  const origin = useClientOrigin();
+
+  /*
+   * Sans origine, le message partagé ne contiendrait qu'un chemin relatif,
+   * inexploitable dans WhatsApp. Le lien n'apparaît donc qu'une fois l'adresse
+   * complète connue, plutôt que d'exister sans mener nulle part.
+   */
+  if (origin === "") return null;
+
   const text = encodeURIComponent(`${title} — ${origin}${path}`);
   return (
     <Button asChild type="button" variant="ghost" size="sm">

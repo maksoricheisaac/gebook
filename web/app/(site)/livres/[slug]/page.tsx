@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { ArrowRight, BookOpen, Languages, ScrollText } from "lucide-react";
+import { BookOpen } from "lucide-react";
 
 import { BookCover } from "@/src/components/catalog/book-cover";
 import { BookGrid } from "@/src/components/catalog/book-grid";
@@ -14,13 +14,12 @@ import { RichText } from "@gebook/shared/ui/rich-text";
 import { ApiError } from "@/src/lib/server/api";
 import { getCurrentUser } from "@/src/lib/server/auth";
 import {
-  authorInitials,
   fetchWork,
   fetchWorks,
   type WorkDetail,
   type WorkSummary,
 } from "@/src/lib/server/catalog";
-import { formatDate, formatPrice } from "@gebook/shared/utils/format";
+import { formatDate, languageLabel } from "@gebook/shared/utils/format";
 
 /** Voir la note dans `app/(site)/page.tsx` : la CI construit sans API active. */
 export const dynamic = "force-dynamic";
@@ -63,14 +62,24 @@ export async function generateMetadata(
 }
 
 /**
- * Fiche d'une œuvre.
+ * Fiche d'un livre.
  *
- * Vraie page produit, pas une fiche de base de données : la couverture et le
- * choix du format tiennent l'écran d'entrée, le texte long vient ensuite.
+ * Disposition du document validé : couverture à gauche, identité et bloc
+ * d'achat à droite ; puis « Présentation » face à « Informations » ; puis les
+ * autres livres de l'auteur, puis ceux du même genre.
  *
- * Le bloc d'achat est **collant** sur grand écran. C'est le point qui manquait
- * le plus : sur une fiche longue, le prix et le bouton disparaissaient dès qu'on
- * commençait à lire le résumé, et il fallait remonter pour commander.
+ * Le bloc d'achat est **collant** sur grand écran. Sur une fiche longue, le
+ * prix et le bouton disparaissaient dès qu'on commençait à lire le résumé, et
+ * il fallait remonter pour commander.
+ *
+ * Deux lignes du document ne sont pas reprises, faute de donnée :
+ *
+ *   - « Taille du fichier » : `WorkFormatResponse` n'expose aucune taille, et
+ *     c'est volontaire — tout ce qui touche au stockage reste hors de l'API
+ *     publique. L'écrire reviendrait à inventer un poids de fichier.
+ *   - « Total, taxes comprises » devient « Total » : le modèle ne connaît
+ *     aucune taxe, donc rien ne permet d'affirmer qu'un prix en comprend. Le
+ *     montant affiché est bien celui qui sera dû, ce que « Total » dit déjà.
  */
 export default async function WorkPage(props: PageProps<"/livres/[slug]">) {
   const { slug } = await props.params;
@@ -79,10 +88,13 @@ export default async function WorkPage(props: PageProps<"/livres/[slug]">) {
   const defaultFormatId = Array.isArray(format) ? format[0] : format;
 
   const [work, currentUser] = await Promise.all([loadWork(slug), getCurrentUser()]);
-  const related = await loadRelatedWorks(work);
+  const [sameAuthor, sameCategory] = await Promise.all([
+    loadSameAuthorWorks(work),
+    loadSameCategoryWorks(work),
+  ]);
 
-  const priceFrom = work.priceFrom ? formatPrice(work.priceFrom) : null;
   const hasPreviewableFormat = work.formats.some((wf) => wf.formatType === "pdf");
+  const isAvailable = work.formats.some((wf) => wf.isAvailable);
   const publication = work.publicationDate
     ? formatDate(work.publicationDate)
     : work.publicationYear
@@ -106,140 +118,90 @@ export default async function WorkPage(props: PageProps<"/livres/[slug]">) {
         <div className="pt-8">
           <Breadcrumb
             items={[
-              { href: "/", label: "Accueil" },
-              { href: "/livres", label: "Catalogue" },
+              { href: "/livres", label: "Livres" },
+              ...(work.category
+                ? [
+                    {
+                      href: `/livres?category=${work.category.slug}`,
+                      label: work.category.name,
+                    },
+                  ]
+                : []),
               { label: work.title },
             ]}
           />
         </div>
 
-        <div className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] lg:gap-16">
-          {/* ------------------------------------------------ Colonne éditoriale */}
-          <div>
-            <div className="flex flex-col gap-8 sm:flex-row sm:items-start">
-              <div className="w-44 shrink-0 sm:w-56">
-                <BookCover
-                  title={work.title}
-                  authorName={work.author.penName}
-                  coverPath={work.coverPath}
-                  priority
-                  sizes="(max-width: 640px) 176px, 224px"
-                />
-              </div>
-
-              <div className="min-w-0 flex-1">
-                {work.category && (
-                  <Link
-                    href={`/livres?category=${work.category.slug}`}
-                    className="type-label text-muted-foreground hover:text-primary transition-colors"
-                  >
-                    {work.category.name}
-                  </Link>
-                )}
-
-                <h1 className="type-h1 text-secondary mt-2">{work.title}</h1>
-
-                {work.subtitle && <p className="type-subtitle mt-2">{work.subtitle}</p>}
-
-                <p className="mt-4 text-[0.9375rem]">
-                  <span className="text-muted-foreground">par </span>
-                  <Link
-                    href={`/auteurs/${work.author.slug}`}
-                    className="text-secondary font-semibold underline-offset-4 hover:underline"
-                  >
-                    {work.author.penName}
-                  </Link>
-                </p>
-
-                <dl className="border-border mt-7 grid gap-x-8 gap-y-3 border-t pt-5 sm:grid-cols-2">
-                  {work.pageCount && (
-                    <Meta
-                      icon={ScrollText}
-                      label="Pages"
-                      value={String(work.pageCount)}
-                    />
-                  )}
-                  <Meta icon={Languages} label="Langue" value={work.language} />
-                  {publication && (
-                    <Meta icon={ScrollText} label="Publication" value={publication} />
-                  )}
-                  {work.isbn && <Meta icon={ScrollText} label="ISBN" value={work.isbn} />}
-                </dl>
-              </div>
+        <div className="mt-8 grid grid-cols-[minmax(0,1fr)] gap-12 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)] lg:gap-16">
+          {/* -------------------------------------------------------- Couverture */}
+          <div className="lg:sticky lg:top-24 lg:self-start">
+            <div className="mx-auto w-56 sm:w-72 lg:mx-0 lg:w-full">
+              <BookCover
+                title={work.title}
+                authorName={work.author.penName}
+                coverPath={work.coverPath}
+                priority
+                sizes="(max-width: 640px) 224px, (max-width: 1024px) 288px, 384px"
+              />
             </div>
 
-            {work.shortDescription && (
-              <p className="text-foreground/85 mt-10 text-[1.125rem] leading-relaxed text-pretty">
-                {work.shortDescription}
-              </p>
-            )}
-
-            {work.description && (
-              <section className="mt-12">
-                <h2 className="type-h2 text-secondary">À propos du livre</h2>
-                <RichText html={work.description} className="text-foreground/85 mt-5" />
-              </section>
-            )}
-
-            {work.tableOfContents && (
-              <section className="mt-12">
-                <h2 className="type-h2 text-secondary">Sommaire</h2>
-                <div className="prose-editorial text-muted-foreground mt-5 whitespace-pre-line">
-                  {work.tableOfContents}
-                </div>
-              </section>
-            )}
-
-            <section className="border-border mt-12 border-t pt-8">
-              <h2 className="type-label rule-accent text-muted-foreground">L’auteur</h2>
-              <div className="mt-3 flex gap-5">
-                {/* Le résumé d'œuvre ne porte que l'identité de l'auteur, pas sa
-                    photo : les initiales suffisent, et la fiche auteur complète
-                    est à un clic. */}
-                <span
-                  aria-hidden
-                  className="bg-paper-200 text-ink-600 font-heading grid size-16 shrink-0 place-items-center rounded-full text-lg"
-                >
-                  {authorInitials(work.author.penName)}
-                </span>
-                <div className="min-w-0">
-                  <h3 className="type-h3 text-secondary">{work.author.penName}</h3>
-                  <Link
-                    href={`/auteurs/${work.author.slug}`}
-                    className="text-primary mt-2 inline-flex items-center gap-1.5 text-sm font-semibold hover:underline"
-                  >
-                    Voir tous ses ouvrages
-                    <ArrowRight aria-hidden className="size-4" />
-                  </Link>
-                </div>
-              </div>
-            </section>
-          </div>
-
-          {/* ------------------------------------------------------ Bloc d'achat */}
-          <aside className="lg:sticky lg:top-24 lg:self-start">
-            <div className="border-border bg-card shadow-raised rounded-xl border p-6">
-              {priceFrom && (
-                <div className="border-border mb-6 flex items-baseline justify-between gap-3 border-b pb-5">
-                  <span className="type-caption">Prix</span>
-                  <span className="font-heading text-secondary tnum text-2xl font-semibold">
-                    {priceFrom}
-                  </span>
-                </div>
-              )}
-
-              {hasPreviewableFormat && (
+            {hasPreviewableFormat && (
+              <div className="mx-auto mt-6 w-56 sm:w-72 lg:mx-0 lg:w-full">
                 <BookPreview
                   slug={work.slug}
                   trigger={
-                    <Button type="button" variant="outline" className="mb-5 w-full">
+                    <Button type="button" variant="outline" className="w-full">
                       <BookOpen aria-hidden />
                       Lire un extrait
                     </Button>
                   }
                 />
-              )}
+              </div>
+            )}
+          </div>
 
+          {/* ------------------------------------------------- Identité et achat */}
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
+              {work.category && (
+                <Badge asChild variant="neutral">
+                  <Link href={`/livres?category=${work.category.slug}`}>
+                    {work.category.name}
+                  </Link>
+                </Badge>
+              )}
+              {/* L'étiquette dit l'état réel des formats, pas une promesse :
+                  une œuvre publiée dont aucun format n'est ouvert à la vente
+                  n'est pas « disponible ». */}
+              <Badge variant={isAvailable ? "success" : "neutral"}>
+                {isAvailable ? "Disponible" : "Bientôt disponible"}
+              </Badge>
+            </div>
+
+            <h1 className="type-h1 text-secondary mt-4 text-balance">{work.title}</h1>
+
+            {work.subtitle && (
+              <p className="type-introduction text-muted-foreground mt-2">
+                {work.subtitle}
+              </p>
+            )}
+
+            <p className="mt-3">
+              <Link
+                href={`/auteurs/${work.author.slug}`}
+                className="text-secondary text-lg underline-offset-4 hover:underline"
+              >
+                {work.author.penName}
+              </Link>
+            </p>
+
+            {work.shortDescription && (
+              <p className="text-foreground/85 mt-6 leading-relaxed text-pretty">
+                {work.shortDescription}
+              </p>
+            )}
+
+            <div className="mt-8">
               <FormatSelector
                 formats={work.formats}
                 workSlug={work.slug}
@@ -250,33 +212,78 @@ export default async function WorkPage(props: PageProps<"/livres/[slug]">) {
                 tenantName={work.tenant.name}
                 isAuthenticated={currentUser !== null}
                 defaultFormatId={defaultFormatId}
+                pageCount={work.pageCount}
               />
             </div>
-
-            {work.formats.length > 0 && (
-              <ul className="mt-4 flex flex-wrap gap-1.5">
-                {work.formats.map((wf) => (
-                  <li key={wf.id}>
-                    <Badge variant={wf.isAvailable ? "tag" : "neutral"}>
-                      {wf.formatType}
-                      {!wf.isAvailable && " · indisponible"}
-                    </Badge>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </aside>
+          </div>
         </div>
 
-        {related.length > 0 && (
-          <section className="border-border mt-20 border-t pt-16">
+        {/* ------------------------------------- Présentation et informations */}
+        <div className="border-border mt-20 grid grid-cols-[minmax(0,1fr)] gap-12 border-t pt-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] lg:gap-16">
+          <section>
+            <h2 className="type-titre-2 text-secondary">Présentation</h2>
+
+            {work.description ? (
+              <RichText html={work.description} className="text-foreground/85 mt-5" />
+            ) : (
+              <p className="text-muted-foreground mt-5">
+                {work.shortDescription ??
+                  "La présentation de ce livre n’a pas encore été rédigée."}
+              </p>
+            )}
+
+            {work.tableOfContents && (
+              <>
+                <h3 className="type-titre-3 text-secondary mt-10">Sommaire</h3>
+                <div className="prose-editorial text-muted-foreground mt-4 whitespace-pre-line">
+                  {work.tableOfContents}
+                </div>
+              </>
+            )}
+          </section>
+
+          <section>
+            <h2 className="type-titre-2 text-secondary">Informations</h2>
+
+            <dl className="mt-5">
+              <Information label="Éditeur">
+                <Link
+                  href={`/editeurs/${work.tenant.slug}`}
+                  className="underline-offset-4 hover:underline"
+                >
+                  {work.tenant.name}
+                </Link>
+              </Information>
+              {publication && <Information label="Parution">{publication}</Information>}
+              <Information label="Langue">{languageLabel(work.language)}</Information>
+              {work.pageCount && (
+                <Information label="Pages">{work.pageCount}</Information>
+              )}
+              {work.edition && <Information label="Édition">{work.edition}</Information>}
+              {work.isbn && <Information label="ISBN">{work.isbn}</Information>}
+            </dl>
+          </section>
+        </div>
+
+        {sameAuthor.length > 0 && (
+          <section className="mt-20">
             <SectionHeader
-              eyebrow="Dans le même esprit"
-              title="Vous aimerez aussi"
-              href="/livres"
-              linkLabel="Tout le catalogue"
+              title={`Autres livres de ${work.author.penName}`}
+              href={`/auteurs/${work.author.slug}`}
+              linkLabel="Voir le profil"
             />
-            <BookGrid works={related} variant="compact" />
+            <BookGrid works={sameAuthor} className="lg:grid-cols-4 xl:grid-cols-6" />
+          </section>
+        )}
+
+        {sameCategory.length > 0 && (
+          <section className="mt-16">
+            <SectionHeader
+              title="Dans le même courant"
+              href={work.category ? `/livres?category=${work.category.slug}` : "/livres"}
+              linkLabel="Voir plus"
+            />
+            <BookGrid works={sameCategory} className="lg:grid-cols-4 xl:grid-cols-6" />
           </section>
         )}
       </Container>
@@ -284,34 +291,40 @@ export default async function WorkPage(props: PageProps<"/livres/[slug]">) {
   );
 }
 
-function Meta({
-  icon: Icon,
-  label,
-  value,
-}: {
-  icon: typeof ScrollText;
-  label: string;
-  value: string;
-}) {
+/** Une ligne du tableau d'informations : libellé à gauche, valeur à droite. */
+function Information({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <div className="flex items-start gap-2.5">
-      <Icon aria-hidden className="text-ink-300 mt-0.5 size-4 shrink-0" />
-      <div>
-        <dt className="type-caption">{label}</dt>
-        <dd className="text-secondary text-sm font-medium">{value}</dd>
-      </div>
+    <div className="border-border flex items-baseline justify-between gap-6 border-b py-3 first:border-t">
+      <dt className="type-petit text-muted-foreground shrink-0">{label}</dt>
+      <dd className="type-petit text-secondary min-w-0 text-right font-medium">
+        {children}
+      </dd>
     </div>
   );
 }
 
-async function loadRelatedWorks(work: WorkDetail): Promise<WorkSummary[]> {
-  const filters = work.category
-    ? { category: work.category.slug, perPage: 5 }
-    : { author: work.author.slug, perPage: 5 };
+/** Les autres livres du même auteur, celui-ci exclu. */
+async function loadSameAuthorWorks(work: WorkDetail): Promise<WorkSummary[]> {
+  const { data } = await fetchWorks({ author: work.author.slug, perPage: 7 });
+  return data.filter((candidate) => candidate.slug !== work.slug).slice(0, 6);
+}
 
-  const { data } = await fetchWorks(filters);
+/**
+ * Les livres du même genre — sans ceux du même auteur, déjà montrés juste
+ * au-dessus : les voir deux fois de suite donne l'impression d'un catalogue
+ * plus pauvre qu'il n'est.
+ */
+async function loadSameCategoryWorks(work: WorkDetail): Promise<WorkSummary[]> {
+  if (!work.category) return [];
 
-  return data.filter((candidate) => candidate.slug !== work.slug).slice(0, 4);
+  const { data } = await fetchWorks({ category: work.category.slug, perPage: 12 });
+
+  return data
+    .filter(
+      (candidate) =>
+        candidate.slug !== work.slug && candidate.author.slug !== work.author.slug,
+    )
+    .slice(0, 6);
 }
 
 /** Balisage `schema.org/Book`, strictement limité aux données réelles. */
@@ -328,7 +341,7 @@ function buildJsonLd(work: WorkDetail) {
     inLanguage: work.language,
     ...(work.pageCount ? { numberOfPages: work.pageCount } : {}),
     author: { "@type": "Person", name: work.author.penName },
-    publisher: { "@type": "Organization", name: "GeBook" },
+    publisher: { "@type": "Organization", name: work.tenant.name },
     ...(availableFormats.length > 0
       ? {
           offers: availableFormats.map((format) => ({

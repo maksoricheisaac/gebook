@@ -130,9 +130,9 @@ ou par une API manquante.
 | Catalogue | `/livres` | ✅ fait |
 | Recherche — résultats | `/livres?q=` | ✅ fait |
 | Catalogue — aucun résultat | `/livres` (état vide) | ✅ fait |
-| Fiche livre | `/livres/[slug]` | 🔁 |
-| Auteurs | `/auteurs` | 🔁 |
-| Profil auteur | `/auteurs/[slug]` | 🔁 |
+| Fiche livre | `/livres/[slug]` | ✅ fait |
+| Auteurs | `/auteurs` | ✅ fait |
+| Profil auteur | `/auteurs/[slug]` | ✅ fait |
 | Publier sur GeBook | `/publier` | ✅ fait |
 | À propos | `/a-propos` | 🔁 |
 | Contact | `/contact` | 🔁 |
@@ -145,6 +145,21 @@ ou par une API manquante.
 Routes existantes **absentes du document** : `/editeurs`, `/editeurs/[slug]`,
 `/creer-un-espace`, `/cookies`, `/mentions-legales`, `/panier`. Les trois
 premières relèvent du §2.2, la dernière du §2.1.
+
+#### Écarts assumés sur la fiche livre et les auteurs
+
+| Élément du document | Pourquoi | Suite |
+| --- | --- | --- |
+| « Taille du fichier » dans le bloc *Informations* | `WorkFormatResponse` ne porte aucune taille : ni la base ni la route publique ne l'exposent. Afficher « 2,4 Mo » serait un chiffre inventé sur une page d'achat. | Tâche backend : remonter la taille du fichier déposé sur le format numérique. |
+| « Total, taxes comprises » → « Total » | Le modèle ne connaît aucune taxe : rien n'est ajouté au prix du format. Écrire « taxes comprises » affirmerait un calcul qui n'existe pas. | À revoir si une TVA est introduite dans la tarification. |
+| « EPUB » et « PDF » comme deux lignes distinctes | L'API ne connaît que `pdf` et `paper`. | Tâche backend si l'EPUB devient un format à part entière. |
+| « 212 pages, 14 × 21 cm » | Le nombre de pages est bien affiché ; les dimensions ne sont dans aucun champ. | Tâche backend si le format imprimé doit décrire son façonnage. |
+| « De la même autrice » → « Autres livres de {nom} » | Le genre grammatical de l'auteur n'est pas une donnée du modèle, et ne doit pas être deviné à partir du nom. | — |
+
+Sur le profil auteur, le compte de livres affiché est celui que renvoie l'API
+(`workCount`), pas le nombre de cartes de la grille : les deux diffèrent dès
+qu'une œuvre n'est pas visible publiquement, et c'est bien le total de l'auteur
+que la maquette annonce.
 
 #### Écarts assumés sur l'accueil et le catalogue
 

@@ -34,6 +34,32 @@ const FORMAT_ICONS: Record<string, LucideIcon> = {
 };
 
 /**
+ * Ce que ce format est, en une ligne, sous son nom — comme le document validé.
+ *
+ * La description du support précède toujours le mode de remise : l'une dit sur
+ * quoi on lira, l'autre comment on l'obtient, et c'est dans cet ordre qu'on
+ * choisit. Le nombre de pages n'apparaît que sur l'imprimé et seulement s'il
+ * est renseigné : annoncer « 0 pages » serait pire que de ne rien dire.
+ */
+function describeFormat(
+  format: WorkFormat,
+  pageCount: number | null | undefined,
+): string {
+  const parts: string[] = [];
+
+  if (format.formatType === "pdf") {
+    parts.push("Mise en page fixe, à lire sur écran");
+  }
+  if (format.formatType === "paper" && pageCount) {
+    parts.push(`${pageCount} pages`);
+  }
+
+  parts.push(deliveryTypeLabel(format.deliveryType));
+
+  return parts.join(" · ");
+}
+
+/**
  * Modes de remise qui exigent des coordonnées.
  *
  * Ces valeurs viennent du contrat de l'API (`CreateOrderDto`) : une commande
@@ -68,6 +94,7 @@ export function FormatSelector({
   tenantName,
   isAuthenticated,
   defaultFormatId,
+  pageCount,
 }: {
   formats: WorkFormat[];
   workSlug: string;
@@ -78,6 +105,8 @@ export function FormatSelector({
   tenantName: string;
   isAuthenticated: boolean;
   defaultFormatId?: string;
+  /** Nombre de pages, pour décrire le broché comme le fait le document validé. */
+  pageCount?: number | null;
 }) {
   const groupId = useId();
   const cart = useCart();
@@ -108,6 +137,17 @@ export function FormatSelector({
 
   const selected = available.find((format) => format.id === selectedId) ?? available[0]!;
   const requirement = DELIVERY_REQUIREMENTS[selected.deliveryType];
+  const isDigital = selected.deliveryType === "digital_download";
+
+  /*
+   * « Acheter en numérique », « Acheter en broché » : le document validé nomme
+   * le format dans le bouton, pour qu'on sache ce qu'on achète sans remonter
+   * à la liste. Le libellé propre au format (`label`) prime quand l'éditeur en
+   * a saisi un.
+   */
+  const supportLabel = (
+    selected.label ?? formatTypeLabel(selected.formatType)
+  ).toLocaleLowerCase("fr-FR");
 
   const handleAddToCart = (): void => {
     cart.addItem({
@@ -193,7 +233,7 @@ export function FormatSelector({
                     {format.label ?? formatTypeLabel(format.formatType)}
                   </span>
                   <span className="type-caption">
-                    {deliveryTypeLabel(format.deliveryType)}
+                    {describeFormat(format, pageCount)}
                   </span>
                 </span>
 
@@ -220,43 +260,53 @@ export function FormatSelector({
 
       <input type="hidden" name="workSlug" value={workSlug} />
 
-      <div className="flex flex-wrap gap-3">
-        <Button
-          type="button"
-          variant="outline"
-          size="lg"
-          onClick={handleAddToCart}
-          className="w-full sm:w-auto"
-        >
+      {/*
+       * Le total ferme le choix, comme dans le document validé. Il vaut le prix
+       * du format sélectionné : rien n'est ajouté à cette étape — ni frais, ni
+       * taxe, le modèle n'en connaît aucun. Le mot « total » n'est donc pas un
+       * raccourci, c'est bien ce qui sera dû pour cet article.
+       */}
+      <div className="border-border flex items-baseline justify-between gap-3 border-t pt-5">
+        <span className="type-intertitre text-secondary">Total</span>
+        <span className="font-heading text-secondary tnum text-2xl font-semibold">
+          {formatPrice(selected.price)}
+        </span>
+      </div>
+
+      {/*
+       * Les actions restent au centre et bornées : sur la fiche livre le
+       * panneau occupe toute la colonne de droite, et un bouton de 780 px de
+       * large ne ressemble plus à un bouton.
+       */}
+      <div className="mx-auto grid w-full max-w-md gap-3">
+        {isAuthenticated ? (
+          <Button type="submit" size="lg" isLoading={pending}>
+            {pending ? "Enregistrement de la commande…" : `Acheter en ${supportLabel}`}
+          </Button>
+        ) : (
+          <Button asChild size="lg">
+            <Link href={purchaseHref}>Se connecter pour acheter</Link>
+          </Button>
+        )}
+
+        <Button type="button" variant="outline" size="lg" onClick={handleAddToCart}>
           <ShoppingCart aria-hidden />
           Ajouter au panier
         </Button>
-
-        {isAuthenticated ? (
-          <Button
-            type="submit"
-            size="lg"
-            isLoading={pending}
-            className="w-full sm:w-auto"
-          >
-            {pending ? "Enregistrement de la commande…" : "Commander maintenant"}
-          </Button>
-        ) : (
-          <Button asChild size="lg" className="w-full sm:w-auto">
-            <Link href={purchaseHref}>Se connecter pour commander</Link>
-          </Button>
-        )}
       </div>
 
-      <p className="text-muted-foreground flex items-start gap-2 text-sm">
+      {/*
+       * Ce que dit cette ligne est exactement ce que fait le serveur : à la
+       * confirmation du paiement par le prestataire, le webhook inscrit les
+       * articles numériques dans `reader_library`. Rien n'est donné avant, et
+       * un format imprimé n'entre jamais dans la bibliothèque — d'où les deux
+       * phrases plutôt qu'une promesse valable pour les deux.
+       */}
+      <p className="text-muted-foreground mx-auto flex w-full max-w-md items-start justify-center gap-2 text-center text-sm">
         <Lock aria-hidden className="mt-0.5 size-3.5 shrink-0" />
-        {/*
-         * Formulation honnête : le paiement en ligne n'est pas raccordé. Annoncer
-         * un « paiement sécurisé » ici laisserait croire qu'on peut payer tout de
-         * suite, ce qui est faux — la commande est enregistrée, le règlement suit.
-         */}
-        La commande est enregistrée à votre nom. Le règlement s’effectue à l’étape
-        suivante, après confirmation.
+        {isDigital
+          ? "Ajouté à votre bibliothèque dès confirmation du paiement."
+          : "Votre commande est confirmée dès validation du paiement, puis préparée par le vendeur."}
       </p>
     </form>
   );

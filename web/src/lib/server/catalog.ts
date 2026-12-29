@@ -97,7 +97,7 @@ export function fetchWork(slug: string): Promise<WorkDetail> {
 }
 
 export function fetchAuthors(
-  filters: { tenant?: string; q?: string } = {},
+  filters: { tenant?: string; q?: string; category?: string } = {},
 ): Promise<AuthorSummary[]> {
   return apiFetch<AuthorSummary[]>("/authors", {
     query: { ...filters },
