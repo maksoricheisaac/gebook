@@ -148,7 +148,7 @@ export function AccountNav({
         // Sous ce seuil elle redevient une bande défilante posée sur la page —
         // une plaque marine haute de 48 px au-dessus du contenu ne serait plus
         // une barre latérale, juste un bandeau.
-        "lg:bg-sidebar lg:rounded-panel lg:sticky lg:top-24 lg:gap-5 lg:p-4",
+        "lg:bg-sidebar lg:rounded-panel lg:sticky lg:top-24 lg:gap-6 lg:p-4",
       )}
     >
       <div className="-mx-1 flex gap-1 overflow-x-auto px-1 pb-1 lg:mx-0 lg:flex-col lg:gap-5 lg:overflow-visible lg:px-0 lg:pb-0">
@@ -159,7 +159,7 @@ export function AccountNav({
                 {group.title}
               </p>
             )}
-            <ul className="contents lg:flex lg:flex-col lg:gap-1">
+            <ul className="contents lg:flex lg:flex-col lg:gap-1.5">
               {group.items.map((item) => {
                 const active = item.external
                   ? false

@@ -9,7 +9,6 @@ import { useTenant } from "@/src/components/providers/tenant-provider";
 import {
   Sidebar,
   SidebarContent,
-  SidebarFooter,
   SidebarGroup,
   SidebarGroupContent,
   SidebarGroupLabel,
@@ -21,8 +20,6 @@ import {
 } from "@gebook/shared/ui/sidebar";
 import {
   isAdminNavItemActive,
-  SECURITY_NAV_ITEM,
-  SETTINGS_NAV_ITEM,
   SPACE_LABEL,
   useAdminNav,
 } from "@/src/components/admin/shell/admin-nav";
@@ -52,7 +49,9 @@ import {
  * l'icône est tout ce qui reste.
  */
 const ACTIVE_ITEM = [
-  "relative transition-colors duration-[--duration-fast]",
+  // Plus hautes et plus aérées que les 32 px du primitif : la barre tient
+  // douze entrées au plus, et le confort de visée prime sur la densité.
+  "relative h-9 px-2.5 transition-colors duration-[--duration-fast]",
   "data-active:bg-ink-700 data-active:font-semibold data-active:text-white",
   "data-active:before:absolute data-active:before:inset-y-1 data-active:before:left-0",
   "data-active:before:w-[3px] data-active:before:rounded-full data-active:before:bg-accent",
@@ -75,7 +74,11 @@ export function AdminAppSidebar({ isPlatformAdmin }: { isPlatformAdmin: boolean 
 
   return (
     <Sidebar collapsible="icon">
-      <SidebarHeader className="gap-3 border-b px-3 py-3">
+      {/*
+       * Sans filet sous le logo : la barre est d'un seul aplat marine, et un
+       * trait y découpait une bande d'en-tête que le document ne dessine pas.
+       */}
+      <SidebarHeader className="gap-3 px-3 py-4">
         <div className="group-data-[collapsible=icon]:hidden">
           {/*
            * Variante « plaque » : le bloc-marque est en quatre couleurs et ne
@@ -98,12 +101,37 @@ export function AdminAppSidebar({ isPlatformAdmin }: { isPlatformAdmin: boolean 
           <span aria-hidden>G</span>
         </Link>
 
+        {/*
+         * « ÉR Éditions Rive Haute / Éditeur » du document : l'espace dans
+         * lequel on travaille et à quel titre, sous le bloc-marque plutôt
+         * qu'au pied de la barre. C'est la première chose à savoir en
+         * arrivant, et au pied elle se perdait derrière la navigation.
+         *
+         * Masqué en rail, où il ne resterait qu'une pastille sans intitulé.
+         */}
+        {activeTenant && (
+          <div className="flex items-center gap-2.5 group-data-[collapsible=icon]:hidden">
+            <span
+              aria-hidden
+              className="bg-ink-700 grid size-8 shrink-0 place-items-center rounded-md text-xs font-semibold text-white"
+            >
+              {initials(activeTenant.tenantName)}
+            </span>
+            <span className="min-w-0">
+              <span className="block truncate text-sm font-semibold text-white">
+                {activeTenant.tenantName}
+              </span>
+              <span className="text-ink-300 block text-xs">{SPACE_LABEL[space]}</span>
+            </span>
+          </div>
+        )}
+
         <div className="group-data-[collapsible=icon]:hidden">
           <TenantSwitcher />
         </div>
       </SidebarHeader>
 
-      <SidebarContent>
+      <SidebarContent className="gap-1 px-1 py-2">
         {/*
          * Une seule boucle pour les trois espaces : la tête de liste du
          * document n'a pas de titre, les autres sections en ont un, et c'est
@@ -113,7 +141,7 @@ export function AdminAppSidebar({ isPlatformAdmin }: { isPlatformAdmin: boolean 
           <SidebarGroup key={section.title ?? `section-${index}`}>
             {section.title && <SidebarGroupLabel>{section.title}</SidebarGroupLabel>}
             <SidebarGroupContent>
-              <SidebarMenu>
+              <SidebarMenu className="gap-1">
                 {section.items.map((item) => (
                   <SidebarMenuItem key={item.href}>
                     <SidebarMenuButton
@@ -135,50 +163,12 @@ export function AdminAppSidebar({ isPlatformAdmin }: { isPlatformAdmin: boolean 
         ))}
       </SidebarContent>
 
-      {/* Séparé du reste : un réglage de l'espace, pas une section de
-          contenu qu'on visite aussi souvent — même raison que dans
-          l'ancienne barre latérale. */}
-      <SidebarFooter>
-        {/*
-         * « ÉR Éditions Rive Haute / Éditeur » du document : au pied de la
-         * barre, l'espace dans lequel on travaille et à quel titre. Masqué en
-         * rail, où il ne resterait qu'une pastille sans son intitulé.
-         */}
-        {activeTenant && (
-          <div className="flex items-center gap-2 px-2 py-1 group-data-[collapsible=icon]:hidden">
-            <span
-              aria-hidden
-              className="bg-ink-700 grid size-8 shrink-0 place-items-center rounded-md text-xs font-semibold text-white"
-            >
-              {initials(activeTenant.tenantName)}
-            </span>
-            <span className="min-w-0">
-              <span className="block truncate text-sm font-semibold text-white">
-                {activeTenant.tenantName}
-              </span>
-              <span className="text-ink-300 block text-xs">{SPACE_LABEL[space]}</span>
-            </span>
-          </div>
-        )}
-
-        <SidebarMenu>
-          {[SECURITY_NAV_ITEM, SETTINGS_NAV_ITEM].map((item) => (
-            <SidebarMenuItem key={item.href}>
-              <SidebarMenuButton
-                asChild
-                isActive={isAdminNavItemActive(pathname, item)}
-                tooltip={item.label}
-                className={ACTIVE_ITEM}
-              >
-                <Link href={item.href}>
-                  <item.icon aria-hidden />
-                  <span>{item.label}</span>
-                </Link>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-          ))}
-        </SidebarMenu>
-      </SidebarFooter>
+      {/*
+       * Plus de pied de barre : « Paramètres » et « Sécurité » sont passés au
+       * menu du compte, dans la barre supérieure. Ce sont des réglages, pas
+       * des destinations de travail, et la sécurité est désormais un onglet
+       * des paramètres — deux liens de moins à côtoyer la navigation.
+       */}
 
       <SidebarRail />
     </Sidebar>

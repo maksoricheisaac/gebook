@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Fragment, useEffect, useRef, useState } from "react";
-import { ChevronDown, Home, LogOut, UserRound } from "lucide-react";
+import { ChevronDown, Home, LogOut, Settings, UserRound } from "lucide-react";
 
 import { adminBreadcrumb, adminSpaceKind } from "@/src/components/admin/shell/admin-nav";
 import { useTenant } from "@/src/components/providers/tenant-provider";
@@ -163,13 +163,27 @@ export function AdminTopbar({
 
             <div className="p-1.5">
               <Link
-                href="/profil"
+                href="/parametres/profil"
                 role="menuitem"
                 onClick={() => setIsOpen(false)}
                 className="text-secondary hover:bg-muted flex items-center gap-2.5 rounded-md px-2.5 py-2 text-sm transition-colors duration-[--duration-fast]"
               >
                 <UserRound aria-hidden className="text-muted-foreground size-4" />
                 Mon profil
+              </Link>
+              {/*
+               * « Paramètres » a quitté la barre latérale : c’est un réglage
+               * du compte et de l’espace, pas une destination de travail, et
+               * il se range donc avec le profil et la déconnexion.
+               */}
+              <Link
+                href="/parametres"
+                role="menuitem"
+                onClick={() => setIsOpen(false)}
+                className="text-secondary hover:bg-muted flex items-center gap-2.5 rounded-md px-2.5 py-2 text-sm transition-colors duration-[--duration-fast]"
+              >
+                <Settings aria-hidden className="text-muted-foreground size-4" />
+                Paramètres
               </Link>
               {/*
                * `siteUrl()` et non "/" : depuis la séparation du back-office,

@@ -190,7 +190,7 @@ const AUTHOR_NAV: AdminNavSection[] = [
   },
   {
     title: "Compte",
-    items: [{ href: "/profil", label: "Mon profil", icon: UserRound }],
+    items: [{ href: "/parametres/profil", label: "Mon profil", icon: UserRound }],
   },
 ];
 
