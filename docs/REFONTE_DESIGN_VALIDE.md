@@ -126,14 +126,14 @@ ou par une API manquante.
 
 | Écran du document | Route | État |
 | --- | --- | --- |
-| Accueil | `/` | 🔁 |
-| Catalogue | `/livres` | 🔁 |
-| Recherche — résultats | `/livres?q=` | 🔁 |
-| Catalogue — aucun résultat | `/livres` (état vide) | 🔁 |
+| Accueil | `/` | ✅ fait |
+| Catalogue | `/livres` | ✅ fait |
+| Recherche — résultats | `/livres?q=` | ✅ fait |
+| Catalogue — aucun résultat | `/livres` (état vide) | ✅ fait |
 | Fiche livre | `/livres/[slug]` | 🔁 |
 | Auteurs | `/auteurs` | 🔁 |
 | Profil auteur | `/auteurs/[slug]` | 🔁 |
-| Publier sur GeBook | — | 🆕 |
+| Publier sur GeBook | `/publier` | ✅ fait |
 | À propos | `/a-propos` | 🔁 |
 | Contact | `/contact` | 🔁 |
 | Questions fréquentes | — | 🆕 |
@@ -145,6 +145,27 @@ ou par une API manquante.
 Routes existantes **absentes du document** : `/editeurs`, `/editeurs/[slug]`,
 `/creer-un-espace`, `/cookies`, `/mentions-legales`, `/panier`. Les trois
 premières relèvent du §2.2, la dernière du §2.1.
+
+#### Écarts assumés sur l'accueil et le catalogue
+
+Trois blocs de la maquette d'accueil ne sont pas implémentés, et ne le seront
+pas sans évolution backend :
+
+| Bloc | Pourquoi | Suite |
+| --- | --- | --- |
+| Meilleures ventes | Aucune route publique n'expose de classement de ventes : `authors/me/sales` est privé et propre à un auteur. Le document demande lui-même de n'afficher ce bloc « que si les données existent ». | Tâche backend : un classement public agrégé, anonymisé, avec une fenêtre temporelle à décider. |
+| Citation d'autrice | `AuthorDetailResponse` n'a pas de champ « citation ». Écrire une phrase ici reviendrait à l'attribuer à une personne réelle qui ne l'a pas dite. | Tâche backend : champ `quote` sur l'auteur, saisi par l'auteur lui-même. |
+| Lettre d'information | Le document la marque « fonctionnalité à confirmer » et aucun point d'entrée ne la reçoit. | Décision produit, puis module d'inscription côté API. |
+
+Le tri par prix manque lui aussi : le prix d'une œuvre est le minimum de ses
+formats disponibles, que Prisma ne sait pas ordonner sans vue dédiée. Le
+sélecteur de tri n'offre donc que « Nouveautés » et « Notre sélection », les
+deux ordres réellement appliqués par l'API.
+
+Sur le catalogue, les décomptes de genre et d'auteur sont les totaux publiés
+que l'API renvoie ; ils disparaissent dès qu'un autre filtre restreint la
+liste, faute de quoi ils annonceraient un nombre que le clic ne tiendrait pas.
+Les décomptes de format, eux, sont recalculés à chaque recherche.
 
 Le document laisse par ailleurs trois contenus à fournir par GeBook :
 coordonnées de contact, horaires, et l'intégralité du texte juridique (les

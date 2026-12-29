@@ -19,10 +19,12 @@ export function Pagination({
   page,
   totalPages,
   buildHref,
+  className,
 }: {
   page: number;
   totalPages: number;
   buildHref: (page: number) => string;
+  className?: string;
 }) {
   if (totalPages <= 1) {
     return null;
@@ -30,7 +32,10 @@ export function Pagination({
 
   return (
     <nav
-      className="flex flex-wrap items-center justify-center gap-x-1 gap-y-2 pt-12 sm:gap-1.5"
+      className={cn(
+        "flex flex-wrap items-center justify-center gap-x-1 gap-y-2 pt-12 sm:gap-1.5",
+        className,
+      )}
       aria-label="Pages du catalogue"
     >
       <Step

@@ -378,6 +378,23 @@
 
 @layer utilities {
   /*
+   * Rangée qui défile horizontalement sans barre de défilement visible.
+   *
+   * Réservée aux rangées de pastilles (genres du catalogue sur petit écran) :
+   * le geste de défilement reste disponible, et les flèches du clavier aussi
+   * puisque chaque pastille est un lien atteignable au tabulateur. Jamais sur
+   * un contenu qui n'aurait aucune autre voie d'accès — masquer la barre d'une
+   * zone dont on ignore qu'elle défile, c'est cacher la moitié du contenu.
+   */
+  .scrollbar-none {
+    scrollbar-width: none;
+  }
+
+  .scrollbar-none::-webkit-scrollbar {
+    display: none;
+  }
+
+  /*
    * Point de départ des révélations GSAP.
    *
    * La règle est conditionnée à `html[data-motion="on"]`, attribut posé par un

@@ -23,7 +23,7 @@ export function HomeHero({ spotlight }: { spotlight?: WorkSummary }) {
         size="wide"
         className={
           spotlight
-            ? "relative grid items-center gap-12 pt-14 pb-16 sm:pt-20 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.7fr)] lg:pt-24 lg:pb-24"
+            ? "relative grid grid-cols-[minmax(0,1fr)] items-center gap-12 pt-14 pb-16 sm:pt-20 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.7fr)] lg:pt-24 lg:pb-24"
             : "relative pt-14 pb-16 sm:pt-20 lg:pt-24 lg:pb-24"
         }
       >
