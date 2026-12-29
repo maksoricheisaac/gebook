@@ -26,6 +26,11 @@ const initialState: ContactFormState = {};
  * La confirmation est double, comme demandé : un toast immédiat côté client
  * (`sonner`, déjà monté dans `(site)/layout.tsx`), et un accusé de réception
  * envoyé par e-mail par l'API (`ContactService`, backend).
+ *
+ * Les champs suivent le document validé : prénom et nom séparés, référence de
+ * commande facultative. L'API n'a ni l'un ni l'autre sous cette forme —
+ * `toContactPayload()` recompose ce qu'elle attend, et le libellé de la
+ * référence annonce ce qu'il en advient.
  */
 export function ContactForm() {
   const [state, formAction, pending] = useActionState(submitContactAction, initialState);
@@ -42,29 +47,38 @@ export function ContactForm() {
     <form
       ref={formRef}
       action={formAction}
-      className="border-border bg-card grid gap-5 rounded-xl border p-6 sm:p-8"
+      className="border-border bg-card grid gap-5 rounded-panel border p-6 sm:p-8"
     >
       <FormError message={state.error} />
 
       <div className="grid gap-5 sm:grid-cols-2">
         <Field
-          id="contact_name"
-          label="Nom complet"
+          id="contact_first_name"
+          label="Prénom"
           required
-          error={state.fieldErrors?.name?.[0]}
+          error={state.fieldErrors?.firstName?.[0]}
         >
-          <Input name="name" autoComplete="name" />
+          <Input name="firstName" autoComplete="given-name" />
         </Field>
 
         <Field
-          id="contact_email"
-          label="Adresse e-mail"
+          id="contact_last_name"
+          label="Nom"
           required
-          error={state.fieldErrors?.email?.[0]}
+          error={state.fieldErrors?.lastName?.[0]}
         >
-          <Input name="email" type="email" autoComplete="email" />
+          <Input name="lastName" autoComplete="family-name" />
         </Field>
       </div>
+
+      <Field
+        id="contact_email"
+        label="Adresse e-mail"
+        required
+        error={state.fieldErrors?.email?.[0]}
+      >
+        <Input name="email" type="email" autoComplete="email" />
+      </Field>
 
       <Field id="subject" label="Sujet" error={state.fieldErrors?.subject?.[0]}>
         <Select name="subject" defaultValue={CONTACT_SUBJECTS[0]}>
@@ -75,13 +89,21 @@ export function ContactForm() {
       </Field>
 
       <Field
+        id="contact_order_number"
+        label="Référence de commande (facultatif)"
+        hint="Elle commence par GB. Renseignée, elle est ajoutée en tête de votre message."
+        error={state.fieldErrors?.orderNumber?.[0]}
+      >
+        <Input name="orderNumber" placeholder="GB-0000-0000" />
+      </Field>
+
+      <Field
         id="message"
-        label="Votre message"
-        hint="Indiquez votre numéro de commande si votre demande la concerne."
+        label="Message"
         required
         error={state.fieldErrors?.message?.[0]}
       >
-        <Textarea name="message" rows={6} />
+        <Textarea name="message" rows={6} placeholder="Décrivez votre demande" />
       </Field>
 
       <div className="flex flex-wrap items-center gap-4">

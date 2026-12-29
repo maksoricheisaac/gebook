@@ -134,17 +134,42 @@ ou par une API manquante.
 | Auteurs | `/auteurs` | ✅ fait |
 | Profil auteur | `/auteurs/[slug]` | ✅ fait |
 | Publier sur GeBook | `/publier` | ✅ fait |
-| À propos | `/a-propos` | 🔁 |
-| Contact | `/contact` | 🔁 |
+| À propos | `/a-propos` | ✅ fait |
+| Contact | `/contact` | ✅ fait |
 | Questions fréquentes | `/faq` | ✅ fait |
-| Conditions générales | `/cgu`, `/cgv` | 🔁 |
-| Politique de confidentialité | `/confidentialite` | 🔁 |
+| Conditions générales | `/cgu`, `/cgv` | ✅ fait |
+| Politique de confidentialité | `/confidentialite` | ✅ fait |
 | Erreur 404 | `app/not-found.tsx`, `app/(site)/not-found.tsx` | ✅ fait |
 | Erreur 500 | `app/error.tsx`, `app/(site)/error.tsx` | ✅ fait |
 
 Routes existantes **absentes du document** : `/editeurs`, `/editeurs/[slug]`,
 `/creer-un-espace`, `/cookies`, `/mentions-legales`, `/panier`. Les trois
 premières relèvent du §2.2, la dernière du §2.1.
+
+#### Pages éditoriales
+
+Les trois pages juridiques du document partagent un gabarit,
+`web/src/components/legal/legal-page.tsx` : «&nbsp;Sommaire&nbsp;» ancré à gauche,
+texte numéroté à droite, et l'avertissement «&nbsp;Gabarit de mise en page&nbsp;»
+que le document affiche tant que le texte n'a pas été fourni et relu. Le
+sommaire et le corps sont rendus depuis le même tableau de sections : aucune
+ancre ne peut pointer vers un titre disparu, et la numérotation est calculée,
+jamais écrite dans les titres.
+
+`/mentions-legales` et `/cookies`, absentes du document, reprennent le même
+gabarit : elles voisinent avec les trois autres dans le pied de page et
+détonnaient sur l'ancienne mise en page.
+
+Sous `lg`, le titre passe avant le sommaire — sept entrées en tête d'écran
+repousseraient le document sous la ligne de flottaison. La disposition du
+document validé revient telle quelle à partir de `lg`.
+
+| Point | Décision | Raison |
+| --- | --- | --- |
+| Coordonnées de contact | Remplacées par les marqueurs du document («&nbsp;[adresse de contact à fournir]&nbsp;»…) | La page affichait `contact@gebook.com`, un numéro et une ville qui n'existent pas. Des lecteurs auraient écrit dans le vide. Même correction dans la confidentialité et les mentions légales. |
+| «&nbsp;Prénom&nbsp;» et «&nbsp;Nom&nbsp;» séparés | Saisis séparément, réunis par `toContactPayload()` | `CreateContactMessageDto` n'a qu'un champ `name`. Les deux bornes additionnées tiennent dans ses 120 caractères, ce qu'un test garde. |
+| «&nbsp;Référence de commande (facultatif)&nbsp;» | Préfixée au message, ce que le libellé annonce | Le DTO n'a pas de champ pour elle. Elle arrive donc au support sans contrat d'API modifié au passage. |
+| Ancienne page «&nbsp;À propos&nbsp;» | Remplacée, pas complétée | Elle restreignait GeBook aux «&nbsp;voix africaines&nbsp;», là où le document pose une plateforme ouverte à tous les livres ; et son bloc «&nbsp;Ce que nous construisons&nbsp;» annonçait le paiement en ligne «&nbsp;en cours&nbsp;» et la bibliothèque «&nbsp;à venir&nbsp;», alors que l'un et l'autre sont en service. |
 
 #### Questions fréquentes et pages d'erreur
 

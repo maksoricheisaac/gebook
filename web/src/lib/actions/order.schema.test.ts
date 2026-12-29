@@ -6,7 +6,6 @@ import {
   toApiFieldErrors,
 } from "@/src/lib/actions/form-validation";
 import { checkoutCartSchema, purchaseSchema } from "@/src/lib/actions/order.schema";
-import { contactSchema } from "@/src/lib/actions/contact.schema";
 import { createTenantSchema, tenantIdSchema } from "@/src/lib/actions/tenant.schema";
 
 const FORMAT_ID = "3f7b5f1e-6f0b-4d2a-9c1e-8a2b4c6d8e0f";
@@ -141,41 +140,6 @@ describe("createTenantSchema", () => {
     expect(result.ok).toBe(false);
     if (result.ok) return;
     expect(result.fieldErrors.type).toMatch(/invalide/);
-  });
-});
-
-describe("contactSchema", () => {
-  const VALID = {
-    name: "Awa Sossou",
-    email: "awa@example.test",
-    subject: "Question générale",
-    message: "Bonjour, j’aimerais des précisions sur une commande.",
-  };
-
-  it("accepte un message valide", () => {
-    expect(parseFormData(contactSchema, formData(VALID)).ok).toBe(true);
-  });
-
-  it("refuse un sujet absent de la liste", () => {
-    const result = parseFormData(
-      contactSchema,
-      formData({ ...VALID, subject: "Autre chose" }),
-    );
-
-    expect(result.ok).toBe(false);
-    if (result.ok) return;
-    expect(result.fieldErrors.subject).toBe("Sujet invalide.");
-  });
-
-  it("refuse un message trop court", () => {
-    const result = parseFormData(
-      contactSchema,
-      formData({ ...VALID, message: "Bonjour" }),
-    );
-
-    expect(result.ok).toBe(false);
-    if (result.ok) return;
-    expect(result.fieldErrors.message).toMatch(/entre 10 et 4000/);
   });
 });
 

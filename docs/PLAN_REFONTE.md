@@ -273,7 +273,7 @@ sur `WorkFormatResponse`, tri par prix du catalogue.
 ## 6. Ordre d'exécution
 
 ```
-Lot 1  Pages éditoriales          court
+Lot 1  Pages éditoriales          ✅ fait
 Lot 2  Tunnel d'achat             long, sensible
 B1     Jeu de données de dev      préalable aux espaces
 Lot 3  Espace lecteur             (+ B2)

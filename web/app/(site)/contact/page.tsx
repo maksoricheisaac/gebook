@@ -1,57 +1,58 @@
 import type { Metadata } from "next";
-import { Clock, Mail, MapPin, Phone, type LucideIcon } from "lucide-react";
 
 import { ContactForm } from "@/src/components/layout/contact-form";
-import { Container, PageHeader } from "@/src/components/layout/page-shell";
+import { Container } from "@/src/components/layout/page-shell";
+import { ToProvide } from "@/src/components/legal/legal-page";
 
 export const metadata: Metadata = {
   title: "Contact",
-  description: "Contacter GeBook : e-mail, téléphone et formulaire de demande.",
+  description: "Écrire à GeBook : formulaire de demande, e-mail et horaires.",
   alternates: { canonical: "/contact" },
 };
 
+/**
+ * Contact.
+ *
+ * Disposition du document validé : « Écrivez-nous », les coordonnées et le
+ * rappel sur la référence de commande à gauche, le formulaire à droite.
+ *
+ * Les coordonnées sont des marqueurs, pas des valeurs. La version précédente
+ * affichait une adresse, un numéro et une ville qui n'existent pas — des
+ * lecteurs auraient écrit dans le vide, et le document lui-même porte
+ * « [adresse de contact à fournir] ». Un formulaire qui fonctionne vaut mieux
+ * qu'une adresse inventée.
+ */
 export default function ContactPage() {
   return (
-    <Container size="wide" className="pb-20">
-      <PageHeader
-        eyebrow="Nous joindre"
-        title="Une question ? Parlons-en."
-        description="Achats, lectures, projets éditoriaux : nous répondons généralement sous deux jours ouvrés."
-      />
+    <Container size="wide" className="pb-24">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-12 pt-10 sm:pt-14 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)] lg:gap-20">
+        <div>
+          <h1 className="type-h1 text-secondary">Écrivez-nous</h1>
+          <p className="type-subtitle mt-5">
+            Une question sur une commande, un livre ou une publication&nbsp;? Nous
+            répondons par e-mail.
+          </p>
 
-      <div className="grid gap-12 lg:grid-cols-[minmax(0,20rem)_minmax(0,1fr)] lg:gap-16">
-        <aside className="space-y-8">
-          <ul className="divide-border divide-y">
-            <ContactItem
-              icon={Mail}
-              label="E-mail"
-              value="contact@gebook.com"
-              href="mailto:contact@gebook.com"
-            />
-            <ContactItem
-              icon={Phone}
-              label="Téléphone"
-              value="+242 06 123 45 67"
-              href="tel:+242061234567"
-            />
-            <ContactItem icon={MapPin} label="Adresse" value="Brazzaville, Congo" />
-            <ContactItem
-              icon={Clock}
-              label="Disponibilité"
-              value="Du lundi au vendredi, 8 h – 17 h"
-            />
-          </ul>
+          <dl className="border-border mt-10 divide-y divide-[--color-border] border-t border-b">
+            <Coordinate label="E-mail">
+              <ToProvide>adresse de contact à fournir</ToProvide>
+            </Coordinate>
+            <Coordinate label="Téléphone">
+              <ToProvide>numéro à fournir</ToProvide>
+            </Coordinate>
+            <Coordinate label="Horaires">
+              <ToProvide>horaires à fournir</ToProvide>
+            </Coordinate>
+          </dl>
 
-          <div className="bg-paper-100 border-border rounded-lg border p-5">
-            <h2 className="type-h3 text-secondary">Vous êtes auteur ?</h2>
-            <p className="text-muted-foreground mt-2 text-sm leading-relaxed text-pretty">
-              Notre équipe étudie les manuscrits d’auteurs congolais et africains, avant
-              de les orienter vers l’éditeur ou le collectif qui leur correspond le mieux.
-              Choisissez « Proposition éditoriale » dans le formulaire et décrivez votre
-              projet en quelques lignes.
+          <div className="border-border mt-10 rounded-panel border px-5 py-4">
+            <h2 className="type-titre-4 text-secondary">Un paiement en cours&nbsp;?</h2>
+            <p className="text-muted-foreground mt-2 text-[0.9375rem] leading-relaxed text-pretty">
+              Gardez votre référence de commande sous la main, elle commence par GB&nbsp;:
+              elle nous permet de retrouver votre dossier sans échange supplémentaire.
             </p>
           </div>
-        </aside>
+        </div>
 
         <ContactForm />
       </div>
@@ -59,39 +60,11 @@ export default function ContactPage() {
   );
 }
 
-function ContactItem({
-  icon: Icon,
-  label,
-  value,
-  href,
-}: {
-  icon: LucideIcon;
-  label: string;
-  value: string;
-  href?: string;
-}) {
-  const content = (
-    <>
-      <Icon aria-hidden className="text-primary mt-0.5 size-4 shrink-0" />
-      <span>
-        <span className="type-caption block">{label}</span>
-        <span className="text-secondary text-[0.9375rem] font-medium">{value}</span>
-      </span>
-    </>
-  );
-
+function Coordinate({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <li className="py-4">
-      {href ? (
-        <a
-          href={href}
-          className="hover:text-primary flex items-start gap-3 transition-colors duration-[--duration-fast]"
-        >
-          {content}
-        </a>
-      ) : (
-        <span className="flex items-start gap-3">{content}</span>
-      )}
-    </li>
+    <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 py-3.5">
+      <dt className="type-libelle text-secondary">{label}</dt>
+      <dd className="text-muted-foreground text-[0.9375rem]">{children}</dd>
+    </div>
   );
 }
