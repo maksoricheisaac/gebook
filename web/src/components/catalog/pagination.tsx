@@ -1,6 +1,11 @@
 import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
+import {
+  condensePages,
+  pageRange,
+  pageRangeLabel,
+} from "@gebook/shared/domain/pagination";
 import { cn } from "@gebook/shared/utils/utils";
 
 /**
@@ -18,11 +23,22 @@ import { cn } from "@gebook/shared/utils/utils";
 export function Pagination({
   page,
   totalPages,
+  perPage,
+  total,
+  noun,
+  feminine,
   buildHref,
   className,
 }: {
   page: number;
   totalPages: number;
+  /** Taille de page, pour la ligne de repère. */
+  perPage?: number;
+  /** Nombre total d'éléments, pour la ligne de repère. */
+  total?: number;
+  /** Nom de l'élément au singulier : « Livre », « Commande »… */
+  noun?: string;
+  feminine?: boolean;
   buildHref: (page: number) => string;
   className?: string;
 }) {
@@ -30,57 +46,76 @@ export function Pagination({
     return null;
   }
 
+  /*
+   * « Livres 1 à 12 sur 24 » : la ligne de repère du document validé. Sans
+   * elle, la barre dit sur quelle page on se trouve mais jamais combien
+   * d'éléments la liste contient.
+   */
+  const label =
+    perPage !== undefined && total !== undefined && noun !== undefined
+      ? pageRangeLabel(pageRange(page, perPage, total), noun, { feminine })
+      : null;
+
   return (
     <nav
       className={cn(
         "flex flex-wrap items-center justify-center gap-x-1 gap-y-2 pt-12 sm:gap-1.5",
+        label && "sm:justify-between",
         className,
       )}
       aria-label="Pages du catalogue"
     >
-      <Step
-        href={buildHref(page - 1)}
-        disabled={page <= 1}
-        label="Page précédente"
-        icon={<ChevronLeft aria-hidden className="size-4" />}
-      />
+      {label && (
+        <p className="type-meta tnum order-last w-full text-center sm:order-first sm:w-auto sm:text-left">
+          {label}
+        </p>
+      )}
 
-      <ul className="flex flex-wrap items-center justify-center gap-1">
-        {condense(page, totalPages).map((entry, index) =>
-          entry === "gap" ? (
-            <li
-              key={`gap-${index}`}
-              aria-hidden
-              className="text-ink-300 px-1 text-sm select-none"
-            >
-              …
-            </li>
-          ) : (
-            <li key={entry}>
-              <Link
-                href={buildHref(entry)}
-                aria-current={entry === page ? "page" : undefined}
-                aria-label={`Page ${entry}`}
-                className={cn(
-                  "tnum grid size-9 place-items-center rounded-md text-sm transition-colors duration-[--duration-fast] sm:size-10",
-                  entry === page
-                    ? "bg-secondary text-secondary-foreground font-semibold"
-                    : "text-secondary hover:bg-muted",
-                )}
+      <span className="flex flex-wrap items-center justify-center gap-x-1 gap-y-2 sm:gap-1.5">
+        <Step
+          href={buildHref(page - 1)}
+          disabled={page <= 1}
+          label="Page précédente"
+          icon={<ChevronLeft aria-hidden className="size-4" />}
+        />
+
+        <ul className="flex flex-wrap items-center justify-center gap-1">
+          {condensePages(page, totalPages).map((entry, index) =>
+            entry === "gap" ? (
+              <li
+                key={`gap-${index}`}
+                aria-hidden
+                className="text-ink-300 px-1 text-sm select-none"
               >
-                {entry}
-              </Link>
-            </li>
-          ),
-        )}
-      </ul>
+                …
+              </li>
+            ) : (
+              <li key={entry}>
+                <Link
+                  href={buildHref(entry)}
+                  aria-current={entry === page ? "page" : undefined}
+                  aria-label={`Page ${entry}`}
+                  className={cn(
+                    "tnum grid size-9 place-items-center rounded-md text-sm transition-colors duration-[--duration-fast] sm:size-10",
+                    entry === page
+                      ? "bg-secondary text-secondary-foreground font-semibold"
+                      : "text-secondary hover:bg-muted",
+                  )}
+                >
+                  {entry}
+                </Link>
+              </li>
+            ),
+          )}
+        </ul>
 
-      <Step
-        href={buildHref(page + 1)}
-        disabled={page >= totalPages}
-        label="Page suivante"
-        icon={<ChevronRight aria-hidden className="size-4" />}
-      />
+        <Step
+          href={buildHref(page + 1)}
+          disabled={page >= totalPages}
+          label="Page suivante"
+          icon={<ChevronRight aria-hidden className="size-4" />}
+        />
+      </span>
     </nav>
   );
 }
@@ -118,32 +153,4 @@ function Step({
       {icon}
     </Link>
   );
-}
-
-/**
- * Réduit `1…n` à une suite lisible autour de la page courante.
- *
- * Exemple pour la page 7 sur 20 : `1 … 6 7 8 … 20`.
- */
-function condense(page: number, totalPages: number): (number | "gap")[] {
-  if (totalPages <= 7) {
-    return Array.from({ length: totalPages }, (_, index) => index + 1);
-  }
-
-  const pages = new Set<number>([1, totalPages, page]);
-  if (page - 1 > 1) pages.add(page - 1);
-  if (page + 1 < totalPages) pages.add(page + 1);
-
-  const sorted = [...pages].sort((a, b) => a - b);
-  const result: (number | "gap")[] = [];
-
-  for (const [index, value] of sorted.entries()) {
-    const previous = sorted[index - 1];
-    if (previous !== undefined && value - previous > 1) {
-      result.push("gap");
-    }
-    result.push(value);
-  }
-
-  return result;
 }

@@ -141,13 +141,21 @@ export function AccountNav({
   return (
     <nav
       aria-label="Navigation de mon espace"
-      className="flex min-w-0 flex-col gap-6 lg:sticky lg:top-24 lg:pt-10"
+      className={cn(
+        "flex min-w-0 flex-col gap-6",
+        // Marine à partir du grand écran, là où la navigation est une colonne :
+        // le document validé peint les barres de navigation du fond dominant.
+        // Sous ce seuil elle redevient une bande défilante posée sur la page —
+        // une plaque marine haute de 48 px au-dessus du contenu ne serait plus
+        // une barre latérale, juste un bandeau.
+        "lg:bg-sidebar lg:rounded-panel lg:sticky lg:top-24 lg:gap-5 lg:p-4",
+      )}
     >
       <div className="-mx-1 flex gap-1 overflow-x-auto px-1 pb-1 lg:mx-0 lg:flex-col lg:gap-5 lg:overflow-visible lg:px-0 lg:pb-0">
         {groups.map((group, index) => (
           <div key={group.title ?? `groupe-${index}`} className="contents lg:block">
             {group.title && (
-              <p className="type-label text-muted-foreground mb-2 hidden px-3 lg:block">
+              <p className="type-label lg:text-ink-300 mb-2 hidden px-3 lg:block">
                 {group.title}
               </p>
             )}
@@ -167,9 +175,18 @@ export function AccountNav({
                       className={cn(
                         "flex min-h-11 items-center gap-2.5 rounded-control px-3 text-sm font-medium whitespace-nowrap",
                         "transition-colors duration-[--duration-fast]",
+                        "lg:relative",
                         active
-                          ? "bg-secondary text-secondary-foreground"
-                          : "text-muted-foreground hover:bg-muted hover:text-secondary",
+                          ? [
+                              "bg-secondary text-secondary-foreground font-semibold",
+                              "lg:bg-ink-700 lg:text-white",
+                              "lg:before:bg-accent lg:before:absolute lg:before:inset-y-1",
+                              "lg:before:left-0 lg:before:w-[3px] lg:before:rounded-full",
+                            ]
+                          : [
+                              "text-muted-foreground hover:bg-muted hover:text-secondary",
+                              "lg:text-ink-200 lg:hover:bg-ink-800 lg:hover:text-white",
+                            ],
                       )}
                     >
                       <item.icon aria-hidden className="size-4 shrink-0" />
@@ -183,26 +200,26 @@ export function AccountNav({
         ))}
       </div>
 
-      <div className="border-border hidden border-t pt-5 lg:block">
+      <div className="lg:border-ink-800 hidden border-t pt-5 lg:block">
         <div className="flex items-center gap-3 px-1">
           <span
             aria-hidden
-            className="bg-secondary text-secondary-foreground font-heading grid size-10 shrink-0 place-items-center rounded-full text-sm font-semibold"
+            className="bg-ink-700 font-heading grid size-10 shrink-0 place-items-center rounded-full text-sm font-semibold text-white"
           >
             {initial}
           </span>
           <span className="min-w-0">
-            <span className="text-secondary block truncate text-sm font-semibold">
+            <span className="block truncate text-sm font-semibold text-white">
               {fullName}
             </span>
-            <span className="type-caption block">{roleLabel}</span>
+            <span className="type-caption text-ink-300 block">{roleLabel}</span>
           </span>
         </div>
 
         <form action={logoutAction} className="mt-3">
           <button
             type="submit"
-            className="text-muted-foreground hover:bg-destructive-muted hover:text-destructive rounded-control flex min-h-11 w-full cursor-pointer items-center gap-2.5 px-3 text-sm font-medium transition-colors duration-[--duration-fast]"
+            className="text-ink-200 hover:bg-ink-800 rounded-control flex min-h-11 w-full cursor-pointer items-center gap-2.5 px-3 text-sm font-medium transition-colors duration-[--duration-fast] hover:text-white"
           >
             <LogOut aria-hidden className="size-4 shrink-0" />
             Se déconnecter

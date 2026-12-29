@@ -220,17 +220,29 @@
 
   /* ---------------------------------------------------- Barre latérale (shadcn)
    *
-   * Les espaces de travail sont en blanc cassé ; la barre latérale se distingue
-   * par un filet, pas par un aplat sombre.
+   * Aplat bleu marine. Le document range le #042A56 dans « titres, navigation,
+   * grands aplats » et le blanc cassé dans « fond des espaces de travail » :
+   * une barre de navigation claire sur un espace de travail clair ne tenait
+   * aucun des deux rôles, et les deux zones se confondaient.
+   *
+   * Le texte au repos est en bleu très pâle plutôt qu'en blanc pur : sur un
+   * aplat sombre, le blanc pur vibre, et il ne resterait plus rien pour
+   * distinguer l'entrée courante.
+   *
+   * Attention : dans le primitif shadcn, --sidebar-accent sert le survol ET
+   * l'état actif (data-active:bg-sidebar-accent). Les deux seraient donc
+   * indistinguables — l'entrée courante reçoit son propre traitement dans les
+   * barres latérales, qui surchargent cette classe.
    */
-  --sidebar: var(--paper-50);
-  --sidebar-foreground: var(--ink-900);
-  --sidebar-primary: var(--leaf-600);
-  --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: var(--paper-100);
-  --sidebar-accent-foreground: var(--ink-900);
-  --sidebar-border: var(--border);
-  --sidebar-ring: var(--leaf-600);
+  --sidebar: var(--ink-900);
+  --sidebar-foreground: var(--ink-200);
+  --sidebar-primary: var(--gold-500);
+  --sidebar-primary-foreground: var(--ink-900);
+  --sidebar-accent: var(--ink-800);
+  --sidebar-accent-foreground: #ffffff;
+  /* Un filet plus clair que l'aplat : une bordure neutre y serait invisible. */
+  --sidebar-border: var(--ink-800);
+  --sidebar-ring: var(--gold-500);
 }
 
 @media (min-width: 768px) {

@@ -114,7 +114,7 @@ function PublicationColumn({
   });
 
   return (
-    <section className="border-border bg-card rounded-lg border">
+    <section className="border-border bg-card rounded-panel border">
       <header className="border-border flex items-baseline justify-between gap-3 border-b px-5 py-4">
         <h2 className="type-h3 text-secondary">{column.title}</h2>
         {/*

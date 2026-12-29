@@ -236,6 +236,10 @@ export function FeaturedWorksManager() {
             <AdminPagination
               page={works.meta.page}
               totalPages={works.meta.totalPages}
+              perPage={works.meta.perPage}
+              total={works.meta.total}
+              noun="Œuvre"
+              feminine
               onPageChange={setPage}
             />
           )}

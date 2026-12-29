@@ -152,7 +152,7 @@ export function AdminTopbar({
           <div
             role="menu"
             aria-label="Menu du compte"
-            className="border-border bg-popover shadow-overlay absolute top-full right-0 z-50 mt-2 w-64 overflow-hidden rounded-lg border"
+            className="border-border bg-popover shadow-overlay absolute top-full right-0 z-50 mt-2 w-64 overflow-hidden rounded-panel border"
           >
             <div className="border-border border-b px-3.5 py-3">
               <p className="text-secondary truncate text-sm font-semibold">

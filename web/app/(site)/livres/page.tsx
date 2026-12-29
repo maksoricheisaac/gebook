@@ -5,6 +5,7 @@ import { BookGrid } from "@/src/components/catalog/book-grid";
 import { CatalogFilters } from "@/src/components/catalog/catalog-filters";
 import { CatalogToolbar } from "@/src/components/catalog/catalog-toolbar";
 import { Pagination } from "@/src/components/catalog/pagination";
+import { pageRange, pageRangeLabel } from "@gebook/shared/domain/pagination";
 import { Container } from "@/src/components/layout/page-shell";
 import { Button } from "@gebook/shared/ui/button";
 import {
@@ -112,9 +113,6 @@ export default async function CatalogPage(props: PageProps<"/livres">) {
     count: formatCounts[index]?.meta.total ?? null,
   }));
 
-  const firstOnPage = (works.meta.page - 1) * works.meta.perPage + 1;
-  const lastOnPage = firstOnPage + works.data.length - 1;
-
   return (
     <Container size="wide" className="pb-20">
       <div className="grid gap-6 pt-10 pb-10 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-start sm:gap-10">
@@ -190,7 +188,10 @@ export default async function CatalogPage(props: PageProps<"/livres">) {
           {works.data.length > 0 && (
             <div className="mt-12 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
               <p className="type-petit text-muted-foreground tnum">
-                Livres {firstOnPage} à {lastOnPage} sur {works.meta.total}
+                {pageRangeLabel(
+                  pageRange(works.meta.page, works.meta.perPage, works.meta.total),
+                  "Livre",
+                )}
               </p>
 
               <Pagination

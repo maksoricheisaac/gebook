@@ -41,6 +41,23 @@ import {
  * jour la coquille devient un composant serveur), et une bulle d'aide au
  * survol de chaque lien quand la barre est repliée en rail d'icônes.
  */
+/*
+ * Entrée courante.
+ *
+ * Le primitif shadcn peint le survol et l'état actif avec le même jeton
+ * (--sidebar-accent) : sur l'aplat marine, on ne distinguait plus la page où
+ * l'on se trouve d'une entrée simplement survolée. L'entrée courante reçoit
+ * donc un aplat plus clair, du gras, et le filet doré de l'accent unique sur
+ * son bord gauche — visible aussi quand la barre est repliée en rail, où
+ * l'icône est tout ce qui reste.
+ */
+const ACTIVE_ITEM = [
+  "relative transition-colors duration-[--duration-fast]",
+  "data-active:bg-ink-700 data-active:font-semibold data-active:text-white",
+  "data-active:before:absolute data-active:before:inset-y-1 data-active:before:left-0",
+  "data-active:before:w-[3px] data-active:before:rounded-full data-active:before:bg-accent",
+].join(" ");
+
 /** Initiales d'un nom d'espace : « Éditions Rive Haute » → « ÉR ». */
 function initials(name: string): string {
   return name
@@ -60,7 +77,12 @@ export function AdminAppSidebar({ isPlatformAdmin }: { isPlatformAdmin: boolean 
     <Sidebar collapsible="icon">
       <SidebarHeader className="gap-3 border-b px-3 py-3">
         <div className="group-data-[collapsible=icon]:hidden">
-          <LogoLink variant="light" className="h-7" />
+          {/*
+           * Variante « plaque » : le bloc-marque est en quatre couleurs et ne
+           * s’inverse pas. Sur l’aplat marine, il se pose sur une plaque ivoire,
+           * comme on le ferait sur un imprimé — voir `logo.tsx`.
+           */}
+          <LogoLink variant="plaque" className="h-7" />
         </div>
 
         {/*
@@ -71,7 +93,7 @@ export function AdminAppSidebar({ isPlatformAdmin }: { isPlatformAdmin: boolean 
         <Link
           href="/"
           aria-label="GeBook — retour à l’accueil"
-          className="bg-secondary text-secondary-foreground hidden size-8 place-items-center rounded-md text-sm font-semibold group-data-[collapsible=icon]:grid"
+          className="bg-paper-50 text-secondary hidden size-8 place-items-center rounded-md text-sm font-semibold group-data-[collapsible=icon]:grid"
         >
           <span aria-hidden>G</span>
         </Link>
@@ -98,6 +120,7 @@ export function AdminAppSidebar({ isPlatformAdmin }: { isPlatformAdmin: boolean 
                       asChild
                       isActive={isAdminNavItemActive(pathname, item)}
                       tooltip={item.label}
+                      className={ACTIVE_ITEM}
                     >
                       <Link href={item.href}>
                         <item.icon aria-hidden />
@@ -125,17 +148,15 @@ export function AdminAppSidebar({ isPlatformAdmin }: { isPlatformAdmin: boolean 
           <div className="flex items-center gap-2 px-2 py-1 group-data-[collapsible=icon]:hidden">
             <span
               aria-hidden
-              className="bg-secondary text-secondary-foreground grid size-8 shrink-0 place-items-center rounded-md text-xs font-semibold"
+              className="bg-ink-700 grid size-8 shrink-0 place-items-center rounded-md text-xs font-semibold text-white"
             >
               {initials(activeTenant.tenantName)}
             </span>
             <span className="min-w-0">
-              <span className="text-secondary block truncate text-sm font-semibold">
+              <span className="block truncate text-sm font-semibold text-white">
                 {activeTenant.tenantName}
               </span>
-              <span className="text-muted-foreground block text-xs">
-                {SPACE_LABEL[space]}
-              </span>
+              <span className="text-ink-300 block text-xs">{SPACE_LABEL[space]}</span>
             </span>
           </div>
         )}
@@ -147,6 +168,7 @@ export function AdminAppSidebar({ isPlatformAdmin }: { isPlatformAdmin: boolean 
                 asChild
                 isActive={isAdminNavItemActive(pathname, item)}
                 tooltip={item.label}
+                className={ACTIVE_ITEM}
               >
                 <Link href={item.href}>
                   <item.icon aria-hidden />

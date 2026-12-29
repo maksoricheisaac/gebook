@@ -236,6 +236,9 @@ export function AuthorManager() {
               <AdminPagination
                 page={data.meta.page}
                 totalPages={data.meta.totalPages}
+                perPage={data.meta.perPage}
+                total={data.meta.total}
+                noun="Auteur"
                 onPageChange={setPage}
               />
             )}

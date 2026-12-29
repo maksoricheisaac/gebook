@@ -95,6 +95,9 @@ export default async function MyDownloadsPage(props: PageProps<"/mes-telechargem
       <Pagination
         page={downloads.meta.page}
         totalPages={downloads.meta.totalPages}
+        perPage={downloads.meta.perPage}
+        total={downloads.meta.total}
+        noun="Livre"
         buildHref={(targetPage) =>
           targetPage > 1
             ? `/mes-telechargements?page=${targetPage}`

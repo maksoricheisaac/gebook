@@ -2,6 +2,11 @@
 
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
+import {
+  condensePages,
+  pageRange,
+  pageRangeLabel,
+} from "@gebook/shared/domain/pagination";
 import { cn } from "@gebook/shared/utils/utils";
 
 /**
@@ -14,65 +19,94 @@ import { cn } from "@gebook/shared/utils/utils";
 export function AdminPagination({
   page,
   totalPages,
+  perPage,
+  total,
+  noun,
+  feminine,
   onPageChange,
 }: {
   page: number;
   totalPages: number;
+  /** Taille de page, pour la ligne de repère. */
+  perPage?: number;
+  /** Nombre total d'éléments, pour la ligne de repère. */
+  total?: number;
+  /** Nom de l'élément, au singulier : « Œuvre », « Commande »… */
+  noun?: string;
+  feminine?: boolean;
   onPageChange: (page: number) => void;
 }) {
   if (totalPages <= 1) {
     return null;
   }
 
+  /*
+   * « Livres 1 à 12 sur 24 » : la ligne de repère du document validé. Sans
+   * elle, la barre dit sur quelle page on se trouve mais jamais ce qu'on est
+   * en train de parcourir — et le total disparaît dès la deuxième page.
+   */
+  const label =
+    perPage !== undefined && total !== undefined && noun !== undefined
+      ? pageRangeLabel(pageRange(page, perPage, total), noun, { feminine })
+      : null;
+
   return (
     <nav
-      className="border-border flex flex-wrap items-center justify-center gap-x-1 gap-y-2 border-t px-4 py-4 sm:gap-1.5"
+      className="border-border flex flex-wrap items-center justify-center gap-x-1 gap-y-2 border-t px-4 py-4 sm:justify-between sm:gap-1.5"
       aria-label="Pages de la liste"
     >
-      <Step
-        disabled={page <= 1}
-        label="Page précédente"
-        icon={<ChevronLeft aria-hidden className="size-4" />}
-        onClick={() => onPageChange(page - 1)}
-      />
+      {label && (
+        <p className="type-meta tnum order-last w-full text-center sm:order-first sm:w-auto sm:text-left">
+          {label}
+        </p>
+      )}
 
-      <ul className="flex flex-wrap items-center justify-center gap-1">
-        {condense(page, totalPages).map((entry, index) =>
-          entry === "gap" ? (
-            <li
-              key={`gap-${index}`}
-              aria-hidden
-              className="text-ink-300 px-1 text-sm select-none"
-            >
-              …
-            </li>
-          ) : (
-            <li key={entry}>
-              <button
-                type="button"
-                aria-current={entry === page ? "page" : undefined}
-                aria-label={`Page ${entry}`}
-                onClick={() => onPageChange(entry)}
-                className={cn(
-                  "tnum grid size-8 cursor-pointer place-items-center rounded-md text-sm transition-colors duration-[--duration-fast] sm:size-9",
-                  entry === page
-                    ? "bg-secondary text-secondary-foreground font-semibold"
-                    : "text-secondary hover:bg-muted",
-                )}
+      <span className="flex flex-wrap items-center justify-center gap-x-1 gap-y-2 sm:gap-1.5">
+        <Step
+          disabled={page <= 1}
+          label="Page précédente"
+          icon={<ChevronLeft aria-hidden className="size-4" />}
+          onClick={() => onPageChange(page - 1)}
+        />
+
+        <ul className="flex flex-wrap items-center justify-center gap-1">
+          {condensePages(page, totalPages).map((entry, index) =>
+            entry === "gap" ? (
+              <li
+                key={`gap-${index}`}
+                aria-hidden
+                className="text-ink-300 px-1 text-sm select-none"
               >
-                {entry}
-              </button>
-            </li>
-          ),
-        )}
-      </ul>
+                …
+              </li>
+            ) : (
+              <li key={entry}>
+                <button
+                  type="button"
+                  aria-current={entry === page ? "page" : undefined}
+                  aria-label={`Page ${entry}`}
+                  onClick={() => onPageChange(entry)}
+                  className={cn(
+                    "tnum grid size-8 cursor-pointer place-items-center rounded-md text-sm transition-colors duration-[--duration-fast] sm:size-9",
+                    entry === page
+                      ? "bg-secondary text-secondary-foreground font-semibold"
+                      : "text-secondary hover:bg-muted",
+                  )}
+                >
+                  {entry}
+                </button>
+              </li>
+            ),
+          )}
+        </ul>
 
-      <Step
-        disabled={page >= totalPages}
-        label="Page suivante"
-        icon={<ChevronRight aria-hidden className="size-4" />}
-        onClick={() => onPageChange(page + 1)}
-      />
+        <Step
+          disabled={page >= totalPages}
+          label="Page suivante"
+          icon={<ChevronRight aria-hidden className="size-4" />}
+          onClick={() => onPageChange(page + 1)}
+        />
+      </span>
     </nav>
   );
 }
@@ -104,28 +138,4 @@ function Step({
       {icon}
     </button>
   );
-}
-
-/** Réduit `1…n` à une suite lisible autour de la page courante — voir `catalog/pagination.tsx#condense`. */
-function condense(page: number, totalPages: number): (number | "gap")[] {
-  if (totalPages <= 7) {
-    return Array.from({ length: totalPages }, (_, index) => index + 1);
-  }
-
-  const pages = new Set<number>([1, totalPages, page]);
-  if (page - 1 > 1) pages.add(page - 1);
-  if (page + 1 < totalPages) pages.add(page + 1);
-
-  const sorted = [...pages].sort((a, b) => a - b);
-  const result: (number | "gap")[] = [];
-
-  for (const [index, value] of sorted.entries()) {
-    const previous = sorted[index - 1];
-    if (previous !== undefined && value - previous > 1) {
-      result.push("gap");
-    }
-    result.push(value);
-  }
-
-  return result;
 }

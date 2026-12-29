@@ -39,7 +39,15 @@ export function AdminShell({
         <SidebarInset>
           <AdminTopbar user={user} isPlatformAdmin={isPlatformAdmin} />
 
-          <main id="contenu" className="min-w-0 flex-1 px-5 py-8 sm:px-8 lg:py-10">
+          {/*
+           * Blanc cassé : « fond des espaces de travail » du document. Les
+           * panneaux et les tableaux sont blancs, et se détachent enfin de la
+           * page — ils s’y confondaient quand les deux étaient blancs.
+           */}
+          <main
+            id="contenu"
+            className="bg-paper-50 min-w-0 flex-1 px-5 py-8 sm:px-8 lg:py-10"
+          >
             <div className="mx-auto w-full max-w-6xl">
               {/*
                * « Retour à la librairie » et « Découvrir des livres » : le

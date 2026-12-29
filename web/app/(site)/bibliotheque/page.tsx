@@ -109,6 +109,9 @@ export default async function LibraryPage(props: PageProps<"/bibliotheque">) {
       <Pagination
         page={library.meta.page}
         totalPages={library.meta.totalPages}
+        perPage={library.meta.perPage}
+        total={library.meta.total}
+        noun="Livre"
         buildHref={(targetPage) =>
           targetPage > 1 ? `/bibliotheque?page=${targetPage}` : "/bibliotheque"
         }

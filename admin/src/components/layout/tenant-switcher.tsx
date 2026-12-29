@@ -25,8 +25,17 @@ export function TenantSwitcher() {
   return (
     <div className="flex flex-col gap-1.5">
       <div className="flex items-center gap-2">
-        <Building2 aria-hidden className="text-muted-foreground size-4 shrink-0" />
-        <label id={labelId} htmlFor={`${labelId}-select`} className="type-caption">
+        {/*
+         * Teintes de la barre latérale : le sélecteur n'est monté que là, sur
+         * l'aplat marine, où le gris de `type-caption` tombe à un contraste
+         * inutilisable.
+         */}
+        <Building2 aria-hidden className="text-ink-300 size-4 shrink-0" />
+        <label
+          id={labelId}
+          htmlFor={`${labelId}-select`}
+          className="text-ink-200 text-xs font-medium"
+        >
           Espace actif
         </label>
       </div>
@@ -47,7 +56,7 @@ export function TenantSwitcher() {
         ))}
       </Select>
 
-      {switchError && <p className="text-destructive text-xs">{switchError}</p>}
+      {switchError && <p className="text-clay-100 text-xs">{switchError}</p>}
     </div>
   );
 }

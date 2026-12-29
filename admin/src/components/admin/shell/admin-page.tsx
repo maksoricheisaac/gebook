@@ -52,7 +52,7 @@ export function AdminPanel({
   className?: string;
 }) {
   return (
-    <section className={cn("border-border bg-card rounded-lg border", className)}>
+    <section className={cn("border-border bg-card rounded-panel border", className)}>
       {title && (
         <div className="border-border flex flex-wrap items-center justify-between gap-3 border-b px-5 py-4">
           <div>
@@ -112,7 +112,7 @@ export function AdminStatCard({
   icon?: LucideIcon;
 }) {
   return (
-    <div className="border-border bg-card rounded-lg border p-5">
+    <div className="border-border bg-card rounded-panel border p-5">
       <dt className="type-label text-muted-foreground flex items-center gap-1.5">
         {Icon && <Icon aria-hidden className="size-3.5" />}
         {label}
@@ -140,7 +140,7 @@ export function AdminTablePanel({
   children: React.ReactNode;
 }) {
   return (
-    <section className="border-border bg-card overflow-hidden rounded-lg border">
+    <section className="border-border bg-card overflow-hidden rounded-panel border">
       <div className="border-border flex flex-wrap items-center justify-between gap-3 border-b px-5 py-4">
         <div>
           <h2 className="type-h3 text-secondary">{title}</h2>

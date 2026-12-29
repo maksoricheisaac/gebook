@@ -28,7 +28,7 @@ function StateFrame({
   return (
     <div
       className={cn(
-        "flex flex-col items-center gap-3 rounded-lg border border-dashed px-6 py-14 text-center",
+        "rounded-panel flex flex-col items-center gap-3 border border-dashed px-6 py-14 text-center",
         tone === "danger"
           ? "border-destructive/30 bg-destructive-muted/40"
           : "border-border-strong bg-card",

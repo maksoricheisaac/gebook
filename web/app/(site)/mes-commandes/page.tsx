@@ -98,6 +98,10 @@ export default async function MyOrdersPage(props: PageProps<"/mes-commandes">) {
       <Pagination
         page={orders.meta.page}
         totalPages={orders.meta.totalPages}
+        perPage={orders.meta.perPage}
+        total={orders.meta.total}
+        noun="Commande"
+        feminine
         buildHref={(targetPage) =>
           targetPage > 1 ? `/mes-commandes?page=${targetPage}` : "/mes-commandes"
         }

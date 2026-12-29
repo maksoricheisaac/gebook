@@ -38,7 +38,7 @@ export function DataTable({
       role="region"
       aria-label={caption}
       className={cn(
-        "border-border bg-card overflow-x-auto rounded-lg border",
+        "border-border bg-card overflow-x-auto rounded-panel border",
         "focus-visible:ring-ring/40 focus-visible:ring-[3px] focus-visible:outline-none",
         className,
       )}

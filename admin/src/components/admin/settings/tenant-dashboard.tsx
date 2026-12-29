@@ -149,7 +149,7 @@ export function TenantDashboard() {
       {isLoading ? (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {Array.from({ length: 4 }).map((_, index) => (
-            <div key={index} className="bg-paper-200 h-28 animate-pulse rounded-lg" />
+            <div key={index} className="bg-paper-200 h-28 animate-pulse rounded-panel" />
           ))}
         </div>
       ) : isError || !statistics ? (
@@ -234,7 +234,7 @@ export function TenantDashboard() {
             <p className="text-muted-foreground mb-4 text-sm">
               Somme des ventes de cet espace, jour par jour, sur la période choisie.
             </p>
-            <div className="border-border bg-card rounded-lg border p-5">
+            <div className="border-border bg-card rounded-panel border p-5">
               {isTimeseriesLoading ? (
                 <div className="bg-paper-200 h-64 w-full animate-pulse rounded-md" />
               ) : isTimeseriesError || !timeseries ? (
