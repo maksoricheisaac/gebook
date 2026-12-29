@@ -725,6 +725,47 @@ describe('Commissions (e2e)', () => {
       expect(listed.data.length).toBeGreaterThan(0);
       expect(listed.data[0].workTitle).toBe('Œuvre Phase 10');
     });
+
+    it('agrège ses ventes par œuvre et jour par jour (B12b)', async () => {
+      // Recalculé depuis les lignes brutes de CET auteur, indépendamment des
+      // deux requêtes testées.
+      const rows = await adminPrisma.saleDistribution.findMany({
+        where: { authorId, payoutStatus: { not: 'cancelled' } },
+        select: {
+          authorNetAmount: true,
+          orderItem: { select: { quantity: true, workId: true } },
+        },
+      });
+      const expectedUnits = rows.reduce(
+        (sum, row) => sum + row.orderItem.quantity,
+        0,
+      );
+      const expectedWorks = new Set(rows.map((row) => row.orderItem.workId))
+        .size;
+
+      const works = await authorAgent
+        .get('/authors/me/sales/works')
+        .expect(200);
+      const byWork = works.body as { workId: string; unitsSold: number }[];
+
+      expect(byWork.length).toBe(expectedWorks);
+      expect(byWork.reduce((sum, row) => sum + row.unitsSold, 0)).toBe(
+        expectedUnits,
+      );
+
+      const timeseries = await authorAgent
+        .get('/authors/me/sales/units-timeseries')
+        .expect(200);
+      const points = timeseries.body as { date: string; unitsSold: number }[];
+      expect(points.reduce((sum, point) => sum + point.unitsSold, 0)).toBe(
+        expectedUnits,
+      );
+    });
+
+    it('refuse ces agrégations à un compte sans fiche d’auteur', async () => {
+      await readerAgent.get('/authors/me/sales/works').expect(403);
+      await readerAgent.get('/authors/me/sales/units-timeseries').expect(403);
+    });
   });
 
   describe('Chiffres du tableau de bord', () => {

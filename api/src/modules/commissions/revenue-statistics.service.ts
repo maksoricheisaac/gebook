@@ -573,4 +573,99 @@ export class RevenueStatisticsService {
     );
     return fillMissingUnitDays(byDay, from, to);
   }
+  /**
+   * Ventes agrégées par œuvre pour UN auteur (tâche B12b, versant auteur).
+   *
+   * Même agrégation que `tenantWorkSales`, scopée sur `sale_distributions.author_id`
+   * : un auteur voit ses propres ventes, y compris celles publiées sous un
+   * autre espace, et jamais celles d'un confrère du même espace.
+   */
+  async authorWorkSales(
+    authorId: string,
+    ctx: RlsContext,
+    range?: DateRangeQuery,
+    limit?: number,
+  ): Promise<TenantWorkSalesResponse[]> {
+    const { from, to } = resolveDateRange(range);
+    const take = Math.min(
+      Math.max(limit ?? MAX_BREAKDOWN_ROWS, 1),
+      MAX_BREAKDOWN_ROWS,
+    );
+
+    const rows = await this.prisma.withRlsContext(
+      ctx,
+      (tx) =>
+        tx.$queryRaw<
+          {
+            work_id: string;
+            work_title: string;
+            author_name: string;
+            units: bigint;
+            gross: Prisma.Decimal;
+            fee: Prisma.Decimal;
+            commission: Prisma.Decimal;
+            net: Prisma.Decimal;
+          }[]
+        >`
+        SELECT oi.work_id,
+               MAX(oi.work_title) AS work_title,
+               MAX(oi.author_name) AS author_name,
+               SUM(oi.quantity) AS units,
+               SUM(sd.gross_amount) AS gross,
+               SUM(sd.provider_fee) AS fee,
+               SUM(sd.gebook_commission_amount) AS commission,
+               SUM(sd.author_net_amount) AS net
+        FROM sale_distributions sd
+        JOIN order_items oi ON oi.id = sd.order_item_id
+        WHERE sd.author_id = ${authorId}
+          AND sd.payout_status != 'cancelled'
+          AND sd.calculated_at >= ${from}
+          AND sd.calculated_at <= ${to}
+        GROUP BY oi.work_id
+        ORDER BY units DESC, work_title ASC
+        LIMIT ${take}
+      `,
+    );
+
+    return rows.map((row) => ({
+      workId: row.work_id,
+      workTitle: row.work_title,
+      authorName: row.author_name,
+      unitsSold: Number(row.units),
+      grossTotal: decimalToString(row.gross),
+      providerFeeTotal: decimalToString(row.fee),
+      commissionTotal: decimalToString(row.commission),
+      netTotal: decimalToString(row.net),
+    }));
+  }
+
+  /** Exemplaires vendus jour par jour pour UN auteur (B12b). */
+  async authorSalesTimeseries(
+    authorId: string,
+    ctx: RlsContext,
+    range?: DateRangeQuery,
+  ): Promise<SalesTimeseriesPoint[]> {
+    const { from, to } = resolveDateRange(range);
+
+    const rows = await this.prisma.withRlsContext(
+      ctx,
+      (tx) =>
+        tx.$queryRaw<{ day: Date; units: bigint }[]>`
+        SELECT date_trunc('day', sd.calculated_at) AS day, SUM(oi.quantity) AS units
+        FROM sale_distributions sd
+        JOIN order_items oi ON oi.id = sd.order_item_id
+        WHERE sd.author_id = ${authorId}
+          AND sd.payout_status != 'cancelled'
+          AND sd.calculated_at >= ${from}
+          AND sd.calculated_at <= ${to}
+        GROUP BY 1
+        ORDER BY 1
+      `,
+    );
+
+    const byDay = new Map(
+      rows.map((row) => [toDateKey(row.day), Number(row.units)]),
+    );
+    return fillMissingUnitDays(byDay, from, to);
+  }
 }

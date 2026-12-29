@@ -10,7 +10,10 @@ import { DateRangeQuery } from './dto/date-range.query';
 import type {
   AuthorRevenueResponse,
   RevenueTimeseriesPoint,
+  SalesTimeseriesPoint,
+  TenantWorkSalesResponse,
 } from './dto/statistics.response';
+import { WorkSalesQuery } from './dto/work-sales.query';
 import { RevenueStatisticsService } from './revenue-statistics.service';
 
 /**
@@ -49,6 +52,33 @@ export class AuthorRevenueController {
     return this.commissions.revenue(
       await this.commissions.authorIdForUser(user.id),
       buildRlsContext(user),
+    );
+  }
+
+  /** Ventes agrégées par œuvre — « Ventes par œuvre » de l’espace auteur (B12b). */
+  @Get('sales/works')
+  async workSales(
+    @Query() query: WorkSalesQuery,
+    @CurrentUser() user: AuthenticatedUser,
+  ): Promise<TenantWorkSalesResponse[]> {
+    return this.statisticsService.authorWorkSales(
+      await this.commissions.authorIdForUser(user.id),
+      buildRlsContext(user),
+      query,
+      query.limit,
+    );
+  }
+
+  /** Exemplaires vendus jour par jour — graphe de la vue d’ensemble auteur (B12b). */
+  @Get('sales/units-timeseries')
+  async unitsTimeseries(
+    @Query() range: DateRangeQuery,
+    @CurrentUser() user: AuthenticatedUser,
+  ): Promise<SalesTimeseriesPoint[]> {
+    return this.statisticsService.authorSalesTimeseries(
+      await this.commissions.authorIdForUser(user.id),
+      buildRlsContext(user),
+      range,
     );
   }
 
