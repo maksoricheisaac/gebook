@@ -113,7 +113,21 @@ async function readErrorBody(response: Response): Promise<ApiErrorBody> {
     const parsed: unknown = await response.json();
 
     if (typeof parsed === "object" && parsed !== null && "message" in parsed) {
-      return parsed as ApiErrorBody;
+      // `Partial` assumé : le corps vient du réseau, pas du compilateur.
+      const body = parsed as Partial<ApiErrorBody> & { message: string };
+
+      /*
+       * Le code HTTP fait foi. L'API le répète dans le corps, mais une
+       * passerelle ou un proxy peut renvoyer un JSON qui n'a que `message` :
+       * sans ce repli, un 404 remontait avec `statusCode` indéfini, donc
+       * `isNotFound` faux, et une page introuvable s'affichait en 500.
+       */
+      return {
+        ...body,
+        statusCode: body.statusCode ?? response.status,
+        path: body.path ?? response.url,
+        timestamp: body.timestamp ?? new Date().toISOString(),
+      };
     }
   } catch {
     // Une réponse d'erreur peut ne pas être du JSON : passerelle en panne, coupure

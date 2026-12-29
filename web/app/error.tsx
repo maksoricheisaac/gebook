@@ -1,9 +1,21 @@
 "use client";
 
 import { useEffect } from "react";
+
+import { ServerErrorScreen } from "@/src/components/layout/error-screens";
 import { Button } from "@gebook/shared/ui/button";
 
-/** Limite de la couche gratuite : les erreurs de rendu sont interceptées, pas les erreurs de fond attendues comme les 404 (traitées par `not-found.tsx`). */
+/**
+ * Limite d'erreur de la racine.
+ *
+ * Elle n'attrape que ce qui échappe aux limites plus proches : une erreur de
+ * rendu du site public est traitée par `app/(site)/error.tsx`, qui conserve
+ * l'en-tête et le pied de page. Ici, la disposition racine est seule montée —
+ * d'où un écran qui tient debout sans chrome.
+ *
+ * Les 404 ne passent pas par là : `notFound()` est un cas attendu, servi par
+ * les fichiers `not-found.tsx`.
+ */
 export default function ErrorPage({
   error,
   retry,
@@ -16,17 +28,12 @@ export default function ErrorPage({
   }, [error]);
 
   return (
-    <div className="mx-auto flex w-full max-w-xl flex-1 flex-col items-center justify-center gap-3 px-6 py-24 text-center">
-      <p className="text-primary text-sm font-semibold tracking-wide uppercase">
-        Erreur serveur
-      </p>
-      <h1 className="text-3xl sm:text-4xl">Une erreur est survenue</h1>
-      <p className="text-muted-foreground">
-        GeBook n&rsquo;a pas pu traiter la demande pour le moment.
-      </p>
-      <Button size="lg" className="mt-4" onClick={() => retry()}>
-        Réessayer
-      </Button>
-    </div>
+    <ServerErrorScreen
+      onRetry={
+        <Button size="lg" onClick={() => retry()}>
+          Réessayer
+        </Button>
+      }
+    />
   );
 }

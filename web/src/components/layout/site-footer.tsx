@@ -57,7 +57,15 @@ const SECTIONS: FooterSection[] = [
   {
     title: "Aide",
     links: [
+      { href: "/faq", label: "Questions fréquentes" },
       { href: "/contact", label: "Nous contacter" },
+      /*
+       * Le document range « Moyens de paiement » ici. Aucune page ne leur est
+       * consacrée, et en inventer une reviendrait à décrire des moyens que le
+       * prestataire configuré décide seul. Le lien mène donc à la rubrique de
+       * la FAQ qui répond réellement à la question.
+       */
+      { href: "/faq?categorie=achat-et-paiement", label: "Moyens de paiement" },
       { href: "/mes-commandes", label: "Suivre ma commande" },
     ],
   },

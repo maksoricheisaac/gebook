@@ -1,19 +1,27 @@
-import Link from "next/link";
-import { Button } from "@gebook/shared/ui/button";
+import type { Metadata } from "next";
 
+import { NotFoundScreen } from "@/src/components/layout/error-screens";
+import { SiteChrome } from "@/src/components/layout/site-chrome";
+
+export const metadata: Metadata = {
+  title: "Page introuvable",
+};
+
+/**
+ * 404 de la racine : toute URL que l'application ne connaît pas.
+ *
+ * Elle porte le chrome public explicitement, parce qu'une URL inconnue n'entre
+ * dans aucun groupe de routes — ce fichier est rendu directement sous la
+ * disposition racine, qui n'a ni en-tête ni pied de page. Le document validé
+ * montre l'écran avec l'un et l'autre.
+ *
+ * Un `notFound()` levé dans le site public passe, lui, par
+ * `app/(site)/not-found.tsx`, qui hérite déjà du chrome.
+ */
 export default function NotFound() {
   return (
-    <div className="mx-auto flex w-full max-w-xl flex-1 flex-col items-center justify-center gap-3 px-6 py-24 text-center">
-      <p className="text-primary text-sm font-semibold tracking-wide uppercase">
-        Erreur 404
-      </p>
-      <h1 className="text-3xl sm:text-4xl">Page introuvable</h1>
-      <p className="text-muted-foreground">
-        La page demandée n&rsquo;existe pas ou n&rsquo;est plus disponible.
-      </p>
-      <Button asChild size="lg" className="mt-4">
-        <Link href="/">Retour à l&rsquo;accueil</Link>
-      </Button>
-    </div>
+    <SiteChrome>
+      <NotFoundScreen />
+    </SiteChrome>
   );
 }

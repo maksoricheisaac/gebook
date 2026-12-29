@@ -1,8 +1,4 @@
-import { QueryProvider } from "@/src/components/providers/query-provider";
-import { CartProvider } from "@/src/components/providers/cart-provider";
-import { SiteFooter } from "@/src/components/layout/site-footer";
-import { SiteHeader } from "@/src/components/layout/site-header";
-import { Toaster } from "@gebook/shared/ui/sonner";
+import { SiteChrome } from "@/src/components/layout/site-chrome";
 
 /**
  * Coquille du site public et de l'espace lecteur.
@@ -12,22 +8,9 @@ import { Toaster } from "@gebook/shared/ui/sonner";
  * colonnes s'affichaient aussi au-dessus des tableaux du back-office : deux
  * usages très différents habillés du même chrome.
  *
- * `CartProvider`/`Toaster` (mission — Tâche 4) : jusqu'ici, seul `AdminShell`
- * montait un `<Toaster>` — aucune confirmation visuelle n'existait côté site
- * public. Le panier en a besoin (« Ajouté au panier »), donc les deux sont
- * montés ici plutôt que dans chaque page qui en a besoin.
+ * L'arbre lui-même vit dans `SiteChrome`, que la page 404 de la racine
+ * réutilise : une URL inconnue n'entre dans aucun groupe de routes.
  */
 export default function SiteLayout({ children }: LayoutProps<"/">) {
-  return (
-    <QueryProvider>
-      <CartProvider>
-        <SiteHeader />
-        <main id="contenu" className="flex flex-1 flex-col">
-          {children}
-        </main>
-        <SiteFooter />
-        <Toaster position="top-right" richColors closeButton />
-      </CartProvider>
-    </QueryProvider>
-  );
+  return <SiteChrome>{children}</SiteChrome>;
 }

@@ -136,15 +136,42 @@ ou par une API manquante.
 | Publier sur GeBook | `/publier` | ✅ fait |
 | À propos | `/a-propos` | 🔁 |
 | Contact | `/contact` | 🔁 |
-| Questions fréquentes | — | 🆕 |
+| Questions fréquentes | `/faq` | ✅ fait |
 | Conditions générales | `/cgu`, `/cgv` | 🔁 |
 | Politique de confidentialité | `/confidentialite` | 🔁 |
-| Erreur 404 | `app/not-found.tsx` | 🔁 |
-| Erreur 500 | `app/error.tsx` | 🔁 |
+| Erreur 404 | `app/not-found.tsx`, `app/(site)/not-found.tsx` | ✅ fait |
+| Erreur 500 | `app/error.tsx`, `app/(site)/error.tsx` | ✅ fait |
 
 Routes existantes **absentes du document** : `/editeurs`, `/editeurs/[slug]`,
 `/creer-un-espace`, `/cookies`, `/mentions-legales`, `/panier`. Les trois
 premières relèvent du §2.2, la dernière du §2.1.
+
+#### Questions fréquentes et pages d'erreur
+
+Les réponses sont écrites dans `web/src/components/help/faq-entries.tsx`, pas
+chargées depuis l'API : aucune route n'expose de FAQ, et ce texte est éditorial
+au même titre que « À propos ». Chaque réponse décrit ce que le code fait
+vraiment — entrée en bibliothèque par le webhook, commande encore réglable en
+`pending`/`awaiting_payment`/`failed`, limite de téléchargement réglée par la
+plateforme. **Une évolution de ces règles doit être répercutée dans ce
+fichier.**
+
+Les questions se déplient par `<details>` natif : clavier, lecteur d'écran et
+recherche dans la page sont gérés par le navigateur, et la FAQ reste utilisable
+sans JavaScript. Rubrique et recherche vivent dans l'URL, donc une réponse se
+partage par lien.
+
+| Élément du document | Pourquoi | Suite |
+| --- | --- | --- |
+| « Sur quels appareils puis-je lire un EPUB ? » → « … un livre numérique ? » | L'API ne connaît que `pdf` et `paper`. Répondre sur l'EPUB décrirait un format que GeBook ne vend pas. | Tâche backend si l'EPUB devient un format à part entière. |
+| « Moyens de paiement » (pied de page) → `/faq?categorie=achat-et-paiement` | Aucune page ne leur est consacrée, et les moyens réellement offerts dépendent du prestataire configuré et du pays. | Page dédiée si GeBook veut en faire un argument public. |
+| « Comment modifier mon adresse e-mail ? » renvoie au formulaire de contact | Aucun point d'entrée API ne change l'adresse d'un compte. La réponse le dit plutôt que de décrire un parcours inexistant. | Tâche backend : changement d'adresse avec vérification de la nouvelle. |
+
+Les deux écrans d'erreur existent en double, à la racine et dans `(site)` :
+une URL inconnue n'entre dans aucun groupe de routes et ne verrait sinon ni
+en-tête ni pied de page, alors que le document les montre. Le texte est partagé
+par `web/src/components/layout/error-screens.tsx`, et le chrome par
+`SiteChrome`, pour qu'ils ne divergent pas.
 
 #### Écarts assumés sur la fiche livre et les auteurs
 
