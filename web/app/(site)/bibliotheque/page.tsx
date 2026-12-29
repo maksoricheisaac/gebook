@@ -80,7 +80,7 @@ export default async function LibraryPage(props: PageProps<"/bibliotheque">) {
       title="Ma bibliothèque"
       description={
         library.meta.total > 0
-          ? `${library.meta.total} ${library.meta.total > 1 ? "livres" : "livre"}, classés par date d’achat.`
+          ? `${library.meta.total} ${library.meta.total > 1 ? "livres, classés" : "livre, classé"} par date d’achat.`
           : undefined
       }
     >

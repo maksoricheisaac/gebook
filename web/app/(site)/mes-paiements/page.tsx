@@ -9,7 +9,10 @@ import { EmptyState } from "@gebook/shared/ui/states";
 import { requireUser } from "@/src/lib/server/auth";
 import { fetchMyPayments, type PaymentWithOrder } from "@/src/lib/server/payments";
 import { orderItemsLabel } from "@/src/components/checkout/order-items-label";
-import { paymentTotals } from "@gebook/shared/domain/payment-totals";
+import {
+  effectivePaymentStatus,
+  paymentTotals,
+} from "@gebook/shared/domain/payment-totals";
 import { formatDate, formatPrice } from "@gebook/shared/utils/format";
 
 export const dynamic = "force-dynamic";
@@ -33,7 +36,17 @@ export default async function MyPaymentsPage() {
   const user = await requireUser("/mes-paiements");
   const { entries, ordersCovered, ordersTotal, complete } = await fetchMyPayments();
 
-  const totals = paymentTotals(entries.map((entry) => entry.payment));
+  /*
+   * Chaque tentative est lue à la lumière de sa commande : une tentative restée
+   * `pending` sur une commande annulée n'attend plus rien, et la compter dans
+   * « À vérifier » afficherait un montant que personne n'ira vérifier.
+   */
+  const totals = paymentTotals(
+    entries.map((entry) => ({
+      ...entry.payment,
+      status: effectivePaymentStatus(entry.payment, entry.orderStatus),
+    })),
+  );
 
   return (
     <AccountShell
@@ -100,7 +113,7 @@ export default async function MyPaymentsPage() {
 }
 
 function PaymentRow({ entry }: { entry: PaymentWithOrder }) {
-  const { payment, orderNumber, items } = entry;
+  const { payment, orderNumber, orderStatus, items } = entry;
 
   return (
     <Link
@@ -117,7 +130,7 @@ function PaymentRow({ entry }: { entry: PaymentWithOrder }) {
         </span>
       </span>
 
-      <PaymentStatusBadge status={payment.status} />
+      <PaymentStatusBadge status={effectivePaymentStatus(payment, orderStatus)} />
 
       <span className="text-secondary tnum w-28 text-right text-sm font-semibold">
         {formatPrice(payment.paidAmount ?? payment.expectedAmount)}

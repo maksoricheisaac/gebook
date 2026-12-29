@@ -6,7 +6,7 @@ import { AccountShell } from "@/src/components/account/account-shell";
 import { BookCover } from "@/src/components/catalog/book-cover";
 import { InvitationAcceptCard } from "@/src/components/account/invitation-accept-card";
 import { OrderStatusBadge } from "@/src/components/orders/order-status-badge";
-import { Badge } from "@gebook/shared/ui/badge";
+
 import { Button } from "@gebook/shared/ui/button";
 import { Panel } from "@gebook/shared/ui/panel";
 import { isPayable } from "@gebook/shared/domain/order-transitions";
@@ -313,7 +313,6 @@ function LastBook({ entry }: { entry: LibraryEntry }) {
               <span className="sr-only"> — {entry.workTitle}</span>
             </a>
           </Button>
-          <Badge variant="tag">{formatTypeLabel(entry.formatType)}</Badge>
         </div>
       </div>
     </article>

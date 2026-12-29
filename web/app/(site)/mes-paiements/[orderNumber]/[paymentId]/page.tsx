@@ -15,6 +15,7 @@ import { fetchOrderPayments } from "@/src/lib/server/payments";
 import { orderItemsLabel } from "@/src/components/checkout/order-items-label";
 import { paymentTimeline } from "@gebook/shared/domain/order-timeline";
 import { isPaymentInFlight } from "@gebook/shared/domain/payment-shared";
+import { effectivePaymentStatus } from "@gebook/shared/domain/payment-totals";
 import { formatDateTime, formatPrice } from "@gebook/shared/utils/format";
 
 export const dynamic = "force-dynamic";
@@ -54,7 +55,14 @@ export default async function PaymentDetailPage(
   const payment = payments.find((candidate) => candidate.id === paymentId);
   if (!payment) notFound();
 
-  const steps = paymentTimeline(payment);
+  /*
+   * Même lecture croisée que le détail de commande : une tentative restée en
+   * vol sur une commande qui n'attend plus de règlement est abandonnée, et ne
+   * doit ni s'annoncer en attente ni proposer une vérification.
+   */
+  const status = effectivePaymentStatus(payment, order.status);
+  const stillInFlight = isPaymentInFlight(payment) && status === payment.status;
+  const steps = paymentTimeline({ ...payment, status });
   const amount = payment.paidAmount ?? payment.expectedAmount;
 
   return (
@@ -63,7 +71,7 @@ export default async function PaymentDetailPage(
       back={{ href: "/mes-paiements", label: "Mes paiements" }}
       title={`Paiement de ${formatPrice(amount)}`}
       description={orderItemsLabel(order.items)}
-      actions={<PaymentStatusBadge status={payment.status} />}
+      actions={<PaymentStatusBadge status={status} />}
     >
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,20rem)] lg:gap-10">
         <Panel title="Transaction" className="min-w-0">
@@ -110,7 +118,7 @@ export default async function PaymentDetailPage(
           </Panel>
 
           <div className="grid gap-3">
-            {isPaymentInFlight(payment) && (
+            {stillInFlight && (
               <VerifyPaymentButton
                 orderNumber={order.orderNumber}
                 paymentId={payment.id}

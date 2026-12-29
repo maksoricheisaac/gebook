@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  ArrowLeft,
   Landmark,
   LayoutDashboard,
   Library,
@@ -139,16 +138,8 @@ export function AccountNav({
   return (
     <nav
       aria-label="Navigation de mon espace"
-      className="flex min-w-0 flex-col gap-6 lg:sticky lg:top-24"
+      className="flex min-w-0 flex-col gap-6 lg:sticky lg:top-24 lg:pt-10"
     >
-      <Link
-        href="/livres"
-        className="text-muted-foreground hover:text-secondary hidden items-center gap-2 text-sm font-medium transition-colors duration-[--duration-fast] lg:inline-flex"
-      >
-        <ArrowLeft aria-hidden className="size-4" />
-        Retour à la librairie
-      </Link>
-
       <div className="-mx-1 flex gap-1 overflow-x-auto px-1 pb-1 lg:mx-0 lg:flex-col lg:gap-5 lg:overflow-visible lg:px-0 lg:pb-0">
         {groups.map((group, index) => (
           <div key={group.title ?? `groupe-${index}`} className="contents lg:block">

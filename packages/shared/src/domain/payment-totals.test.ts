@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { paymentTotals } from "./payment-totals";
+import { effectivePaymentStatus, paymentTotals } from "./payment-totals";
 
 const amount = (
   status: string,
@@ -69,5 +69,32 @@ describe("paymentTotals", () => {
 
     expect(totals.unsettled).toBe("5500.00");
     expect(totals.settled).toBe("0.00");
+  });
+});
+
+describe("effectivePaymentStatus", () => {
+  it("laisse la tentative en vol tant que la commande est payable", () => {
+    expect(effectivePaymentStatus({ status: "pending" }, "awaiting_payment")).toBe(
+      "pending",
+    );
+    expect(effectivePaymentStatus({ status: "initialized" }, "pending")).toBe(
+      "initialized",
+    );
+    // Une commande en échec reste payable : la reprise passe par là.
+    expect(effectivePaymentStatus({ status: "pending" }, "failed")).toBe("pending");
+  });
+
+  it("abandonne la tentative en vol sur une commande qui n'attend plus rien", () => {
+    // Le défaut constaté en recette : une commande annulée affichait encore
+    // « En attente de règlement » et proposait de vérifier le paiement.
+    expect(effectivePaymentStatus({ status: "pending" }, "cancelled")).toBe("cancelled");
+    expect(effectivePaymentStatus({ status: "initialized" }, "paid")).toBe("cancelled");
+  });
+
+  it("ne retouche jamais une issue déjà connue", () => {
+    for (const status of ["successful", "failed", "cancelled", "refunded"]) {
+      expect(effectivePaymentStatus({ status }, "cancelled")).toBe(status);
+      expect(effectivePaymentStatus({ status }, "awaiting_payment")).toBe(status);
+    }
   });
 });

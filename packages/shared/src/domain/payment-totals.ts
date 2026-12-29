@@ -1,4 +1,26 @@
 import { isPaymentInFlight, type Payment } from "./payment-shared";
+import { PAYABLE_STATUSES } from "./order-transitions";
+
+/**
+ * Le statut d'une tentative, lu à la lumière de la commande qui la porte.
+ *
+ * Une tentative reste parfois `pending` dans la base : le prestataire n'a
+ * jamais répondu, et la commande a été annulée ou réglée autrement entre-temps.
+ * Annoncer qu'elle attend encore serait faux — c'est exactement la raison pour
+ * laquelle `paymentStage()` regarde le statut de commande avant les tentatives.
+ * Elle devient donc « abandonnée », ce qu'elle est : aucun montant n'a été
+ * débité, et plus rien ne viendra.
+ *
+ * Seules les tentatives **en vol** sont concernées. Un échec reste un échec, un
+ * règlement reste un règlement, quelle que soit la suite donnée à la commande.
+ */
+export function effectivePaymentStatus(
+  payment: Pick<Payment, "status">,
+  orderStatus: string,
+): string {
+  if (!isPaymentInFlight(payment)) return payment.status;
+  return PAYABLE_STATUSES.includes(orderStatus) ? payment.status : "cancelled";
+}
 
 /*
  * Les trois totaux que le document validé pose en tête de « Mes paiements » :

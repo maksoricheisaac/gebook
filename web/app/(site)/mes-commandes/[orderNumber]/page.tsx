@@ -24,6 +24,7 @@ import { fetchOrderPayments } from "@/src/lib/server/payments";
 import { paymentStage, type PaymentStage } from "@gebook/shared/domain/checkout-state";
 import { hasDigitalItem, orderTimeline } from "@gebook/shared/domain/order-timeline";
 import { isPaymentInFlight, type Payment } from "@gebook/shared/domain/payment-shared";
+import { effectivePaymentStatus } from "@gebook/shared/domain/payment-totals";
 import { formatDate, formatPrice, formatTypeLabel } from "@gebook/shared/utils/format";
 
 export const dynamic = "force-dynamic";
@@ -84,7 +85,21 @@ export default async function OrderDetailPage(
     granted === null ? undefined : (granted[0]?.grantedAt ?? null),
   );
 
-  const inFlight = payments.find(isPaymentInFlight);
+  /*
+   * Une tentative n'est « en vol » que si la commande attend encore un
+   * règlement. Sans cette lecture croisée, une commande annulée dont une
+   * tentative est restée `pending` faute de réponse du prestataire annonçait
+   * « En attente de règlement » et proposait de la vérifier — le défaut relevé
+   * en recette, et la raison d'être d'`effectivePaymentStatus()`.
+   */
+  const inFlight = payments.find(
+    (payment) =>
+      isPaymentInFlight(payment) &&
+      effectivePaymentStatus(payment, order.status) === payment.status,
+  );
+  const lastStatus = payments[0]
+    ? effectivePaymentStatus(payments[0], order.status)
+    : null;
   const downloadable = (granted ?? []).filter(canDownload);
 
   return (
@@ -95,7 +110,7 @@ export default async function OrderDetailPage(
         label: "Mes commandes",
         context: order.orderNumber,
       }}
-      title={TITLES[stage]}
+      title={orderTitle(order.status, stage)}
       description={`${order.orderNumber}, passée le ${formatDate(order.createdAt)}`}
       actions={<OrderStatusBadge status={order.status} />}
     >
@@ -164,10 +179,8 @@ export default async function OrderDetailPage(
           <Panel title="Paiement">
             <dl className="space-y-3 text-sm">
               <Row label="Statut">
-                {inFlight ? (
-                  <PaymentStatusBadge status={inFlight.status} />
-                ) : payments[0] ? (
-                  <PaymentStatusBadge status={payments[0].status} />
+                {lastStatus ? (
+                  <PaymentStatusBadge status={lastStatus} />
                 ) : (
                   <span className="text-muted-foreground">Aucune tentative</span>
                 )}
@@ -227,7 +240,9 @@ export default async function OrderDetailPage(
                           {formatPrice(payment.paidAmount ?? payment.expectedAmount)}
                         </span>
                       </span>
-                      <PaymentStatusBadge status={payment.status} />
+                      <PaymentStatusBadge
+                        status={effectivePaymentStatus(payment, order.status)}
+                      />
                     </Link>
                   </li>
                 ))}
@@ -247,7 +262,7 @@ export default async function OrderDetailPage(
                        */}
                       <a href={`/api/library/${entry.id}/download`} download>
                         <Download aria-hidden />
-                        {formatTypeLabel(entry.formatType)}
+                        Télécharger · {formatTypeLabel(entry.formatType)}
                         <span className="sr-only"> — {entry.workTitle}</span>
                       </a>
                     </Button>
@@ -262,7 +277,19 @@ export default async function OrderDetailPage(
   );
 }
 
-/** Titre de l'écran : c'est l'état du règlement qui le dicte, pas la route. */
+/**
+ * Titre de l'écran : c'est l'état du règlement qui le dicte, pas la route.
+ *
+ * Deux statuts de commande priment sur l'état du règlement, parce qu'ils disent
+ * quelque chose de plus précis : « clôturée » n'apprend rien à qui vient de voir
+ * « Annulée » sur la pastille.
+ */
+function orderTitle(orderStatus: string, stage: PaymentStage): string {
+  if (orderStatus === "cancelled") return "Commande annulée";
+  if (orderStatus === "refunded") return "Commande remboursée";
+  return TITLES[stage];
+}
+
 const TITLES: Record<PaymentStage, string> = {
   succeeded: "Commande confirmée",
   initializing: "Paiement en cours d’initialisation",

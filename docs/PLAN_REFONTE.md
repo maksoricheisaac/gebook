@@ -330,6 +330,45 @@ Quatre nouvelles tâches backend ouvertes par ce lot, documentées dans
 **B9** téléphone dans le profil, **B10** `GET /payments/me`, **B11** filtres et
 recherche sur `/orders/me` et `/library`.
 
+### Recette du lot 3 contre l'API réelle
+
+Les huit écrans ont été parcourus dans un navigateur, contre l'API NestJS et la
+base de développement — jamais contre des données en dur. Deux comptes : la
+lectrice (une commande réglée, une annulée, un ouvrage en bibliothèque) et
+l'éditrice (aucune commande), pour voir les écrans garnis et les états vides.
+
+Ce qui a été vérifié :
+
+- le suivi d'une commande réglée affiche les quatre étapes aux heures réelles,
+  jusqu'à « Livre ajouté à la bibliothèque » ;
+- la commande annulée s'arrête à « Commande annulée », et son fichier n'est pas
+  proposé ;
+- « Mes paiements » totalise 4 500 FCFA réglés et 15 000 FCFA non aboutis, soit
+  exactement les quatre tentatives de la base ;
+- le formulaire de profil enregistre réellement : le nom change dans la base et
+  dans la barre latérale au même instant ;
+- `/mon-espace/securite` redirige bien vers `/mon-espace/parametres` ;
+- les états vides de la bibliothèque, des commandes et des paiements
+  s'affichent, « Pour commencer » listant de vrais ouvrages du catalogue.
+
+**Un défaut réel trouvé et corrigé.** La commande annulée annonçait « En attente
+de règlement » et proposait « Vérifier maintenant » : une tentative restée
+`pending` faute de réponse du prestataire était lue comme encore en vol, alors
+que la commande n'attendait plus rien. C'est le même raisonnement que le défaut
+de `paymentStage()` relevé au lot 2, à un autre endroit. Corrigé par
+`effectivePaymentStatus()` — fonction pure, trois cas de test — appliquée aux
+trois écrans concernés : détail de commande, liste et détail de paiement.
+
+Quatre points de forme corrigés dans la foulée : « Retour à la librairie »
+s'affichait deux fois, les colonnes « Référence » et « Date » se coupaient en
+deux, « 1 livre, classés » n'était pas accordé, et le format était écrit deux
+fois sous « Votre dernier livre ».
+
+**Non vérifié** : le rendu à 768 et 390 px. Chrome a refusé de redimensionner sa
+fenêtre, maximisée sur cet écran. Les grilles sont écrites pour s'empiler, mais
+cela n'a pas été constaté — c'est l'objet du lot 6, qui porte précisément sur le
+responsive.
+
 ### Lot 4 — Espace auteur et éditeur, dans `admin/`
 
 Les deux familles partagent l'application et diffèrent par la navigation, comme
@@ -425,7 +464,7 @@ Lot 1  Pages éditoriales          ✅ fait
 Lot 2  Tunnel d'achat             ✅ fait
 B1     Jeu de données de dev      ✅ fait — `pnpm db:dev-data`
 Recette du lot 2 contre NestJS    ✅ faite — 4 défauts corrigés
-Lot 3  Espace lecteur             ✅ fait — B2 spécifiée, en attente de validation
+Lot 3  Espace lecteur             ✅ fait — recette OK, 1 défaut corrigé ; B2 spécifiée
 Lot 4  Espaces auteur et éditeur  long
 Lot 5  Administration GeBook      long
 Lot 6  Responsive et recette      moyen
