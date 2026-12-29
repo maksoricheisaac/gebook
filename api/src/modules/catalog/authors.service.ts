@@ -51,12 +51,27 @@ export class AuthorsService {
     locale: ContentLocale,
     tenantSlug?: string,
     q?: string,
+    categorySlug?: string,
   ): Promise<AuthorSummaryResponse[]> {
     const authors = await this.prisma.author.findMany({
       where: {
         ...publiclyVisible,
         ...(tenantSlug && { tenant: { slug: tenantSlug } }),
         ...(q && { penName: { contains: q, mode: 'insensitive' } }),
+        // Le filtre par genre porte sur les œuvres RÉELLEMENT visibles, avec
+        // la même condition que le décompte juste en dessous : sans elle, un
+        // auteur remonterait dans « Roman » grâce à un brouillon, et sa fiche
+        // s'ouvrirait sur une bibliographie vide.
+        ...(categorySlug && {
+          works: {
+            some: {
+              ...(tenantSlug
+                ? publishedWorksWithinOwnTenant.where
+                : publishedPublicWorks.where),
+              category: { slug: categorySlug },
+            },
+          },
+        }),
       },
       select: {
         ...buildAuthorSelection(locale),

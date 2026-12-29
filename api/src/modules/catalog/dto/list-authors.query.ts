@@ -19,4 +19,15 @@ export class ListAuthorsQuery extends LocaleQuery {
   @IsString()
   @MaxLength(100)
   q?: string;
+
+  /**
+   * Slug de catégorie : ne garde que les auteurs ayant au moins une œuvre
+   * publiée dans ce genre. Le décompte renvoyé reste celui de TOUTES leurs
+   * œuvres visibles, pas celui du genre filtré — c'est le nombre de livres de
+   * l'auteur, pas le nombre de ses livres dans ce rayon.
+   */
+  @IsOptional()
+  @IsString()
+  @MaxLength(120)
+  category?: string;
 }

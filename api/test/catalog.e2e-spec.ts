@@ -314,6 +314,14 @@ describe('Catalogue public (e2e)', () => {
     return response.body as PaginatedResponse<WorkSummaryResponse>;
   };
 
+  const listAuthors = async (query = ''): Promise<AuthorSummaryResponse[]> => {
+    const response = await request(app.getHttpServer())
+      .get(`/authors${query}`)
+      .expect(200);
+
+    return response.body as AuthorSummaryResponse[];
+  };
+
   describe('GET /works', () => {
     it('liste les œuvres publiées avec leurs formats et leur auteur', async () => {
       const { data, meta } = await listWorks();
@@ -581,6 +589,38 @@ describe('Catalogue public (e2e)', () => {
 
     it('répond 404 sur un auteur inconnu', async () => {
       await request(app.getHttpServer()).get('/authors/personne').expect(404);
+    });
+
+    it('filtre les auteurs par genre', async () => {
+      // « Linda M. » ne publie que dans « sciences-humaines ».
+      const musique = await listAuthors('?category=musique');
+      const humaines = await listAuthors('?category=sciences-humaines');
+
+      expect(musique.map((author) => author.slug)).toContain(authorOneSlug);
+      expect(musique.map((author) => author.slug)).not.toContain(
+        authorLindaSlug,
+      );
+      expect(humaines.map((author) => author.slug)).toContain(authorLindaSlug);
+    });
+
+    it('garde le décompte total d’un auteur filtré par genre', async () => {
+      // Le nombre affiché est celui de TOUS ses livres visibles, pas de ses
+      // livres dans le rayon : c'est « 3 livres », pas « 3 livres de musique ».
+      const [filtre] = (await listAuthors('?category=musique')).filter(
+        (author) => author.slug === authorOneSlug,
+      );
+      const [complet] = (await listAuthors()).filter(
+        (author) => author.slug === authorOneSlug,
+      );
+
+      expect(filtre.workCount).toBe(complet.workCount);
+    });
+
+    it('ne renvoie aucun auteur pour un genre vide', async () => {
+      // « litterature » ne porte qu'un brouillon (voir `beforeAll`).
+      const auteurs = await listAuthors('?category=litterature');
+
+      expect(auteurs).toEqual([]);
     });
   });
 

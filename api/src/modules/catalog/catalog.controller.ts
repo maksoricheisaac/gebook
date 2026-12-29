@@ -54,7 +54,12 @@ export class CatalogController {
   listAuthors(
     @Query() query: ListAuthorsQuery,
   ): Promise<AuthorSummaryResponse[]> {
-    return this.authors.list(query.locale, query.tenant, query.q);
+    return this.authors.list(
+      query.locale,
+      query.tenant,
+      query.q,
+      query.category,
+    );
   }
 
   @Get('authors/:slug')
