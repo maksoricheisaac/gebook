@@ -19,7 +19,7 @@ export const metadata: Metadata = {
 
 /** Grille commune à l'en-tête et aux lignes : les colonnes doivent s'aligner. */
 const COLUMNS =
-  "lg:grid lg:grid-cols-[minmax(0,1fr)_7rem_6rem_11rem_10rem] lg:items-center lg:gap-4";
+  "lg:grid lg:grid-cols-[minmax(0,1fr)_7rem_6rem_13rem_10rem] lg:items-center lg:gap-4";
 
 /**
  * « Mes téléchargements » du document validé : les mêmes colonnes — Livre,
@@ -132,15 +132,22 @@ function DownloadRow({ entry }: { entry: LibraryDownload }) {
 
       <span className="type-meta lg:text-muted-foreground lg:text-sm">
         {formatTypeLabel(entry.formatType)}
+        {/*
+         * Sous `lg`, les colonnes s'empilent : la taille n'a plus d'en-tête
+         * au-dessus d'elle, et « 3,4 Ko » seul sur une ligne ne dit pas de quoi
+         * il s'agit. Elle rejoint donc le format sur la même ligne.
+         */}
+        <span className="lg:hidden"> · {formatFileSize(entry.fileSize)}</span>
       </span>
 
-      <span className="type-meta tnum lg:text-muted-foreground lg:text-right lg:text-sm">
+      <span className="type-meta tnum hidden lg:block lg:text-right lg:text-sm lg:text-muted-foreground">
         {formatFileSize(entry.fileSize)}
       </span>
 
       <span className="type-meta lg:text-muted-foreground lg:text-sm">
         {entry.lastDownloadedAt ? (
           <>
+            <span className="lg:hidden">Dernier téléchargement : </span>
             {formatDate(entry.lastDownloadedAt)}
             {entry.downloadLimit !== null && (
               <span className="type-meta block">

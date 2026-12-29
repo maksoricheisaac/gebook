@@ -305,6 +305,30 @@ et la route sont arrivés dans le même changement, jamais l'un avant l'autre.
 « Mes téléchargements » est soit livré sur une route réelle, soit absent et
 documenté.
 
+### Recette de « Mes téléchargements » (B2) contre l'API réelle
+
+Écran ouvert sur l'API de développement (port 3011) avec le compte lecteur
+`lectrice@gebook.test`, connexion complète (mot de passe + code à six chiffres
+reçu par e-mail) :
+
+| Vérifié | Résultat |
+| --- | --- |
+| État vide (compte `editrice@gebook.test`, bibliothèque vide) | « Aucun fichier à télécharger » et le bouton vers le catalogue |
+| Liste garnie | « Les Eaux du Kouilou », format « Numérique », taille **3,4 Ko** lue sur `WorkFile.fileSize`, dernier téléchargement **29 décembre 2026** lu sur `downloads.downloaded_at` |
+| Entrée de navigation | « Mes téléchargements » entre « Ma bibliothèque » et le groupe « Achats », allumée sur la page |
+
+Deux corrections sont nées de cette lecture : l'en-tête « Dernier
+téléchargement » tenait sur deux lignes (colonne élargie), et sous `lg` la
+taille se retrouvait seule sur une ligne, sans en-tête au-dessus d'elle pour
+dire ce qu'elle était — elle rejoint le format, et la date reçoit son libellé.
+
+« Jamais téléchargé » et l'accès révoqué ne sont pas vérifiables sur ce jeu de
+données : les deux cas sont couverts par `api/test/library.e2e-spec.ts`.
+
+Le passage à 768 et 390 px n'a toujours pas pu être fait : Chrome refuse de
+redimensionner sa fenêtre sur cette machine (elle reste à 1296×736). Reporté au
+lot 6, comme pour le reste de l'espace lecteur.
+
 ### Lot 3 — livré
 
 Neuf écrans, tous sur des routes réelles :
