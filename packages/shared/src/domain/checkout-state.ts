@@ -54,16 +54,24 @@ export function paymentStage(
     return "succeeded";
   }
 
-  // Une tentative encore en vol prime sur tout le reste : tant que le
-  // prestataire n'a pas tranché, reproposer un moyen de paiement inviterait à
-  // payer deux fois.
+  // Avant de regarder les tentatives : une commande qui n'attend plus de
+  // règlement n'en attend plus, quoi qu'une tentative ouverte laisse croire.
+  //
+  // Ce test passait après la recherche d'une tentative en vol, et c'était une
+  // inversion grave : `POST /orders/:n/cancel` annule la commande sans
+  // toucher à la tentative en cours chez le prestataire. L'écran d'une
+  // commande annulée annonçait donc « Votre paiement est en cours » —
+  // constaté en annulant pour de vrai contre l'API.
+  if (!PAYABLE_STATUSES.includes(orderStatus)) {
+    return "not_payable";
+  }
+
+  // Une tentative encore en vol prime sur le reste : tant que le prestataire
+  // n'a pas tranché, reproposer un moyen de paiement inviterait à payer deux
+  // fois.
   const inFlight = payments.find((payment) => isInFlight(payment.status));
   if (inFlight) {
     return inFlight.status === "initialized" ? "initializing" : "awaiting_customer";
-  }
-
-  if (!PAYABLE_STATUSES.includes(orderStatus)) {
-    return "not_payable";
   }
 
   const last = payments[0];

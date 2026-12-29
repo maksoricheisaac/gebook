@@ -219,13 +219,34 @@ describe("<PaymentFlow />", () => {
     expect(screen.getByRole("button", { name: /^Payer/ })).toBeEnabled();
   });
 
-  it("dit l'indisponibilité plutôt que d'afficher une liste vide", () => {
+  /**
+   * Ce test affirmait l'inverse — que l'écran annonce une indisponibilité et
+   * bloque le règlement. C'était une erreur de lecture du contrat : tous les
+   * prestataires n'ont pas d'opérateurs. `listChannels()` est facultative sur
+   * le contrat de pilote, `providerChannel` est optionnel sur `POST /payments`,
+   * et `PaymentsService.listChannels()` écrit noir sur blanc qu'une liste vide
+   * doit faire disparaître le sélecteur, pas la possibilité de payer. Bloquer
+   * là rendait tout règlement impossible avec le prestataire de simulation —
+   * constaté en jouant le parcours contre l'API réelle.
+   */
+  it("laisse régler quand le prestataire ne propose aucun opérateur", () => {
     renderFlow({ channels: [] });
 
-    expect(
-      screen.getByText("Aucun moyen de paiement n’est disponible pour le moment."),
-    ).toBeVisible();
     expect(screen.queryByRole("radio")).toBeNull();
+    expect(screen.getByRole("button", { name: /^Payer/ })).toBeEnabled();
+    expect(screen.getByRole("heading", { name: "Réglez votre commande" })).toBeVisible();
+  });
+
+  /**
+   * Annoncer un message sur le téléphone alors qu'aucun opérateur n'a été
+   * choisi, c'est faire attendre une notification qui ne viendra pas — et
+   * pousser à payer une seconde fois quand elle tarde.
+   */
+  it("n’annonce un message sur le téléphone que si un opérateur a été choisi", () => {
+    renderFlow({ channels: [], payments: [payment({ status: "pending" })] });
+
+    expect(screen.queryByText(/sur votre téléphone/)).toBeNull();
+    expect(screen.getByText("Votre paiement est en cours")).toBeVisible();
   });
 
   /**

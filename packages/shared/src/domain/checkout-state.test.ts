@@ -50,6 +50,29 @@ describe("paymentStage", () => {
     // L'annulation de la commande prime : reprendre le paiement est impossible.
     expect(paymentStage("cancelled", [attempt("cancelled")])).toBe("not_payable");
   });
+
+  /**
+   * Le cas réel : `POST /orders/:n/cancel` annule la commande et laisse la
+   * tentative ouverte chez le prestataire. Si la tentative l'emportait,
+   * l'écran d'une commande annulée annoncerait un paiement en cours — et
+   * inviterait à attendre une confirmation qui ne viendra jamais.
+   */
+  it("n’annonce aucun paiement en cours sur une commande annulée entre-temps", () => {
+    expect(paymentStage("cancelled", [attempt("pending")])).toBe("not_payable");
+    expect(paymentStage("cancelled", [attempt("initialized")])).toBe("not_payable");
+    expect(paymentStage("refunded", [attempt("pending")])).toBe("not_payable");
+  });
+
+  /**
+   * La réciproque, qui doit rester vraie : sur une commande encore payable,
+   * c'est bien la tentative en vol qui commande l'écran.
+   */
+  it("laisse la tentative en vol commander tant que la commande est payable", () => {
+    expect(paymentStage("awaiting_payment", [attempt("pending")])).toBe(
+      "awaiting_customer",
+    );
+    expect(paymentStage("failed", [attempt("initialized")])).toBe("initializing");
+  });
 });
 
 describe("canStartPayment", () => {

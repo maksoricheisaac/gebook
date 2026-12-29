@@ -3,11 +3,16 @@
 import { useEffect, useId, useRef, useState } from "react";
 
 const SCRIPT_SRC = "https://challenges.cloudflare.com/turnstile/v0/api.js";
-// Clé site publique de test Cloudflare (toujours acceptée, jamais liée à un
-// compte réel) : même repli que côté backend, le développement fonctionne
-// sans compte Cloudflare — voir `TURNSTILE_SECRET_KEY` dans `environment.ts`.
-const SITE_KEY =
-  process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? "1x00000000000000000000000000000000AA";
+// Clé SITE publique de test Cloudflare (le widget se charge, le jeton est
+// toujours accepté, jamais liée à un compte réel) : le développement
+// fonctionne sans compte Cloudflare.
+//
+// À ne pas confondre avec la clé SECRÈTE de test que l'API utilise par défaut
+// (`1x0000000000000000000000000000000AA`, voir `environment.ts`) : les deux
+// n'ont ni la même forme ni le même rôle. Donner ici la forme d'une clé
+// secrète fait répondre « Invalid sitekey » à Cloudflare — le widget ne se
+// charge pas, et plus personne ne peut se connecter ni s'inscrire.
+const SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? "1x00000000000000000000AA";
 
 interface TurnstileRenderOptions {
   sitekey: string;

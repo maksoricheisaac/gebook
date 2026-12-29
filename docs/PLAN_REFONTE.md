@@ -178,13 +178,62 @@ annulation, statut inconnu (un vrai 503 de
 achat → notification de règlement → confirmation. La page de confirmation
 refuse une commande impayée (redirection 307 vérifiée).
 
-La réserve : ce parcours a été joué contre un **faux backend** jouant les
-réponses de l'API, pas contre NestJS. La base de développement ne contient ni
-œuvre, ni compte lecteur vérifié, et `seed.ts` refuse à raison d'en semer —
-c'est exactement ce que la tâche **B1** doit régler. Le parcours contre l'API
-réelle, pilote de paiement factice compris, reste donc à faire et sera fait
-juste après B1. Le plan plaçait B1 après ce lot : c'était une erreur, le tunnel
-en a besoin pour être éprouvé pour de bon.
+~~La réserve : ce parcours a été joué contre un **faux backend**.~~ **Levée le
+29 décembre 2026** : voir « Recette du lot 2 » ci-dessous.
+
+### Recette du lot 2 contre l'API réelle
+
+**Faite le 29 décembre 2026, contre NestJS, PostgreSQL, le pilote de paiement
+factice et un collecteur de courrier local** (Mailpit, la connexion exigeant un
+code à usage unique par e-mail qui n'est contourné nulle part). Jeu de données :
+celui de la tâche B1.
+
+Ce qui a été joué, du catalogue à la bibliothèque : ajout au panier, connexion
+par mot de passe puis code e-mail, création de commande réelle
+(`GB-20261229-9JSQP3`), ouverture d'une tentative chez le prestataire,
+règlement notifié, confirmation, bibliothèque, téléchargement.
+
+Les invariants, vérifiés en base et non à l'écran :
+
+- avant le règlement : commande `awaiting_payment`, **bibliothèque vide**,
+  aucune répartition de vente ;
+- après la notification : commande `paid`, paiement `successful` au montant
+  attendu, **une ligne de bibliothèque `active`**, **une répartition de vente** —
+  le tout dans la transaction du webhook ;
+- après un **échec** notifié sur une seconde commande : commande `failed`,
+  **bibliothèque inchangée** ;
+- après annulation : commande `cancelled`, toujours aucun accès ouvert.
+
+Contrôles d'accès : le fichier acheté se télécharge (`application/pdf`,
+3 372 octets, le PDF du jeu de données) pour son acheteuse ; **404** pour un
+autre compte connecté, **401** sans session, **404** sur la commande d'autrui,
+et la page de confirmation d'une commande impayée redirige. Quatre e-mails
+transactionnels sont réellement partis, dont la notification de vente à
+l'éditrice.
+
+**Quatre défauts trouvés et corrigés**, tous de mon fait au lot 2 sauf le
+premier, qui préexistait :
+
+1. **La clé Turnstile de développement était une clé secrète, pas une clé
+   site.** Le widget anti-robot ne se chargeait donc jamais : connexion et
+   inscription étaient impossibles sur tout poste sans compte Cloudflare.
+2. **L'écran de paiement bloquait quand le prestataire ne propose aucun
+   opérateur**, alors que `listChannels()` est facultative, que
+   `providerChannel` est optionnel sur `POST /payments`, et que
+   `PaymentsService.listChannels()` décrit noir sur blanc le comportement
+   attendu. Aucun règlement n'était possible avec le prestataire de simulation.
+3. **Une commande annulée annonçait « Votre paiement est en cours »** :
+   `paymentStage()` regardait la tentative en vol avant le statut de la
+   commande, et `cancel` ne touche pas à la tentative ouverte chez le
+   prestataire.
+4. **Trois énoncés faux** : un e-mail de refus attribué à l'opérateur alors que
+   GeBook l'envoie, un message annoncé « sur votre téléphone » sans qu'aucun
+   opérateur ait été choisi (icône de téléphone comprise), et un titre qui
+   demandait « Comment souhaitez-vous payer ? » sans rien offrir à choisir.
+
+Deux tests ont changé de contenu : celui qui figeait le blocage du point 2
+affirmait l'inverse du contrat d'API, il affirme désormais ce que le contrat
+dit. Trois tests ont été ajoutés sur les points 3 et 4.
 
 Quatre manques backend relevés en construisant ce lot sont décrits dans
 `REFONTE_DESIGN_VALIDE.md` (B4 à B7) et repris au §5 ci-dessous. Aucun n'a été
@@ -229,10 +278,11 @@ légitime — l'API locale lit alors le même stockage — mais elle dit où les
 fichiers partent et que ni `--reset` ni le pilote ne les en retireront. Le seul
 refus reste `NODE_ENV=production`.
 
-**Reste à faire, juste après :** la recette du tunnel d'achat contre NestJS et
-le pilote de paiement factice, qui attendait ce jeu de données. Elle suppose un
-collecteur de courrier local, la connexion exigeant un code à usage unique par
-e-mail que cette commande ne contourne pas.
+**Suite donnée :** la recette du tunnel d'achat contre NestJS a été jouée sur
+ce jeu de données le jour même — voir « Recette du lot 2 » plus haut. Au
+passage, le générateur d'aperçus (Book Preview Sandbox) a rasterisé pour de
+vrai les PDF fabriqués par cette commande : « Lire un extrait » fonctionne,
+filigrane compris.
 
 ### Lot 3 — Espace lecteur
 
@@ -345,9 +395,9 @@ sur `WorkFormatResponse`, tri par prix du catalogue.
 
 ```
 Lot 1  Pages éditoriales          ✅ fait
-Lot 2  Tunnel d'achat             ✅ fait (recette réelle à jouer, voir ci-dessous)
+Lot 2  Tunnel d'achat             ✅ fait
 B1     Jeu de données de dev      ✅ fait — `pnpm db:dev-data`
-Recette du lot 2 contre NestJS    prochaine étape
+Recette du lot 2 contre NestJS    ✅ faite — 4 défauts corrigés
 Lot 3  Espace lecteur             (+ B2)
 Lot 4  Espaces auteur et éditeur  long
 Lot 5  Administration GeBook      long

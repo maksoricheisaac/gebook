@@ -219,15 +219,39 @@ export function PaymentFlow({
       <PaymentStatusScreen
         tone="waiting"
         label="En attente"
+        /*
+         * L'icône dit la même chose que le texte : un téléphone quand la
+         * confirmation s'y joue, un indicateur d'attente quand nous ne savons
+         * pas d'où viendra la réponse. Dessiner un téléphone à quelqu'un qui
+         * n'en attend aucun message, c'est la version illustrée du mensonge
+         * que la phrase vient d'éviter.
+         */
+        spin={channels.length === 0 && !inFlight.checkoutUrl}
+        /*
+         * Trois attentes différentes, trois façons de la décrire.
+         *
+         * Avec une page de paiement, le lecteur doit s'y rendre. Avec un
+         * opérateur Mobile Money, la demande part sur son téléphone et il y
+         * saisit son code. Sans aucun opérateur à choisir (`channels` vide),
+         * nous ne savons pas par où la confirmation arrivera : lui annoncer un
+         * message sur son téléphone serait lui faire attendre quelque chose
+         * qui ne viendra peut-être jamais, et le pousser à repayer. L'écran
+         * dit alors seulement ce qui est sûr — la demande est ouverte, la
+         * réponse se fait attendre.
+         */
         title={
           inFlight.checkoutUrl
             ? "Terminez le paiement chez votre opérateur"
-            : "Validez sur votre téléphone"
+            : channels.length === 0
+              ? "Votre paiement est en cours"
+              : "Validez sur votre téléphone"
         }
         message={
           inFlight.checkoutUrl
             ? "Le paiement se termine sur la page de votre opérateur, puis revenez ici."
-            : "Une demande de paiement a été envoyée sur votre téléphone. Saisissez votre code secret pour la confirmer."
+            : channels.length === 0
+              ? "La demande est ouverte chez votre prestataire. Gardez cette page : elle se met à jour dès qu’il répond."
+              : "Une demande de paiement a été envoyée sur votre téléphone. Saisissez votre code secret pour la confirmer."
         }
         recap={recap}
         actions={
@@ -352,10 +376,14 @@ function OutcomeScreen({
       label="Échoué"
       title="Le paiement n’a pas abouti"
       message={
-        <>
-          Aucun montant n’a été débité. Le détail du refus vous a été envoyé par e-mail
-          par votre opérateur.
-        </>
+        /*
+         * L'e-mail de refus est envoyé par GeBook (`TransactionalMailService`,
+         * vérifié : « Paiement échoué — commande … »), pas par l'opérateur. Ce
+         * que l'opérateur envoie ou non de son côté, nous n'en savons rien —
+         * l'attribuer serait promettre un message sur lequel nous n'avons
+         * aucune prise.
+         */
+        <>Aucun montant n’a été débité. Nous vous avons envoyé le détail par e-mail.</>
       }
       recap={recap}
       actions={
@@ -413,24 +441,36 @@ function MethodChoice({
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-10 py-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,21rem)] lg:gap-14">
       <div className="min-w-0">
+        {/*
+         * Poser une question en n'offrant aucune réponse est une incohérence
+         * que le lecteur voit tout de suite : sans opérateur à choisir, il ne
+         * lui reste qu'à régler.
+         */}
         <h1 className="type-h1 text-secondary text-balance">
-          Comment souhaitez-vous payer ?
+          {channels.length === 0
+            ? "Réglez votre commande"
+            : "Comment souhaitez-vous payer ?"}
         </h1>
 
-        {channels.length === 0 ? (
-          <div className="border-border bg-card rounded-panel mt-8 border p-6">
-            <p className="text-secondary text-sm font-semibold">
-              Aucun moyen de paiement n’est disponible pour le moment.
-            </p>
-            <p className="text-muted-foreground mt-2 text-sm leading-relaxed">
-              Le prestataire ne renvoie aucun opérateur. Votre commande est conservée :
-              réessayez dans quelques minutes.
-            </p>
-          </div>
-        ) : (
-          <form id="payment-form" action={action} className="mt-8 space-y-6">
-            <input type="hidden" name="orderNumber" value={orderNumber} />
+        <form id="payment-form" action={action} className="mt-8 space-y-6">
+          <input type="hidden" name="orderNumber" value={orderNumber} />
 
+          {/*
+           * Tous les prestataires n'ont pas la notion d'opérateur : le choix
+           * vient de `listChannels()`, que le contrat de pilote déclare
+           * facultative. Quand il n'y en a aucun, l'écran n'affiche pas de
+           * sélecteur vide et ne bloque surtout pas le règlement —
+           * `providerChannel` est optionnel sur `POST /payments`, et le
+           * numéro de téléphone retombe sur celui du compte. C'est exactement
+           * ce que `PaymentsService.listChannels()` décrit.
+           *
+           * Rien n'est dit ici sur la raison de cette absence : l'API renvoie
+           * la même liste vide qu'un pilote sans canaux ou qu'un prestataire
+           * injoignable. Annoncer « réessayez dans quelques minutes » serait
+           * faux dans le premier cas, « aucun opérateur à choisir » dans le
+           * second.
+           */}
+          {channels.length > 0 && (
             <fieldset>
               <legend className="sr-only">Moyen de paiement</legend>
               <div className="grid gap-2.5">
@@ -449,67 +489,67 @@ function MethodChoice({
                 </p>
               )}
             </fieldset>
+          )}
 
-            {/*
-             * Le numéro n'est demandé qu'une fois l'opérateur choisi : le
-             * libellé du champ nomme alors le réseau, et c'est ce numéro-là qui
-             * recevra la demande.
-             */}
-            {activeChannel && (
-              <div className="pl-0 sm:pl-9">
-                <Field
-                  id="customerPhone"
-                  label={`Numéro ${activeChannel.label}`}
-                  hint="La demande de paiement sera envoyée à ce numéro."
-                  required
-                  error={state.fieldErrors?.customerPhone}
-                >
-                  <Input
-                    type="tel"
-                    name="customerPhone"
-                    inputMode="tel"
-                    autoComplete="tel"
-                    placeholder="+242 06 660 00 00"
-                  />
-                </Field>
+          {/*
+           * Le numéro n'est demandé qu'une fois l'opérateur choisi : le
+           * libellé du champ nomme alors le réseau, et c'est ce numéro-là qui
+           * recevra la demande.
+           */}
+          {activeChannel && (
+            <div className="pl-0 sm:pl-9">
+              <Field
+                id="customerPhone"
+                label={`Numéro ${activeChannel.label}`}
+                hint="La demande de paiement sera envoyée à ce numéro."
+                required
+                error={state.fieldErrors?.customerPhone}
+              >
+                <Input
+                  type="tel"
+                  name="customerPhone"
+                  inputMode="tel"
+                  autoComplete="tel"
+                  placeholder="+242 06 660 00 00"
+                />
+              </Field>
 
-                {/*
-                 * Certains réseaux (Wave, Orange Money…) exigent un code que le
-                 * lecteur génère lui-même sur son téléphone AVANT de payer. Le
-                 * champ n'apparaît que pour ces réseaux-là : le demander à tout
-                 * le monde ferait échouer les autres.
-                 */}
-                {activeChannel.otpRequired && (
-                  <div className="mt-4">
-                    <Field
-                      id="otp"
-                      label="Code de confirmation"
-                      hint={
-                        activeChannel.otpInstructions ||
-                        "Votre opérateur exige un code à générer sur votre téléphone avant de payer."
-                      }
-                      required
-                      error={state.fieldErrors?.otp}
-                    >
-                      <Input
-                        name="otp"
-                        inputMode="numeric"
-                        autoComplete="one-time-code"
-                        maxLength={20}
-                      />
-                    </Field>
-                  </div>
-                )}
-              </div>
-            )}
+              {/*
+               * Certains réseaux (Wave, Orange Money…) exigent un code que le
+               * lecteur génère lui-même sur son téléphone AVANT de payer. Le
+               * champ n'apparaît que pour ces réseaux-là : le demander à tout
+               * le monde ferait échouer les autres.
+               */}
+              {activeChannel.otpRequired && (
+                <div className="mt-4">
+                  <Field
+                    id="otp"
+                    label="Code de confirmation"
+                    hint={
+                      activeChannel.otpInstructions ||
+                      "Votre opérateur exige un code à générer sur votre téléphone avant de payer."
+                    }
+                    required
+                    error={state.fieldErrors?.otp}
+                  >
+                    <Input
+                      name="otp"
+                      inputMode="numeric"
+                      autoComplete="one-time-code"
+                      maxLength={20}
+                    />
+                  </Field>
+                </div>
+              )}
+            </div>
+          )}
 
-            <FormError
-              message={
-                state.error ?? state.fieldErrors?._form ?? state.fieldErrors?.orderNumber
-              }
-            />
-          </form>
-        )}
+          <FormError
+            message={
+              state.error ?? state.fieldErrors?._form ?? state.fieldErrors?.orderNumber
+            }
+          />
+        </form>
 
         <p className="text-muted-foreground mt-8 flex items-start gap-2 text-sm leading-relaxed">
           <ShieldCheck aria-hidden className="text-success mt-0.5 size-4 shrink-0" />
@@ -538,7 +578,11 @@ function MethodChoice({
               size="lg"
               className="w-full"
               isLoading={pending}
-              disabled={!canStart || channels.length === 0 || channelCode === ""}
+              disabled={
+                // Un opérateur reste à choisir tant qu'il y en a à choisir ;
+                // sans canal, il n'y a rien de plus à attendre du lecteur.
+                !canStart || (channels.length > 0 && channelCode === "")
+              }
             >
               {!pending && <CreditCard aria-hidden />}
               {/*
