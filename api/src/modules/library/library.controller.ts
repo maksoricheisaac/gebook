@@ -16,8 +16,10 @@ import { AuthGuard } from '@modules/auth/guards/auth.guard';
 import type { AuthenticatedUser } from '@modules/auth/auth.types';
 import type {
   DownloadableFile,
+  LibraryDownloadResponse,
   LibraryEntryResponse,
 } from './dto/library.response';
+import { ListDownloadsQuery } from './dto/list-downloads.query';
 import { ListLibraryQuery } from './dto/list-library.query';
 import { LibraryService } from './library.service';
 
@@ -43,6 +45,24 @@ export class LibraryController {
     meta: { page: number; perPage: number; total: number; totalPages: number };
   }> {
     return this.library.listForUser(user.id, query);
+  }
+
+  /**
+   * Historique des téléchargements (tâche B2).
+   *
+   * **Déclarée avant `:id/download`** : Nest résout les routes dans l'ordre de
+   * déclaration, et plus bas `downloads` serait pris pour un `:id`, que
+   * `ParseUUIDPipe` refuserait par un 400.
+   */
+  @Get('downloads')
+  listDownloads(
+    @Query() query: ListDownloadsQuery,
+    @CurrentUser() user: AuthenticatedUser,
+  ): Promise<{
+    data: LibraryDownloadResponse[];
+    meta: { page: number; perPage: number; total: number; totalPages: number };
+  }> {
+    return this.library.listDownloadsForUser(user.id, query);
   }
 
   @Get(':id/download')

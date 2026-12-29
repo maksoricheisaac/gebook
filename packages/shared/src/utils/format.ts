@@ -60,6 +60,37 @@ export function formatNumber(value: number): string {
 }
 
 /**
+ * Taille d'un fichier, telle que le document validé l'écrit : « 2,4 Mo »,
+ * « 38 Mo ».
+ *
+ * Unités décimales (1 Mo = 1 000 Ko), celles qu'emploient les systèmes
+ * d'exploitation et les opérateurs : annoncer 1 024 à un lecteur ne lui
+ * apprendrait rien et ne correspondrait pas à ce que son téléphone affichera.
+ *
+ * Une décimale en dessous de 10 Mo, aucune au-delà : « 2,4 Mo » aide à choisir
+ * quand télécharger, « 38,2 Mo » n'ajoute rien à « 38 Mo ».
+ */
+export function formatFileSize(bytes: number | null): string {
+  if (bytes === null || !Number.isFinite(bytes) || bytes < 0) return "—";
+  if (bytes < 1_000) return `${bytes} o`;
+
+  const units = ["Ko", "Mo", "Go"] as const;
+  let value = bytes / 1_000;
+  let unit = 0;
+
+  while (value >= 1_000 && unit < units.length - 1) {
+    value /= 1_000;
+    unit += 1;
+  }
+
+  const decimals = value < 10 ? 1 : 0;
+  return `${new Intl.NumberFormat(LOCALE, {
+    minimumFractionDigits: decimals,
+    maximumFractionDigits: decimals,
+  }).format(value)} ${units[unit]}`;
+}
+
+/**
  * Libellés des formats d'achat. Les codes viennent de la base (`format_type`) et
  * restent en anglais ; l'utilisateur, lui, ne voit que du français.
  *

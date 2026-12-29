@@ -17,8 +17,10 @@ import {
 } from '@modules/files/storage-driver';
 import type {
   DownloadableFile,
+  LibraryDownloadResponse,
   LibraryEntryResponse,
 } from './dto/library.response';
+import type { ListDownloadsQuery } from './dto/list-downloads.query';
 import type { ListLibraryQuery } from './dto/list-library.query';
 
 /** Réglage `download_limit` : `0` signifie « téléchargements illimités ». */
@@ -116,6 +118,122 @@ export class LibraryService {
         total,
         totalPages: Math.max(1, Math.ceil(total / query.perPage)),
       },
+    };
+  }
+
+  /**
+   * Historique des téléchargements du lecteur — l'écran « Mes téléchargements »
+   * du document validé (tâche B2, `docs/SPEC_B2_LIBRARY_DOWNLOADS.md`).
+   *
+   * Part de `reader_library` et non de `downloads` : l'écran liste **les
+   * ouvrages possédés**, dont certains n'ont jamais été téléchargés. Partir des
+   * téléchargements les ferait disparaître, alors que ce sont précisément ceux
+   * qui portent la mention « Jamais téléchargé ».
+   *
+   * L'ordre — dernier téléchargement décroissant, jamais téléchargés en
+   * dernier — porte sur un agrégat de relation, que Prisma ne sait pas trier.
+   * Une requête SQL ordonne donc les identifiants de la page, puis les lignes
+   * sont relues avec leurs relations. Les deux tables lues par cette requête
+   * (`reader_library`, `downloads`) ne sont pas sous RLS, et elle ne rend que
+   * des lignes dont `user_id` est celui du lecteur.
+   */
+  async listDownloadsForUser(
+    userId: string,
+    query: ListDownloadsQuery,
+  ): Promise<{
+    data: LibraryDownloadResponse[];
+    meta: { page: number; perPage: number; total: number; totalPages: number };
+  }> {
+    const ctx: RlsContext = { userId, tenantId: null, isPlatformAdmin: false };
+
+    const [total, page, downloadLimit] = await Promise.all([
+      this.prisma.readerLibrary.count({ where: { userId } }),
+      this.prisma.$queryRaw<
+        { id: string; last_downloaded_at: Date | null; downloads: bigint }[]
+      >`
+        SELECT rl.id,
+               MAX(d.downloaded_at) AS last_downloaded_at,
+               COUNT(d.id) AS downloads
+        FROM reader_library rl
+        LEFT JOIN downloads d ON d.library_id = rl.id
+        WHERE rl.user_id = ${userId}::uuid
+        GROUP BY rl.id, rl.granted_at
+        ORDER BY MAX(d.downloaded_at) DESC NULLS LAST, rl.granted_at DESC
+        LIMIT ${query.perPage} OFFSET ${(query.page - 1) * query.perPage}
+      `,
+      this.downloadLimit(),
+    ]);
+
+    const ids = page.map((row) => row.id);
+    if (ids.length === 0) {
+      return { data: [], meta: this.pageMeta(query, total) };
+    }
+
+    // Les relations imbriquées passent par RLS (Phase 4), comme dans
+    // `listForUser()` : sans le contexte du lecteur elles reviendraient nulles.
+    const entries = await this.prisma.withRlsContext(ctx, (tx) =>
+      tx.readerLibrary.findMany({
+        where: { id: { in: ids }, userId },
+        include: libraryInclude,
+      }),
+    );
+
+    // Une seule requête pour tous les fichiers de la page : une par ouvrage
+    // ferait cinquante allers-retours sur une page pleine.
+    const files = await this.prisma.withRlsContext(ctx, (tx) =>
+      tx.workFile.findMany({
+        where: {
+          workFormatId: { in: entries.map((entry) => entry.workFormatId) },
+          fileType: FileType.full,
+          isActive: true,
+        },
+        select: { workFormatId: true, fileSize: true },
+      }),
+    );
+    const fileByFormat = new Map(
+      files.map((file) => [file.workFormatId, file.fileSize]),
+    );
+
+    const byId = new Map(entries.map((entry) => [entry.id, entry]));
+
+    return {
+      // L'ordre vient de la requête SQL : `findMany` ne le conserve pas.
+      data: page.flatMap((row) => {
+        const entry = byId.get(row.id);
+        if (!entry) return [];
+
+        return [
+          {
+            libraryId: entry.id,
+            workTitle: entry.work.title,
+            workSlug: entry.work.slug,
+            authorName: entry.orderItem.authorName,
+            coverPath: entry.work.coverPath,
+            formatType: entry.workFormat.formatType,
+            fileSize: fileByFormat.get(entry.workFormatId) ?? null,
+            lastDownloadedAt: row.last_downloaded_at?.toISOString() ?? null,
+            // `COUNT()` revient en `bigint` : un nombre, jamais une chaîne.
+            downloadCount: Number(row.downloads),
+            downloadLimit,
+            isDownloadable:
+              entry.accessStatus === AccessStatus.active &&
+              fileByFormat.has(entry.workFormatId),
+          },
+        ];
+      }),
+      meta: this.pageMeta(query, total),
+    };
+  }
+
+  private pageMeta(
+    query: ListDownloadsQuery,
+    total: number,
+  ): { page: number; perPage: number; total: number; totalPages: number } {
+    return {
+      page: query.page,
+      perPage: query.perPage,
+      total,
+      totalPages: Math.max(1, Math.ceil(total / query.perPage)),
     };
   }
 

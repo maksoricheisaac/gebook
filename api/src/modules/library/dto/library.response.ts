@@ -34,3 +34,34 @@ export interface DownloadableFile {
   fileName: string;
   mimeType: string;
 }
+
+/**
+ * Une ligne de l'écran « Mes téléchargements » : un ouvrage possédé, son
+ * fichier, et la dernière fois qu'il a été obtenu.
+ *
+ * N'expose jamais les traces d'audit de la table `downloads` — `ipAddress`,
+ * `userAgent`, `downloadTokenHash` — ni l'emplacement du fichier : savoir *où*
+ * il est stocké ne sert à rien au navigateur, qui passe de toute façon par la
+ * route de téléchargement contrôlée (règle n° 19).
+ *
+ * Ne rend pas non plus l'historique détaillé : l'écran montre **le dernier**
+ * téléchargement, pas la liste. Rendre les vingt derniers par ouvrage
+ * multiplierait la charge pour une seule colonne.
+ */
+export interface LibraryDownloadResponse {
+  /** Même identifiant que `GET /library` — c'est lui qui ouvre le fichier. */
+  libraryId: string;
+  workTitle: string;
+  workSlug: string;
+  authorName: string;
+  coverPath: string | null;
+  formatType: FormatType;
+  /** Taille du fichier actif en octets, `null` si elle n'a pas été renseignée. */
+  fileSize: number | null;
+  /** Dernier téléchargement, ou `null` pour « Jamais téléchargé ». */
+  lastDownloadedAt: string | null;
+  downloadCount: number;
+  downloadLimit: number | null;
+  /** Le lecteur peut-il obtenir le fichier maintenant ? */
+  isDownloadable: boolean;
+}

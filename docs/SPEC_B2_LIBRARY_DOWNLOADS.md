@@ -1,9 +1,18 @@
 # B2 — `GET /library/downloads` : historique des téléchargements du lecteur
 
-**État : spécification à valider. Rien n'est implémenté.**
+**État : validée et livrée (lot 3).** Le contrat ci-dessous est celui qui a été
+implémenté, sans écart.
+
+- Route : `LibraryController.listDownloads()`, `api/src/modules/library/library.controller.ts`
+- Service : `LibraryService.listDownloadsForUser()`, `api/src/modules/library/library.service.ts`
+- Requête : `api/src/modules/library/dto/list-downloads.query.ts`
+- Réponse : `LibraryDownloadResponse`, `api/src/modules/library/dto/library.response.ts`
+- Tests : `api/test/library.e2e-spec.ts`, bloc « Historique des téléchargements » (7 cas, les 6 exigés au §5 plus la protection de l'ordre des routes)
+- Écran : `web/app/(site)/mes-telechargements/page.tsx`, entrée de navigation dans `web/src/components/account/account-nav.tsx`
+
 Écran concerné : « Mes téléchargements » de l'espace lecteur (document validé,
-section « Espace lecteur »). L'écran n'est pas construit tant que cette route
-n'existe pas : ni entrée de navigation, ni page, ni lien.
+section « Espace lecteur »). Conformément au §6, l'écran, son entrée de
+navigation et la route ont été livrés dans un seul et même changement.
 
 ---
 

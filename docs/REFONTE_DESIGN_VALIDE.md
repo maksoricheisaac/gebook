@@ -324,7 +324,7 @@ durées seront fixées.
 | Paiement — détail | `/mes-paiements/[orderNumber]/[paymentId]` | ✅ |
 | Mon profil | `/mon-espace/profil` | ✅ |
 | Paramètres | `/mon-espace/parametres` | ✅ |
-| Mes téléchargements | — | ⛔ aucune route de lecture (spécification B2 à valider) |
+| Mes téléchargements | `/mes-telechargements` | ✅ (route `GET /library/downloads` livrée avec l'écran, B2) |
 | Notifications | — | ⛔ aucun module API |
 
 `/mon-espace/securite` redirige en 308 vers `/mon-espace/parametres` : la route
@@ -357,13 +357,14 @@ de cent commandes, la page le dit plutôt que de présenter un total partiel com
 un total. Une route `GET /payments/me` est proposée en B10.
 
 L'écran « Mes téléchargements » affiche une colonne **« Dernier
-téléchargement »** par fichier. La donnée existe : le modèle Prisma `Download`
-horodate chaque téléchargement par `downloadedAt`, avec un index sur cette
-colonne, et `WorkFile.fileSize` porte la taille. Il manque une route de lecture :
-`library` n'expose aujourd'hui que la liste (`GET /`) et le téléchargement
-lui-même (`GET /:id/download`). Le contrat proposé est écrit en entier dans
-[`SPEC_B2_LIBRARY_DOWNLOADS.md`](./SPEC_B2_LIBRARY_DOWNLOADS.md) et **attend
-validation** ; l'écran n'est pas construit avant.
+téléchargement »** et une colonne **« Taille »**, qu'aucune réponse d'API ne
+portait. La route `GET /library/downloads` a été spécifiée
+([`SPEC_B2_LIBRARY_DOWNLOADS.md`](./SPEC_B2_LIBRARY_DOWNLOADS.md)), validée, puis
+livrée **dans le même changement que l'écran et son entrée de navigation** :
+`max(downloads.downloaded_at)` par entrée de bibliothèque, `WorkFile.fileSize`
+du fichier `full` actif, tri `lastDownloadedAt DESC NULLS LAST`. Elle n'accorde
+ni n'élargit aucun droit : le fichier ne sort toujours que par
+`GET /library/:id/download`.
 
 ### 3.4 Espace auteur
 
@@ -432,7 +433,7 @@ Récapitulatif, sans contournement possible côté frontend.
 | Module de notifications | Lecteur, auteur, administration | **Absent**. Aucun module, aucune table, aucun endpoint. |
 | Écriture d'œuvre par l'auteur | Tout l'espace auteur | **Absent**. `authors/me` est en lecture seule ; l'écriture n'existe que sous `/admin/works`. |
 | Entité éditeur | Tout l'espace éditeur | **À définir** (§2.2). |
-| **B2** — Route de lecture des téléchargements | « Mes téléchargements » | **Absente**. La donnée est stockée (`Download.downloadedAt`, `WorkFile.fileSize`). Spécification écrite : `docs/SPEC_B2_LIBRARY_DOWNLOADS.md`, **à valider**. |
+| **B2** — Route de lecture des téléchargements | « Mes téléchargements » | **Livrée**. `GET /library/downloads` (`docs/SPEC_B2_LIBRARY_DOWNLOADS.md`), sept cas e2e dans `api/test/library.e2e-spec.ts`. |
 | Lettre d'information | Pied de page, accueil | Signalé « fonctionnalité à confirmer » par le document. |
 | Format broché : stock, livraison, retrait | Fiche livre, achat | Signalé « reste à définir » par le document. |
 | **B4** — Mémoriser et exposer le moyen de paiement | Les huit écrans d'état du tunnel, la confirmation | **Absent**. Le canal choisi n'est pas persisté, et `PaymentResponse` n'expose pas `paymentMethod`. |
@@ -493,7 +494,7 @@ une icône, jamais pour du texte, comme le document le dit lui-même.
 | 2 — Design system | **Fait et vérifié visuellement** |
 | 3 — Site public | **Fait** |
 | 4 — Achat | **Fait** — onze écrans sur douze ; « transaction expirée » reste inatteignable (B5) |
-| 5 — Espace lecteur | **Fait** — huit écrans sur dix ; « Mes téléchargements » (B2) et « Notifications » (B3) restent dehors |
+| 5 — Espace lecteur | **Fait** — neuf écrans sur dix ; seul « Notifications » (B3) reste dehors |
 | 6 — Espaces auteur et éditeur | Auteur : en attente des routes d'écriture. Éditeur : à refondre sous ce nom. |
 | 7 — Administration | À faire |
 | 8 — Responsive et recette | À faire |

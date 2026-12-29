@@ -109,3 +109,43 @@ export async function fetchLibraryIndex(): Promise<Map<string, LibraryEntry> | n
     return null;
   }
 }
+
+/**
+ * Une ligne de l'historique de téléchargement (`LibraryDownloadResponse`).
+ *
+ * Ce n'est pas la table `downloads` : l'API renvoie une ligne par accès de la
+ * bibliothèque, avec la date du dernier téléchargement — `null` tant que le
+ * lecteur n'a jamais récupéré le fichier. Le chemin de stockage, l'adresse IP
+ * et l'agent du navigateur conservés à des fins d'audit ne sortent pas de l'API.
+ */
+export interface LibraryDownload {
+  libraryId: string;
+  workTitle: string;
+  workSlug: string;
+  authorName: string;
+  coverPath: string | null;
+  formatType: string;
+  /** Taille du fichier en octets, `null` si elle n'a pas été enregistrée. */
+  fileSize: number | null;
+  /** `null` si le fichier n'a jamais été téléchargé. */
+  lastDownloadedAt: string | null;
+  downloadCount: number;
+  /** `null` lorsque les téléchargements sont illimités. */
+  downloadLimit: number | null;
+  isDownloadable: boolean;
+}
+
+export async function fetchMyDownloads(
+  page = 1,
+  /** `ListDownloadsQuery` plafonne à 50 côté API : au-delà, la requête est refusée. */
+  perPage?: number,
+): Promise<Paginated<LibraryDownload>> {
+  const token = (await cookies()).get(SESSION_COOKIE_NAME)?.value;
+
+  return apiFetch<Paginated<LibraryDownload>>("/library/downloads", {
+    query: { page, ...(perPage ? { perPage } : {}) },
+    headers: token ? { cookie: `${SESSION_COOKIE_NAME}=${token}` } : {},
+    // Le compteur bouge à chaque téléchargement : jamais mis en cache.
+    revalidate: 0,
+  });
+}

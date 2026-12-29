@@ -63,7 +63,7 @@ sont bloqués par rien.
 
 | Besoin | Constat | Lot concerné |
 | --- | --- | --- |
-| Mes téléchargements | La table `downloads` horodate (`downloadedAt`, indexé), mais `library` n'expose que `GET /` et `GET /:id/download`. Il manque une route de lecture. | Lot 5 |
+| Mes téléchargements | ~~Il manque une route de lecture.~~ **Résolu** : `GET /library/downloads` livrée avec l'écran `/mes-telechargements` (B2). | Lot 3 |
 | Notifications | Aucun module API. | Lot 6 |
 | Meilleures ventes publiques | `authors/me/sales` est privé et par auteur ; aucun classement agrégé. | déjà documenté, hors lot |
 | Citation d'autrice | Aucun champ `quote`. | déjà documenté, hors lot |
@@ -294,12 +294,12 @@ attend »), `/mes-commandes`, `/mon-espace`, `/mon-espace/securite` à scinder e
 (`GET /orders/:orderNumber`), mes paiements et détail de paiement
 (`GET /orders/:orderNumber/payments`).
 
-**Tâche backend du lot** : « Mes téléchargements » n'a pas de route de lecture.
-Spécification écrite et **en attente de validation** :
+**Tâche backend du lot** : « Mes téléchargements » n'avait pas de route de
+lecture. Spécification écrite, **validée, puis livrée** :
 [`SPEC_B2_LIBRARY_DOWNLOADS.md`](./SPEC_B2_LIBRARY_DOWNLOADS.md) —
 `GET /library/downloads`, paginée, triée par `downloadedAt` décroissant
-(`NULLS LAST`), limitée au lecteur courant. L'écran n'est pas construit avant,
-et aucune entrée de navigation n'y mène.
+(`NULLS LAST`), limitée au lecteur courant. L'écran, son entrée de navigation
+et la route sont arrivés dans le même changement, jamais l'un avant l'autre.
 
 *Terminé quand* : chaque écran lit une vraie route, l'état vide est traité, et
 « Mes téléchargements » est soit livré sur une route réelle, soit absent et
@@ -307,7 +307,7 @@ documenté.
 
 ### Lot 3 — livré
 
-Huit écrans, tous sur des routes réelles :
+Neuf écrans, tous sur des routes réelles :
 
 | Écran | Route | Lecture |
 | --- | --- | --- |
@@ -444,7 +444,7 @@ Chacune sera proposée séparément, avec sa spécification, avant toute écritu
 | # | Tâche | Bloque | Lot |
 | --- | --- | --- | --- |
 | B1 | Jeu de données de développement (hors `seed.ts`) | le contrôle visuel des espaces | ✅ fait — `pnpm db:dev-data` |
-| B2 | `GET /library/downloads` | « Mes téléchargements » | lot 3 |
+| B2 | `GET /library/downloads` | « Mes téléchargements » | **livrée** (lot 3) |
 | B3 | Module de notifications | notifications auteur et éditeur | lot 4 |
 | B4 | Mémoriser et exposer le moyen de paiement retenu | la ligne « Moyen de paiement » des écrans d'état, et « Réessayer » à l'identique | ouverte par le lot 2 |
 | B5 | Statut de paiement `expired` | l'état « Transaction expirée » du document | ouverte par le lot 2 |
@@ -464,7 +464,7 @@ Lot 1  Pages éditoriales          ✅ fait
 Lot 2  Tunnel d'achat             ✅ fait
 B1     Jeu de données de dev      ✅ fait — `pnpm db:dev-data`
 Recette du lot 2 contre NestJS    ✅ faite — 4 défauts corrigés
-Lot 3  Espace lecteur             ✅ fait — recette OK, 1 défaut corrigé ; B2 spécifiée
+Lot 3  Espace lecteur             ✅ fait — recette OK, 1 défaut corrigé ; B2 livrée
 Lot 4  Espaces auteur et éditeur  long
 Lot 5  Administration GeBook      long
 Lot 6  Responsive et recette      moyen
@@ -476,4 +476,5 @@ autrement qu'à vide.
 
 Chaque lot se termine par un commit poussé. Je continue d'un lot au suivant sans
 attendre, sauf aux trois points où le plan dit explicitement que j'attends : les
-tâches backend B1, B2 et B3, et les quatre points « à confirmer » du lot 5.
+tâches backend B1, B2 (depuis livrée) et B3, et les quatre points « à
+confirmer » du lot 5.

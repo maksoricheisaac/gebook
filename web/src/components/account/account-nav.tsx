@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
+  Download,
   Landmark,
   LayoutDashboard,
   Library,
@@ -39,16 +40,13 @@ interface NavGroup {
  * Groupes de la barre latérale du document validé : « (sans titre) », puis
  * « Achats », puis « Compte ».
  *
- * Deux entrées du document n'y figurent pas, et ne doivent pas y figurer tant
- * qu'aucune route ne les porte :
+ * Une entrée du document n'y figure pas, et ne doit pas y figurer tant qu'aucune
+ * route ne la porte : « Notifications », qui n'a aucun module API (tâche B3,
+ * `docs/REFONTE_DESIGN_VALIDE.md` §4). L'afficher grisée ou menant à une page
+ * vide reviendrait au même : un lien qui ne mène nulle part.
  *
- * - « Mes téléchargements » — aucune route de lecture (tâche B2 du plan). La
- *   donnée existe (`Download.downloadedAt`), la route non.
- * - « Notifications » — aucun module API (tâche B3). Voir
- *   `docs/REFONTE_DESIGN_VALIDE.md` §4.
- *
- * Les afficher grisées ou menant à une page vide reviendrait au même : un lien
- * qui ne mène nulle part.
+ * « Mes téléchargements » est arrivée avec sa route (`GET /library/downloads`,
+ * tâche B2), dans le même changement — jamais avant.
  */
 const GROUPS: NavGroup[] = [
   {
@@ -64,6 +62,11 @@ const GROUPS: NavGroup[] = [
         exact: true,
       },
       { href: "/bibliotheque", label: "Ma bibliothèque", icon: Library },
+      {
+        href: "/mes-telechargements",
+        label: "Mes téléchargements",
+        icon: Download,
+      },
     ],
   },
   {

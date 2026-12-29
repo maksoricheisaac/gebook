@@ -496,4 +496,122 @@ describe('Bibliothèque (e2e)', () => {
       }
     });
   });
+
+  /**
+   * Historique des téléchargements (tâche B2,
+   * `docs/SPEC_B2_LIBRARY_DOWNLOADS.md`).
+   *
+   * Le lecteur B n'achète nulle part ailleurs dans cette suite : son historique
+   * est donc entièrement produit ici, et les assertions d'ordre portent sur un
+   * état connu plutôt que sur les restes des tests précédents.
+   */
+  describe('Historique des téléchargements', () => {
+    let firstEntry: string;
+    let secondEntry: string;
+
+    const historyOf = async (
+      agent: ReturnType<typeof request.agent>,
+    ): Promise<Record<string, unknown>[]> => {
+      const response = await agent.get('/library/downloads').expect(200);
+      return (response.body as { data: Record<string, unknown>[] }).data;
+    };
+
+    beforeAll(async () => {
+      firstEntry = await buyAndSettle(readerBAgent);
+      secondEntry = await buyAndSettle(readerBAgent);
+    });
+
+    it('refuse un accès non authentifié', async () => {
+      await request(app.getHttpServer()).get('/library/downloads').expect(401);
+    });
+
+    it('n’est pas confondu avec un identifiant d’ouvrage', async () => {
+      // `downloads` passerait pour un `:id` si la route était déclarée après
+      // `:id/download` : `ParseUUIDPipe` répondrait alors 400.
+      const response = await readerBAgent.get('/library/downloads').expect(200);
+      expect(response.body).toHaveProperty('meta');
+    });
+
+    it('borne la taille de page à cinquante', async () => {
+      await readerBAgent.get('/library/downloads?perPage=999').expect(400);
+    });
+
+    it('ne montre à un lecteur que ses propres ouvrages', async () => {
+      const mine = await historyOf(readerBAgent);
+      const ids = mine.map((row) => row.libraryId);
+
+      expect(ids).toEqual(expect.arrayContaining([firstEntry, secondEntry]));
+
+      const library = await readerBAgent.get('/library').expect(200);
+      const owned = (library.body as { data: { id: string }[] }).data.map(
+        (entry) => entry.id,
+      );
+      // Aucune ligne qui ne soit pas dans sa propre bibliothèque.
+      expect(owned).toEqual(expect.arrayContaining(ids));
+    });
+
+    it('annonce « jamais téléchargé » et la taille réelle du fichier', async () => {
+      const rows = await historyOf(readerBAgent);
+      const row = rows.find((entry) => entry.libraryId === firstEntry);
+
+      expect(row).toMatchObject({
+        workTitle: 'Œuvre Phase 9',
+        lastDownloadedAt: null,
+        downloadCount: 0,
+        isDownloadable: true,
+        fileSize: PDF_BYTES.length,
+      });
+    });
+
+    it('n’expose ni emplacement de fichier ni trace d’audit', async () => {
+      const response = await readerBAgent.get('/library/downloads').expect(200);
+      const row = (response.body as { data: Record<string, unknown>[] })
+        .data[0];
+
+      expect(row).not.toHaveProperty('storagePath');
+      expect(row).not.toHaveProperty('storedName');
+      expect(row).not.toHaveProperty('ipAddress');
+      expect(row).not.toHaveProperty('userAgent');
+      expect(JSON.stringify(response.body)).not.toContain('storage/');
+    });
+
+    it('date le téléchargement et remonte la ligne en tête', async () => {
+      await readerBAgent.get(`/library/${secondEntry}/download`).expect(200);
+
+      const rows = await historyOf(readerBAgent);
+
+      // Trié par dernier téléchargement décroissant, « jamais téléchargé » en
+      // dernier : l'ouvrage qu'on vient d'obtenir passe donc devant.
+      expect(rows[0]).toMatchObject({
+        libraryId: secondEntry,
+        downloadCount: 1,
+      });
+      expect(rows[0]?.lastDownloadedAt).toEqual(expect.any(String));
+      expect(rows.at(-1)).toMatchObject({
+        libraryId: firstEntry,
+        lastDownloadedAt: null,
+      });
+    });
+
+    it('garde l’ouvrage en liste mais ferme le téléchargement sur un accès révoqué', async () => {
+      await prisma.readerLibrary.update({
+        where: { id: firstEntry },
+        data: { accessStatus: 'revoked' },
+      });
+
+      try {
+        const rows = await historyOf(readerBAgent);
+        const row = rows.find((entry) => entry.libraryId === firstEntry);
+
+        // Le lecteur doit comprendre pourquoi le bouton a disparu : la ligne
+        // reste, seule l'action s'en va.
+        expect(row).toMatchObject({ isDownloadable: false });
+      } finally {
+        await prisma.readerLibrary.update({
+          where: { id: firstEntry },
+          data: { accessStatus: 'active' },
+        });
+      }
+    });
+  });
 });
