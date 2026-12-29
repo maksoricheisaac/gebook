@@ -190,6 +190,44 @@ Quatre manques backend relevés en construisant ce lot sont décrits dans
 `REFONTE_DESIGN_VALIDE.md` (B4 à B7) et repris au §5 ci-dessous. Aucun n'a été
 contourné : l'écran dit moins, plutôt que de dire faux.
 
+### B1 — Jeu de données de développement
+
+**État au 29 décembre 2026 : fait.** `api/src/commands/dev-data.ts`, lancée par
+`pnpm db:dev-data`, pose en base locale ce que `seed.ts` n'a pas le droit de
+poser : 3 comptes vérifiés, 2 espaces de types différents, 4 auteurs dont deux
+sans compte, 9 œuvres avec leurs formats, leurs prix en XAF, leurs couvertures,
+leurs portraits et leurs fichiers PDF. Sept œuvres sont au catalogue public, une
+est `tenant_only` et une en brouillon — pas par décoration : sans elles, rien ne
+prouve que les règles de visibilité tiennent.
+
+Vérifié contre l'API réelle : 7 œuvres au catalogue agrégé, l'œuvre
+`tenant_only` accessible par lien direct mais absente de l'agrégat, le brouillon
+en 404, la recherche plein texte qui répond (elle passe par les traductions, pas
+par `works.title` — sans ligne `fr`, elle n'aurait rien trouvé), le filtre par
+catégorie, et une couverture réellement servie en `image/webp` par
+`/public/...`. Le cycle complet migrations → seed → `db:dev-data` → `--reset` a
+été rejoué sur une base jetable, créée puis supprimée : après `--reset`, zéro
+œuvre, zéro auteur, zéro espace, zéro compte, et les données de référence
+intactes.
+
+La commande ne crée **ni commande, ni paiement, ni ligne de bibliothèque** :
+c'est le parcours d'achat qui doit les produire, sinon la recette du lot 2 ne
+démontrerait rien. Elle ne crée pas non plus de superadmin — `POST /setup` est
+le chemin réel.
+
+**Incident à connaître.** La première exécution s'est faite avec le `.env` du
+dépôt, où `STORAGE_DRIVER=r2` : les 21 fichiers fabriqués (9 couvertures, 4
+portraits, 8 PDF) sont partis dans le bucket Cloudflare configuré, et le pilote
+R2 n'expose aucune suppression. La commande refuse désormais de s'exécuter si le
+stockage actif n'est pas le disque local, sauf `--stockage-distant` écrit
+explicitement. `NODE_ENV` ne suffisait pas : un poste de développement peut
+parfaitement écrire dans un stockage partagé.
+
+**Reste à faire, juste après :** la recette du tunnel d'achat contre NestJS et
+le pilote de paiement factice, qui attendait ce jeu de données. Elle suppose un
+collecteur de courrier local, la connexion exigeant un code à usage unique par
+e-mail que cette commande ne contourne pas.
+
 ### Lot 3 — Espace lecteur
 
 À reprendre : `/bibliotheque` (et son état vide « Votre première étagère vous
@@ -283,7 +321,7 @@ Chacune sera proposée séparément, avec sa spécification, avant toute écritu
 
 | # | Tâche | Bloque | Lot |
 | --- | --- | --- | --- |
-| B1 | Jeu de données de développement (hors `seed.ts`) | le contrôle visuel des espaces | avant lot 3 |
+| B1 | Jeu de données de développement (hors `seed.ts`) | le contrôle visuel des espaces | ✅ fait — `pnpm db:dev-data` |
 | B2 | `GET /library/downloads` | « Mes téléchargements » | lot 3 |
 | B3 | Module de notifications | notifications auteur et éditeur | lot 4 |
 | B4 | Mémoriser et exposer le moyen de paiement retenu | la ligne « Moyen de paiement » des écrans d'état, et « Réessayer » à l'identique | ouverte par le lot 2 |
@@ -301,8 +339,9 @@ sur `WorkFormatResponse`, tri par prix du catalogue.
 
 ```
 Lot 1  Pages éditoriales          ✅ fait
-Lot 2  Tunnel d'achat             ✅ fait (recette réelle en attente de B1)
-B1     Jeu de données de dev      préalable à la recette du lot 2 ET aux espaces
+Lot 2  Tunnel d'achat             ✅ fait (recette réelle à jouer, voir ci-dessous)
+B1     Jeu de données de dev      ✅ fait — `pnpm db:dev-data`
+Recette du lot 2 contre NestJS    prochaine étape
 Lot 3  Espace lecteur             (+ B2)
 Lot 4  Espaces auteur et éditeur  long
 Lot 5  Administration GeBook      long

@@ -21,6 +21,7 @@
     "db:migrate": "prisma migrate dev",
     "db:deploy": "prisma migrate deploy",
     "db:seed": "prisma db seed",
+    "db:dev-data": "ts-node -r tsconfig-paths/register src/commands/dev-data.ts",
     "2fa:reset": "ts-node -r tsconfig-paths/register src/commands/two-factor-reset.ts",
     "test": "jest",
     "test:watch": "jest --watch",

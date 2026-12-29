@@ -79,7 +79,8 @@ cp .env.example .env        # puis adapter les valeurs
 pnpm install
 pnpm db:generate            # génère le client Prisma
 pnpm db:migrate             # applique les migrations
-pnpm db:seed                # données de référence et catalogue de démonstration
+pnpm db:seed                # données de référence de la plateforme
+pnpm db:dev-data            # catalogue de développement (jamais en production)
 pnpm start:dev              # http://localhost:3001 (Swagger UI : /docs hors prod)
 ```
 
@@ -175,13 +176,45 @@ supprimées sans décision métier explicite.
 pnpm db:seed
 ```
 
-Idempotent : il peut être relancé sans rien dupliquer. Il installe les données de
-référence (3 rôles, 5 catégories, 3 prestataires de paiement, 9 réglages, 1 règle de
-commission) et un catalogue de démonstration (2 auteurs, 6 œuvres, 15 formats), dont
-une œuvre volontairement laissée en brouillon pour vérifier qu'elle reste invisible
-du public.
+Idempotent : il peut être relancé sans rien dupliquer. Il installe les **données de
+référence de la plateforme**, et rien d'autre : 3 rôles, 5 catégories, 2 prestataires
+de paiement, les réglages, la règle de commission générale et les conditions de
+distribution.
 
-Aucun compte utilisateur n'est créé.
+Ni compte, ni espace, ni auteur, ni œuvre. Le seed est rejoué à chaque déploiement,
+production comprise : il n'a pas le droit d'y créer des données de démonstration. Un
+tenant de démonstration semé par ce fichier a déjà existé ici, et il a fallu une
+migration entière pour le retirer d'une base de production — lire
+`prisma/migrations/20260906010000_remove_seed_demo_tenant/migration.sql` avant toute
+envie de l'y ramener.
+
+### Jeu de données de développement
+
+```bash
+pnpm db:dev-data            # crée ou met à jour
+pnpm db:dev-data -- --reset # supprime exactement ce qu'elle a créé
+```
+
+Ce que le seed n'a pas le droit de poser, mais dont le développement local a besoin :
+3 comptes vérifiés, 2 espaces (une maison d'édition et un auteur indépendant), 4
+auteurs — dont deux sans compte — et 9 œuvres, dont 7 au catalogue public, une
+`tenant_only` et une en brouillon, précisément pour vérifier que les règles de
+visibilité tiennent. Les couvertures, les portraits et les PDF sont fabriqués à
+l'exécution et déposés par le vrai pilote de stockage.
+
+Trois refus la protègent : `NODE_ENV=production`, un stockage autre que le disque
+local (les fichiers partiraient dans un bucket distant d'où rien ne les retire), et
+toute suppression qu'un historique de vente rendrait destructrice.
+
+Elle ne crée **aucune commande, aucun paiement, aucune ligne de bibliothèque** : ces
+lignes doivent naître du parcours d'achat réel, sinon elles ne prouvent rien.
+
+Pour se connecter, un serveur SMTP joignable reste nécessaire — la connexion exige un
+code à usage unique envoyé par e-mail, et cette commande ne contourne pas ce contrôle.
+En local, un collecteur de courrier suffit :
+`docker run -p 1025:1025 -p 8025:8025 axllent/mailpit`, avec `SMTP_HOST=127.0.0.1`,
+`SMTP_PORT=1025` et des identifiants quelconques ; les codes arrivent sur
+http://localhost:8025.
 
 ## Paiements
 
