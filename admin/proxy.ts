@@ -34,9 +34,19 @@ export function proxy(request: NextRequest): NextResponse {
 export const config = {
   /*
    * Tout sauf : la connexion, les relais API, les fichiers statiques de Next et
-   * les quelques fichiers servis à la racine. Le back-office n'a aucune page
+   * les fichiers servis depuis `public/`. Le back-office n'a aucune page
    * publique — l'inclusion par défaut est donc le bon réglage, à l'inverse du
    * site public où seules trois sections sont protégées.
+   *
+   * L'exclusion par extension n'est pas un confort : `favicon.ico` et
+   * `robots.txt` étaient nommés un par un, et `logo_gebook.png` ne l'était
+   * pas. L'optimiseur d'images de Next va chercher le fichier par une requête
+   * interne, sans cookie : il recevait une redirection vers `/connexion` au
+   * lieu de l'image, et le logo GeBook restait cassé sur **toutes** les pages
+   * du back-office, connexion comprise. Protéger un fichier déjà public
+   * n'apportait rien ; l'oublier cassait l'interface.
    */
-  matcher: ["/((?!connexion|api/|_next/|favicon.ico|robots.txt).*)"],
+  matcher: [
+    "/((?!connexion|api/|_next/|.*\\.(?:png|jpe?g|svg|webp|avif|gif|ico|txt|xml|webmanifest)$).*)",
+  ],
 };

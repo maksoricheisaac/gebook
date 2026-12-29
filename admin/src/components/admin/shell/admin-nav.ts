@@ -115,9 +115,9 @@ const PLATFORM_NAV: AdminNavSection[] = [
  * « Journal d'activité ». Les supprimer ferait disparaître des pages qui
  * fonctionnent ; le document ne les couvre simplement pas.
  *
- * « Publications », « Performances » et « Finances » n'y figurent pas encore :
- * leurs pages arrivent aux étapes 4b et 4c, et une entrée de navigation ne
- * précède jamais la page qu'elle ouvre.
+ * « Performances » et « Finances » n'y figurent pas encore : leurs pages
+ * arrivent à l'étape 4c, et une entrée de navigation ne précède jamais la page
+ * qu'elle ouvre.
  */
 const PUBLISHER_NAV: AdminNavSection[] = [
   {
@@ -136,6 +136,7 @@ const PUBLISHER_NAV: AdminNavSection[] = [
     title: "Catalogue",
     items: [
       { href: "/oeuvres", label: "Œuvres", icon: BookText },
+      { href: "/publications", label: "Publications", icon: ListChecks },
       { href: "/auteurs", label: "Auteurs associés", icon: UserSquare2 },
     ],
   },

@@ -2,7 +2,6 @@
 
 import { usePathname } from "next/navigation";
 import Link from "next/link";
-import { Building2 } from "lucide-react";
 
 import { LogoLink } from "@/src/components/layout/logo";
 import { TenantSwitcher } from "@/src/components/layout/tenant-switcher";
@@ -55,10 +54,7 @@ function initials(name: string): string {
 export function AdminAppSidebar({ isPlatformAdmin }: { isPlatformAdmin: boolean }) {
   const pathname = usePathname();
   const { space, sections } = useAdminNav(isPlatformAdmin);
-  const { activeTenant, memberships } = useTenant();
-  // `TenantSwitcher` ne s'affiche qu'à partir de deux espaces : avec un seul,
-  // rien n'indiquait lequel on administrait.
-  const showActiveTenantLabel = memberships.length <= 1 && activeTenant !== null;
+  const { activeTenant } = useTenant();
 
   return (
     <Sidebar collapsible="icon">
@@ -82,14 +78,6 @@ export function AdminAppSidebar({ isPlatformAdmin }: { isPlatformAdmin: boolean 
 
         <div className="group-data-[collapsible=icon]:hidden">
           <TenantSwitcher />
-          {showActiveTenantLabel && (
-            <p className="text-muted-foreground flex items-center gap-2 text-xs">
-              <Building2 aria-hidden className="size-3.5 shrink-0" />
-              <span className="truncate" title={activeTenant.tenantName}>
-                {activeTenant.tenantName}
-              </span>
-            </p>
-          )}
         </div>
       </SidebarHeader>
 

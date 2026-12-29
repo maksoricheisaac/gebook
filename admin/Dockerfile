@@ -36,7 +36,7 @@ ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL
 # Clé SITE Turnstile (publique par nature) : repli sur la clé de test
 # Cloudflare si non fournie, pour qu'une image construite sans ce build-arg
 # reste utilisable plutôt que de casser silencieusement la connexion.
-ARG NEXT_PUBLIC_TURNSTILE_SITE_KEY=1x00000000000000000000000000000000AA
+ARG NEXT_PUBLIC_TURNSTILE_SITE_KEY=1x00000000000000000000AA
 ENV NEXT_PUBLIC_TURNSTILE_SITE_KEY=$NEXT_PUBLIC_TURNSTILE_SITE_KEY
 
 # Origine publique du site : les espaces éditeur et auteur y renvoient depuis

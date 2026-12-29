@@ -1,17 +1,29 @@
 import type { Metadata } from "next";
 
 import { AdminShell } from "@/src/components/admin/shell/admin-shell";
-import { adminSpaceKind } from "@/src/components/admin/shell/admin-space";
+import { adminSpaceKind, SPACE_LABEL } from "@/src/components/admin/shell/admin-space";
 import { QueryProvider } from "@/src/components/providers/query-provider";
 import { TenantProvider } from "@/src/components/providers/tenant-provider";
 import { requireAdminAccess } from "@/src/lib/server/auth";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
-  title: { default: "Administration", template: "%s · Administration GeBook" },
-  robots: { index: false, follow: false },
-};
+/*
+ * Le titre d'onglet nomme l'espace où l'on travaille.
+ *
+ * « Administration GeBook » pour tout le monde laissait croire à un éditeur ou
+ * à un auteur qu'ils étaient dans le back-office de la plateforme — et c'est
+ * le seul endroit du produit où leur espace n'était pas nommé.
+ */
+export async function generateMetadata(): Promise<Metadata> {
+  const { isPlatformAdmin, activeTenant } = await requireAdminAccess();
+  const space = SPACE_LABEL[adminSpaceKind(isPlatformAdmin, activeTenant?.role ?? null)];
+
+  return {
+    title: { default: space, template: `%s · ${space} GeBook` },
+    robots: { index: false, follow: false },
+  };
+}
 
 /**
  * Coquille du back-office.

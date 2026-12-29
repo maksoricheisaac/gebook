@@ -8,9 +8,16 @@ import { fetchAuthors, fetchCategories, fetchWorks } from "@/src/lib/server/cata
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
-  title: "Tableau de bord",
-};
+/*
+ * « Tableau de bord » côté plateforme, « Vue d'ensemble » côté éditeur : c'est
+ * l'intitulé que porte la barre latérale de chaque espace, et l'onglet ne doit
+ * pas en annoncer un autre.
+ */
+export async function generateMetadata(): Promise<Metadata> {
+  const { isPlatformAdmin } = await requireAdminAccess();
+
+  return { title: isPlatformAdmin ? "Tableau de bord" : "Vue d’ensemble" };
+}
 
 /** Aligné sur `TENANT_FINANCE_ROLES` côté API (policy RLS `sale_distributions_select`). */
 const FINANCE_ROLES = ["owner", "admin", "finance"];

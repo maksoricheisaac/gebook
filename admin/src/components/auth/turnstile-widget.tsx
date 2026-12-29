@@ -6,8 +6,7 @@ const SCRIPT_SRC = "https://challenges.cloudflare.com/turnstile/v0/api.js";
 // Clé site publique de test Cloudflare (toujours acceptée, jamais liée à un
 // compte réel) : même repli que côté backend, le développement fonctionne
 // sans compte Cloudflare — voir `TURNSTILE_SECRET_KEY` dans `environment.ts`.
-const SITE_KEY =
-  process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? "1x00000000000000000000000000000000AA";
+const SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? "1x00000000000000000000AA";
 
 interface TurnstileRenderOptions {
   sitekey: string;

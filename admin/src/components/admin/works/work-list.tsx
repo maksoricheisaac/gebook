@@ -5,28 +5,13 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
-import {
-  BookOpenCheck,
-  BookText,
-  CheckCircle2,
-  Eye,
-  FileEdit,
-  Pencil,
-  Plus,
-  Search,
-  Trash2,
-} from "lucide-react";
+import { BookOpenCheck, Eye, Pencil, Plus, Search, Trash2 } from "lucide-react";
 
 import { AdminPagination } from "@/src/components/admin/shell/admin-pagination";
-import {
-  AdminStatCard,
-  AdminStatGrid,
-  AdminTablePanel,
-} from "@/src/components/admin/shell/admin-page";
+import { AdminTablePanel } from "@/src/components/admin/shell/admin-page";
 import { DataTableActionMenu } from "@/src/components/admin/shell/data-table-action-menu";
 import { BookPreview } from "@/src/components/preview/book-preview";
 import { ConfirmDialog } from "@gebook/shared/ui/confirm-dialog";
-import { IdCell } from "@/src/components/admin/shell/id-cell";
 import { Badge } from "@gebook/shared/ui/badge";
 import { Button } from "@gebook/shared/ui/button";
 import { DataRow, DataRowFull, DataTable } from "@gebook/shared/ui/data-table";
@@ -159,23 +144,17 @@ export function WorkList() {
 
   const items = works?.data ?? [];
 
+  /*
+   * Le document montre une colonne « Auteur ». `WorkListItem` ne porte que
+   * `authorId` ; la liste des auteurs de l'espace est déjà chargée pour le
+   * formulaire de création, et sert ici de table de correspondance plutôt que
+   * d'ajouter une requête par ligne.
+   */
+  const authorName = (authorId: string): string =>
+    authors?.data.find((author) => author.id === authorId)?.penName ?? "—";
+
   return (
     <div className="space-y-6">
-      <AdminStatGrid>
-        <AdminStatCard
-          label="Œuvres"
-          value={stats?.total ?? works?.meta.total ?? 0}
-          icon={BookText}
-        />
-        <AdminStatCard
-          label="Publiées"
-          value={stats?.published ?? 0}
-          icon={CheckCircle2}
-        />
-        <AdminStatCard label="À relire" value={stats?.submitted ?? 0} icon={FileEdit} />
-        <AdminStatCard label="Brouillons" value={stats?.draft ?? 0} icon={FileEdit} />
-      </AdminStatGrid>
-
       {/*
        * Onglets « Toutes / Publiées / En relecture / Brouillons » du document
        * validé. Les compteurs viennent de `/works/stats` (tout le catalogue),
@@ -253,8 +232,8 @@ export function WorkList() {
               className="rounded-none border-0"
               head={
                 <>
-                  <th scope="col">#</th>
-                  <th scope="col">Titre</th>
+                  <th scope="col">Œuvre</th>
+                  <th scope="col">Auteur</th>
                   <th scope="col">Statut</th>
                   <th scope="col" className="text-right!">
                     Action
@@ -274,11 +253,13 @@ export function WorkList() {
                 items.map((work) => (
                   <DataRow key={work.id}>
                     <td>
-                      <IdCell id={work.id} />
-                    </td>
-                    <td>
                       <p className="text-secondary font-medium">{work.title}</p>
                       <p className="type-caption">/livres/{work.slug}</p>
+                    </td>
+                    <td>
+                      <p className="text-muted-foreground text-sm">
+                        {authorName(work.authorId)}
+                      </p>
                     </td>
                     <td>
                       <Badge variant={workStatusTone(work.status)}>
