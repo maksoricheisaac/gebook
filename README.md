@@ -202,9 +202,11 @@ auteurs — dont deux sans compte — et 9 œuvres, dont 7 au catalogue public, 
 visibilité tiennent. Les couvertures, les portraits et les PDF sont fabriqués à
 l'exécution et déposés par le vrai pilote de stockage.
 
-Trois refus la protègent : `NODE_ENV=production`, un stockage autre que le disque
-local (les fichiers partiraient dans un bucket distant d'où rien ne les retire), et
-toute suppression qu'un historique de vente rendrait destructrice.
+Deux refus la protègent : `NODE_ENV=production`, et toute suppression qu'un
+historique de vente rendrait destructrice. Un stockage distant (`STORAGE_DRIVER=r2`)
+ne l'arrête pas — c'est un choix de poste légitime — mais elle l'annonce : les
+fichiers partent alors dans le bucket configuré, et ni `--reset` ni le pilote ne les
+en retireront.
 
 Elle ne crée **aucune commande, aucun paiement, aucune ligne de bibliothèque** : ces
 lignes doivent naître du parcours d'achat réel, sinon elles ne prouvent rien.

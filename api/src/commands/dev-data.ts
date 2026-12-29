@@ -43,9 +43,10 @@
  * Garde-fous
  * ---------------------------------------------------------------------------
  *
- * - Refus pur et simple si `NODE_ENV=production`.
- * - Refus si le stockage actif n'est pas le disque local : voir
- *   `assertLocalStorage()`, qui explique pourquoi `NODE_ENV` n'y suffit pas.
+ * - Refus pur et simple si `NODE_ENV=production`. C'est le seul refus.
+ * - Avertissement si le stockage actif n'est pas le disque local : voir
+ *   `warnOnRemoteStorage()`, qui dit où les fichiers partent et pourquoi ils
+ *   y resteront.
  * - Tous les identifiants créés portent le préfixe `de700000-0000-7000-8000-`
  *   (`DEV_ID_PREFIX`), et toutes les adresses sont en `.test` : `--reset` sait
  *   donc exactement quoi supprimer, et ne supprime rien d'autre.
@@ -93,29 +94,30 @@ function assertNotProduction(): void {
 }
 
 /**
- * `NODE_ENV` ne suffit pas à rendre une exécution inoffensive : un poste de
- * développement peut parfaitement pointer, par son `.env`, vers un stockage
- * distant partagé. C'est le cas par défaut dans ce dépôt (`STORAGE_DRIVER=r2`).
- * Déposer une quinzaine de couvertures et de PDF de démonstration dans un
- * bucket que d'autres environnements lisent n'a rien de local, et le pilote
- * R2 n'expose aucune suppression : ce qui y entre y reste.
+ * Un poste de développement peut parfaitement pointer, par son `.env`, vers un
+ * stockage distant — c'est le cas par défaut dans ce dépôt
+ * (`STORAGE_DRIVER=r2`), et c'est un choix légitime : l'API locale lit alors
+ * ce même stockage, et le jeu de données y est visible tout de suite.
  *
- * La commande refuse donc tant que le stockage actif n'est pas le disque. Le
- * drapeau `--stockage-distant` existe pour le cas où quelqu'un le veut
- * vraiment — mais il faut l'écrire, personne ne tombe dessus par accident.
+ * Deux choses méritent quand même d'être dites avant d'écrire : où les
+ * fichiers partent, et qu'ils y resteront. Le pilote R2 n'expose aucune
+ * suppression, et `--reset` efface les lignes en base, jamais les objets. Si
+ * ce bucket est partagé avec un autre environnement, c'est le moment de le
+ * savoir — mais c'est une information, pas un refus : seul `NODE_ENV` décide
+ * si cette commande a le droit de s'exécuter.
  */
-function assertLocalStorage(config: ConfigService, argv: string[]): void {
+function warnOnRemoteStorage(config: ConfigService): void {
   const driver = config.get<string>('STORAGE_DRIVER') ?? 'local';
-  if (driver === 'local' || argv.includes('--stockage-distant')) {
+  if (driver === 'local') {
     return;
   }
 
-  throw new Error(
-    `Refus : STORAGE_DRIVER vaut « ${driver} », les couvertures et les PDF ` +
-      'de développement partiraient donc dans le stockage distant configuré, ' +
-      'd’où rien ne les retirera (le pilote R2 n’a pas de suppression). ' +
-      'Posez STORAGE_DRIVER=local pour cette commande, ou passez ' +
-      '`--stockage-distant` si c’est réellement voulu.',
+  logger.warn(
+    `STORAGE_DRIVER vaut « ${driver} » : les couvertures, les portraits et ` +
+      'les PDF fabriqués par cette commande partent dans le stockage distant ' +
+      'configuré, et rien ne les en retirera — ni `--reset`, qui ne touche ' +
+      'qu’à la base, ni le pilote lui-même, qui n’a pas de suppression. ' +
+      'Posez STORAGE_DRIVER=local si vous préférez les garder sur le disque.',
   );
 }
 
@@ -175,7 +177,7 @@ async function main(): Promise<void> {
       return;
     }
 
-    assertLocalStorage(app.get(ConfigService), process.argv);
+    warnOnRemoteStorage(app.get(ConfigService));
 
     // ---------------------------------------------------------------------
     // Pré-requis : le seed de référence doit être passé.

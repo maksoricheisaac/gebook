@@ -218,10 +218,16 @@ le chemin réel.
 **Incident à connaître.** La première exécution s'est faite avec le `.env` du
 dépôt, où `STORAGE_DRIVER=r2` : les 21 fichiers fabriqués (9 couvertures, 4
 portraits, 8 PDF) sont partis dans le bucket Cloudflare configuré, et le pilote
-R2 n'expose aucune suppression. La commande refuse désormais de s'exécuter si le
-stockage actif n'est pas le disque local, sauf `--stockage-distant` écrit
-explicitement. `NODE_ENV` ne suffisait pas : un poste de développement peut
-parfaitement écrire dans un stockage partagé.
+R2 n'expose aucune suppression.
+
+Ces objets sont restés : ils ne coûtent que ~300 Ko, ils ne sont pas exposés
+(bucket privé, `PublicFilesController` seul chemin de sortie, PDF sous
+`private/` derrière le droit d'accès de la bibliothèque), et ce sont eux que
+l'API locale sert. La commande les annonce désormais au lieu de les empêcher :
+un poste de développement qui écrit dans un stockage distant est un choix
+légitime — l'API locale lit alors le même stockage — mais elle dit où les
+fichiers partent et que ni `--reset` ni le pilote ne les en retireront. Le seul
+refus reste `NODE_ENV=production`.
 
 **Reste à faire, juste après :** la recette du tunnel d'achat contre NestJS et
 le pilote de paiement factice, qui attendait ce jeu de données. Elle suppose un
