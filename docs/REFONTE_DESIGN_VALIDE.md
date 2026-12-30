@@ -795,3 +795,88 @@ constante **et** de l'en-tête, pour que les deux restent alignés :
 
 `bibliotheque` reste une grille de couvertures : ce n'est pas un tableau, et un
 identifiant sous une jaquette n'aiderait personne.
+
+## 10. Lot 6 — Responsive, recette à 1440 / 768 / 390 px (30 décembre 2026)
+
+### Comment la passe a été faite
+
+Chrome refuse de quitter son état maximisé sur cette machine : les lots
+précédents ont donc tous terminé sur un « reste la passe 768 / 390 px, qui
+attend toujours que le navigateur accepte de se redimensionner ». Le contournement
+tient en une phrase : **une iframe de largeur exacte dans la page**. Les requêtes
+média d'une iframe répondent à la largeur de l'iframe, pas à celle de la fenêtre,
+et comme la page hôte et l'iframe partagent l'origine, le DOM mesuré est lisible
+depuis l'extérieur.
+
+Chaque écran a donc été chargé à 390, 768 puis 1440 px et mesuré, plutôt que
+regardé :
+
+- **débordement** — tout élément dont le bord droit dépasse la fenêtre, ou dont
+  le bord gauche passe derrière elle ;
+- **texte coupé** — toute boîte dont le contenu est plus large qu'elle, sans
+  ellipse ni défilement assumé ;
+- **cible tactile** — à 390 px, tout bouton ou lien sans libellé de moins de
+  32 px.
+
+Un défilement horizontal volontaire (le carrousel de genres, un tableau dans son
+conteneur défilant) n'est pas un débordement : ce qui en dépasse reste
+atteignable. La mesure l'ignore donc explicitement, sans quoi elle aurait signalé
+une trentaine de faux positifs et caché les vrais.
+
+### Périmètre mesuré
+
+| Espace | Écrans | Compte |
+| --- | --- | --- |
+| Site public | 16 (accueil, catalogue, fiche livre, auteurs, fiche auteur, éditeurs, vitrine d'éditeur, FAQ, contact, à propos, publier, panier, 4 pages légales) | visiteur |
+| Espace lecteur | 5 (vue d'ensemble, bibliothèque, commandes, téléchargements, paiements) | `lectrice@gebook.test` |
+| Administration plateforme | 18, dont 4 pages de détail | `admin@gebook.test` |
+| Espace éditeur | 9 | `editrice@gebook.test` |
+| Espace auteur | 4 | `auteur@gebook.test` |
+
+### Les sept défauts trouvés, et ce qu'ils étaient
+
+1. **La barre latérale du back-office à 768 px.** Le défaut le plus grave, et le
+   seul qui touchait tous les écrans d'administration à la fois : une barre fixe
+   de 16 rem ne laisse que 512 px de contenu sur une tablette, le document était
+   poussé à 930 px et la page entière défilait latéralement, en-tête comprise. Le
+   seuil d'escamotage de `use-mobile.ts` passe de 768 à 1024 px. Ce crochet ne
+   sert qu'à `ui/sidebar.tsx`, et le bouton d'ouverture existait déjà dans
+   l'en-tête : sous 1024 px, la navigation se replie derrière lui.
+2. **« Ma bibliothèque » à 390 px.** Un bouton est `whitespace-nowrap` :
+   « Télécharger » gardait sa largeur et poussait l'étiquette de format hors de
+   la carte, le document défilait de 33 px. Les deux se répartissent sur deux
+   lignes, format au-dessus de l'action, et reviennent sur une ligne dès `sm`.
+3. **« Mes paiements » à 390 px — régression du lot précédent.** La colonne
+   d'identifiant ajoutée le matin même consommait les 80 px qui manquaient : le
+   titre, seul élément `min-w-0` de la rangée, tombait à 7 px, soit une colonne
+   de lettres. Il prend sa propre ligne sur un téléphone.
+4. **« Mes commandes » à 1440 px.** La colonne du titre recevait 62 px pendant
+   que « Référence » en gardait 184. Le budget de colonnes a été refait, mesure à
+   l'appui : le titre passe à 158 px et la référence tient sur une ligne. Même
+   correction, plus légère, sur « Mes téléchargements ».
+5. **Tri des colonnes de « Commandes » (back-office), à 390 px.** Les boutons
+   d'en-tête ne faisaient que 16 px de haut, la hauteur de leur texte. Ils
+   reprennent la hauteur de la cellule, sans rien changer à l'apparence.
+6. **Cases « Mise en avant » et pastilles de couleur de l'éditeur de texte.**
+   20 px de côté, sous le seuil de confort tactile. Les premières reprennent la
+   hauteur de leur cellule, les secondes passent à 32 px sous `sm` et retrouvent
+   leur taille dès qu'il y a une souris.
+7. **« Paramètres » de l'éditeur à 390 px.** L'aperçu de couverture et le bouton
+   « Changer la couverture » demandaient ensemble 319 px dans un panneau qui en
+   offre 309. La rangée passe à la ligne.
+
+### Ce qui a été écarté, et pourquoi
+
+- Les **liens de texte en ligne** de moins de 32 px de haut (pied de page,
+  « Réessayer » au milieu d'une phrase d'erreur) : transformer un mot d'une
+  phrase en bloc tactile abîmerait la phrase. Ce sont des liens de prose, pas des
+  commandes.
+- Les **champs `sr-only`** d'1 px des sélecteurs de format : la cible visible est
+  l'étiquette.
+- Une **étiquette d'axe SVG** dépassant de 5 px sa boîte mesurée dans un
+  graphique Recharts : un `<text>` SVG n'est pas rogné sans `clipPath`.
+
+### État final
+
+Aux trois largeurs, sur les 52 écrans mesurés : aucun débordement, aucun texte
+coupé, aucune cible tactile sous le seuil.

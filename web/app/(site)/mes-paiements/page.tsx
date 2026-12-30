@@ -131,7 +131,13 @@ function PaymentRow({ entry }: { entry: PaymentWithOrder }) {
         <IdCell id={payment.id} />
       </span>
 
-      <span className="min-w-0 flex-1">
+      {/*
+       * `basis-full` sous `sm` : à 390 px, l'identifiant, l'étiquette d'état
+       * et le montant occupent toute la ligne, et le titre — seul élément
+       * `min-w-0` — se réduisait à 7 px, soit une colonne de lettres coupées.
+       * Il prend donc sa propre ligne sur un téléphone.
+       */}
+      <span className="min-w-0 flex-1 basis-full sm:basis-0">
         <span className="text-secondary block text-sm leading-snug font-semibold">
           {orderItemsLabel(items)}
         </span>

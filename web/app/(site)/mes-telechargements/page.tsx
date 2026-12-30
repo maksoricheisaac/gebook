@@ -20,7 +20,7 @@ export const metadata: Metadata = {
 
 /** Grille commune à l'en-tête et aux lignes : les colonnes doivent s'aligner. */
 const COLUMNS =
-  "lg:grid lg:grid-cols-[5rem_minmax(0,1fr)_7rem_6rem_13rem_10rem] lg:items-center lg:gap-4";
+  "lg:grid lg:grid-cols-[4rem_minmax(0,1fr)_7rem_6rem_12rem_9rem] lg:items-center lg:gap-3";
 
 /**
  * « Mes téléchargements » du document validé : les mêmes colonnes — Livre,

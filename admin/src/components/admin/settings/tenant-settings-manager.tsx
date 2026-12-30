@@ -195,7 +195,13 @@ export function TenantSettingsManager() {
         description="Utilisées sur la fiche publique de l’espace."
       >
         <div className="grid gap-6 sm:grid-cols-2">
-          <div className="flex items-center gap-4">
+          {/*
+           * `flex-wrap` : l'aperçu (7 rem) et le bouton « Changer la
+           * couverture », qui ne se coupe pas, demandent ensemble 319 px.
+           * Le panneau n'en offre que 309 à 390 px de large, et la rangée
+           * débordait. Le libellé passe donc sous l'aperçu quand il le faut.
+           */}
+          <div className="flex flex-wrap items-center gap-4">
             {profile.logoPath ? (
               // eslint-disable-next-line @next/next/no-img-element -- aperçu d'administration, pas d'optimisation nécessaire
               <img
@@ -238,7 +244,7 @@ export function TenantSettingsManager() {
             </div>
           </div>
 
-          <div className="flex items-center gap-4">
+          <div className="flex flex-wrap items-center gap-4">
             {profile.coverPath ? (
               // eslint-disable-next-line @next/next/no-img-element -- aperçu d'administration, pas d'optimisation nécessaire
               <img

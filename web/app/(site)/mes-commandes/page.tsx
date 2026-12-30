@@ -22,7 +22,7 @@ export const metadata: Metadata = {
 
 /** Grille commune à l'en-tête et aux lignes : les colonnes doivent s'aligner. */
 const COLUMNS =
-  "lg:grid lg:grid-cols-[5rem_minmax(0,1fr)_11.5rem_8.5rem_7rem_8rem_6rem] lg:items-center lg:gap-4";
+  "lg:grid lg:grid-cols-[4rem_minmax(0,1fr)_10rem_8rem_7rem_6.5rem_6rem] lg:items-center lg:gap-3";
 
 /**
  * « Mes commandes » du document validé : le détail et le statut de chaque achat,

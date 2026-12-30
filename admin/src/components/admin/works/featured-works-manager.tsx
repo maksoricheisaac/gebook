@@ -193,7 +193,13 @@ export function FeaturedWorksManager() {
                   <td className="text-muted-foreground">{work.author.penName}</td>
                   <td className="text-muted-foreground">{work.tenant.name}</td>
                   <td>
-                    <label className="flex cursor-pointer items-center gap-2">
+                    {/*
+                     * `-my-2 py-2` : la case et son libellé ne font que 20 px
+                     * de haut, sous le seuil de confort tactile. L'étiquette
+                     * reprend la hauteur de la cellule, sans rien changer à
+                     * l'apparence du tableau.
+                     */}
+                    <label className="-my-2 flex cursor-pointer items-center gap-2 py-2">
                       <input
                         type="checkbox"
                         className="accent-primary size-4 cursor-pointer"

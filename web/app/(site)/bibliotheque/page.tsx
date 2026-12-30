@@ -185,10 +185,17 @@ function LibraryItem({ entry }: { entry: LibraryEntry }) {
         </p>
       </div>
 
-      <div className="flex items-center gap-2">
+      {/*
+       * À 390 px, le bouton et l'étiquette de format ne tiennent pas côte à
+       * côte dans la carte : un bouton est `whitespace-nowrap`, il gardait sa
+       * largeur et poussait l'étiquette dehors — le document entier défilait
+       * alors de 33 px. Les deux se répartissent donc sur deux lignes, le
+       * format au-dessus de l'action, et retrouvent une seule ligne dès `sm`.
+       */}
+      <div className="flex flex-wrap items-center gap-2">
         {available ? (
           <>
-            <Button asChild size="sm" className="flex-1">
+            <Button asChild size="sm" className="basis-full sm:flex-1 sm:basis-0">
               {/*
                * Lien direct plutôt que Server Action : le navigateur doit
                * recevoir un flux de fichier, pas naviguer vers une page.
@@ -200,7 +207,9 @@ function LibraryItem({ entry }: { entry: LibraryEntry }) {
                 <span className="sr-only"> — {entry.workTitle}</span>
               </a>
             </Button>
-            <Badge variant="tag">{formatTypeLabel(entry.formatType)}</Badge>
+            <Badge variant="tag" className="order-first sm:order-none">
+              {formatTypeLabel(entry.formatType)}
+            </Badge>
           </>
         ) : (
           <p className="text-muted-foreground flex items-start gap-2 text-xs leading-snug">

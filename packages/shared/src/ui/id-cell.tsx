@@ -19,7 +19,10 @@ export function IdCell({ id, length = 6 }: { id: string; length?: number }) {
   const abbreviated = id.length > length ? `…${id.slice(-length)}` : id;
 
   return (
-    <span title={id} className="text-muted-foreground tnum cursor-help font-mono text-xs">
+    <span
+      title={id}
+      className="text-muted-foreground tnum cursor-help font-mono text-xs whitespace-nowrap"
+    >
       {abbreviated}
     </span>
   );

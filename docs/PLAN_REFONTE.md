@@ -743,6 +743,11 @@ alertes, superpositions).
 *Terminé quand* : aucun débordement, aucun texte coupé, aucune interaction
 inatteignable au clavier, et la documentation des écarts est à jour.
 
+**Livré le 30 décembre 2026.** Les trois largeurs ont été mesurées écran par
+écran, et non regardées : le détail de la méthode, le périmètre, les sept
+défauts corrigés et les trois signalements écartés sont dans
+, section 10.
+
 ---
 
 ## 5. Tâches backend ouvertes par ce plan
@@ -777,7 +782,7 @@ Recette du lot 2 contre NestJS    ✅ faite — 4 défauts corrigés
 Lot 3  Espace lecteur             ✅ fait — recette OK, 1 défaut corrigé ; B2 livrée
 Lot 4  Espaces auteur et éditeur  long
 Lot 5  Administration GeBook      long
-Lot 6  Responsive et recette      moyen
+Lot 6  Responsive et recette      ✅ fait — 7 défauts corrigés, 52 écrans mesurés
 ```
 
 Le tunnel d'achat passe avant les espaces parce qu'il produit les données dont

@@ -1,6 +1,16 @@
 import * as React from "react";
 
-const MOBILE_BREAKPOINT = 768;
+/**
+ * Seuil au-dessous duquel la barre latérale s'escamote en panneau coulissant.
+ *
+ * 1024 px, et non 768 : ce crochet ne sert qu'à `ui/sidebar.tsx`, et une
+ * barre fixe de 16 rem ne laisse que 512 px de contenu sur une tablette de
+ * 768 px. Mesuré à ce format, le back-office poussait le document à 930 px et
+ * la page entière défilait latéralement, en-tête comprise. Le bouton
+ * d'ouverture existe déjà dans l'en-tête : sous 1024 px, la navigation se
+ * replie derrière lui et le contenu reprend toute la largeur.
+ */
+const MOBILE_BREAKPOINT = 1024;
 
 /**
  * Réécrite avec `useSyncExternalStore` plutôt que `useEffect` + `setState`

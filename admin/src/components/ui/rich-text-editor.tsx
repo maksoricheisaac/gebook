@@ -275,7 +275,9 @@ function Toolbar({ editor }: { editor: Editor | null }) {
             aria-pressed={editor.isActive("textStyle", { color: swatch.value })}
             onClick={() => editor.chain().focus().setColor(swatch.value).run()}
             className={cn(
-              "ring-border size-5 shrink-0 cursor-pointer rounded-full ring-1 ring-inset",
+              // `size-8` sous `sm` : une pastille de 20 px se rate au doigt.
+              // Elle reprend sa taille d'origine dès qu'il y a une souris.
+              "ring-border size-8 shrink-0 cursor-pointer rounded-full ring-1 ring-inset sm:size-5",
               "focus-visible:ring-ring focus-visible:ring-2 focus-visible:outline-none",
               editor.isActive("textStyle", { color: swatch.value }) &&
                 "ring-2 ring-offset-1",

@@ -118,7 +118,13 @@ export function OrderList() {
       <button
         type="button"
         onClick={() => toggleSort(field)}
-        className="hover:text-secondary inline-flex cursor-pointer items-center gap-1"
+        /*
+         * `-my-3 py-3` : le bouton reprend la hauteur de la cellule au lieu
+         * des 16 px de son seul texte. Sur un téléphone, un en-tête de tri de
+         * 16 px de haut se rate une fois sur deux, et rien dans l'apparence ne
+         * change.
+         */
+        className="hover:text-secondary -my-3 inline-flex cursor-pointer items-center gap-1 py-3"
       >
         {label}
         {sortIcon(field)}
