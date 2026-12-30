@@ -18,6 +18,7 @@ import {
 import { RevenueChart } from "@/src/components/admin/shell/revenue-chart";
 import { Badge } from "@gebook/shared/ui/badge";
 import { Button } from "@gebook/shared/ui/button";
+import { IdCell } from "@/src/components/admin/shell/id-cell";
 import { DataRow, DataRowFull, DataTable } from "@gebook/shared/ui/data-table";
 import { ErrorState, Skeleton, TableSkeleton } from "@gebook/shared/ui/states";
 import type { AuthorSale } from "@gebook/shared/domain/api-types";
@@ -145,6 +146,7 @@ export function AuthorRevenuePanel() {
               className="rounded-none border-0"
               head={
                 <>
+                  <th scope="col">#</th>
                   <th scope="col">Date</th>
                   <th scope="col">Œuvre</th>
                   <th scope="col">Format</th>
@@ -162,10 +164,13 @@ export function AuthorRevenuePanel() {
               }
             >
               {rows.length === 0 ? (
-                <DataRowFull colSpan={7}>Aucune vente pour le moment.</DataRowFull>
+                <DataRowFull colSpan={8}>Aucune vente pour le moment.</DataRowFull>
               ) : (
                 rows.map((sale) => (
                   <DataRow key={sale.id}>
+                    <td>
+                      <IdCell id={sale.id} />
+                    </td>
                     <td className="text-muted-foreground tnum whitespace-nowrap">
                       {formatDate(sale.soldAt)}
                     </td>

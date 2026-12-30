@@ -10,6 +10,7 @@ import {
 } from "@/src/components/admin/shell/admin-page";
 import { Badge } from "@gebook/shared/ui/badge";
 import { Button } from "@gebook/shared/ui/button";
+import { IdCell } from "@/src/components/admin/shell/id-cell";
 import { DataRow, DataRowFull, DataTable } from "@gebook/shared/ui/data-table";
 import {
   Dialog,
@@ -116,6 +117,7 @@ function TenantPayoutsView() {
             className="rounded-none border-0"
             head={
               <>
+                <th scope="col">#</th>
                 <th scope="col">Montant</th>
                 <th scope="col">Statut</th>
                 <th scope="col">Demandé le</th>
@@ -124,12 +126,15 @@ function TenantPayoutsView() {
             }
           >
             {payouts?.length === 0 ? (
-              <DataRowFull colSpan={4}>
+              <DataRowFull colSpan={5}>
                 Aucune demande de retrait pour le moment.
               </DataRowFull>
             ) : (
               payouts?.map((payout) => (
                 <DataRow key={payout.id}>
+                  <td>
+                    <IdCell id={payout.id} />
+                  </td>
                   <td className="tnum text-secondary font-medium">
                     {formatPayoutAmount(payout)}
                   </td>
@@ -268,6 +273,7 @@ function PlatformPayoutsView() {
             className="rounded-none border-0"
             head={
               <>
+                <th scope="col">#</th>
                 <th scope="col">Espace</th>
                 <th scope="col">Montant</th>
                 <th scope="col">Bénéficiaire</th>
@@ -280,10 +286,13 @@ function PlatformPayoutsView() {
             }
           >
             {payouts?.length === 0 ? (
-              <DataRowFull colSpan={6}>Aucune demande de retrait.</DataRowFull>
+              <DataRowFull colSpan={7}>Aucune demande de retrait.</DataRowFull>
             ) : (
               payouts?.map((payout) => (
                 <DataRow key={payout.id}>
+                  <td>
+                    <IdCell id={payout.id} />
+                  </td>
                   <td className="text-secondary font-medium">{payout.tenantName}</td>
                   <td className="tnum text-secondary">{formatPayoutAmount(payout)}</td>
                   <td className="text-muted-foreground">

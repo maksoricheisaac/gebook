@@ -30,6 +30,7 @@ import { ConfirmDialog } from "@gebook/shared/ui/confirm-dialog";
 import { LocaleTabs } from "@/src/components/admin/shell/locale-tabs";
 import { Badge } from "@gebook/shared/ui/badge";
 import { Button } from "@gebook/shared/ui/button";
+import { IdCell } from "@/src/components/admin/shell/id-cell";
 import { DataRow, DataRowFull, DataTable } from "@gebook/shared/ui/data-table";
 import {
   Dialog,
@@ -198,6 +199,7 @@ export function AuthorManager() {
               className="rounded-none border-0"
               head={
                 <>
+                  <th scope="col">#</th>
                   <th scope="col">Nom de plume</th>
                   <th scope="col">Adresse</th>
                   <th scope="col">Statut</th>
@@ -214,7 +216,7 @@ export function AuthorManager() {
               }
             >
               {authors.length === 0 ? (
-                <DataRowFull colSpan={showSales ? 6 : 5}>
+                <DataRowFull colSpan={showSales ? 7 : 6}>
                   {search
                     ? "Aucun auteur ne correspond à cette recherche."
                     : "Aucun auteur pour le moment."}
@@ -222,6 +224,9 @@ export function AuthorManager() {
               ) : (
                 authors.map((author) => (
                   <DataRow key={author.id}>
+                    <td>
+                      <IdCell id={author.id} />
+                    </td>
                     <td className="text-secondary font-medium">{author.penName}</td>
                     <td className="text-muted-foreground">/auteurs/{author.slug}</td>
                     <td>

@@ -7,6 +7,7 @@ import { ArrowLeft, Undo2 } from "lucide-react";
 import { AdminPageHeader, AdminPanel } from "@/src/components/admin/shell/admin-page";
 import { Button } from "@gebook/shared/ui/button";
 import { ConfirmDialog } from "@gebook/shared/ui/confirm-dialog";
+import { IdCell } from "@/src/components/admin/shell/id-cell";
 import { DataRow, DataRowFull, DataTable } from "@gebook/shared/ui/data-table";
 import { FormError } from "@gebook/shared/ui/field";
 import { Select } from "@gebook/shared/ui/input";
@@ -181,6 +182,7 @@ export function OrderDetail({ orderId }: { orderId: string }) {
           className="rounded-none border-0"
           head={
             <>
+              <th scope="col">#</th>
               <th scope="col">Œuvre</th>
               <th scope="col">Format</th>
               <th scope="col" className="text-right!">
@@ -196,10 +198,13 @@ export function OrderDetail({ orderId }: { orderId: string }) {
           }
         >
           {order.items.length === 0 ? (
-            <DataRowFull colSpan={5}>Aucun article.</DataRowFull>
+            <DataRowFull colSpan={6}>Aucun article.</DataRowFull>
           ) : (
             order.items.map((item) => (
               <DataRow key={item.id}>
+                <td>
+                  <IdCell id={item.id} />
+                </td>
                 <td>
                   <p className="text-secondary font-medium">{item.workTitle}</p>
                   <p className="type-caption">{item.authorName}</p>

@@ -12,6 +12,7 @@ import {
 } from "@/src/components/admin/shell/admin-page";
 import { ConfirmDialog } from "@gebook/shared/ui/confirm-dialog";
 import { Button } from "@gebook/shared/ui/button";
+import { IdCell } from "@/src/components/admin/shell/id-cell";
 import { DataRow, DataRowFull, DataTable } from "@gebook/shared/ui/data-table";
 import {
   Dialog,
@@ -119,6 +120,7 @@ export function TeamManager() {
             className="rounded-none border-0"
             head={
               <>
+                <th scope="col">#</th>
                 <th scope="col">Membre</th>
                 <th scope="col">Rôle</th>
                 <th scope="col">Membre depuis</th>
@@ -129,10 +131,13 @@ export function TeamManager() {
             }
           >
             {members.length === 0 ? (
-              <DataRowFull colSpan={4}>Aucun membre pour le moment.</DataRowFull>
+              <DataRowFull colSpan={5}>Aucun membre pour le moment.</DataRowFull>
             ) : (
               members.map((member) => (
                 <DataRow key={member.id}>
+                  <td>
+                    <IdCell id={member.id} />
+                  </td>
                   <td>
                     <span className="text-secondary flex items-center gap-2 font-medium">
                       {member.firstName} {member.lastName ?? ""}

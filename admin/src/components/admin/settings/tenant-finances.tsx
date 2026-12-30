@@ -14,6 +14,7 @@ import {
   type DateRange,
 } from "@/src/components/admin/shell/date-range-picker";
 import { Button } from "@gebook/shared/ui/button";
+import { IdCell } from "@/src/components/admin/shell/id-cell";
 import { DataRow, DataRowFull, DataTable } from "@gebook/shared/ui/data-table";
 import { ErrorState, TableSkeleton } from "@gebook/shared/ui/states";
 import { formatPrice } from "@gebook/shared/utils/format";
@@ -104,6 +105,7 @@ export function TenantFinances() {
             className="rounded-none border-0"
             head={
               <>
+                <th scope="col">#</th>
                 <th scope="col">Œuvre</th>
                 <th scope="col" className="text-right!">
                   Exemplaires
@@ -124,10 +126,13 @@ export function TenantFinances() {
             }
           >
             {rows.length === 0 ? (
-              <DataRowFull colSpan={6}>Aucune vente sur la période choisie.</DataRowFull>
+              <DataRowFull colSpan={7}>Aucune vente sur la période choisie.</DataRowFull>
             ) : (
               rows.map((row) => (
                 <DataRow key={row.workId}>
+                  <td>
+                    <IdCell id={row.workId} />
+                  </td>
                   <td>
                     <span className="text-secondary block font-medium">
                       {row.workTitle}

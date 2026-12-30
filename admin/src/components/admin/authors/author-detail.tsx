@@ -10,6 +10,7 @@ import { AdminPageHeader, AdminPanel } from "@/src/components/admin/shell/admin-
 import { LocaleTabs } from "@/src/components/admin/shell/locale-tabs";
 import { Badge } from "@gebook/shared/ui/badge";
 import { Button } from "@gebook/shared/ui/button";
+import { IdCell } from "@/src/components/admin/shell/id-cell";
 import { DataRow, DataRowFull, DataTable } from "@gebook/shared/ui/data-table";
 import { Field, FormError } from "@gebook/shared/ui/field";
 import { Input, Select, Textarea } from "@gebook/shared/ui/input";
@@ -320,6 +321,7 @@ export function AuthorDetail({ authorId }: { authorId: string }) {
           className="rounded-none border-0"
           head={
             <>
+              <th scope="col">#</th>
               <th scope="col">Titre</th>
               <th scope="col">Statut</th>
               <th scope="col" className="text-right!">
@@ -329,10 +331,13 @@ export function AuthorDetail({ authorId }: { authorId: string }) {
           }
         >
           {!works || works.data.length === 0 ? (
-            <DataRowFull colSpan={3}>Aucune œuvre pour le moment.</DataRowFull>
+            <DataRowFull colSpan={4}>Aucune œuvre pour le moment.</DataRowFull>
           ) : (
             works.data.map((work) => (
               <DataRow key={work.id}>
+                <td>
+                  <IdCell id={work.id} />
+                </td>
                 <td>
                   <p className="text-secondary font-medium">{work.title}</p>
                   <p className="type-caption">/livres/{work.slug}</p>

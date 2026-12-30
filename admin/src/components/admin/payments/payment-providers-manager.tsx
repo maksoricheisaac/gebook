@@ -26,6 +26,7 @@ import { DataTableActionMenu } from "@/src/components/admin/shell/data-table-act
 import { Badge } from "@gebook/shared/ui/badge";
 import { Button } from "@gebook/shared/ui/button";
 import { ConfirmDialog } from "@gebook/shared/ui/confirm-dialog";
+import { IdCell } from "@/src/components/admin/shell/id-cell";
 import { DataRow, DataRowFull, DataTable } from "@gebook/shared/ui/data-table";
 import {
   Dialog,
@@ -153,6 +154,7 @@ export function PaymentProvidersManager() {
             className="rounded-none border-0"
             head={
               <>
+                <th scope="col">#</th>
                 <th scope="col">Prestataire</th>
                 <th scope="col">Environnement</th>
                 <th scope="col">Statut</th>
@@ -166,12 +168,16 @@ export function PaymentProvidersManager() {
             }
           >
             {providers.length === 0 ? (
-              <DataRowFull colSpan={7}>Aucun prestataire enregistré.</DataRowFull>
+              <DataRowFull colSpan={8}>Aucun prestataire enregistré.</DataRowFull>
             ) : (
               providers.map((provider) => {
                 const result = testResults[provider.code];
                 return (
                   <DataRow key={provider.code}>
+                    <td>
+                      {/* Le prestataire n'a pas d'UUID exposé : son code est sa clé. */}
+                      <IdCell id={provider.code} />
+                    </td>
                     <td>
                       <span className="text-secondary flex items-center gap-1.5 font-medium">
                         {provider.name}

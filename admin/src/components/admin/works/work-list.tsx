@@ -11,6 +11,7 @@ import { BookPreview } from "@/src/components/preview/book-preview";
 import { ConfirmDialog } from "@gebook/shared/ui/confirm-dialog";
 import { Badge } from "@gebook/shared/ui/badge";
 import { Button } from "@gebook/shared/ui/button";
+import { IdCell } from "@/src/components/admin/shell/id-cell";
 import { DataRow, DataRowFull, DataTable } from "@gebook/shared/ui/data-table";
 import {
   Dialog,
@@ -194,6 +195,7 @@ export function WorkList({
               className="rounded-none border-0"
               head={
                 <>
+                  <th scope="col">#</th>
                   <th scope="col">Œuvre</th>
                   <th scope="col">Auteur</th>
                   <th scope="col">Statut</th>
@@ -204,7 +206,7 @@ export function WorkList({
               }
             >
               {items.length === 0 ? (
-                <DataRowFull colSpan={4}>
+                <DataRowFull colSpan={5}>
                   {search
                     ? "Aucune œuvre ne correspond à cette recherche."
                     : status
@@ -214,6 +216,9 @@ export function WorkList({
               ) : (
                 items.map((work) => (
                   <DataRow key={work.id}>
+                    <td>
+                      <IdCell id={work.id} />
+                    </td>
                     <td>
                       <p className="text-secondary font-medium">{work.title}</p>
                       <p className="type-caption">/livres/{work.slug}</p>

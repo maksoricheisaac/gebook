@@ -8,6 +8,7 @@ import { toast } from "sonner";
 import { AdminPagination } from "@/src/components/admin/shell/admin-pagination";
 import { AdminTablePanel } from "@/src/components/admin/shell/admin-page";
 import { Badge } from "@gebook/shared/ui/badge";
+import { IdCell } from "@/src/components/admin/shell/id-cell";
 import { DataRow, DataRowFull, DataTable } from "@gebook/shared/ui/data-table";
 import { Input } from "@gebook/shared/ui/input";
 import { RetryRow, TableSkeleton } from "@gebook/shared/ui/states";
@@ -148,6 +149,7 @@ export function FeaturedWorksManager() {
             className="rounded-none border-0"
             head={
               <>
+                <th scope="col">#</th>
                 <th scope="col">Œuvre</th>
                 <th scope="col">Auteur</th>
                 <th scope="col">Espace</th>
@@ -157,7 +159,7 @@ export function FeaturedWorksManager() {
             }
           >
             {items.length === 0 ? (
-              <DataRowFull colSpan={5}>
+              <DataRowFull colSpan={6}>
                 {search
                   ? "Aucune œuvre publiée ne correspond à cette recherche."
                   : "Aucune œuvre publiée pour le moment."}
@@ -165,6 +167,9 @@ export function FeaturedWorksManager() {
             ) : (
               items.map((work) => (
                 <DataRow key={work.id}>
+                  <td>
+                    <IdCell id={work.id} />
+                  </td>
                   <td>
                     <div className="flex items-center gap-3">
                       <div className="bg-paper-200 ring-ink-900/10 relative h-14 w-10 shrink-0 overflow-hidden rounded-sm ring-1">

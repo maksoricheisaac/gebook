@@ -96,7 +96,7 @@ export function ActivityLogManager({ isPlatformAdmin }: { isPlatformAdmin: boole
       }
     >
       {isLoading ? (
-        <TableSkeleton rows={6} columns={isPlatformAdmin ? 6 : 5} />
+        <TableSkeleton rows={6} columns={isPlatformAdmin ? 7 : 6} />
       ) : isError ? (
         <RetryRow onRetry={() => void refetch()} label="événements du journal" />
       ) : (
@@ -106,6 +106,7 @@ export function ActivityLogManager({ isPlatformAdmin }: { isPlatformAdmin: boole
             className="rounded-none border-0"
             head={
               <>
+                <th scope="col">#</th>
                 <th scope="col">Date</th>
                 <th scope="col">Action</th>
                 <th scope="col">Concerne</th>
@@ -115,7 +116,7 @@ export function ActivityLogManager({ isPlatformAdmin }: { isPlatformAdmin: boole
             }
           >
             {entries.length === 0 ? (
-              <DataRowFull colSpan={isPlatformAdmin ? 5 : 4}>
+              <DataRowFull colSpan={isPlatformAdmin ? 6 : 5}>
                 {search
                   ? "Aucun événement ne correspond à cette recherche."
                   : "Aucun événement pour le moment."}
@@ -125,6 +126,9 @@ export function ActivityLogManager({ isPlatformAdmin }: { isPlatformAdmin: boole
                 const entityLabel = activityEntityLabel(entry.entityType);
                 return (
                   <DataRow key={entry.id}>
+                    <td>
+                      <IdCell id={entry.id} />
+                    </td>
                     <td className="text-muted-foreground tnum whitespace-nowrap">
                       {formatDateTime(entry.createdAt)}
                     </td>

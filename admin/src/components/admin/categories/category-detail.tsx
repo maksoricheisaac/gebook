@@ -7,6 +7,7 @@ import { ArrowLeft, BookText } from "lucide-react";
 import { AdminPageHeader, AdminPanel } from "@/src/components/admin/shell/admin-page";
 import { Badge } from "@gebook/shared/ui/badge";
 import { Button } from "@gebook/shared/ui/button";
+import { IdCell } from "@/src/components/admin/shell/id-cell";
 import { DataRow, DataRowFull, DataTable } from "@gebook/shared/ui/data-table";
 import { RichText } from "@gebook/shared/ui/rich-text";
 import { Skeleton } from "@gebook/shared/ui/states";
@@ -134,6 +135,7 @@ export function CategoryDetail({ categoryId }: { categoryId: string }) {
           className="rounded-none border-0"
           head={
             <>
+              <th scope="col">#</th>
               <th scope="col">Titre</th>
               <th scope="col">Auteur</th>
               <th scope="col">Statut</th>
@@ -144,12 +146,15 @@ export function CategoryDetail({ categoryId }: { categoryId: string }) {
           }
         >
           {!works || works.data.length === 0 ? (
-            <DataRowFull colSpan={4}>
+            <DataRowFull colSpan={5}>
               Aucun livre rattaché à cette catégorie pour le moment.
             </DataRowFull>
           ) : (
             works.data.map((work) => (
               <DataRow key={work.id}>
+                <td>
+                  <IdCell id={work.id} />
+                </td>
                 <td>
                   <p className="text-secondary font-medium">{work.title}</p>
                   <p className="type-caption">/livres/{work.slug}</p>
