@@ -148,3 +148,31 @@ describe("adminBreadcrumb — Activité de l'éditeur", () => {
     ]);
   });
 });
+
+describe("adminBreadcrumb — Activité de l'auteur", () => {
+  it("situe « Ventes et revenus » dans Activité", () => {
+    expect(adminBreadcrumb("/ventes", "author")).toEqual([
+      { label: "Auteur", href: "/" },
+      { label: "Activité" },
+      { label: "Ventes et revenus" },
+    ]);
+  });
+
+  it("nomme la racine de l'espace auteur", () => {
+    expect(adminBreadcrumb("/", "author")).toEqual([{ label: "Vue d’ensemble" }]);
+  });
+});
+
+describe("adminSpaceKind — auteur indépendant", () => {
+  it("sert l'espace auteur au propriétaire d'un espace d'auteur indépendant", () => {
+    expect(adminSpaceKind(false, "owner", "independent_author")).toBe("author");
+  });
+
+  it("sert l'espace éditeur au propriétaire d'une maison d'édition", () => {
+    expect(adminSpaceKind(false, "owner", "publishing_house")).toBe("publisher");
+  });
+
+  it("garde l'espace auteur pour un membre de rôle auteur, quel que soit le type", () => {
+    expect(adminSpaceKind(false, "author", "publishing_house")).toBe("author");
+  });
+});

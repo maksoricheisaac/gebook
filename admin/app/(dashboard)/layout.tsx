@@ -17,7 +17,14 @@ export const dynamic = "force-dynamic";
  */
 export async function generateMetadata(): Promise<Metadata> {
   const { isPlatformAdmin, activeTenant } = await requireAdminAccess();
-  const space = SPACE_LABEL[adminSpaceKind(isPlatformAdmin, activeTenant?.role ?? null)];
+  const space =
+    SPACE_LABEL[
+      adminSpaceKind(
+        isPlatformAdmin,
+        activeTenant?.role ?? null,
+        activeTenant?.tenantType ?? null,
+      )
+    ];
 
   return {
     title: { default: space, template: `%s · ${space} GeBook` },
@@ -49,7 +56,11 @@ export default async function AdminLayout({ children }: LayoutProps<"/">) {
         <AdminShell
           user={user}
           isPlatformAdmin={isPlatformAdmin}
-          space={adminSpaceKind(isPlatformAdmin, activeTenant?.role ?? null)}
+          space={adminSpaceKind(
+            isPlatformAdmin,
+            activeTenant?.role ?? null,
+            activeTenant?.tenantType ?? null,
+          )}
         >
           {children}
         </AdminShell>

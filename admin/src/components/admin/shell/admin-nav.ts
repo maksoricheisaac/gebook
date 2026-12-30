@@ -185,8 +185,16 @@ const PUBLISHER_NAV: AdminNavSection[] = [
  */
 const AUTHOR_NAV: AdminNavSection[] = [
   {
+    title: null,
+    items: [{ href: "/", label: "Vue d’ensemble", icon: LayoutDashboard, exact: true }],
+  },
+  {
     title: "Publication",
     items: [{ href: "/oeuvres", label: "Mes œuvres", icon: BookText }],
+  },
+  {
+    title: "Activité",
+    items: [{ href: "/ventes", label: "Ventes et revenus", icon: Coins }],
   },
   {
     title: "Compte",
@@ -248,8 +256,8 @@ export function useAdminNav(isPlatformAdmin: boolean): {
   space: AdminSpaceKind;
   sections: AdminNavSection[];
 } {
-  const { role } = useTenant();
-  const space = adminSpaceKind(isPlatformAdmin, role);
+  const { role, activeTenant } = useTenant();
+  const space = adminSpaceKind(isPlatformAdmin, role, activeTenant?.tenantType ?? null);
 
   const sections = NAV_BY_SPACE[space]
     .map((section) => ({

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
+import { AuthorDashboard } from "@/src/components/admin/authors/author-dashboard";
 import { PlatformDashboard } from "@/src/components/admin/settings/platform-dashboard";
 import { TenantDashboard } from "@/src/components/admin/settings/tenant-dashboard";
 import { adminSpaceKind, SPACE_LABEL } from "@/src/components/admin/shell/admin-space";
@@ -22,7 +23,14 @@ export const dynamic = "force-dynamic";
  */
 export async function generateMetadata(): Promise<Metadata> {
   const { isPlatformAdmin, activeTenant } = await requireAdminAccess();
-  const space = SPACE_LABEL[adminSpaceKind(isPlatformAdmin, activeTenant?.role ?? null)];
+  const space =
+    SPACE_LABEL[
+      adminSpaceKind(
+        isPlatformAdmin,
+        activeTenant?.role ?? null,
+        activeTenant?.tenantType ?? null,
+      )
+    ];
   const label = isPlatformAdmin ? "Tableau de bord" : "Vue d’ensemble";
 
   return { title: { absolute: `${label} · ${space} GeBook` } };
@@ -45,17 +53,30 @@ export default async function AdminDashboardPage() {
   const { user, isPlatformAdmin, activeTenant } = await requireAdminAccess();
 
   if (!isPlatformAdmin) {
+    /*
+     * L'espace décide avant le rôle : un auteur indépendant est `owner` de son
+     * propre espace, et le servir comme un éditeur lui montrait « Auteurs
+     * associés » pour un espace où il est seul.
+     */
+    const space = adminSpaceKind(
+      isPlatformAdmin,
+      activeTenant?.role ?? null,
+      activeTenant?.tenantType ?? null,
+    );
+    if (space === "author") {
+      // « Bonjour Mireille » du document validé.
+      return <AuthorDashboard firstName={user.firstName} />;
+    }
     // Un membre owner/admin/finance de son tenant voit les ventes de SON
-    // espace (brief §7, Tenant Dashboard) ; les autres rôles (editor, author,
+    // espace (brief §7, Tenant Dashboard) ; les autres rôles (editor,
     // marketing, viewer) n'ont rien à faire d'un tableau de chiffres qu'ils
     // n'ont pas le droit de voir — leur porte d'entrée reste Auteurs.
     if (activeTenant && FINANCE_ROLES.includes(activeTenant.role)) {
       return <TenantDashboard />;
     }
-    // Un auteur arrive sur ses œuvres, pas sur la liste des auteurs de
-    // l'espace : c'est son travail à lui qu'il vient voir. Sa vue d'ensemble
-    // (document validé) arrive à l'étape 4d.
-    redirect(activeTenant?.role === "author" ? "/oeuvres" : "/auteurs");
+    // Les autres rôles (editor, marketing, viewer) n'ont pas accès aux
+    // chiffres de ventes : leur porte d'entrée reste les auteurs de l'espace.
+    redirect("/auteurs");
   }
 
   const [published, featured, authors, categories] = await Promise.all([

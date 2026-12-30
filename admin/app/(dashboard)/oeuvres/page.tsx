@@ -22,7 +22,11 @@ export const metadata: Metadata = {
  */
 export default async function AdminWorksPage() {
   const { isPlatformAdmin, activeTenant } = await requireAdminAccess();
-  const space = adminSpaceKind(isPlatformAdmin, activeTenant?.role ?? null);
+  const space = adminSpaceKind(
+    isPlatformAdmin,
+    activeTenant?.role ?? null,
+    activeTenant?.tenantType ?? null,
+  );
 
   return (
     <>

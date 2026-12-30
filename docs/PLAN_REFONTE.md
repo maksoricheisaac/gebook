@@ -485,6 +485,43 @@ se redimensionner (lot 6).
   document (logo, couverture, réseaux). Le bloc « Notifications » de la maquette
   reste absent : aucun module API ne le porte (tâche B3).
 
+#### Étape 4d livrée
+
+- **Un espace auteur dans le back-office**. L'auteur indépendant possède son
+  propre tenant (`independent_author`) : jusqu'ici `adminSpaceKind` le rangeait
+  parmi les éditeurs, puisqu'il en est le `owner`. Il reconnaît désormais le
+  type du tenant, et l'espace auteur passe avant la branche financière.
+- **Vue d'ensemble** : « Bonjour {prénom} », quatre tuiles (œuvres, exemplaires
+  vendus, revenus nets, commissions), exemplaires jour par jour, et « Ventes par
+  œuvre ». Sans fiche d'auteur rattachée au compte, un état vide l'explique au
+  lieu d'afficher des zéros trompeurs.
+- **Ventes et revenus** (`/ventes`) : ventes brutes, commissions, revenus nets,
+  solde disponible, courbe des revenus, et l'historique vente par vente —
+  date, œuvre, commande, format, prix, commission, part de l'auteur, état du
+  reversement. Export CSV des lignes affichées, le nom du fichier portant la
+  page puisque l'API pagine.
+- **Le solde n'est pas un virement**. Aucun reversement automatique n'existe
+  côté API : la tuile le dit en toutes lettres plutôt que de laisser croire à
+  un versement effectué.
+- **Un relais `/api/auteur`** : `adminFetch` préfixe `/api/admin`, réservé aux
+  routes `admin/*` gardées par `TenantAccessGuard`. Les routes `authors/me/*`
+  sont gardées autrement ; elles passent par un relais distinct, en lecture
+  seule (GET), plutôt que d'élargir le relais d'administration.
+- **Deux agrégations API** (B12b, suite) : `GET /authors/me/sales/works` et
+  `/sales/units-timeseries`, calculées sur `sale_distributions` et bornées à
+  l'`author_id` du demandeur.
+- **Recette réelle** : un achat complet depuis le site public (commande
+  `GB-20261230-LM8TU7`, PDF à 2 500 FCFA, paiement confirmé par le prestataire
+  de simulation) fait apparaître la vente dans les deux écrans — 2 500 bruts,
+  250 de commission, 2 250 nets — et dans l'export CSV. Les chiffres ne sont
+  vérifiés qu'une fois produits par le vrai tunnel d'achat.
+
+**Recouvrement assumé** : `web/app/(site)/auteur/tableau-de-bord/page.tsx`
+subsiste. Il sert les auteurs qui n'appartiennent à aucun tenant — une fiche
+d'auteur peut exister sans espace — et que le back-office ne laisse donc pas
+entrer. Le supprimer leur retirerait tout accès à leurs ventes. Il reste le
+repli, l'espace auteur du back-office étant la voie principale.
+
 #### 4.4 Jeu de données de développement
 
 Ce lot et le précédent ne se contrôlent pas visuellement avec un faux backend :

@@ -46,10 +46,13 @@ export function AdminTopbar({
   isPlatformAdmin: boolean;
 }) {
   const pathname = usePathname();
-  const { role } = useTenant();
+  const { role, activeTenant } = useTenant();
   // Le fil part de l'espace où l'on se trouve : « Éditeur » ou « Auteur »
   // plutôt que « Administration », qui ne désigne pas le même endroit.
-  const trail = adminBreadcrumb(pathname, adminSpaceKind(isPlatformAdmin, role));
+  const trail = adminBreadcrumb(
+    pathname,
+    adminSpaceKind(isPlatformAdmin, role, activeTenant?.tenantType ?? null),
+  );
   const [isOpen, setIsOpen] = useState(false);
   const container = useRef<HTMLDivElement>(null);
 

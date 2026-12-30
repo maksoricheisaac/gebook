@@ -1,4 +1,5 @@
 import { cookies } from "next/headers";
+import type { AuthorRevenue, AuthorSale } from "@gebook/shared/domain/api-types";
 import { ApiError, apiFetch } from "@/src/lib/server/api";
 import type {
   Paginated,
@@ -18,36 +19,13 @@ export type { PlatformStatistics, RevenueTimeseriesPoint };
  * réintroduirait précisément le flottant que la règle n° 12 interdit.
  */
 
-export interface AuthorRevenue {
-  salesCount: number;
-  grossTotal: string;
-  commissionTotal: string;
-  netTotal: string;
-  pendingPayout: string;
-  availableBalance: string;
-}
-
-export interface AuthorSale {
-  id: string;
-  orderNumber: string;
-  workTitle: string;
-  formatType: string;
-  quantity: number;
-  grossAmount: string;
-  providerFee: string;
-  gebookCommissionAmount: string;
-  authorNetAmount: string;
-  payoutStatus: string;
-  soldAt: string;
-}
-
-export const PAYOUT_STATUS_LABELS: Record<string, string> = {
-  pending: "À verser",
-  available: "Disponible",
-  partially_paid: "Partiellement versé",
-  paid: "Versé",
-  cancelled: "Annulé",
-};
+/*
+ * Formes et intitulés partagés : le back-office montre le même historique de
+ * ventes à la même personne. Réexportés pour que les appelants existants de ce
+ * module ne changent pas d’import.
+ */
+export type { AuthorRevenue, AuthorSale } from "@gebook/shared/domain/api-types";
+export { PAYOUT_STATUS_LABELS } from "@gebook/shared/domain/payout-status";
 
 async function authHeaders(): Promise<Record<string, string>> {
   const token = (await cookies()).get(SESSION_COOKIE_NAME)?.value;

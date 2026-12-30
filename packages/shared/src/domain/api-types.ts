@@ -212,6 +212,31 @@ export interface RevenueTimeseriesPoint {
   revenueCollected: string;
 }
 
+/** Totaux de toujours d’un auteur — `GET /authors/me/revenue`. */
+export interface AuthorRevenue {
+  salesCount: number;
+  grossTotal: string;
+  commissionTotal: string;
+  netTotal: string;
+  pendingPayout: string;
+  availableBalance: string;
+}
+
+/** Une vente de l’auteur connecté — `GET /authors/me/sales`. */
+export interface AuthorSale {
+  id: string;
+  orderNumber: string;
+  workTitle: string;
+  formatType: string;
+  quantity: number;
+  grossAmount: string;
+  providerFee: string;
+  gebookCommissionAmount: string;
+  authorNetAmount: string;
+  payoutStatus: string;
+  soldAt: string;
+}
+
 /** Exemplaires vendus jour par jour (B12b) — graphe « Performances ». */
 export interface SalesTimeseriesPoint {
   date: string;

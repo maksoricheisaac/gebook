@@ -1,4 +1,4 @@
-import type { TenantMemberRole } from "@gebook/shared/domain/tenant-shared";
+import type { TenantMemberRole, TenantType } from "@gebook/shared/domain/tenant-shared";
 
 /**
  * Les trois espaces que le back-office abrite.
@@ -18,9 +18,18 @@ export type AdminSpaceKind = "platform" | "publisher" | "author";
 export function adminSpaceKind(
   isPlatformAdmin: boolean,
   role: TenantMemberRole | null,
+  tenantType?: TenantType | null,
 ): AdminSpaceKind {
   if (isPlatformAdmin) return "platform";
-  return role === "author" ? "author" : "publisher";
+  if (role === "author") return "author";
+  /*
+   * Un auteur indépendant est propriétaire de son propre espace : son rôle est
+   * `owner`, jamais `author`. Le lui servir comme un éditeur lui proposait
+   * « Auteurs associés » et « Équipe » pour un espace où il est seul, et le
+   * nommait « Éditeur » alors qu'il publie sous son nom. C'est le type de
+   * l'espace, et non le rôle, qui le distingue.
+   */
+  return tenantType === "independent_author" ? "author" : "publisher";
 }
 
 /** Intitulé de l'espace, repris en tête du fil d'Ariane et sous l'identité. */
