@@ -7,7 +7,7 @@ import { ArrowLeft, Undo2 } from "lucide-react";
 import { AdminPageHeader, AdminPanel } from "@/src/components/admin/shell/admin-page";
 import { Button } from "@gebook/shared/ui/button";
 import { ConfirmDialog } from "@gebook/shared/ui/confirm-dialog";
-import { IdCell } from "@/src/components/admin/shell/id-cell";
+import { IdCell } from "@gebook/shared/ui/id-cell";
 import { DataRow, DataRowFull, DataTable } from "@gebook/shared/ui/data-table";
 import { FormError } from "@gebook/shared/ui/field";
 import { Select } from "@gebook/shared/ui/input";

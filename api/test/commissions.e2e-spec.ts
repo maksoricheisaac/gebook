@@ -760,9 +760,11 @@ describe('Commissions (e2e)', () => {
         .size;
 
       const works = await authorAgent
-        .get('/authors/me/sales/works')
+        .get('/authors/me/sales/works?perPage=100')
         .expect(200);
-      const byWork = works.body as { workId: string; unitsSold: number }[];
+      const byWork = (
+        works.body as { data: { workId: string; unitsSold: number }[] }
+      ).data;
 
       expect(byWork.length).toBe(expectedWorks);
       expect(byWork.reduce((sum, row) => sum + row.unitsSold, 0)).toBe(
@@ -930,21 +932,29 @@ describe('Commissions (e2e)', () => {
     it('agrège les ventes par œuvre, de la plus vendue à la moins vendue', async () => {
       const tenantId = await tenantOfAuthor();
       const response = await adminAgent
-        .get('/admin/tenant/statistics/works')
+        .get('/admin/tenant/statistics/works?perPage=100')
         .set('Cookie', `gebook_active_tenant=${tenantId}`)
         .expect(200);
 
-      const rows = response.body as {
-        workId: string;
-        workTitle: string;
-        unitsSold: number;
-        grossTotal: string;
-        providerFeeTotal: string;
-        commissionTotal: string;
-        netTotal: string;
-      }[];
+      const body = response.body as {
+        data: {
+          workId: string;
+          workTitle: string;
+          unitsSold: number;
+          grossTotal: string;
+          providerFeeTotal: string;
+          commissionTotal: string;
+          netTotal: string;
+        }[];
+        meta: { total: number };
+      };
+      const rows = body.data;
 
       expect(rows.length).toBeGreaterThan(0);
+      // Le total annoncé est celui de la base, pas celui de la page reçue :
+      // sans cette page de 100 lignes, les sommes ci-dessous seraient
+      // partielles et la vérification ne vaudrait rien.
+      expect(body.meta.total).toBe(rows.length);
 
       const expected = await rawTotals(tenantId);
       const units = rows.reduce((sum, row) => sum + row.unitsSold, 0);
@@ -973,17 +983,24 @@ describe('Commissions (e2e)', () => {
     it('borne la répartition par œuvre au nombre demandé', async () => {
       const tenantId = await tenantOfAuthor();
       const response = await adminAgent
-        .get('/admin/tenant/statistics/works?limit=1')
+        .get('/admin/tenant/statistics/works?perPage=1')
         .set('Cookie', `gebook_active_tenant=${tenantId}`)
         .expect(200);
 
-      expect((response.body as unknown[]).length).toBe(1);
+      const page = response.body as {
+        data: unknown[];
+        meta: { total: number };
+      };
+      expect(page.data.length).toBe(1);
+      // Une page d'une ligne ne doit pas faire croire qu'il n'y a qu'une
+      // œuvre vendue : le total reste celui de la base.
+      expect(page.meta.total).toBeGreaterThan(1);
     });
 
     it('refuse une limite hors bornes', async () => {
       const tenantId = await tenantOfAuthor();
       await adminAgent
-        .get('/admin/tenant/statistics/works?limit=0')
+        .get('/admin/tenant/statistics/works?perPage=0')
         .set('Cookie', `gebook_active_tenant=${tenantId}`)
         .expect(400);
     });
@@ -1007,11 +1024,13 @@ describe('Commissions (e2e)', () => {
     it('répartit les mêmes exemplaires par auteur', async () => {
       const tenantId = await tenantOfAuthor();
       const response = await adminAgent
-        .get('/admin/tenant/statistics/authors')
+        .get('/admin/tenant/statistics/authors?perPage=100')
         .set('Cookie', `gebook_active_tenant=${tenantId}`)
         .expect(200);
 
-      const rows = response.body as { authorId: string; unitsSold: number }[];
+      const rows = (
+        response.body as { data: { authorId: string; unitsSold: number }[] }
+      ).data;
       const expected = await rawTotals(tenantId);
       expect(rows.reduce((sum, row) => sum + row.unitsSold, 0)).toBe(
         expected.units,

@@ -20,7 +20,7 @@ import {
   AdminTablePanel,
 } from "@/src/components/admin/shell/admin-page";
 import { DataTableActionMenu } from "@/src/components/admin/shell/data-table-action-menu";
-import { IdCell } from "@/src/components/admin/shell/id-cell";
+import { IdCell } from "@gebook/shared/ui/id-cell";
 import { DataRow, DataRowFull, DataTable } from "@gebook/shared/ui/data-table";
 import { FormError } from "@gebook/shared/ui/field";
 import { Input, Select } from "@gebook/shared/ui/input";

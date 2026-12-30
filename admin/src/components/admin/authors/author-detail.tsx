@@ -10,7 +10,7 @@ import { AdminPageHeader, AdminPanel } from "@/src/components/admin/shell/admin-
 import { LocaleTabs } from "@/src/components/admin/shell/locale-tabs";
 import { Badge } from "@gebook/shared/ui/badge";
 import { Button } from "@gebook/shared/ui/button";
-import { IdCell } from "@/src/components/admin/shell/id-cell";
+import { IdCell } from "@gebook/shared/ui/id-cell";
 import { DataRow, DataRowFull, DataTable } from "@gebook/shared/ui/data-table";
 import { Field, FormError } from "@gebook/shared/ui/field";
 import { Input, Select, Textarea } from "@gebook/shared/ui/input";

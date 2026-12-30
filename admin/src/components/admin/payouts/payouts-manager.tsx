@@ -10,7 +10,7 @@ import {
 } from "@/src/components/admin/shell/admin-page";
 import { Badge } from "@gebook/shared/ui/badge";
 import { Button } from "@gebook/shared/ui/button";
-import { IdCell } from "@/src/components/admin/shell/id-cell";
+import { IdCell } from "@gebook/shared/ui/id-cell";
 import { DataRow, DataRowFull, DataTable } from "@gebook/shared/ui/data-table";
 import {
   Dialog,
@@ -30,6 +30,7 @@ import {
   PAYOUT_STATUS_LABELS,
   PAYOUT_STATUS_TONES,
 } from "./payouts.types";
+import { AdminPagination } from "@/src/components/admin/shell/admin-pagination";
 import { usePlatformPayouts, useTenantPayouts } from "./use-payouts";
 
 /**
@@ -45,6 +46,7 @@ export function PayoutsManager({ isPlatformAdmin }: { isPlatformAdmin: boolean }
 
 function TenantPayoutsView() {
   const [requestOpen, setRequestOpen] = useState(false);
+  const [page, setPage] = useState(1);
   const [form, setForm] = useState(EMPTY_PAYOUT_REQUEST);
   const [error, setError] = useState<string | null>(null);
 
@@ -52,7 +54,7 @@ function TenantPayoutsView() {
     balanceQuery,
     payoutsQuery,
     requestMutation: request,
-  } = useTenantPayouts({
+  } = useTenantPayouts(page, {
     onRequested: () => {
       setRequestOpen(false);
       setForm(EMPTY_PAYOUT_REQUEST);
@@ -62,7 +64,8 @@ function TenantPayoutsView() {
   });
   const balance = balanceQuery.data;
   const balanceLoading = balanceQuery.isLoading;
-  const { data: payouts, isLoading, isError, refetch } = payoutsQuery;
+  const { data: response, isLoading, isError, refetch } = payoutsQuery;
+  const payouts = response?.data;
 
   return (
     <div className="space-y-6">
@@ -152,6 +155,18 @@ function TenantPayoutsView() {
             )}
           </DataTable>
         )}
+
+        {response && (
+          <AdminPagination
+            page={response.meta.page}
+            totalPages={response.meta.totalPages}
+            perPage={response.meta.perPage}
+            total={response.meta.total}
+            noun="Demande"
+            feminine
+            onPageChange={setPage}
+          />
+        )}
       </AdminTablePanel>
 
       <Dialog open={requestOpen} onOpenChange={setRequestOpen}>
@@ -239,19 +254,20 @@ function TenantPayoutsView() {
 function PlatformPayoutsView() {
   const [toReject, setToReject] = useState<Payout | null>(null);
   const [rejectReason, setRejectReason] = useState("");
+  const [page, setPage] = useState(1);
 
   const {
     payoutsQuery,
+    pendingCountQuery,
     approveMutation: approve,
     markPaidMutation: markPaid,
     rejectMutation: reject,
-  } = usePlatformPayouts(() => {
+  } = usePlatformPayouts(page, () => {
     setToReject(null);
     setRejectReason("");
   });
-  const { data: payouts, isLoading, isError, refetch } = payoutsQuery;
-
-  const pendingCount = payouts?.filter((p) => p.status === "pending").length ?? 0;
+  const { data: response, isLoading, isError, refetch } = payoutsQuery;
+  const payouts = response?.data;
 
   return (
     <div className="space-y-6">
@@ -259,7 +275,7 @@ function PlatformPayoutsView() {
         <AdminStatCard
           icon={Wallet}
           label="Demandes en attente"
-          value={String(pendingCount)}
+          value={pendingCountQuery.isLoading ? "…" : String(pendingCountQuery.data ?? 0)}
         />
       </AdminStatGrid>
 
@@ -360,6 +376,18 @@ function PlatformPayoutsView() {
               ))
             )}
           </DataTable>
+        )}
+
+        {response && (
+          <AdminPagination
+            page={response.meta.page}
+            totalPages={response.meta.totalPages}
+            perPage={response.meta.perPage}
+            total={response.meta.total}
+            noun="Demande"
+            feminine
+            onPageChange={setPage}
+          />
         )}
       </AdminTablePanel>
 

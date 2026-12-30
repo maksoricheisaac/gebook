@@ -8,9 +8,11 @@ import {
   Param,
   Patch,
   Post,
+  Query,
   UseGuards,
 } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
+import type { PaginatedResponse } from '@common/pagination/pagination.query';
 import { CurrentUser } from '@modules/auth/decorators/current-user.decorator';
 import { AuthGuard } from '@modules/auth/guards/auth.guard';
 import type { AuthenticatedUser } from '@modules/auth/auth.types';
@@ -18,6 +20,7 @@ import { CurrentTenant } from '@common/tenancy/current-tenant.decorator';
 import { TenantAccessGuard } from './guards/tenant-access.guard';
 import type { TenantContext } from '@common/tenancy/tenant-context';
 import { InviteMemberDto } from './dto/invite-member.dto';
+import { ListTeamQuery } from './dto/list-team.query';
 import { UpdateMemberRoleDto } from './dto/update-member-role.dto';
 import type { TeamMemberResponse } from './dto/team-member.response';
 import { TeamService } from './team.service';
@@ -39,8 +42,9 @@ export class TeamController {
   list(
     @CurrentUser() admin: AuthenticatedUser,
     @CurrentTenant() tenant: TenantContext,
-  ): Promise<TeamMemberResponse[]> {
-    return this.team.list(admin, tenant);
+    @Query() query: ListTeamQuery,
+  ): Promise<PaginatedResponse<TeamMemberResponse>> {
+    return this.team.list(admin, tenant, query);
   }
 
   @Post()

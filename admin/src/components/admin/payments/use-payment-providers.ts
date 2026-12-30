@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 
 import { adminFetch } from "@/src/lib/api/admin-api";
+import type { Paginated } from "@gebook/shared/domain/api-types";
 import {
   type AdminPaymentProvider,
   type ConnectionTestResponse,
@@ -27,9 +28,18 @@ export function usePaymentProviders({
 }: UsePaymentProvidersOptions) {
   const queryClient = useQueryClient();
 
+  /*
+   * `perPage` au plafond du serveur : un prestataire de paiement se compte sur
+   * les doigts d'une main, et les quatre cartes de synthèse de cet écran
+   * (actifs, configurés, en production) se calculent sur la liste reçue. Les
+   * demander tous en une page garde ces chiffres justes ; si la plateforme en
+   * comptait un jour davantage, `meta` le dirait et l'écran l'afficherait
+   * plutôt que de laisser croire à un total.
+   */
   const providersQuery = useQuery({
     queryKey: ["admin", "payment-providers"],
-    queryFn: () => adminFetch<AdminPaymentProvider[]>("/payment-providers"),
+    queryFn: () =>
+      adminFetch<Paginated<AdminPaymentProvider>>("/payment-providers?perPage=100"),
   });
 
   const invalidate = (): Promise<void> =>

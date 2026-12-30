@@ -470,3 +470,14 @@ export function toCategoryResponse(
     workCount,
   };
 }
+
+/**
+ * Une entrée du filtre « Auteur » du catalogue : juste de quoi remplir et
+ * soumettre le menu déroulant.
+ */
+export interface AuthorOptionResponse {
+  slug: string;
+  penName: string;
+  /** Le nombre affiché à côté de chaque entrée du filtre. */
+  workCount: number;
+}

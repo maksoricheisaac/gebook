@@ -11,7 +11,7 @@ import { BookPreview } from "@/src/components/preview/book-preview";
 import { ConfirmDialog } from "@gebook/shared/ui/confirm-dialog";
 import { Badge } from "@gebook/shared/ui/badge";
 import { Button } from "@gebook/shared/ui/button";
-import { IdCell } from "@/src/components/admin/shell/id-cell";
+import { IdCell } from "@gebook/shared/ui/id-cell";
 import { DataRow, DataRowFull, DataTable } from "@gebook/shared/ui/data-table";
 import {
   Dialog,

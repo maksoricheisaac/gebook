@@ -1,41 +1,22 @@
-import { Transform, Type } from 'class-transformer';
-import {
-  IsEnum,
-  IsInt,
-  IsOptional,
-  IsString,
-  Max,
-  MaxLength,
-  Min,
-} from 'class-validator';
+import { Transform } from 'class-transformer';
+import { IsEnum, IsOptional, IsString, MaxLength } from 'class-validator';
 import { WorkStatus } from '@prisma-client/enums';
+import {
+  PaginatedResponse,
+  PaginationQuery,
+} from '@common/pagination/pagination.query';
 
 /** Pagination et recherche partagées par les listes d'administration du catalogue. */
-export class AdminListQuery {
+export class AdminListQuery extends PaginationQuery {
   @IsOptional()
   @IsString()
   @MaxLength(100)
   @Transform(({ value }): string => String(value ?? '').trim())
   q?: string;
-
-  @IsOptional()
-  @Type(() => Number)
-  @IsInt({ message: 'Le numéro de page doit être un entier.' })
-  @Min(1)
-  page: number = 1;
-
-  @IsOptional()
-  @Type(() => Number)
-  @IsInt()
-  @Min(1)
-  @Max(100, { message: 'La taille de page ne peut pas dépasser 100 éléments.' })
-  perPage: number = 20;
 }
 
-export interface AdminPaginatedResponse<T> {
-  data: T[];
-  meta: { page: number; perPage: number; total: number; totalPages: number };
-}
+/** @deprecated Garder le nom le temps que les appelants basculent. */
+export type AdminPaginatedResponse<T> = PaginatedResponse<T>;
 
 /**
  * Liste des œuvres, filtrable par auteur ou par catégorie — pages de détail

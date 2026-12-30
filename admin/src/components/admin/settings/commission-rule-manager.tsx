@@ -25,7 +25,7 @@ import { DataTableActionMenu } from "@/src/components/admin/shell/data-table-act
 import { ConfirmDialog } from "@gebook/shared/ui/confirm-dialog";
 import { Badge } from "@gebook/shared/ui/badge";
 import { Button } from "@gebook/shared/ui/button";
-import { IdCell } from "@/src/components/admin/shell/id-cell";
+import { IdCell } from "@gebook/shared/ui/id-cell";
 import { DataRow, DataRowFull, DataTable } from "@gebook/shared/ui/data-table";
 import {
   Dialog,
@@ -170,6 +170,13 @@ export function CommissionRuleManager() {
     (rule) => commissionRuleScopeOf(rule) === "global",
   ).length;
   const scopedCount = rules.length - generalCount;
+  /*
+   * L'écran charge toutes les règles en une page (voir `useCommissionRules`).
+   * Si la plateforme en compte davantage que le plafond du serveur, l'analyse
+   * de portée et la recherche portent sur une partie seulement : il faut le
+   * dire, pas le taire.
+   */
+  const truncated = (data?.meta.total ?? 0) > rules.length;
 
   return (
     <div className="space-y-6">
@@ -188,6 +195,23 @@ export function CommissionRuleManager() {
           icon={Filter}
         />
       </AdminStatGrid>
+
+      {truncated && (
+        <div
+          role="alert"
+          className="border-warning/40 bg-warning-muted rounded-panel border p-4"
+        >
+          <p className="type-libelle text-warning-foreground flex items-center gap-2">
+            <AlertTriangle aria-hidden className="size-4" />
+            Analyse partielle
+          </p>
+          <p className="type-caption text-warning-foreground/80 mt-1">
+            Cet écran lit {rules.length} règles sur {data?.meta.total}. La colonne «
+            Portée » et la recherche ne portent que sur celles-ci : une règle absente de
+            cette liste peut en masquer une autre sans que ce tableau le signale.
+          </p>
+        </div>
+      )}
 
       {maskedCount > 0 && (
         <div

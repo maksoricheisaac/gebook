@@ -47,9 +47,15 @@ export function AuthorDashboard({ firstName }: { firstName: string }) {
 
   const revenue = useAuthorRevenue();
   const units = useAuthorUnitsTimeseries(range);
-  const works = useAuthorWorkSales(range);
+  // Cinq lignes : « Vos meilleures ventes » est un aperçu, pas un tableau.
+  const works = useAuthorWorkSales(range, { perPage: 5 });
 
-  const unitsSold = (works.data ?? []).reduce((sum, row) => sum + row.unitsSold, 0);
+  /*
+   * Les exemplaires vendus se somment sur la série temporelle, pas sur les
+   * cinq lignes affichées : une page d'aperçu ne porte pas le total de la
+   * période.
+   */
+  const unitsSold = (units.data ?? []).reduce((sum, point) => sum + point.unitsSold, 0);
   const noAuthorProfile = revenue.isError;
 
   return (
@@ -147,14 +153,14 @@ export function AuthorDashboard({ firstName }: { firstName: string }) {
           >
             {works.isLoading ? (
               <Skeleton className="h-32 w-full" />
-            ) : (works.data ?? []).length === 0 ? (
+            ) : (works.data?.data ?? []).length === 0 ? (
               <EmptyState
                 title="Aucune vente sur la période"
                 description="Élargissez la période, ou publiez une nouvelle œuvre."
               />
             ) : (
               <ul className="space-y-3">
-                {(works.data ?? []).map((row) => (
+                {(works.data?.data ?? []).map((row) => (
                   <li key={row.workId}>
                     <div className="flex items-baseline justify-between gap-4">
                       <span className="text-secondary truncate text-sm font-medium">

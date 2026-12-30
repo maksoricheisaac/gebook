@@ -4,14 +4,21 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 
 import { adminErrorMessage, adminFetch } from "@/src/lib/api/admin-api";
+import type { Paginated } from "@gebook/shared/domain/api-types";
 import type { Payout, PayoutBalance, PayoutRequestForm } from "./payouts.types";
+
+/** Taille de page des deux tableaux de retraits. */
+export const PAYOUT_PER_PAGE = 20;
 
 interface UseTenantPayoutsOptions {
   onRequested: () => void;
   onError: (message: string) => void;
 }
 
-export function useTenantPayouts({ onRequested, onError }: UseTenantPayoutsOptions) {
+export function useTenantPayouts(
+  page: number,
+  { onRequested, onError }: UseTenantPayoutsOptions,
+) {
   const queryClient = useQueryClient();
 
   const balanceQuery = useQuery({
@@ -20,8 +27,11 @@ export function useTenantPayouts({ onRequested, onError }: UseTenantPayoutsOptio
   });
 
   const payoutsQuery = useQuery({
-    queryKey: ["admin", "tenant", "payouts"],
-    queryFn: () => adminFetch<Payout[]>("/tenant/payouts"),
+    queryKey: ["admin", "tenant", "payouts", page],
+    queryFn: () =>
+      adminFetch<Paginated<Payout>>(
+        `/tenant/payouts?page=${page}&perPage=${PAYOUT_PER_PAGE}`,
+      ),
   });
 
   const requestMutation = useMutation({
@@ -47,12 +57,25 @@ export function useTenantPayouts({ onRequested, onError }: UseTenantPayoutsOptio
   };
 }
 
-export function usePlatformPayouts(onRejected: () => void) {
+export function usePlatformPayouts(page: number, onRejected: () => void) {
   const queryClient = useQueryClient();
 
   const payoutsQuery = useQuery({
-    queryKey: ["admin", "payouts"],
-    queryFn: () => adminFetch<Payout[]>("/payouts"),
+    queryKey: ["admin", "payouts", page],
+    queryFn: () =>
+      adminFetch<Paginated<Payout>>(`/payouts?page=${page}&perPage=${PAYOUT_PER_PAGE}`),
+  });
+
+  /*
+   * « Demandes en attente » se comptait en filtrant la liste reçue. Depuis que
+   * cette liste est paginée, ce calcul ne compterait que la page courante : le
+   * nombre vient donc du serveur, qui seul connaît le total. `perPage: 1` —
+   * seul `meta.total` nous intéresse.
+   */
+  const pendingCountQuery = useQuery({
+    queryKey: ["admin", "payouts", "pending-count"],
+    queryFn: () => adminFetch<Paginated<Payout>>("/payouts?status=pending&perPage=1"),
+    select: (response) => response.meta.total,
   });
 
   const invalidate = (): Promise<void> =>
@@ -100,6 +123,7 @@ export function usePlatformPayouts(onRejected: () => void) {
 
   return {
     payoutsQuery,
+    pendingCountQuery,
     approveMutation,
     markPaidMutation,
     rejectMutation,

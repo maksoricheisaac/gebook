@@ -4,11 +4,15 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 
 import { adminErrorMessage, adminFetch } from "@/src/lib/api/admin-api";
+import type { Paginated } from "@gebook/shared/domain/api-types";
 import {
   TEAM_ROLE_LABELS,
   type TeamInviteFormValues,
   type TeamMember,
 } from "./team.schema";
+
+/** Taille de page du tableau de l’équipe. */
+export const TEAM_PER_PAGE = 20;
 
 interface UseTeamManagerOptions {
   onInvited: () => void;
@@ -27,17 +31,34 @@ interface UseTeamManagerOptions {
  * changement de rôle et le retrait se font depuis le tableau, et leur erreur
  * passe par une notification — il n'y a pas de formulaire où l'afficher.
  */
-export function useTeamManager({
-  onInvited,
-  onInviteError,
-  onRemoveSettled,
-  removedMemberName,
-}: UseTeamManagerOptions) {
+export function useTeamManager(
+  page: number,
+  { onInvited, onInviteError, onRemoveSettled, removedMemberName }: UseTeamManagerOptions,
+) {
   const queryClient = useQueryClient();
 
   const listQuery = useQuery({
-    queryKey: ["admin", "team"],
-    queryFn: () => adminFetch<TeamMember[]>("/team"),
+    queryKey: ["admin", "team", page],
+    queryFn: () =>
+      adminFetch<Paginated<TeamMember>>(`/team?page=${page}&perPage=${TEAM_PER_PAGE}`),
+  });
+
+  /*
+   * Les cartes « Propriétaires » et « Administrateurs » comptaient les rôles
+   * dans la liste reçue. Depuis que cette liste est paginée, ce calcul ne
+   * compterait que la page courante : les deux chiffres viennent du serveur,
+   * qui seul connaît le total. `perPage=1` — seul `meta.total` nous intéresse.
+   */
+  const ownerCountQuery = useQuery({
+    queryKey: ["admin", "team", "count", "owner"],
+    queryFn: () => adminFetch<Paginated<TeamMember>>("/team?role=owner&perPage=1"),
+    select: (response) => response.meta.total,
+  });
+
+  const adminCountQuery = useQuery({
+    queryKey: ["admin", "team", "count", "admin"],
+    queryFn: () => adminFetch<Paginated<TeamMember>>("/team?role=admin&perPage=1"),
+    select: (response) => response.meta.total,
   });
 
   const invalidate = (): Promise<void> =>
@@ -85,5 +106,12 @@ export function useTeamManager({
     },
   });
 
-  return { listQuery, inviteMutation, updateRoleMutation, removeMutation };
+  return {
+    listQuery,
+    ownerCountQuery,
+    adminCountQuery,
+    inviteMutation,
+    updateRoleMutation,
+    removeMutation,
+  };
 }

@@ -26,7 +26,7 @@ import { DataTableActionMenu } from "@/src/components/admin/shell/data-table-act
 import { Badge } from "@gebook/shared/ui/badge";
 import { Button } from "@gebook/shared/ui/button";
 import { ConfirmDialog } from "@gebook/shared/ui/confirm-dialog";
-import { IdCell } from "@/src/components/admin/shell/id-cell";
+import { IdCell } from "@gebook/shared/ui/id-cell";
 import { DataRow, DataRowFull, DataTable } from "@gebook/shared/ui/data-table";
 import {
   Dialog,
@@ -109,15 +109,26 @@ export function PaymentProvidersManager() {
     });
   };
 
-  const providers = data ?? [];
+  const providers = data?.data ?? [];
   const activeCount = providers.filter((p) => p.status === "active").length;
   const configuredCount = providers.filter((p) => p.configured).length;
   const productionCount = providers.filter((p) => p.environment === "production").length;
+  /*
+   * Les trois décomptes ci-dessus portent sur la page reçue. Elle contient la
+   * totalité des prestataires tant qu'il y en a moins de cent (le plafond
+   * demandé) ; au-delà, l'écran le dit au lieu de présenter un total faux.
+   */
+  const partial = (data?.meta.total ?? 0) > providers.length;
 
   return (
     <div className="space-y-6">
       <AdminStatGrid columns={4}>
-        <AdminStatCard label="Prestataires" value={providers.length} icon={Wallet} />
+        <AdminStatCard
+          label="Prestataires"
+          value={data?.meta.total ?? 0}
+          hint={partial ? `${providers.length} affichés` : undefined}
+          icon={Wallet}
+        />
         <AdminStatCard label="Actifs" value={activeCount} icon={CheckCircle2} />
         <AdminStatCard
           label="Configurés"

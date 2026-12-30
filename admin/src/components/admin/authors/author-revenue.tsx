@@ -18,7 +18,7 @@ import {
 import { RevenueChart } from "@/src/components/admin/shell/revenue-chart";
 import { Badge } from "@gebook/shared/ui/badge";
 import { Button } from "@gebook/shared/ui/button";
-import { IdCell } from "@/src/components/admin/shell/id-cell";
+import { IdCell } from "@gebook/shared/ui/id-cell";
 import { DataRow, DataRowFull, DataTable } from "@gebook/shared/ui/data-table";
 import { ErrorState, Skeleton, TableSkeleton } from "@gebook/shared/ui/states";
 import type { AuthorSale } from "@gebook/shared/domain/api-types";

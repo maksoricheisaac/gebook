@@ -152,7 +152,9 @@ describe('Superadmin — Prestataires de paiement (e2e)', () => {
       .set('Origin', ORIGIN)
       .expect(200);
 
-    const providers = response.body as Array<Record<string, unknown>>;
+    const providers = (
+      response.body as { data: Array<Record<string, unknown>> }
+    ).data;
     expect(providers.length).toBeGreaterThan(0);
 
     // Chaque ligne n'expose que ce jeu de champs exact : rien qui ressemble à
@@ -330,7 +332,9 @@ describe('Superadmin — Prestataires de paiement (e2e)', () => {
       .get('/admin/payment-providers')
       .set('Origin', ORIGIN)
       .expect(200);
-    const providers = list.body as Array<{ code: string; isDefault: boolean }>;
+    const providers = (
+      list.body as { data: Array<{ code: string; isDefault: boolean }> }
+    ).data;
     expect(providers.find((p) => p.code === 'fake')?.isDefault).toBe(false);
     expect(providers.find((p) => p.code === 'saspay')?.isDefault).toBe(true);
   });
@@ -358,7 +362,7 @@ describe('Superadmin — Prestataires de paiement (e2e)', () => {
       .get('/admin/payment-providers')
       .set('Origin', ORIGIN)
       .expect(200);
-    const providers = list.body as Array<{ code: string }>;
+    const providers = (list.body as { data: Array<{ code: string }> }).data;
     expect(providers.some((p) => p.code === NO_DRIVER_CODE)).toBe(false);
 
     // Toute action admin sur un prestataire supprimé se comporte comme s'il

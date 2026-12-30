@@ -43,12 +43,21 @@ export function TenantPerformance() {
   const works = useTenantWorkSales(range);
   const formats = useTenantFormatSales(range);
 
-  const totalUnits = (works.data ?? []).reduce((sum, row) => sum + row.unitsSold, 0);
-  const totalGross = (works.data ?? []).reduce(
+  /*
+   * Exemplaires et ventes brutes se somment sur la série temporelle et les
+   * formats, qui couvrent la période entière — et non sur « Par œuvre », qui
+   * depuis la pagination n'en montre qu'une page. `titlesSold` vient de
+   * `meta.total` : c'est exactement le nombre d'œuvres distinctes vendues.
+   */
+  const totalUnits = (timeseries.data ?? []).reduce(
+    (sum, point) => sum + point.unitsSold,
+    0,
+  );
+  const totalGross = (formats.data ?? []).reduce(
     (sum, row) => sum + Number(row.grossTotal),
     0,
   );
-  const titlesSold = works.data?.length ?? 0;
+  const titlesSold = works.data?.meta.total ?? 0;
 
   return (
     <div className="space-y-6">
@@ -94,7 +103,7 @@ export function TenantPerformance() {
       <div className="grid gap-6 lg:grid-cols-2">
         <AdminPanel title="Par œuvre" description="De la plus vendue à la moins vendue.">
           <WorkBreakdown
-            rows={works.data ?? []}
+            rows={works.data?.data ?? []}
             isLoading={works.isLoading}
             isError={works.isError}
             onRetry={() => void works.refetch()}

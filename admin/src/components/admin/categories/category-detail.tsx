@@ -7,7 +7,7 @@ import { ArrowLeft, BookText } from "lucide-react";
 import { AdminPageHeader, AdminPanel } from "@/src/components/admin/shell/admin-page";
 import { Badge } from "@gebook/shared/ui/badge";
 import { Button } from "@gebook/shared/ui/button";
-import { IdCell } from "@/src/components/admin/shell/id-cell";
+import { IdCell } from "@gebook/shared/ui/id-cell";
 import { DataRow, DataRowFull, DataTable } from "@gebook/shared/ui/data-table";
 import { RichText } from "@gebook/shared/ui/rich-text";
 import { Skeleton } from "@gebook/shared/ui/states";

@@ -7,7 +7,13 @@ import {
   TENANT_FINANCE_ROLES,
   type TenantContext,
 } from '@common/tenancy/tenant-context';
+import {
+  PaginatedResponse,
+  paginationMeta,
+  paginationSlice,
+} from '@common/pagination/pagination.query';
 import type { DateRangeQuery } from './dto/date-range.query';
+import type { WorkSalesQuery } from './dto/work-sales.query';
 import type {
   PlatformStatisticsResponse,
   RevenueTimeseriesPoint,
@@ -23,10 +29,6 @@ import type {
  * (le mois glissant, l'année entière) sans exposer une requête arbitrairement
  * coûteuse. */
 const MAX_TIMESERIES_DAYS = 366;
-
-/** Plafond des répartitions (par œuvre, par auteur) : un catalogue d’éditeur
- * tient largement dessous, et au-delà un tableau cesse d’être lisible. */
-const MAX_BREAKDOWN_ROWS = 100;
 
 /**
  * Résout une période demandée en bornes concrètes, par défaut les 30 derniers
@@ -395,31 +397,40 @@ export class RevenueStatisticsService {
   async tenantWorkSales(
     admin: AuthenticatedUser,
     tenant: TenantContext,
-    range?: DateRangeQuery,
-    limit?: number,
-  ): Promise<TenantWorkSalesResponse[]> {
+    query: WorkSalesQuery,
+  ): Promise<PaginatedResponse<TenantWorkSalesResponse>> {
     const tenantId = assertCanViewTenantFinance(tenant);
-    const { from, to } = resolveDateRange(range);
-    const take = Math.min(
-      Math.max(limit ?? MAX_BREAKDOWN_ROWS, 1),
-      MAX_BREAKDOWN_ROWS,
-    );
+    const { from, to } = resolveDateRange(query);
+    const { skip, take } = paginationSlice(query);
 
-    const rows = await this.prisma.withRlsContext(
+    const [countRows, rows] = await this.prisma.withRlsContext(
       buildRlsContext(admin, tenantId),
       (tx) =>
-        tx.$queryRaw<
-          {
-            work_id: string;
-            work_title: string;
-            author_name: string;
-            units: bigint;
-            gross: Prisma.Decimal;
-            fee: Prisma.Decimal;
-            commission: Prisma.Decimal;
-            net: Prisma.Decimal;
-          }[]
-        >`
+        Promise.all([
+          // Le total porte sur le nombre d'ŒUVRES distinctes vendues, pas sur
+          // le nombre de répartitions : c'est ce que compte une ligne du
+          // tableau.
+          tx.$queryRaw<{ total: bigint }[]>`
+        SELECT COUNT(DISTINCT oi.work_id) AS total
+        FROM sale_distributions sd
+        JOIN order_items oi ON oi.id = sd.order_item_id
+        WHERE oi.tenant_id = ${tenantId}
+          AND sd.payout_status != 'cancelled'
+          AND sd.calculated_at >= ${from}
+          AND sd.calculated_at <= ${to}
+      `,
+          tx.$queryRaw<
+            {
+              work_id: string;
+              work_title: string;
+              author_name: string;
+              units: bigint;
+              gross: Prisma.Decimal;
+              fee: Prisma.Decimal;
+              commission: Prisma.Decimal;
+              net: Prisma.Decimal;
+            }[]
+          >`
         SELECT oi.work_id,
                MAX(oi.work_title) AS work_title,
                MAX(oi.author_name) AS author_name,
@@ -436,20 +447,28 @@ export class RevenueStatisticsService {
           AND sd.calculated_at <= ${to}
         GROUP BY oi.work_id
         ORDER BY units DESC, work_title ASC
-        LIMIT ${take}
+        LIMIT ${take} OFFSET ${skip}
       `,
+        ]),
     );
 
-    return rows.map((row) => ({
-      workId: row.work_id,
-      workTitle: row.work_title,
-      authorName: row.author_name,
-      unitsSold: Number(row.units),
-      grossTotal: decimalToString(row.gross),
-      providerFeeTotal: decimalToString(row.fee),
-      commissionTotal: decimalToString(row.commission),
-      netTotal: decimalToString(row.net),
-    }));
+    return {
+      data: rows.map((row) => ({
+        workId: row.work_id,
+        workTitle: row.work_title,
+        authorName: row.author_name,
+        unitsSold: Number(row.units),
+        grossTotal: decimalToString(row.gross),
+        providerFeeTotal: decimalToString(row.fee),
+        commissionTotal: decimalToString(row.commission),
+        netTotal: decimalToString(row.net),
+      })),
+      meta: paginationMeta(
+        query.page,
+        query.perPage,
+        Number(countRows[0]?.total ?? 0),
+      ),
+    };
   }
 
   /** Exemplaires et ventes brutes par format, pour l'espace actif (B12b). */
@@ -498,22 +517,33 @@ export class RevenueStatisticsService {
   async tenantAuthorSales(
     admin: AuthenticatedUser,
     tenant: TenantContext,
-    range?: DateRangeQuery,
-  ): Promise<TenantAuthorSalesResponse[]> {
+    query: WorkSalesQuery,
+  ): Promise<PaginatedResponse<TenantAuthorSalesResponse>> {
     const tenantId = assertCanViewTenantFinance(tenant);
-    const { from, to } = resolveDateRange(range);
+    const { from, to } = resolveDateRange(query);
+    const { skip, take } = paginationSlice(query);
 
-    const rows = await this.prisma.withRlsContext(
+    const [countRows, rows] = await this.prisma.withRlsContext(
       buildRlsContext(admin, tenantId),
       (tx) =>
-        tx.$queryRaw<
-          {
-            author_id: string;
-            author_name: string;
-            units: bigint;
-            gross: Prisma.Decimal;
-          }[]
-        >`
+        Promise.all([
+          tx.$queryRaw<{ total: bigint }[]>`
+        SELECT COUNT(DISTINCT oi.author_id) AS total
+        FROM sale_distributions sd
+        JOIN order_items oi ON oi.id = sd.order_item_id
+        WHERE oi.tenant_id = ${tenantId}
+          AND sd.payout_status != 'cancelled'
+          AND sd.calculated_at >= ${from}
+          AND sd.calculated_at <= ${to}
+      `,
+          tx.$queryRaw<
+            {
+              author_id: string;
+              author_name: string;
+              units: bigint;
+              gross: Prisma.Decimal;
+            }[]
+          >`
         SELECT oi.author_id,
                MAX(oi.author_name) AS author_name,
                SUM(oi.quantity) AS units,
@@ -526,16 +556,24 @@ export class RevenueStatisticsService {
           AND sd.calculated_at <= ${to}
         GROUP BY oi.author_id
         ORDER BY units DESC, author_name ASC
-        LIMIT ${MAX_BREAKDOWN_ROWS}
+        LIMIT ${take} OFFSET ${skip}
       `,
+        ]),
     );
 
-    return rows.map((row) => ({
-      authorId: row.author_id,
-      authorName: row.author_name,
-      unitsSold: Number(row.units),
-      grossTotal: decimalToString(row.gross),
-    }));
+    return {
+      data: rows.map((row) => ({
+        authorId: row.author_id,
+        authorName: row.author_name,
+        unitsSold: Number(row.units),
+        grossTotal: decimalToString(row.gross),
+      })),
+      meta: paginationMeta(
+        query.page,
+        query.perPage,
+        Number(countRows[0]?.total ?? 0),
+      ),
+    };
   }
 
   /**
@@ -585,18 +623,22 @@ export class RevenueStatisticsService {
   async authorWorkSales(
     authorId: string,
     ctx: RlsContext,
-    range?: DateRangeQuery,
-    limit?: number,
-  ): Promise<TenantWorkSalesResponse[]> {
-    const { from, to } = resolveDateRange(range);
-    const take = Math.min(
-      Math.max(limit ?? MAX_BREAKDOWN_ROWS, 1),
-      MAX_BREAKDOWN_ROWS,
-    );
+    query: WorkSalesQuery,
+  ): Promise<PaginatedResponse<TenantWorkSalesResponse>> {
+    const { from, to } = resolveDateRange(query);
+    const { skip, take } = paginationSlice(query);
 
-    const rows = await this.prisma.withRlsContext(
-      ctx,
-      (tx) =>
+    const [countRows, rows] = await this.prisma.withRlsContext(ctx, (tx) =>
+      Promise.all([
+        tx.$queryRaw<{ total: bigint }[]>`
+        SELECT COUNT(DISTINCT oi.work_id) AS total
+        FROM sale_distributions sd
+        JOIN order_items oi ON oi.id = sd.order_item_id
+        WHERE sd.author_id = ${authorId}
+          AND sd.payout_status != 'cancelled'
+          AND sd.calculated_at >= ${from}
+          AND sd.calculated_at <= ${to}
+      `,
         tx.$queryRaw<
           {
             work_id: string;
@@ -625,20 +667,28 @@ export class RevenueStatisticsService {
           AND sd.calculated_at <= ${to}
         GROUP BY oi.work_id
         ORDER BY units DESC, work_title ASC
-        LIMIT ${take}
+        LIMIT ${take} OFFSET ${skip}
       `,
+      ]),
     );
 
-    return rows.map((row) => ({
-      workId: row.work_id,
-      workTitle: row.work_title,
-      authorName: row.author_name,
-      unitsSold: Number(row.units),
-      grossTotal: decimalToString(row.gross),
-      providerFeeTotal: decimalToString(row.fee),
-      commissionTotal: decimalToString(row.commission),
-      netTotal: decimalToString(row.net),
-    }));
+    return {
+      data: rows.map((row) => ({
+        workId: row.work_id,
+        workTitle: row.work_title,
+        authorName: row.author_name,
+        unitsSold: Number(row.units),
+        grossTotal: decimalToString(row.gross),
+        providerFeeTotal: decimalToString(row.fee),
+        commissionTotal: decimalToString(row.commission),
+        netTotal: decimalToString(row.net),
+      })),
+      meta: paginationMeta(
+        query.page,
+        query.perPage,
+        Number(countRows[0]?.total ?? 0),
+      ),
+    };
   }
 
   /** Exemplaires vendus jour par jour pour UN auteur (B12b). */

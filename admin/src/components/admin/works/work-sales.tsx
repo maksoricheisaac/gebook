@@ -8,8 +8,12 @@ import {
   rangeForPreset,
 } from "@/src/components/admin/shell/date-range-picker";
 import { useState } from "react";
-import { useAuthorWorkSales } from "@/src/components/admin/authors/use-author-revenue";
-import { useTenantWorkSales } from "@/src/components/admin/settings/use-tenant-sales";
+import { useQuery } from "@tanstack/react-query";
+import { adminFetch } from "@/src/lib/api/admin-api";
+import { authorFetch } from "@/src/lib/api/author-api";
+import { buildStatisticsQuery } from "@/src/components/admin/settings/statistics.schema";
+import { fetchAllWorkSales } from "@/src/components/admin/settings/use-tenant-sales";
+import type { Paginated, TenantWorkSales } from "@gebook/shared/domain/api-types";
 import { EmptyState, Skeleton } from "@gebook/shared/ui/states";
 import { formatPrice } from "@gebook/shared/utils/format";
 import type { DateRange } from "@/src/components/admin/shell/date-range-picker";
@@ -21,6 +25,10 @@ import type { DateRange } from "@/src/components/admin/shell/date-range-picker";
  * existantes (`/admin/tenant/statistics/works` et `/authors/me/sales/works`)
  * renvoient le classement de toutes les œuvres. La ligne de celle-ci y est
  * donc retrouvée côté client — une donnée réelle, filtrée, jamais recalculée.
+ *
+ * Ce classement étant paginé, les pages sont parcourues jusqu'à la dernière :
+ * ne lire que la première ferait dire « aucune vente sur la période » à une
+ * œuvre simplement classée au-delà du vingtième rang.
  *
  * L'espace détermine la source : un auteur indépendant lit ses propres
  * ventes, un membre d'un espace éditeur lit celles de l'espace. Les deux
@@ -35,8 +43,27 @@ export function WorkSales({
 }) {
   const [range, setRange] = useState<DateRange>(() => rangeForPreset("year"));
 
-  const authorSales = useAuthorWorkSales(range, undefined, isAuthorSpace);
-  const tenantSales = useTenantWorkSales(range, undefined, !isAuthorSpace);
+  const authorSales = useQuery({
+    queryKey: ["admin", "author-sales", "works", "all", range.from, range.to],
+    enabled: isAuthorSpace,
+    queryFn: () =>
+      fetchAllWorkSales(
+        (path) => authorFetch<Paginated<TenantWorkSales>>(path),
+        "/me/sales/works",
+        buildStatisticsQuery(range),
+      ),
+  });
+
+  const tenantSales = useQuery({
+    queryKey: ["admin", "tenant-sales", "works", "all", range.from, range.to],
+    enabled: !isAuthorSpace,
+    queryFn: () =>
+      fetchAllWorkSales(
+        (path) => adminFetch<Paginated<TenantWorkSales>>(path),
+        "/tenant/statistics/works",
+        buildStatisticsQuery(range),
+      ),
+  });
 
   const query = isAuthorSpace ? authorSales : tenantSales;
   const row = query.data?.find((entry) => entry.workId === workId);

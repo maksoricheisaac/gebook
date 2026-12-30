@@ -50,7 +50,9 @@ export default async function HomePage() {
     // commencerait par la sélection éditoriale, qui peut dater de six mois.
     fetchWorks({ sort: "newest", perPage: 6 }),
     fetchCategories(),
-    fetchAuthors(),
+    // Quatre fiches sont montrées : la page en demande quatre, plutôt que de
+    // charger l'annuaire entier pour en jeter le reste.
+    fetchAuthors({ perPage: 4 }),
   ]);
 
   // Les catégories vides ne sont pas des portes : les proposer mène à une page
@@ -130,7 +132,7 @@ export default async function HomePage() {
         </section>
       )}
 
-      {authors.length > 0 && (
+      {authors.data.length > 0 && (
         <Container size="wide" className="py-16 sm:py-20">
           <SectionHeader
             title="Celles et ceux qui écrivent"
@@ -141,7 +143,7 @@ export default async function HomePage() {
             stagger={0.06}
             className="grid gap-x-10 gap-y-9 sm:grid-cols-2 lg:grid-cols-4"
           >
-            {authors.slice(0, 4).map((author) => (
+            {authors.data.map((author) => (
               <AuthorCard key={author.id} author={author} layout="stacked" />
             ))}
           </Reveal>

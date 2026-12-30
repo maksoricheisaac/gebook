@@ -216,7 +216,9 @@ describe('Équipe de tenant (e2e)', () => {
   describe('lecture', () => {
     it("un simple viewer peut voir la liste de l'équipe", async () => {
       const response = await viewerAgent.get('/admin/team').expect(200);
-      const emails = (response.body as { email: string }[]).map((m) => m.email);
+      const emails = (response.body as { data: { email: string }[] }).data.map(
+        (m) => m.email,
+      );
       expect(emails).toContain(ownerEmail);
     });
   });
@@ -402,7 +404,9 @@ describe('Équipe de tenant (e2e)', () => {
         .set('Origin', ORIGIN)
         .expect(200);
       expect(
-        (team.body as { id: string }[]).map((member) => member.id),
+        (team.body as { data: { id: string }[] }).data.map(
+          (member) => member.id,
+        ),
       ).not.toContain(editorMemberId);
     });
 

@@ -1,17 +1,15 @@
-import { Transform, Type } from 'class-transformer';
+import { Transform } from 'class-transformer';
 import {
   IsDateString,
   IsEnum,
-  IsInt,
   IsOptional,
   IsString,
   Length,
   Matches,
-  Min,
-  Max,
   IsUUID,
   ValidateIf,
 } from 'class-validator';
+import { PaginationQuery } from '@common/pagination/pagination.query';
 import {
   CalculationBase,
   CommissionRuleStatus,
@@ -123,17 +121,4 @@ export class UpdateCommissionRuleDto {
   status?: CommissionRuleStatus;
 }
 
-export class ListQuery {
-  @IsOptional()
-  @Type(() => Number)
-  @IsInt()
-  @Min(1)
-  page: number = 1;
-
-  @IsOptional()
-  @Type(() => Number)
-  @IsInt()
-  @Min(1)
-  @Max(100)
-  perPage: number = 20;
-}
+export class ListQuery extends PaginationQuery {}

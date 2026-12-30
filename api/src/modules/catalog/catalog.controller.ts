@@ -8,6 +8,7 @@ import { ListWorksQuery } from './dto/list-works.query';
 import { LocaleQuery } from './dto/locale.query';
 import type {
   AuthorDetailResponse,
+  AuthorOptionResponse,
   AuthorSummaryResponse,
   CategoryResponse,
   PaginatedResponse,
@@ -53,13 +54,20 @@ export class CatalogController {
   @Get('authors')
   listAuthors(
     @Query() query: ListAuthorsQuery,
-  ): Promise<AuthorSummaryResponse[]> {
-    return this.authors.list(
-      query.locale,
-      query.tenant,
-      query.q,
-      query.category,
-    );
+  ): Promise<PaginatedResponse<AuthorSummaryResponse>> {
+    return this.authors.list(query);
+  }
+
+  /**
+   * Les valeurs du filtre « Auteur » du catalogue. Route distincte de
+   * `GET /authors`, et volontairement non paginée : voir
+   * `AuthorsService.listOptions`.
+   */
+  @Get('authors/options')
+  listAuthorOptions(
+    @Query() query: ListAuthorsQuery,
+  ): Promise<AuthorOptionResponse[]> {
+    return this.authors.listOptions(query.tenant);
   }
 
   @Get('authors/:slug')

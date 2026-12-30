@@ -11,6 +11,7 @@ import {
   UseInterceptors,
 } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
+import type { PaginatedResponse } from '@common/pagination/pagination.query';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { memoryStorage } from 'multer';
 import { CurrentUser } from '@modules/auth/decorators/current-user.decorator';
@@ -74,13 +75,8 @@ export class TenantSettingsController {
     @Query() query: WorkSalesQuery,
     @CurrentUser() admin: AuthenticatedUser,
     @CurrentTenant() tenant: TenantContext,
-  ): Promise<TenantWorkSalesResponse[]> {
-    return this.statisticsService.tenantWorkSales(
-      admin,
-      tenant,
-      query,
-      query.limit,
-    );
+  ): Promise<PaginatedResponse<TenantWorkSalesResponse>> {
+    return this.statisticsService.tenantWorkSales(admin, tenant, query);
   }
 
   /** Répartition des exemplaires par format — « Par format » (B12b). */
@@ -96,11 +92,11 @@ export class TenantSettingsController {
   /** Ventes par auteur de l'espace — colonne « Ventes » des auteurs associés (B12b). */
   @Get('statistics/authors')
   authorSales(
-    @Query() range: DateRangeQuery,
+    @Query() query: WorkSalesQuery,
     @CurrentUser() admin: AuthenticatedUser,
     @CurrentTenant() tenant: TenantContext,
-  ): Promise<TenantAuthorSalesResponse[]> {
-    return this.statisticsService.tenantAuthorSales(admin, tenant, range);
+  ): Promise<PaginatedResponse<TenantAuthorSalesResponse>> {
+    return this.statisticsService.tenantAuthorSales(admin, tenant, query);
   }
 
   /** Exemplaires vendus jour par jour — graphe de l'écran « Performances » (B12b). */

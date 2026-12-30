@@ -9,7 +9,7 @@ import { pageRange, pageRangeLabel } from "@gebook/shared/domain/pagination";
 import { Container } from "@/src/components/layout/page-shell";
 import { Button } from "@gebook/shared/ui/button";
 import {
-  fetchAuthors,
+  fetchAuthorOptions,
   fetchCategories,
   fetchWorks,
   FORMAT_OPTIONS,
@@ -73,7 +73,9 @@ export default async function CatalogPage(props: PageProps<"/livres">) {
   const [works, categories, authors, ...formatCounts] = await Promise.all([
     fetchWorks({ ...filters, page }),
     fetchCategories(),
-    fetchAuthors(),
+    // Les OPTIONS du filtre, pas la liste paginée : un menu déroulant qui
+    // ne proposerait que les 24 premiers auteurs serait un filtre qui ment.
+    fetchAuthorOptions(),
     // `perPage: 1` : seul `meta.total` nous intéresse ici. Le format courant est
     // volontairement écarté des critères, sinon chaque décompte ne compterait
     // que lui-même.

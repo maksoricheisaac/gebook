@@ -12,7 +12,7 @@ import {
 } from "@/src/components/admin/shell/admin-page";
 import { ConfirmDialog } from "@gebook/shared/ui/confirm-dialog";
 import { Button } from "@gebook/shared/ui/button";
-import { IdCell } from "@/src/components/admin/shell/id-cell";
+import { IdCell } from "@gebook/shared/ui/id-cell";
 import { DataRow, DataRowFull, DataTable } from "@gebook/shared/ui/data-table";
 import {
   Dialog,
@@ -26,6 +26,7 @@ import { Field, FormError } from "@gebook/shared/ui/field";
 import { Input, Select } from "@gebook/shared/ui/input";
 import { ErrorState, RetryRow, TableSkeleton } from "@gebook/shared/ui/states";
 import { AdminApiError } from "@/src/lib/api/admin-api";
+import { AdminPagination } from "@/src/components/admin/shell/admin-pagination";
 import { useTeamManager } from "./use-team";
 import {
   EMPTY_TEAM_INVITE,
@@ -53,6 +54,7 @@ export function TeamManager() {
   const [serverError, setServerError] = useState<string | null>(null);
   const [isInviteOpen, setIsInviteOpen] = useState(false);
   const [toRemove, setToRemove] = useState<TeamMember | null>(null);
+  const [page, setPage] = useState(1);
 
   const {
     register,
@@ -64,19 +66,25 @@ export function TeamManager() {
     defaultValues: EMPTY_TEAM_INVITE,
   });
 
-  const { listQuery, inviteMutation, updateRoleMutation, removeMutation } =
-    useTeamManager({
-      onInvited: () => {
-        reset(EMPTY_TEAM_INVITE);
-        setServerError(null);
-        setIsInviteOpen(false);
-      },
-      onInviteError: setServerError,
-      onRemoveSettled: () => setToRemove(null),
-      removedMemberName: () => toRemove?.firstName,
-    });
+  const {
+    listQuery,
+    ownerCountQuery,
+    adminCountQuery,
+    inviteMutation,
+    updateRoleMutation,
+    removeMutation,
+  } = useTeamManager(page, {
+    onInvited: () => {
+      reset(EMPTY_TEAM_INVITE);
+      setServerError(null);
+      setIsInviteOpen(false);
+    },
+    onInviteError: setServerError,
+    onRemoveSettled: () => setToRemove(null),
+    removedMemberName: () => toRemove?.firstName,
+  });
 
-  const { data, isLoading, isError, error, refetch } = listQuery;
+  const { data: response, isLoading, isError, error, refetch } = listQuery;
 
   /*
    * Un administrateur de la plateforme n'appartient à aucun espace : l'API
@@ -88,21 +96,27 @@ export function TeamManager() {
     return <ErrorState title="Aucun espace sélectionné" description={error.message} />;
   }
 
-  const members = data ?? EMPTY_MEMBERS;
-  const ownerCount = members.filter((member) => member.role === "owner").length;
-  const adminCount = members.filter((member) => member.role === "admin").length;
+  const members = response?.data ?? EMPTY_MEMBERS;
 
   return (
     <div className="space-y-6">
       <AdminStatGrid columns={3}>
-        <AdminStatCard label="Membres" value={members.length} icon={Users} />
-        <AdminStatCard label="Propriétaires" value={ownerCount} icon={Crown} />
-        <AdminStatCard label="Administrateurs" value={adminCount} icon={Shield} />
+        <AdminStatCard label="Membres" value={response?.meta.total ?? 0} icon={Users} />
+        <AdminStatCard
+          label="Propriétaires"
+          value={ownerCountQuery.data ?? 0}
+          icon={Crown}
+        />
+        <AdminStatCard
+          label="Administrateurs"
+          value={adminCountQuery.data ?? 0}
+          icon={Shield}
+        />
       </AdminStatGrid>
 
       <AdminTablePanel
         title="Équipe"
-        description={data ? `${data.length} au total.` : undefined}
+        description={response ? `${response.meta.total} au total.` : undefined}
         actions={
           <Button type="button" size="sm" onClick={() => setIsInviteOpen(true)}>
             <UserPlus aria-hidden />
@@ -193,6 +207,17 @@ export function TeamManager() {
               ))
             )}
           </DataTable>
+        )}
+
+        {response && (
+          <AdminPagination
+            page={response.meta.page}
+            totalPages={response.meta.totalPages}
+            perPage={response.meta.perPage}
+            total={response.meta.total}
+            noun="Membre"
+            onPageChange={setPage}
+          />
         )}
       </AdminTablePanel>
 

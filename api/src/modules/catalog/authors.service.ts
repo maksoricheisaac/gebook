@@ -1,5 +1,11 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
+import { Prisma } from '@prisma-client/client';
 import { PrismaService } from '../../prisma/prisma.service';
+import {
+  PaginatedResponse,
+  paginationMeta,
+  paginationSlice,
+} from '@common/pagination/pagination.query';
 import {
   AuthorStatus,
   ContentLocale,
@@ -12,8 +18,10 @@ import {
   toAuthorDetail,
   toAuthorSummary,
   type AuthorDetailResponse,
+  type AuthorOptionResponse,
   type AuthorSummaryResponse,
 } from './dto/catalog.response';
+import type { ListAuthorsQuery } from './dto/list-authors.query';
 
 /** Un auteur n'apparaît publiquement que s'il est actif. */
 const publiclyVisible = { status: AuthorStatus.active, deletedAt: null };
@@ -48,33 +56,83 @@ export class AuthorsService {
   constructor(private readonly prisma: PrismaService) {}
 
   async list(
-    locale: ContentLocale,
-    tenantSlug?: string,
-    q?: string,
-    categorySlug?: string,
-  ): Promise<AuthorSummaryResponse[]> {
+    query: ListAuthorsQuery,
+  ): Promise<PaginatedResponse<AuthorSummaryResponse>> {
+    const { locale, tenant: tenantSlug, q, category: categorySlug } = query;
+    const where: Prisma.AuthorWhereInput = {
+      ...publiclyVisible,
+      ...(tenantSlug && { tenant: { slug: tenantSlug } }),
+      ...(q && { penName: { contains: q, mode: 'insensitive' } }),
+      // Le filtre par genre porte sur les œuvres RÉELLEMENT visibles, avec
+      // la même condition que le décompte juste en dessous : sans elle, un
+      // auteur remonterait dans « Roman » grâce à un brouillon, et sa fiche
+      // s'ouvrirait sur une bibliographie vide.
+      ...(categorySlug && {
+        works: {
+          some: {
+            ...(tenantSlug
+              ? publishedWorksWithinOwnTenant.where
+              : publishedPublicWorks.where),
+            category: { slug: categorySlug, deletedAt: null },
+          },
+        },
+      }),
+    };
+
+    const [total, authors] = await Promise.all([
+      this.prisma.author.count({ where }),
+      this.prisma.author.findMany({
+        where,
+        select: {
+          ...buildAuthorSelection(locale),
+          _count: {
+            select: {
+              works: tenantSlug
+                ? publishedWorksWithinOwnTenant
+                : publishedPublicWorks,
+            },
+          },
+        },
+        orderBy: { penName: 'asc' },
+        ...paginationSlice(query),
+      }),
+    ]);
+
+    return {
+      data: authors.map(({ _count, ...author }) =>
+        toAuthorSummary(author, locale, _count.works),
+      ),
+      meta: paginationMeta(query.page, query.perPage, total),
+    };
+  }
+
+  /*
+   * Les options du filtre « Auteur » du catalogue — nom de plume et slug, rien
+   * d'autre.
+   *
+   * Délibérément NON paginée, pour la raison qui interdit l'inverse : un filtre
+   * qui ne propose qu'une partie de ses valeurs est un filtre qui ment. Celui du
+   * catalogue se nourrissait de `GET /authors`, devenu paginé — il n'aurait
+   * plus proposé que les 24 premiers auteurs, sans que rien ne le dise.
+   *
+   * Deux chaînes courtes par auteur : la réponse reste légère, et elle est mise
+   * en cache côté `web`. Le jour où la plateforme comptera assez d'auteurs pour
+   * qu'un menu déroulant devienne illisible, ce n'est pas la pagination qu'il
+   * faudra ajouter ici mais un champ de recherche dans le filtre — `GET /authors`
+   * accepte déjà `?q=`.
+   */
+  async listOptions(tenantSlug?: string): Promise<AuthorOptionResponse[]> {
     const authors = await this.prisma.author.findMany({
       where: {
         ...publiclyVisible,
         ...(tenantSlug && { tenant: { slug: tenantSlug } }),
-        ...(q && { penName: { contains: q, mode: 'insensitive' } }),
-        // Le filtre par genre porte sur les œuvres RÉELLEMENT visibles, avec
-        // la même condition que le décompte juste en dessous : sans elle, un
-        // auteur remonterait dans « Roman » grâce à un brouillon, et sa fiche
-        // s'ouvrirait sur une bibliographie vide.
-        ...(categorySlug && {
-          works: {
-            some: {
-              ...(tenantSlug
-                ? publishedWorksWithinOwnTenant.where
-                : publishedPublicWorks.where),
-              category: { slug: categorySlug },
-            },
-          },
-        }),
       },
       select: {
-        ...buildAuthorSelection(locale),
+        slug: true,
+        penName: true,
+        // Le même décompte que la liste : le filtre affiche un nombre à côté
+        // de chaque nom, et deux façons de le calculer finiraient par ne plus
+        // dire la même chose.
         _count: {
           select: {
             works: tenantSlug
@@ -86,9 +144,10 @@ export class AuthorsService {
       orderBy: { penName: 'asc' },
     });
 
-    return authors.map(({ _count, ...author }) =>
-      toAuthorSummary(author, locale, _count.works),
-    );
+    return authors.map(({ _count, ...author }) => ({
+      ...author,
+      workCount: _count.works,
+    }));
   }
 
   async findBySlug(

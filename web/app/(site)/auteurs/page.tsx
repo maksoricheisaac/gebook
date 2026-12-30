@@ -7,6 +7,7 @@ import { Container } from "@/src/components/layout/page-shell";
 import { Reveal } from "@/src/components/motion/reveal";
 import { Button } from "@gebook/shared/ui/button";
 import { EmptyState } from "@gebook/shared/ui/states";
+import { Pagination } from "@/src/components/catalog/pagination";
 import { fetchAuthors, fetchCategories } from "@/src/lib/server/catalog";
 
 /** Voir la note dans `app/(site)/page.tsx` : la CI construit sans API active. */
@@ -35,9 +36,10 @@ export default async function AuthorsPage(props: PageProps<"/auteurs">) {
 
   const q = firstValue(searchParams.q) ?? "";
   const category = firstValue(searchParams.category) ?? "";
+  const page = pageParam(searchParams.page);
 
   const [authors, categories] = await Promise.all([
-    fetchAuthors({ q: q || undefined, category: category || undefined }),
+    fetchAuthors({ q: q || undefined, category: category || undefined, page }),
     fetchCategories(),
   ]);
 
@@ -62,7 +64,7 @@ export default async function AuthorsPage(props: PageProps<"/auteurs">) {
 
       <AuthorGenres categories={activeCategories} current={category} />
 
-      {authors.length === 0 ? (
+      {authors.data.length === 0 ? (
         <div className="mt-12">
           <EmptyState
             title={
@@ -89,15 +91,53 @@ export default async function AuthorsPage(props: PageProps<"/auteurs">) {
           stagger={0.05}
           className="mt-10 grid grid-cols-[minmax(0,1fr)] gap-x-12 gap-y-10 sm:grid-cols-2 lg:grid-cols-3"
         >
-          {authors.map((author) => (
+          {authors.data.map((author) => (
             <li key={author.id}>
               <AuthorCard author={author} layout="stacked" />
             </li>
           ))}
         </Reveal>
       )}
+
+      <Pagination
+        page={authors.meta.page}
+        totalPages={authors.meta.totalPages}
+        perPage={authors.meta.perPage}
+        total={authors.meta.total}
+        noun="Auteur"
+        buildHref={(targetPage) =>
+          buildAuthorsHref({
+            q,
+            category,
+            page: targetPage === 1 ? undefined : targetPage,
+          })
+        }
+      />
     </Container>
   );
+}
+
+/** Première page implicite : `?page=1` n'apparaît jamais dans l'adresse. */
+function pageParam(value: string | string[] | undefined): number {
+  const parsed = Number.parseInt(firstValue(value) ?? "1", 10);
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : 1;
+}
+
+function buildAuthorsHref({
+  q,
+  category,
+  page,
+}: {
+  q?: string;
+  category?: string;
+  page?: number;
+}): string {
+  const params = new URLSearchParams();
+  if (q) params.set("q", q);
+  if (category) params.set("category", category);
+  if (page !== undefined) params.set("page", String(page));
+  const query = params.toString();
+  return query === "" ? "/auteurs" : `/auteurs?${query}`;
 }
 
 /**

@@ -42,13 +42,19 @@ export function useAuthorSales(page: number, perPage = 20) {
   });
 }
 
-export function useAuthorWorkSales(range: DateRange, limit?: number, enabled = true) {
+export function useAuthorWorkSales(
+  range: DateRange,
+  { page = 1, perPage = 20 }: { page?: number; perPage?: number } = {},
+  enabled = true,
+) {
   const query = buildStatisticsQuery(range);
-  const suffix = limit === undefined ? "" : `&limit=${limit}`;
 
   return useQuery({
-    queryKey: ["admin", "author-sales", "works", range.from, range.to, limit ?? "all"],
-    queryFn: () => authorFetch<TenantWorkSales[]>(`/me/sales/works${query}${suffix}`),
+    queryKey: ["admin", "author-sales", "works", range.from, range.to, page, perPage],
+    queryFn: () =>
+      authorFetch<Paginated<TenantWorkSales>>(
+        `/me/sales/works${query}&page=${page}&perPage=${perPage}`,
+      ),
     enabled,
   });
 }

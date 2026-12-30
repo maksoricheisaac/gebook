@@ -5,6 +5,7 @@ import { ArrowRight } from "lucide-react";
 import { AccountShell } from "@/src/components/account/account-shell";
 import { PaymentStatusBadge } from "@/src/components/orders/payment-status-badge";
 import { Button } from "@gebook/shared/ui/button";
+import { IdCell } from "@gebook/shared/ui/id-cell";
 import { EmptyState } from "@gebook/shared/ui/states";
 import { requireUser } from "@/src/lib/server/auth";
 import { fetchMyPayments, type PaymentWithOrder } from "@/src/lib/server/payments";
@@ -120,6 +121,16 @@ function PaymentRow({ entry }: { entry: PaymentWithOrder }) {
       href={`/mes-paiements/${orderNumber}/${payment.id}`}
       className="hover:bg-paper-100/70 flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-4 transition-colors duration-[--duration-fast] sm:px-5"
     >
+      {/*
+       * L'identifiant de la transaction ouvre la ligne, comme la colonne « # »
+       * des tableaux d'administration : c'est lui que le support demande quand
+       * un règlement est contesté, et il doit être lisible sans ouvrir le
+       * détail.
+       */}
+      <span className="w-20 shrink-0">
+        <IdCell id={payment.id} />
+      </span>
+
       <span className="min-w-0 flex-1">
         <span className="text-secondary block text-sm leading-snug font-semibold">
           {orderItemsLabel(items)}

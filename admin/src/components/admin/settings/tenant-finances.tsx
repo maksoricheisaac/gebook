@@ -14,12 +14,14 @@ import {
   type DateRange,
 } from "@/src/components/admin/shell/date-range-picker";
 import { Button } from "@gebook/shared/ui/button";
-import { IdCell } from "@/src/components/admin/shell/id-cell";
+import { IdCell } from "@gebook/shared/ui/id-cell";
 import { DataRow, DataRowFull, DataTable } from "@gebook/shared/ui/data-table";
 import { ErrorState, TableSkeleton } from "@gebook/shared/ui/states";
 import { formatPrice } from "@gebook/shared/utils/format";
-import type { TenantWorkSales } from "@gebook/shared/domain/api-types";
-import { useTenantWorkSales } from "./use-tenant-sales";
+import type { TenantStatistics, TenantWorkSales } from "@gebook/shared/domain/api-types";
+import { AdminPagination } from "@/src/components/admin/shell/admin-pagination";
+import { useStatisticsDashboard } from "./use-statistics-dashboard";
+import { useTenantWorkSales, useTenantWorkSalesExport } from "./use-tenant-sales";
 
 /**
  * « Finances » de l'espace éditeur.
@@ -35,19 +37,24 @@ import { useTenantWorkSales } from "./use-tenant-sales";
  */
 export function TenantFinances() {
   const [range, setRange] = useState<DateRange>(() => rangeForPreset("year"));
-  const { data, isLoading, isError, refetch } = useTenantWorkSales(range);
+  const [page, setPage] = useState(1);
+  const { data, isLoading, isError, refetch } = useTenantWorkSales(range, { page });
+  const exportQuery = useTenantWorkSalesExport(range);
 
-  const rows = data ?? [];
-  const totals = rows.reduce(
-    (sum, row) => ({
-      gross: sum.gross + Number(row.grossTotal),
-      fee: sum.fee + Number(row.providerFeeTotal),
-      commission: sum.commission + Number(row.commissionTotal),
-      net: sum.net + Number(row.netTotal),
-      units: sum.units + row.unitsSold,
-    }),
-    { gross: 0, fee: 0, commission: 0, net: 0, units: 0 },
-  );
+  /*
+   * Les trois chiffres de synthèse viennent de `/tenant/statistics`, qui agrège
+   * la période entière en base — et non de la somme des lignes affichées, qui
+   * depuis la pagination ne couvre qu'une page. Un total calculé sur vingt
+   * lignes et présenté comme celui de l'année serait faux.
+   */
+  const { summaryQuery } = useStatisticsDashboard<TenantStatistics>({
+    range,
+    basePath: "/tenant/statistics",
+    queryKeyRoot: ["admin", "tenant-statistics"],
+  });
+  const statistics = summaryQuery.data;
+
+  const rows = data?.data ?? [];
 
   return (
     <div className="space-y-6">
@@ -58,17 +65,35 @@ export function TenantFinances() {
       <AdminStatGrid columns={3}>
         <AdminStatCard
           label="Ventes brutes"
-          value={isLoading ? "—" : formatPrice(totals.gross.toFixed(2))}
-          hint={`${totals.units} exemplaire${totals.units > 1 ? "s" : ""} sur la période`}
+          value={
+            summaryQuery.isLoading || statistics === undefined
+              ? "—"
+              : formatPrice(statistics.revenueCollected)
+          }
+          hint={
+            data === undefined
+              ? undefined
+              : `${data.meta.total} œuvre${data.meta.total > 1 ? "s" : ""} vendue${
+                  data.meta.total > 1 ? "s" : ""
+                } sur la période`
+          }
         />
         <AdminStatCard
           label="Commissions GeBook"
-          value={isLoading ? "—" : formatPrice(totals.commission.toFixed(2))}
+          value={
+            summaryQuery.isLoading || statistics === undefined
+              ? "—"
+              : formatPrice(statistics.commissionTotal)
+          }
           hint="prélevées sur les ventes de la période"
         />
         <AdminStatCard
           label="Revenus nets"
-          value={isLoading ? "—" : formatPrice(totals.net.toFixed(2))}
+          value={
+            summaryQuery.isLoading || statistics === undefined
+              ? "—"
+              : formatPrice(statistics.authorNetTotal)
+          }
           hint="part revenant aux auteurs de l’espace"
         />
       </AdminStatGrid>
@@ -81,7 +106,13 @@ export function TenantFinances() {
             variant="outline"
             size="sm"
             disabled={rows.length === 0}
-            onClick={() => downloadCsv(rows, range)}
+            isLoading={exportQuery.isFetching}
+            onClick={() => {
+              // Toutes les pages, pas seulement celle affichée.
+              void exportQuery.refetch().then((result) => {
+                if (result.data) downloadCsv(result.data, range);
+              });
+            }}
           >
             <Download aria-hidden className="size-4" />
             Exporter en CSV
@@ -154,6 +185,18 @@ export function TenantFinances() {
               ))
             )}
           </DataTable>
+        )}
+
+        {data && (
+          <AdminPagination
+            page={data.meta.page}
+            totalPages={data.meta.totalPages}
+            perPage={data.meta.perPage}
+            total={data.meta.total}
+            noun="Œuvre"
+            feminine
+            onPageChange={setPage}
+          />
         )}
       </AdminTablePanel>
     </div>

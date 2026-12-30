@@ -12,8 +12,14 @@ import type { AuthenticatedUser } from '@modules/auth/auth.types';
 import { TransactionalMailService } from '@modules/mail/transactional-mail.service';
 import { EconomicSettingsService } from '@modules/settings/economic-settings.service';
 import { TENANT_FINANCE_ROLES } from '@common/tenancy/tenant-context';
+import {
+  PaginatedResponse,
+  paginationMeta,
+  paginationSlice,
+} from '@common/pagination/pagination.query';
 import type { TenantContext } from '@common/tenancy/tenant-context';
 import {
+  ListPayoutsQuery,
   PayoutBalanceResponse,
   PayoutResponse,
   RequestPayoutDto,
@@ -115,7 +121,8 @@ export class PayoutsService {
   async listMine(
     admin: AuthenticatedUser,
     tenant: TenantContext,
-  ): Promise<PayoutResponse[]> {
+    query: ListPayoutsQuery,
+  ): Promise<PaginatedResponse<PayoutResponse>> {
     const tenantId = requireTenantId(tenant);
     // Corrige un bug pré-existant (audit FeexPay, vérification du mode
     // manuel) : sans contexte RLS, la policy `payouts_select` (comme
@@ -123,16 +130,29 @@ export class PayoutsService {
     // `app.current_tenant_id`/`app.is_platform_admin` renseignés nulle part
     // et ne retourne donc jamais aucune ligne — un owner/admin/finance de
     // tenant ne pouvait ni consulter son solde ni la liste de ses demandes.
-    const payouts = await this.prisma.withRlsContext(
+    const where = {
+      tenantId,
+      ...(query.status ? { status: query.status } : {}),
+    };
+
+    const [total, payouts] = await this.prisma.withRlsContext(
       buildRlsContext(admin, tenantId),
       (tx) =>
-        tx.payout.findMany({
-          where: { tenantId },
-          include: { tenant: { select: { name: true } } },
-          orderBy: { requestedAt: 'desc' },
-        }),
+        Promise.all([
+          tx.payout.count({ where }),
+          tx.payout.findMany({
+            where,
+            include: { tenant: { select: { name: true } } },
+            orderBy: { requestedAt: 'desc' },
+            ...paginationSlice(query),
+          }),
+        ]),
     );
-    return payouts.map(toResponse);
+
+    return {
+      data: payouts.map(toResponse),
+      meta: paginationMeta(query.page, query.perPage, total),
+    };
   }
 
   async request(

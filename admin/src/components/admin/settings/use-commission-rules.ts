@@ -34,6 +34,19 @@ export function useCommissionRules({
 }: UseCommissionRulesOptions) {
   const queryClient = useQueryClient();
 
+  /*
+   * Cet écran demande délibérément TOUTES les règles sur une seule page, au
+   * plafond du serveur, et non une page à la fois.
+   *
+   * Ce n'est pas un oubli de pagination : la colonne « Portée » répond à la
+   * question « cette règle s'appliquera-t-elle un jour ? », et une règle n'est
+   * masquée que par rapport à l'ENSEMBLE des autres. Sur une page de vingt, le
+   * calcul dirait n'importe quoi — et la recherche de l'écran, qui filtre côté
+   * client, ne trouverait que ce que la page contient.
+   *
+   * Au-delà de cent règles, l'écran affiche un avertissement plutôt que de
+   * laisser croire que son analyse est complète (voir `CommissionRuleManager`).
+   */
   const rulesQuery = useQuery({
     queryKey: ["admin", "commission-rules"],
     queryFn: () => adminFetch<Paginated<CommissionRule>>("/commission-rules?perPage=100"),

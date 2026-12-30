@@ -1,5 +1,6 @@
 import { Controller, Get, Query, UseGuards } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
+import type { PaginatedResponse } from '@common/pagination/pagination.query';
 import { CurrentUser } from '@modules/auth/decorators/current-user.decorator';
 import { AuthGuard } from '@modules/auth/guards/auth.guard';
 import type { AuthenticatedUser } from '@modules/auth/auth.types';
@@ -60,12 +61,11 @@ export class AuthorRevenueController {
   async workSales(
     @Query() query: WorkSalesQuery,
     @CurrentUser() user: AuthenticatedUser,
-  ): Promise<TenantWorkSalesResponse[]> {
+  ): Promise<PaginatedResponse<TenantWorkSalesResponse>> {
     return this.statisticsService.authorWorkSales(
       await this.commissions.authorIdForUser(user.id),
       buildRlsContext(user),
       query,
-      query.limit,
     );
   }
 

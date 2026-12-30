@@ -9,9 +9,14 @@ import {
   Patch,
   Post,
   Put,
+  Query,
   UseGuards,
 } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
+import {
+  PaginatedResponse,
+  PaginationQuery,
+} from '@common/pagination/pagination.query';
 import { Roles } from '@modules/auth/decorators/roles.decorator';
 import { AuthGuard } from '@modules/auth/guards/auth.guard';
 import { RolesGuard } from '@modules/auth/guards/roles.guard';
@@ -40,8 +45,10 @@ export class AdminPaymentProvidersController {
   constructor(private readonly providers: AdminPaymentProvidersService) {}
 
   @Get()
-  list(): Promise<AdminPaymentProviderResponse[]> {
-    return this.providers.list();
+  list(
+    @Query() query: PaginationQuery,
+  ): Promise<PaginatedResponse<AdminPaymentProviderResponse>> {
+    return this.providers.list(query);
   }
 
   @Patch(':code/status')

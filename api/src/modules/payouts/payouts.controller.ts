@@ -1,5 +1,6 @@
-import { Body, Controller, Get, Post, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, Post, Query, UseGuards } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
+import type { PaginatedResponse } from '@common/pagination/pagination.query';
 import { CurrentUser } from '@modules/auth/decorators/current-user.decorator';
 import { AuthGuard } from '@modules/auth/guards/auth.guard';
 import type { AuthenticatedUser } from '@modules/auth/auth.types';
@@ -7,6 +8,7 @@ import { CurrentTenant } from '@common/tenancy/current-tenant.decorator';
 import { TenantAccessGuard } from '@modules/tenants/guards/tenant-access.guard';
 import type { TenantContext } from '@common/tenancy/tenant-context';
 import {
+  ListPayoutsQuery,
   PayoutBalanceResponse,
   PayoutResponse,
   RequestPayoutDto,
@@ -32,8 +34,9 @@ export class PayoutsController {
   list(
     @CurrentUser() admin: AuthenticatedUser,
     @CurrentTenant() tenant: TenantContext,
-  ): Promise<PayoutResponse[]> {
-    return this.payouts.listMine(admin, tenant);
+    @Query() query: ListPayoutsQuery,
+  ): Promise<PaginatedResponse<PayoutResponse>> {
+    return this.payouts.listMine(admin, tenant, query);
   }
 
   @Post()

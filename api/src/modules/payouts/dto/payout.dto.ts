@@ -1,4 +1,20 @@
-import { IsString, Length } from 'class-validator';
+import { IsEnum, IsOptional, IsString, Length } from 'class-validator';
+import { PayoutRequestStatus } from '@prisma-client/enums';
+import { PaginationQuery } from '@common/pagination/pagination.query';
+
+/**
+ * Liste des demandes de retrait — paginée côté serveur.
+ *
+ * Une plateforme qui tourne accumule une demande par espace et par mois : la
+ * liste grandit sans jamais se vider, contrairement à une file d'attente. Le
+ * filtre de statut passe d'une chaîne libre à une liste fermée, parce que sa
+ * valeur part directement dans un `where` Prisma.
+ */
+export class ListPayoutsQuery extends PaginationQuery {
+  @IsOptional()
+  @IsEnum(PayoutRequestStatus, { message: 'Statut de retrait inconnu.' })
+  status?: PayoutRequestStatus;
+}
 
 export class RequestPayoutDto {
   @IsString()

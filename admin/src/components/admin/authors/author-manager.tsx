@@ -30,7 +30,7 @@ import { ConfirmDialog } from "@gebook/shared/ui/confirm-dialog";
 import { LocaleTabs } from "@/src/components/admin/shell/locale-tabs";
 import { Badge } from "@gebook/shared/ui/badge";
 import { Button } from "@gebook/shared/ui/button";
-import { IdCell } from "@/src/components/admin/shell/id-cell";
+import { IdCell } from "@gebook/shared/ui/id-cell";
 import { DataRow, DataRowFull, DataTable } from "@gebook/shared/ui/data-table";
 import {
   Dialog,
@@ -134,7 +134,7 @@ export function AuthorManager() {
   const salesRange = useMemo(() => rangeForPreset("year"), []);
   const { data: sales } = useTenantAuthorSales(salesRange, showSales);
   const salesByAuthor = useMemo(
-    () => new Map((sales ?? []).map((row) => [row.authorId, row.unitsSold])),
+    () => new Map((sales?.data ?? []).map((row) => [row.authorId, row.unitsSold])),
     [sales],
   );
 

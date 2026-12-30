@@ -6,9 +6,15 @@ import {
 import { PayoutRequestStatus, PayoutStatus } from '@prisma-client/enums';
 import { PrismaService } from '../../prisma/prisma.service';
 import { SYSTEM_CONTEXT } from '../../prisma/rls-context';
+import {
+  PaginatedResponse,
+  paginationMeta,
+  paginationSlice,
+} from '@common/pagination/pagination.query';
 import { ActivityLogService } from '@modules/activity-log/activity-log.service';
 import { TransactionalMailService } from '@modules/mail/transactional-mail.service';
 import {
+  ListPayoutsQuery,
   MarkPayoutPaidDto,
   PayoutResponse,
   RejectPayoutDto,
@@ -68,15 +74,29 @@ export class AdminPayoutsService {
     private readonly transactionalMail: TransactionalMailService,
   ) {}
 
-  async list(status?: PayoutRequestStatus): Promise<PayoutResponse[]> {
-    const payouts = await this.prisma.withRlsContext(SYSTEM_CONTEXT, (tx) =>
-      tx.payout.findMany({
-        where: status ? { status } : undefined,
-        include: payoutInclude,
-        orderBy: { requestedAt: 'desc' },
-      }),
+  async list(
+    query: ListPayoutsQuery,
+  ): Promise<PaginatedResponse<PayoutResponse>> {
+    const where = query.status ? { status: query.status } : {};
+
+    const [total, payouts] = await this.prisma.withRlsContext(
+      SYSTEM_CONTEXT,
+      (tx) =>
+        Promise.all([
+          tx.payout.count({ where }),
+          tx.payout.findMany({
+            where,
+            include: payoutInclude,
+            orderBy: { requestedAt: 'desc' },
+            ...paginationSlice(query),
+          }),
+        ]),
     );
-    return payouts.map(toResponse);
+
+    return {
+      data: payouts.map(toResponse),
+      meta: paginationMeta(query.page, query.perPage, total),
+    };
   }
 
   async approve(id: string, adminId: string): Promise<PayoutResponse> {

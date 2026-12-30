@@ -314,12 +314,14 @@ describe('Catalogue public (e2e)', () => {
     return response.body as PaginatedResponse<WorkSummaryResponse>;
   };
 
-  const listAuthors = async (query = ''): Promise<AuthorSummaryResponse[]> => {
+  const listAuthors = async (
+    query = '',
+  ): Promise<PaginatedResponse<AuthorSummaryResponse>> => {
     const response = await request(app.getHttpServer())
       .get(`/authors${query}`)
       .expect(200);
 
-    return response.body as AuthorSummaryResponse[];
+    return response.body as PaginatedResponse<AuthorSummaryResponse>;
   };
 
   describe('GET /works', () => {
@@ -553,16 +555,16 @@ describe('Catalogue public (e2e)', () => {
 
   describe('GET /authors', () => {
     it('liste les auteurs actifs avec leur nombre d’œuvres publiées', async () => {
-      const response = await request(app.getHttpServer())
-        .get('/authors')
-        .expect(200);
-
-      const authors = response.body as AuthorSummaryResponse[];
+      const { data: authors, meta } = await listAuthors();
 
       expect(authors.length).toBeGreaterThan(0);
       expect(
         authors.every((author) => typeof author.workCount === 'number'),
       ).toBe(true);
+      // La liste est paginée côté serveur : la page reçue ne dépasse jamais
+      // la taille demandée, et le total annoncé la couvre au moins.
+      expect(authors.length).toBeLessThanOrEqual(meta.perPage);
+      expect(meta.total).toBeGreaterThanOrEqual(authors.length);
     });
 
     it('ne compte pas les brouillons dans le nombre d’œuvres', async () => {
@@ -593,8 +595,8 @@ describe('Catalogue public (e2e)', () => {
 
     it('filtre les auteurs par genre', async () => {
       // « Linda M. » ne publie que dans « sciences-humaines ».
-      const musique = await listAuthors('?category=musique');
-      const humaines = await listAuthors('?category=sciences-humaines');
+      const musique = (await listAuthors('?category=musique')).data;
+      const humaines = (await listAuthors('?category=sciences-humaines')).data;
 
       expect(musique.map((author) => author.slug)).toContain(authorOneSlug);
       expect(musique.map((author) => author.slug)).not.toContain(
@@ -606,10 +608,10 @@ describe('Catalogue public (e2e)', () => {
     it('garde le décompte total d’un auteur filtré par genre', async () => {
       // Le nombre affiché est celui de TOUS ses livres visibles, pas de ses
       // livres dans le rayon : c'est « 3 livres », pas « 3 livres de musique ».
-      const [filtre] = (await listAuthors('?category=musique')).filter(
+      const [filtre] = (await listAuthors('?category=musique')).data.filter(
         (author) => author.slug === authorOneSlug,
       );
-      const [complet] = (await listAuthors()).filter(
+      const [complet] = (await listAuthors('?perPage=100')).data.filter(
         (author) => author.slug === authorOneSlug,
       );
 
@@ -620,7 +622,8 @@ describe('Catalogue public (e2e)', () => {
       // « litterature » ne porte qu'un brouillon (voir `beforeAll`).
       const auteurs = await listAuthors('?category=litterature');
 
-      expect(auteurs).toEqual([]);
+      expect(auteurs.data).toEqual([]);
+      expect(auteurs.meta.total).toBe(0);
     });
   });
 

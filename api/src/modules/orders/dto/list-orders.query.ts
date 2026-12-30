@@ -1,33 +1,14 @@
-import { Type } from 'class-transformer';
-import {
-  IsEnum,
-  IsIn,
-  IsInt,
-  IsOptional,
-  IsString,
-  Max,
-  MaxLength,
-  Min,
-} from 'class-validator';
+import { IsEnum, IsIn, IsOptional, IsString, MaxLength } from 'class-validator';
 import { OrderStatus } from '@prisma-client/enums';
+import {
+  PaginatedResponse,
+  PaginationQuery,
+} from '@common/pagination/pagination.query';
 
 const SORTABLE_FIELDS = ['createdAt', 'totalAmount', 'orderNumber'] as const;
 export type OrderSortField = (typeof SORTABLE_FIELDS)[number];
 
-export class ListOrdersQuery {
-  @IsOptional()
-  @Type(() => Number)
-  @IsInt({ message: 'Le numéro de page doit être un entier.' })
-  @Min(1)
-  page: number = 1;
-
-  @IsOptional()
-  @Type(() => Number)
-  @IsInt()
-  @Min(1)
-  @Max(100, { message: 'La taille de page ne peut pas dépasser 100 éléments.' })
-  perPage: number = 20;
-}
+export class ListOrdersQuery extends PaginationQuery {}
 
 export class AdminListOrdersQuery extends ListOrdersQuery {
   @IsOptional()
@@ -49,7 +30,5 @@ export class AdminListOrdersQuery extends ListOrdersQuery {
   sortDir?: 'asc' | 'desc';
 }
 
-export interface PaginatedOrdersResponse<T> {
-  data: T[];
-  meta: { page: number; perPage: number; total: number; totalPages: number };
-}
+/** @deprecated Garder le nom le temps que les appelants basculent. */
+export type PaginatedOrdersResponse<T> = PaginatedResponse<T>;

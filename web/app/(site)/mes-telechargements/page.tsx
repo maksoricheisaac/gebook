@@ -4,6 +4,7 @@ import { Download, Info, Lock } from "lucide-react";
 
 import { AccountShell } from "@/src/components/account/account-shell";
 import { Pagination } from "@/src/components/catalog/pagination";
+import { IdCell } from "@gebook/shared/ui/id-cell";
 import { Button } from "@gebook/shared/ui/button";
 import { EmptyState } from "@gebook/shared/ui/states";
 import { requireUser } from "@/src/lib/server/auth";
@@ -19,7 +20,7 @@ export const metadata: Metadata = {
 
 /** Grille commune à l'en-tête et aux lignes : les colonnes doivent s'aligner. */
 const COLUMNS =
-  "lg:grid lg:grid-cols-[minmax(0,1fr)_7rem_6rem_13rem_10rem] lg:items-center lg:gap-4";
+  "lg:grid lg:grid-cols-[5rem_minmax(0,1fr)_7rem_6rem_13rem_10rem] lg:items-center lg:gap-4";
 
 /**
  * « Mes téléchargements » du document validé : les mêmes colonnes — Livre,
@@ -69,6 +70,7 @@ export default async function MyDownloadsPage(props: PageProps<"/mes-telechargem
               aria-hidden
               className={`bg-paper-100 border-border type-label text-muted-foreground hidden border-b px-5 py-3 ${COLUMNS}`}
             >
+              <span>#</span>
               <span>Livre</span>
               <span>Format</span>
               <span className="text-right">Taille</span>
@@ -123,6 +125,8 @@ function DownloadRow({ entry }: { entry: LibraryDownload }) {
 
   return (
     <div className={`flex flex-col gap-2 px-5 py-4 ${COLUMNS}`}>
+      <IdCell id={entry.libraryId} />
+
       <span className="min-w-0">
         <Link
           href={`/livres/${entry.workSlug}`}

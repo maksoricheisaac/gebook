@@ -14,7 +14,13 @@ import { buildRlsContext, SYSTEM_CONTEXT } from '../../prisma/rls-context';
 import type { AuthenticatedUser } from '@modules/auth/auth.types';
 import { LoginThrottleService } from '@modules/auth/login-throttle.service';
 import { TransactionalMailService } from '@modules/mail/transactional-mail.service';
+import {
+  PaginatedResponse,
+  paginationMeta,
+  paginationSlice,
+} from '@common/pagination/pagination.query';
 import type { CreateTenantDto } from './dto/create-tenant.dto';
+import type { ListTenantsPublicQuery } from './dto/list-tenants-public.query';
 import {
   toTenantMembershipResponse,
   type TenantMembershipResponse,
@@ -255,23 +261,34 @@ export class TenantsService {
    * juste au-dessus : un visiteur anonyme doit pouvoir parcourir l'annuaire,
    * pas seulement ouvrir une fiche dont il a déjà le lien.
    */
-  async listPublic(q?: string): Promise<TenantPublicSummaryResponse[]> {
-    const tenants = await this.prisma.tenant.findMany({
-      where: {
-        status: 'active',
-        ...(q && { name: { contains: q, mode: 'insensitive' } }),
-      },
-      select: {
-        slug: true,
-        name: true,
-        type: true,
-        description: true,
-        logoPath: true,
-      },
-      orderBy: { name: 'asc' },
-    });
+  async listPublic(
+    query: ListTenantsPublicQuery,
+  ): Promise<PaginatedResponse<TenantPublicSummaryResponse>> {
+    const where: Prisma.TenantWhereInput = {
+      status: 'active',
+      ...(query.q && { name: { contains: query.q, mode: 'insensitive' } }),
+    };
 
-    return tenants.map(toTenantPublicSummary);
+    const [total, tenants] = await Promise.all([
+      this.prisma.tenant.count({ where }),
+      this.prisma.tenant.findMany({
+        where,
+        select: {
+          slug: true,
+          name: true,
+          type: true,
+          description: true,
+          logoPath: true,
+        },
+        orderBy: { name: 'asc' },
+        ...paginationSlice(query),
+      }),
+    ]);
+
+    return {
+      data: tenants.map(toTenantPublicSummary),
+      meta: paginationMeta(query.page, query.perPage, total),
+    };
   }
 
   /**

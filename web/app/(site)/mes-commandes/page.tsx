@@ -4,6 +4,7 @@ import { ArrowRight } from "lucide-react";
 
 import { AccountShell } from "@/src/components/account/account-shell";
 import { Pagination } from "@/src/components/catalog/pagination";
+import { IdCell } from "@gebook/shared/ui/id-cell";
 import { Button } from "@gebook/shared/ui/button";
 import { EmptyState } from "@gebook/shared/ui/states";
 import { OrderStatusBadge } from "@/src/components/orders/order-status-badge";
@@ -21,7 +22,7 @@ export const metadata: Metadata = {
 
 /** Grille commune à l'en-tête et aux lignes : les colonnes doivent s'aligner. */
 const COLUMNS =
-  "lg:grid lg:grid-cols-[minmax(0,1fr)_11.5rem_8.5rem_7rem_8rem_6rem] lg:items-center lg:gap-4";
+  "lg:grid lg:grid-cols-[5rem_minmax(0,1fr)_11.5rem_8.5rem_7rem_8rem_6rem] lg:items-center lg:gap-4";
 
 /**
  * « Mes commandes » du document validé : le détail et le statut de chaque achat,
@@ -71,6 +72,7 @@ export default async function MyOrdersPage(props: PageProps<"/mes-commandes">) {
               aria-hidden
               className={`bg-paper-100 border-border type-label text-muted-foreground hidden border-b px-5 py-3 ${COLUMNS}`}
             >
+              <span>#</span>
               <span>Livre</span>
               <span>Référence</span>
               <span>Date</span>
@@ -127,6 +129,8 @@ function OrderRow({ order }: { order: Order }) {
       href={`/mes-commandes/${order.orderNumber}`}
       className={`hover:bg-paper-100/70 flex flex-col gap-2 px-5 py-4 transition-colors duration-[--duration-fast] ${COLUMNS}`}
     >
+      <IdCell id={order.id} />
+
       <span className="min-w-0">
         <span className="text-secondary block leading-snug font-semibold">
           {order.items[0]?.workTitle ?? "Commande"}

@@ -674,3 +674,124 @@ a été reprise entre-temps.
 **Les valeurs uniques ne sont pas libérées.** Un auteur ou une catégorie
 supprimé garde son `slug`. Recréer une entrée avec le même slug échoue en
 conflit, et le message le dit désormais explicitement.
+
+---
+
+## 8. Pagination serveur — généralisation (30 décembre 2026)
+
+Demande : « Implémente complètement et totalement la pagination serveur. »
+
+### Le socle commun
+
+[`api/src/common/pagination/pagination.query.ts`](../api/src/common/pagination/pagination.query.ts)
+porte désormais `PaginationQuery`, `PaginatedResponse<T>`, `paginationMeta()` et
+`paginationSlice()`. Six DTO recopiaient les mêmes décorateurs au mot près, et
+trois modules redéclaraient la même forme de réponse
+(`AdminPaginatedResponse`, `PaginatedOrdersResponse`, un objet anonyme pour les
+règles de commission). Le plafond `perPage` était déjà annoncé avec un message
+dans trois fichiers et sans message dans trois autres : c'est exactement ainsi
+qu'une règle recopiée commence à diverger.
+
+### Ce qui a été paginé
+
+| Route | Avant | Après |
+| --- | --- | --- |
+| `GET /admin/payouts` | tableau complet | `page`/`perPage` + filtre `status` typé |
+| `GET /admin/tenant/payouts` | tableau complet | `page`/`perPage` |
+| `GET /admin/team` | tableau complet | `page`/`perPage` + filtre `role` |
+| `GET /admin/payment-providers` | tableau complet | `page`/`perPage` |
+| `GET /authors` | tableau complet | `page`/`perPage` (24 par défaut) |
+| `GET /tenants/public` | tableau complet | `page`/`perPage` |
+| `GET /admin/tenant/statistics/works` | `limit`, plafonné à 100 | `page`/`perPage` |
+| `GET /admin/tenant/statistics/authors` | plafonné à 100 | `page`/`perPage` |
+| `GET /authors/me/sales/works` | `limit`, plafonné à 100 | `page`/`perPage` |
+
+Les trois dernières méritent un mot : un plafond n'est pas une pagination. Le
+tableau « Par œuvre » de l'écran Finances montrait cent lignes sans jamais dire
+qu'il en existait deux cents. `meta.total` le dit maintenant, et les pages
+suivantes existent.
+
+### Ce qui reste volontairement entier, et pourquoi
+
+Une liste n'est pas un tableau. Celles qui suivent sont bornées par
+construction : les paginer n'ajouterait rien et casserait ce qu'elles servent.
+
+- **`GET /categories`** — une taxonomie fermée, qui remplit les filtres du
+  catalogue. Un filtre qui ne propose qu'une partie de ses valeurs ment.
+- **`GET /authors/options`** — route **créée** pour cette raison précise. Le
+  filtre « Auteur » du catalogue se nourrissait de `GET /authors` ; une fois
+  celui-ci paginé, il n'aurait plus proposé que les 24 premiers auteurs sans
+  que rien ne le dise. Cette route rend deux chaînes courtes et un décompte par
+  auteur, et elle est mise en cache. Le jour où un menu déroulant deviendra
+  illisible, ce n'est pas la pagination qu'il faudra y ajouter mais un champ de
+  recherche — `GET /authors` accepte déjà `?q=`.
+- **`GET /admin/tenant/statistics/formats`** — cinq types de format.
+- **`GET /payments/channels`** — capacités déclarées par les pilotes.
+- **`GET /tenants/me`** — les espaces d'une personne, une poignée.
+- **Séries temporelles** — bornées à 366 points par `MAX_TIMESERIES_DAYS`.
+- **`GET /admin/commission-rules`** côté écran : la route EST paginée, mais
+  l'administration demande délibérément tout en une page. La colonne « Portée »
+  répond à « cette règle s'appliquera-t-elle un jour ? », et une règle n'est
+  masquée que par rapport à l'ensemble des autres : sur une page de vingt, le
+  calcul dirait n'importe quoi. Au-delà de cent règles, l'écran affiche
+  « Analyse partielle » plutôt que de laisser croire le contraire.
+
+### Les totaux, là où ils se calculaient sur la liste reçue
+
+C'est le vrai danger de la pagination, et il n'est pas visuel : plusieurs
+écrans additionnaient les lignes affichées pour en tirer un total de période.
+Paginer sans y toucher aurait transformé des chiffres justes en chiffres faux,
+sans un seul avertissement.
+
+- **Finances → Ventes brutes / Commissions / Revenus nets** : viennent
+  maintenant de `GET /admin/tenant/statistics`, qui agrège la période entière
+  en base.
+- **Performances → exemplaires, ventes brutes, titres vendus** : la série
+  temporelle, la répartition par format, et `meta.total` de la répartition par
+  œuvre — qui est très exactement le nombre d'œuvres distinctes vendues.
+- **Retraits → « Demandes en attente »** : `GET /admin/payouts?status=pending&perPage=1`,
+  dont seul `meta.total` est lu.
+- **Équipe → « Propriétaires » / « Administrateurs »** : d'où le filtre `role`
+  ajouté à la route, interrogé deux fois en `perPage=1`.
+- **Export CSV de Finances** : parcourt toutes les pages avant d'écrire le
+  fichier. Un export nommé d'après une période mais ne contenant qu'une page
+  serait un faux document.
+- **Onglet « Ventes » d'une œuvre** : ce classement est parcouru jusqu'à
+  trouver l'œuvre. Ne lire que la première page ferait dire « aucune vente sur
+  la période » à une œuvre classée au-delà du vingtième rang.
+- **Prestataires de paiement** : la page est demandée au plafond, les quatre
+  cartes se calculent dessus, et l'écran signale le cas — théorique — où elle ne
+  contiendrait pas tout.
+
+## 9. Colonne d'identifiant — les deux espaces (30 décembre 2026)
+
+Demande : « dans les espaces (admin & client) on doit avoir une colonne avant
+les noms, soit un ID ».
+
+Le composant vit désormais dans `packages/shared/src/ui/id-cell.tsx` plutôt que
+dans `admin/src/components/admin/shell/` : les deux applications l'affichent, et
+un second exemplaire aurait divergé au premier ajustement. Les quinze écrans
+d'administration qui l'importaient pointent sur le paquet partagé.
+
+**Ce sont les derniers caractères de l'identifiant qui sont montrés**, et non les
+premiers. La base est en UUID v7 : les douze premiers caractères hexadécimaux
+sont l'horodatage de création, et le jeu de données de développement, préfixé
+`de700000-0000-…`, donne littéralement la même tête à toutes ses lignes. Une
+colonne où chaque ligne affiche « de700… » n'identifie rien. L'identifiant
+complet reste lisible par l'info-bulle native (`title`), sans JavaScript.
+
+### Espace client
+
+`web/` ne contient aucun `<table>` de données — les listes du lecteur sont des
+grilles CSS avec une ligne d'en-tête `aria-hidden`, partagée avec les lignes par
+une constante `COLUMNS`. La colonne a donc été ajoutée en tête de cette
+constante **et** de l'en-tête, pour que les deux restent alignés :
+
+| Écran | Identifiant affiché |
+| --- | --- |
+| `mes-commandes` | `order.id` — la référence lisible (`orderNumber`) garde sa propre colonne, comme dans le tableau des commandes du back-office |
+| `mes-telechargements` | `entry.libraryId` — la ligne de bibliothèque, pas l'œuvre : c'est elle que l'API lit pour autoriser la remise du fichier |
+| `mes-paiements` | `payment.id` — l'identifiant que le support demande quand un règlement est contesté |
+
+`bibliotheque` reste une grille de couvertures : ce n'est pas un tableau, et un
+identifiant sous une jaquette n'aiderait personne.

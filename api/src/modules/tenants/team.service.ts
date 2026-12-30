@@ -15,7 +15,13 @@ import { MailService, MailUnavailableError } from '@modules/mail/mail.service';
 import type { AuthenticatedUser } from '@modules/auth/auth.types';
 import { TENANT_MANAGEMENT_ROLES } from '@common/tenancy/tenant-context';
 import type { TenantContext } from '@common/tenancy/tenant-context';
+import {
+  PaginatedResponse,
+  paginationMeta,
+  paginationSlice,
+} from '@common/pagination/pagination.query';
 import type { InviteMemberDto } from './dto/invite-member.dto';
+import type { ListTeamQuery } from './dto/list-team.query';
 import type { UpdateMemberRoleDto } from './dto/update-member-role.dto';
 import {
   toTeamMemberResponse,
@@ -78,20 +84,33 @@ export class TeamService {
   async list(
     admin: AuthenticatedUser,
     tenant: TenantContext,
-  ): Promise<TeamMemberResponse[]> {
+    query: ListTeamQuery,
+  ): Promise<PaginatedResponse<TeamMemberResponse>> {
     const tenantId = requireTenantId(tenant);
+    const where = {
+      tenantId,
+      deletedAt: null,
+      ...(query.role ? { role: query.role } : {}),
+    };
 
-    const members = await this.prisma.withRlsContext(
+    const [total, members] = await this.prisma.withRlsContext(
       buildRlsContext(admin, tenantId),
       (tx) =>
-        tx.tenantMember.findMany({
-          where: { tenantId, deletedAt: null },
-          include: memberInclude,
-          orderBy: { createdAt: 'asc' },
-        }),
+        Promise.all([
+          tx.tenantMember.count({ where }),
+          tx.tenantMember.findMany({
+            where,
+            include: memberInclude,
+            orderBy: { createdAt: 'asc' },
+            ...paginationSlice(query),
+          }),
+        ]),
     );
 
-    return members.map(toTeamMemberResponse);
+    return {
+      data: members.map(toTeamMemberResponse),
+      meta: paginationMeta(query.page, query.perPage, total),
+    };
   }
 
   async invite(

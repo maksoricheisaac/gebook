@@ -69,7 +69,7 @@ export default async function TenantStorefrontPage(props: PageProps<"/editeurs/[
   const { slug } = await props.params;
   const tenant = await loadTenant(slug);
   const [authors, works] = await Promise.all([
-    fetchAuthors({ tenant: slug }),
+    fetchAuthors({ tenant: slug, perPage: 24 }),
     fetchWorks({ tenant: slug, perPage: 24 }),
   ]);
 
@@ -117,14 +117,25 @@ export default async function TenantStorefrontPage(props: PageProps<"/editeurs/[
         </div>
       </section>
 
-      {authors.length > 0 && (
+      {authors.data.length > 0 && (
         <section className="border-border mt-14 border-b pb-14">
           <SectionHeader eyebrow="Équipe éditoriale" title="Les auteurs de cet espace" />
           <div className="grid gap-8 sm:grid-cols-2">
-            {authors.map((author) => (
+            {authors.data.map((author) => (
               <AuthorCard key={author.id} author={author} variant="compact" />
             ))}
           </div>
+
+          {/*
+            La vitrine montre une page d'auteurs, pas l'annuaire entier. Quand
+            l'espace en compte davantage, la page le dit au lieu de laisser
+            croire que la liste est complète.
+          */}
+          {authors.meta.total > authors.data.length && (
+            <p className="type-meta text-muted-foreground mt-8">
+              {authors.data.length} des {authors.meta.total} auteurs de cet espace.
+            </p>
+          )}
         </section>
       )}
 

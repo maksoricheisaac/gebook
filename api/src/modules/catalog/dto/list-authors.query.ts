@@ -1,4 +1,12 @@
-import { IsOptional, IsString, MaxLength } from 'class-validator';
+import { Type } from 'class-transformer';
+import {
+  IsInt,
+  IsOptional,
+  IsString,
+  Max,
+  MaxLength,
+  Min,
+} from 'class-validator';
 import { LocaleQuery } from './locale.query';
 
 /**
@@ -30,4 +38,22 @@ export class ListAuthorsQuery extends LocaleQuery {
   @IsString()
   @MaxLength(120)
   category?: string;
+
+  /*
+   * Pagination : `LocaleQuery` est déjà la classe parente, et TypeScript ne
+   * connaît pas l'héritage multiple — les deux champs sont donc recopiés ici
+   * plutôt qu'hérités de `PaginationQuery`. Le plafond est le même.
+   */
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt({ message: 'Le numéro de page doit être un entier.' })
+  @Min(1)
+  page: number = 1;
+
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  @Max(100, { message: 'La taille de page ne peut pas dépasser 100 éléments.' })
+  perPage: number = 24;
 }

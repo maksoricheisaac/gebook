@@ -117,7 +117,7 @@ export function TenantDashboard() {
 
   // Cinq lignes : le document en montre quatre ou cinq, et au-delà ce n’est
   // plus un aperçu mais le tableau de l’écran « Performances ».
-  const topSales = useTenantWorkSales(range, 5);
+  const topSales = useTenantWorkSales(range, { perPage: 5 });
 
   const {
     data: timeseries,
@@ -291,13 +291,13 @@ export function TenantDashboard() {
                     />
                   ))}
                 </div>
-              ) : (topSales.data ?? []).length === 0 ? (
+              ) : (topSales.data?.data ?? []).length === 0 ? (
                 <p className="text-muted-foreground px-5 py-10 text-center text-sm">
                   Aucune vente sur cette période.
                 </p>
               ) : (
                 <ol className="divide-border divide-y">
-                  {(topSales.data ?? []).map((row, index) => (
+                  {(topSales.data?.data ?? []).map((row, index) => (
                     <li key={row.workId} className="flex items-center gap-4 px-5 py-3">
                       <span
                         aria-hidden

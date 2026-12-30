@@ -1,4 +1,5 @@
 import { apiFetch } from "@/src/lib/server/api";
+import type { Paginated } from "@gebook/shared/domain/api-types";
 
 /**
  * Profil public d'un tenant (Phase 5, vitrine). Distinct de `TenantMembership`
@@ -34,9 +35,11 @@ export function fetchTenantPublicProfile(slug: string): Promise<TenantPublicProf
   });
 }
 
-export function fetchTenantsPublic(q?: string): Promise<TenantPublicSummary[]> {
-  return apiFetch<TenantPublicSummary[]>("/tenants/public", {
-    query: q ? { q } : undefined,
+export function fetchTenantsPublic(
+  filters: { q?: string; page?: number; perPage?: number } = {},
+): Promise<Paginated<TenantPublicSummary>> {
+  return apiFetch<Paginated<TenantPublicSummary>>("/tenants/public", {
+    query: { ...filters },
     revalidate: TENANT_REVALIDATE,
   });
 }

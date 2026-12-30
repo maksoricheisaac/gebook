@@ -690,7 +690,9 @@ describe('Back-office Œuvres — accès par tenant (e2e)', () => {
         .get(`/authors?tenant=tenant-works-a-${RUN_ID}`)
         .expect(200);
 
-      const slugs = (response.body as { slug: string }[]).map((a) => a.slug);
+      const slugs = (response.body as { data: { slug: string }[] }).data.map(
+        (a) => a.slug,
+      );
       expect(slugs).toContain(`tenant-works-author-self-${RUN_ID}`);
       expect(slugs).not.toContain(`tenant-works-author-b-${RUN_ID}`);
     });

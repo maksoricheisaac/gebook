@@ -1,5 +1,6 @@
 import { Controller, Get, Param, Query } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
+import type { PaginatedResponse } from '@common/pagination/pagination.query';
 import { ListTenantsPublicQuery } from './dto/list-tenants-public.query';
 import type {
   TenantPublicProfileResponse,
@@ -29,8 +30,8 @@ export class TenantsPublicController {
   @Get()
   listPublic(
     @Query() query: ListTenantsPublicQuery,
-  ): Promise<TenantPublicSummaryResponse[]> {
-    return this.tenants.listPublic(query.q);
+  ): Promise<PaginatedResponse<TenantPublicSummaryResponse>> {
+    return this.tenants.listPublic(query);
   }
 
   @Get(':slug')

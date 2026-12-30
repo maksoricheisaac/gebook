@@ -7,6 +7,12 @@ import { SettingValueType } from '@prisma-client/client';
 import { PrismaService } from '../../prisma/prisma.service';
 import { SYSTEM_CONTEXT } from '../../prisma/rls-context';
 import {
+  PaginatedResponse,
+  PaginationQuery,
+  paginationMeta,
+  paginationSlice,
+} from '@common/pagination/pagination.query';
+import {
   credentialValues,
   UpdateProviderConfigurationDto,
 } from './dto/update-provider-configuration.dto';
@@ -69,20 +75,39 @@ export class AdminPaymentProvidersService {
     private readonly providerConfig: ProviderConfigService,
   ) {}
 
-  async list(): Promise<AdminPaymentProviderResponse[]> {
-    const [providers, defaultCode] = await Promise.all([
+  /**
+   * Un prestataire de paiement se compte sur les doigts d'une main, et cette
+   * liste ne grandira jamais vraiment. Elle est paginée quand même, pour la
+   * seule raison qui vaille : une réponse de liste a la même forme partout, et
+   * un client qui demande `?page=2` reçoit une page vide plutôt qu'un
+   * paramètre ignoré en silence. La barre de pagination, elle, ne s'affiche
+   * qu'au-delà d'une page.
+   */
+  async list(
+    query: PaginationQuery,
+  ): Promise<PaginatedResponse<AdminPaymentProviderResponse>> {
+    const where = { deletedAt: null };
+
+    const [total, providers, defaultCode] = await Promise.all([
+      this.prisma.withRlsContext(SYSTEM_CONTEXT, (tx) =>
+        tx.paymentProvider.count({ where }),
+      ),
       this.prisma.withRlsContext(SYSTEM_CONTEXT, (tx) =>
         tx.paymentProvider.findMany({
-          where: { deletedAt: null },
+          where,
           orderBy: { priority: 'asc' },
+          ...paginationSlice(query),
         }),
       ),
       this.defaultProviderCode(),
     ]);
 
-    return Promise.all(
-      providers.map((provider) => this.toResponse(provider, defaultCode)),
-    );
+    return {
+      data: await Promise.all(
+        providers.map((provider) => this.toResponse(provider, defaultCode)),
+      ),
+      meta: paginationMeta(query.page, query.perPage, total),
+    };
   }
 
   /**

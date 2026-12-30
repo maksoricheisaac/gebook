@@ -6,6 +6,7 @@ import { TenantDirectoryCard } from "@/src/components/catalog/tenant-directory-c
 import { Container, PageHeader } from "@/src/components/layout/page-shell";
 import { Reveal } from "@/src/components/motion/reveal";
 import { Button } from "@gebook/shared/ui/button";
+import { Pagination } from "@/src/components/catalog/pagination";
 import { EmptyState } from "@gebook/shared/ui/states";
 import { fetchTenantsPublic } from "@/src/lib/server/tenant-public";
 
@@ -42,7 +43,8 @@ export default async function TenantsDirectoryPage(props: PageProps<"/editeurs">
   const qParam = searchParams.q;
   const q = (Array.isArray(qParam) ? qParam[0] : qParam) ?? "";
 
-  const tenants = await fetchTenantsPublic(q || undefined);
+  const page = pageParam(searchParams.page);
+  const tenants = await fetchTenantsPublic({ q: q || undefined, page });
 
   return (
     <Container className="pb-20">
@@ -59,7 +61,7 @@ export default async function TenantsDirectoryPage(props: PageProps<"/editeurs">
         initialQuery={q}
       />
 
-      {tenants.length === 0 ? (
+      {tenants.data.length === 0 ? (
         <EmptyState
           title={
             q
@@ -84,13 +86,39 @@ export default async function TenantsDirectoryPage(props: PageProps<"/editeurs">
           stagger={0.06}
           className="divide-border grid divide-y sm:grid-cols-2 sm:gap-x-12 sm:divide-y-0 lg:grid-cols-2"
         >
-          {tenants.map((tenant) => (
+          {tenants.data.map((tenant) => (
             <li key={tenant.slug} className="border-border py-8 sm:border-t">
               <TenantDirectoryCard tenant={tenant} />
             </li>
           ))}
         </Reveal>
       )}
+
+      <Pagination
+        page={tenants.meta.page}
+        totalPages={tenants.meta.totalPages}
+        perPage={tenants.meta.perPage}
+        total={tenants.meta.total}
+        noun="Éditeur"
+        buildHref={(targetPage) =>
+          buildDirectoryHref({ q, page: targetPage === 1 ? undefined : targetPage })
+        }
+      />
     </Container>
   );
+}
+
+/** Première page implicite : `?page=1` n'apparaît jamais dans l'adresse. */
+function pageParam(value: string | string[] | undefined): number {
+  const raw = Array.isArray(value) ? value[0] : value;
+  const parsed = Number.parseInt(raw ?? "1", 10);
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : 1;
+}
+
+function buildDirectoryHref({ q, page }: { q?: string; page?: number }): string {
+  const params = new URLSearchParams();
+  if (q) params.set("q", q);
+  if (page !== undefined) params.set("page", String(page));
+  const query = params.toString();
+  return query === "" ? "/editeurs" : `/editeurs?${query}`;
 }
