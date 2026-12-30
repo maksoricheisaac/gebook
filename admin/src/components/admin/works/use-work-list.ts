@@ -6,12 +6,7 @@ import { toast } from "sonner";
 import { adminErrorMessage, adminFetch } from "@/src/lib/api/admin-api";
 import type { AuthorOption, Paginated } from "@gebook/shared/domain/api-types";
 import type { WorkStatus } from "@gebook/shared/domain/work-status";
-import type {
-  WorkCategoryOption,
-  WorkCreateFormValues,
-  WorkListItem,
-  WorkStats,
-} from "./work-create.schema";
+import type { WorkCategoryOption, WorkListItem, WorkStats } from "./work-create.schema";
 
 export const WORK_PER_PAGE = 20;
 
@@ -20,19 +15,10 @@ interface UseWorkListOptions {
   search: string;
   /** Onglet de statut, `null` pour « Toutes ». */
   status: WorkStatus | null;
-  onCreated: (workId: string) => void;
   onDeleteReset: () => void;
-  onServerError: (message: string) => void;
 }
 
-export function useWorkList({
-  page,
-  search,
-  status,
-  onCreated,
-  onDeleteReset,
-  onServerError,
-}: UseWorkListOptions) {
+export function useWorkList({ page, search, status, onDeleteReset }: UseWorkListOptions) {
   const queryClient = useQueryClient();
 
   const worksQuery = useQuery({
@@ -58,26 +44,6 @@ export function useWorkList({
     queryFn: () => adminFetch<Paginated<WorkCategoryOption>>("/categories?perPage=100"),
   });
 
-  const createMutation = useMutation({
-    mutationFn: (values: WorkCreateFormValues) =>
-      adminFetch<{ id: string }>("/works", {
-        method: "POST",
-        body: {
-          authorId: values.authorId,
-          categoryId: values.categoryId || undefined,
-          slug: values.slug,
-          translations: { fr: { title: values.title } },
-        },
-      }),
-    onSuccess: async (work) => {
-      await queryClient.invalidateQueries({ queryKey: ["admin", "works"] });
-      toast.success("Œuvre créée.");
-      onCreated(work.id);
-    },
-    onError: (error: unknown) =>
-      onServerError(adminErrorMessage(error, "Une erreur est survenue.")),
-  });
-
   const deleteMutation = useMutation({
     mutationFn: ({ id }: { id: string; title: string }) =>
       adminFetch<void>(`/works/${id}`, { method: "DELETE" }),
@@ -97,7 +63,6 @@ export function useWorkList({
     stats: statsQuery.data,
     authors: authorsQuery.data,
     categories: categoriesQuery.data,
-    createMutation,
     deleteMutation,
   };
 }

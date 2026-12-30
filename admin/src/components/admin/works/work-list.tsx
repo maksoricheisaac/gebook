@@ -1,10 +1,7 @@
 "use client";
 
-import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
-import { useForm, useWatch } from "react-hook-form";
+import { useState } from "react";
 import { BookOpenCheck, Eye, Pencil, Plus, Search, Trash2 } from "lucide-react";
 
 import { AdminPagination } from "@/src/components/admin/shell/admin-pagination";
@@ -23,23 +20,16 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@gebook/shared/ui/dialog";
-import { Field, FormError } from "@gebook/shared/ui/field";
-import { Input, Select } from "@gebook/shared/ui/input";
+import { Input } from "@gebook/shared/ui/input";
 import { RetryRow, TableSkeleton } from "@gebook/shared/ui/states";
 import { formatDate } from "@gebook/shared/utils/format";
-import { slugify } from "@gebook/shared/utils/slugify";
 import { cn } from "@gebook/shared/utils/utils";
 import {
   WORK_STATUS_LABELS,
   workStatusTone,
   type WorkStatus,
 } from "@gebook/shared/domain/work-status";
-import {
-  EMPTY_WORK_CREATE,
-  type WorkCreateFormValues,
-  workCreateSchema,
-  type WorkListItem,
-} from "./work-create.schema";
+import { type WorkListItem } from "./work-create.schema";
 import { useWorkList } from "./use-work-list";
 
 /**
@@ -81,12 +71,9 @@ const STATUS_TABS: {
  * (`AdminListQuery`, déjà supporté par l'API).
  */
 export function WorkList() {
-  const router = useRouter();
-  const [serverError, setServerError] = useState<string | null>(null);
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState<WorkStatus | null>(null);
   const [page, setPage] = useState(1);
-  const [isFormOpen, setIsFormOpen] = useState(false);
   const [toDelete, setToDelete] = useState<WorkListItem | null>(null);
   const [toView, setToView] = useState<WorkListItem | null>(null);
   const [toPreview, setToPreview] = useState<string | null>(null);
@@ -103,44 +90,13 @@ export function WorkList() {
     setPage(1);
   }
 
-  const {
-    register,
-    handleSubmit,
-    reset,
-    setValue,
-    control,
-    formState: { errors, isSubmitting },
-  } = useForm<WorkCreateFormValues>({
-    resolver: zodResolver(workCreateSchema),
-    defaultValues: EMPTY_WORK_CREATE,
+  const { worksQuery, stats, authors, categories, deleteMutation } = useWorkList({
+    page,
+    search,
+    status,
+    onDeleteReset: () => setToDelete(null),
   });
-
-  const { worksQuery, stats, authors, categories, createMutation, deleteMutation } =
-    useWorkList({
-      page,
-      search,
-      status,
-      onCreated: (workId) => {
-        setIsFormOpen(false);
-        reset(EMPTY_WORK_CREATE);
-        router.push(`/oeuvres/${workId}`);
-      },
-      onDeleteReset: () => setToDelete(null),
-      onServerError: setServerError,
-    });
   const { data: works, isLoading, isError, refetch } = worksQuery;
-
-  const titleValue = useWatch({ control, name: "title" });
-
-  useEffect(() => {
-    setValue("slug", slugify(titleValue));
-  }, [titleValue, setValue]);
-
-  const startCreate = (): void => {
-    setServerError(null);
-    reset(EMPTY_WORK_CREATE);
-    setIsFormOpen(true);
-  };
 
   const items = works?.data ?? [];
 
@@ -214,9 +170,11 @@ export function WorkList() {
                 aria-label="Rechercher une œuvre"
               />
             </div>
-            <Button type="button" size="sm" onClick={startCreate}>
-              <Plus aria-hidden />
-              Nouvelle œuvre
+            <Button asChild size="sm">
+              <Link href="/oeuvres/nouvelle">
+                <Plus aria-hidden />
+                Nouvelle œuvre
+              </Link>
             </Button>
           </div>
         }
@@ -315,84 +273,6 @@ export function WorkList() {
           </>
         )}
       </AdminTablePanel>
-
-      <Dialog
-        open={isFormOpen}
-        onOpenChange={(open) => {
-          setIsFormOpen(open);
-          if (!open) {
-            setServerError(null);
-            reset(EMPTY_WORK_CREATE);
-          }
-        }}
-      >
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Nouvelle œuvre</DialogTitle>
-          </DialogHeader>
-
-          <form onSubmit={handleSubmit((values) => createMutation.mutate(values))}>
-            <DialogBody className="space-y-5">
-              <FormError message={serverError ?? undefined} />
-              <p className="text-muted-foreground text-sm">
-                Le titre, l’adresse et l’auteur suffisent pour commencer. Le reste s’édite
-                ensuite.
-              </p>
-
-              <Field id="work-title" label="Titre" required error={errors.title?.message}>
-                <Input {...register("title")} autoFocus />
-              </Field>
-
-              <Field
-                id="work-slug"
-                label="Adresse (slug)"
-                hint="Proposée depuis le titre."
-                required
-                error={errors.slug?.message}
-              >
-                <Input {...register("slug")} />
-              </Field>
-
-              <Field
-                id="work-author"
-                label="Auteur"
-                required
-                error={errors.authorId?.message}
-              >
-                <Select {...register("authorId")}>
-                  <option value="">Choisir un auteur</option>
-                  {authors?.data.map((author) => (
-                    <option key={author.id} value={author.id}>
-                      {author.penName}
-                    </option>
-                  ))}
-                </Select>
-              </Field>
-
-              <Field id="work-category" label="Domaine" optional>
-                <Select {...register("categoryId")}>
-                  <option value="">Aucun</option>
-                  {categories?.data.map((category) => (
-                    <option key={category.id} value={category.id}>
-                      {category.name}
-                    </option>
-                  ))}
-                </Select>
-              </Field>
-            </DialogBody>
-
-            <DialogFooter>
-              <Button type="button" variant="ghost" onClick={() => setIsFormOpen(false)}>
-                Annuler
-              </Button>
-              <Button type="submit" isLoading={isSubmitting || createMutation.isPending}>
-                <Plus aria-hidden />
-                Créer et continuer
-              </Button>
-            </DialogFooter>
-          </form>
-        </DialogContent>
-      </Dialog>
 
       <Dialog open={toView !== null} onOpenChange={(open) => !open && setToView(null)}>
         <DialogContent>

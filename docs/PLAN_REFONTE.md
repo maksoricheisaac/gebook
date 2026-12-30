@@ -560,7 +560,46 @@ d'œuvre et visibles aussi dans l'espace éditeur :
 Les libellés de format n'exposent plus l'énumération brute (« PAPER ») mais
 « Numérique » et « Broché », comme le site public.
 
-**Reste de l'étape 4e** : l'assistant de création en neuf étapes.
+
+#### Étape 4e (2/2) livrée — assistant de création en neuf étapes
+
+- **Les neuf étapes du document**, dans son ordre : informations générales,
+  description, auteur, catégorie, couverture, formats, fichiers, prix,
+  vérification. Remplace la boîte de dialogue à quatre champs, désormais
+  supprimée — deux portes vers la même création auraient divergé.
+- **Le brouillon n'est créé qu'une fois le titre et l'auteur connus** :
+  `CreateWorkDto` exige `authorId`, que le document demande à la troisième
+  étape. Avant cela l'assistant annonce que rien n'est enregistré, plutôt que
+  d'afficher l'heure d'une sauvegarde imaginaire. Ensuite seulement il écrit
+  « Brouillon, enregistré automatiquement à HH:MM », avec l'heure de la
+  dernière réponse réellement reçue.
+- **L'identifiant du brouillon passe dans l'URL** (`?brouillon=…`). Sans cela,
+  un rafraîchissement laissait en base une œuvre que l'assistant ne retrouvait
+  plus : l'auteur repartait de zéro et abandonnait un brouillon orphelin.
+- **Ce qui bloque la soumission est ce que le backend exige**, ou ce qui rend
+  l'œuvre invendable : titre, auteur, au moins un format, un prix par format,
+  un fichier par format numérique. La couverture, le domaine et la longueur de
+  la présentation sont signalés sans jamais barrer la route — en faire des
+  obligations inventerait une règle métier. Dix-huit tests couvrent cette
+  distinction.
+- **Les formats sont créés indisponibles** (`isAvailable: false`) et ne passent
+  à la vente qu'à la soumission : un brouillon inachevé ne doit jamais
+  apparaître au catalogue.
+- **« Langue » est en lecture seule**. `works.language` existe, mais ni
+  `CreateWorkDto` ni `UpdateWorkDto` ne l'exposent (tâche B18) : un menu
+  déroulant n'enregistrerait rien.
+- **« Ajouter un co-auteur » n'est pas construit** et l'écran le dit :
+  `Work.authorId` désigne un auteur unique (tâche B16).
+- **Aucun « Vous recevez X FCFA par vente »** à la saisie du prix : le taux de
+  commission applicable n'est lisible par aucune route ouverte à l'auteur
+  (tâche B15). Le chiffre serait inventé.
+
+**Recette réelle, de bout en bout** : création de « Carnets du fleuve »,
+reprise du brouillon après rafraîchissement, ajout d'un format, dépôt d'un
+PDF, prix, soumission à relecture, puis retrait de la relecture — chaque
+étape vérifiée contre l'API. Le dépôt de fichier a d'abord été refusé par
+l'API, faute de service d'analyse antivirus : l'écran a correctement affiché
+l'échec au lieu d'annoncer une réussite.
 
 #### 4.4 Jeu de données de développement
 
