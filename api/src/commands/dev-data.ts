@@ -182,13 +182,17 @@ async function main(): Promise<void> {
     // ---------------------------------------------------------------------
     // Pré-requis : le seed de référence doit être passé.
     // ---------------------------------------------------------------------
-    const readerRole = await prisma.role.findUnique({
-      where: { name: 'reader' },
-      select: { id: true },
+    const roles = await prisma.role.findMany({
+      where: { name: { in: ['reader', 'admin'] } },
+      select: { id: true, name: true },
     });
-    if (!readerRole) {
+    const roleIdByName = new Map(roles.map((role) => [role.name, role.id]));
+    const missingRole = ['reader', 'admin'].find(
+      (name) => !roleIdByName.has(name),
+    );
+    if (missingRole) {
       throw new Error(
-        'Le rôle « reader » est absent : exécutez `pnpm db:seed` avant cette commande.',
+        `Le rôle « ${missingRole} » est absent : exécutez \`pnpm db:seed\` avant cette commande.`,
       );
     }
 
@@ -238,7 +242,7 @@ async function main(): Promise<void> {
           passwordHash,
           status: 'active',
           emailVerifiedAt: new Date(),
-          userRoles: { create: { roleId: readerRole.id } },
+          userRoles: { create: { roleId: roleIdByName.get(user.role)! } },
         },
       });
     }
@@ -576,7 +580,9 @@ function report(
   );
 
   for (const user of DEV_USERS) {
-    logger.log(`  ${user.email} — mot de passe : ${password}`);
+    const role =
+      user.role === 'admin' ? ' (administrateur de la plateforme)' : '';
+    logger.log(`  ${user.email}${role} — mot de passe : ${password}`);
   }
 
   logger.warn(

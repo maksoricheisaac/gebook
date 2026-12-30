@@ -46,8 +46,17 @@ export interface DevUser {
   lastName: string;
   email: string;
   phone: string;
-  /** Rôle global, au sens de la table `roles` du seed. */
-  role: 'reader';
+  /**
+   * Rôle global, au sens de la table `roles` du seed.
+   *
+   * `admin` est le rôle d'administrateur **de la plateforme** : il ouvre les
+   * écrans gardés par `@Roles('admin')` — commissions, prestataires,
+   * retraits, catégories, journal complet. Un seul compte le porte ici, et il
+   * ne possède aucun espace : un administrateur plateforme n'est pas un
+   * éditeur, et lui donner les deux casquettes masquerait les 403 que l'on
+   * cherche justement à vérifier.
+   */
+  role: 'reader' | 'admin';
 }
 
 export interface DevTenant {
@@ -106,6 +115,14 @@ export interface DevWork {
 }
 
 export const DEV_USERS: readonly DevUser[] = [
+  {
+    id: devId('a0'),
+    firstName: 'Équipe',
+    lastName: 'GeBook',
+    email: 'admin@gebook.test',
+    phone: '+242 06 555 00 12',
+    role: 'admin',
+  },
   {
     id: devId('a1'),
     firstName: 'Naomi',

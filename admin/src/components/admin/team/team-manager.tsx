@@ -23,7 +23,8 @@ import {
 } from "@gebook/shared/ui/dialog";
 import { Field, FormError } from "@gebook/shared/ui/field";
 import { Input, Select } from "@gebook/shared/ui/input";
-import { RetryRow, TableSkeleton } from "@gebook/shared/ui/states";
+import { ErrorState, RetryRow, TableSkeleton } from "@gebook/shared/ui/states";
+import { AdminApiError } from "@/src/lib/api/admin-api";
 import { useTeamManager } from "./use-team";
 import {
   EMPTY_TEAM_INVITE,
@@ -74,7 +75,18 @@ export function TeamManager() {
       removedMemberName: () => toRemove?.firstName,
     });
 
-  const { data, isLoading, isError, refetch } = listQuery;
+  const { data, isLoading, isError, error, refetch } = listQuery;
+
+  /*
+   * Un administrateur de la plateforme n'appartient à aucun espace : l'API
+   * répond 403 avec sa raison (« Sélectionnez d'abord une maison d'édition
+   * active… »). La montrer vaut mieux qu'un « réessayer » qui échouera
+   * toujours — même traitement que le journal d'activité.
+   */
+  if (isError && error instanceof AdminApiError && error.statusCode === 403) {
+    return <ErrorState title="Aucun espace sélectionné" description={error.message} />;
+  }
+
   const members = data ?? EMPTY_MEMBERS;
   const ownerCount = members.filter((member) => member.role === "owner").length;
   const adminCount = members.filter((member) => member.role === "admin").length;

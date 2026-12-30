@@ -42,6 +42,26 @@ export const ACTIVITY_ACTION_LABELS: Record<string, string> = {
   "admin.team.invite": "Membre invité",
   "admin.team.update_role": "Rôle de membre modifié",
   "admin.team.remove": "Membre retiré",
+  "admin.economic-settings.update": "Modèle économique modifié",
+  "admin.preview-settings.update": "Réglages de l'aperçu modifiés",
+  "admin.payout.approve": "Retrait approuvé",
+  "admin.payout.reject": "Retrait refusé",
+  "admin.payout.mark_paid": "Retrait marqué comme payé",
+  "tenant.payout.request": "Retrait demandé",
+  // Second facteur et mot de passe. Ces lignes sont les plus sensibles du
+  // journal : sans libellé, elles s'affichaient en clé brute — « auth.2fa.enabled ».
+  "auth.2fa.enabled": "Double authentification activée",
+  "auth.2fa.disabled": "Double authentification désactivée",
+  "auth.2fa.recovery_codes_regenerated": "Codes de récupération régénérés",
+  "auth.2fa.admin_reset": "Double authentification réinitialisée en ligne de commande",
+  "auth.login.totp_required": "Second facteur demandé",
+  "auth.login.totp_success": "Second facteur validé",
+  "auth.login.totp_failed": "Second facteur incorrect",
+  "auth.login.totp_expired": "Second facteur expiré",
+  "auth.login.recovery_success": "Connexion par code de récupération",
+  "auth.login.recovery_failed": "Code de récupération incorrect",
+  "auth.password.reset_request": "Réinitialisation de mot de passe demandée",
+  "auth.password.reset": "Mot de passe réinitialisé",
 };
 
 export function activityActionLabel(action: string): string {
@@ -60,6 +80,8 @@ export const ACTIVITY_ENTITY_LABELS: Record<string, string> = {
   user: "utilisateur",
   tenant_member: "membre",
   distribution_terms: "conditions de répartition",
+  payout: "demande de retrait",
+  setting: "réglage",
 };
 
 export function activityEntityLabel(entityType: string | null): string | null {

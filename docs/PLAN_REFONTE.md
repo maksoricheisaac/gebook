@@ -243,11 +243,19 @@ contourné : l'écran dit moins, plutôt que de dire faux.
 
 **État au 29 décembre 2026 : fait.** `api/src/commands/dev-data.ts`, lancée par
 `pnpm db:dev-data`, pose en base locale ce que `seed.ts` n'a pas le droit de
-poser : 3 comptes vérifiés, 2 espaces de types différents, 4 auteurs dont deux
+poser : 4 comptes vérifiés, 2 espaces de types différents, 4 auteurs dont deux
 sans compte, 9 œuvres avec leurs formats, leurs prix en XAF, leurs couvertures,
 leurs portraits et leurs fichiers PDF. Sept œuvres sont au catalogue public, une
 est `tenant_only` et une en brouillon — pas par décoration : sans elles, rien ne
 prouve que les règles de visibilité tiennent.
+
+Un quatrième compte s'y est ajouté le 30 décembre 2026 : `admin@gebook.test`,
+seul porteur du rôle global `admin`, sans espace. Sans lui, les écrans gardés
+par `@Roles('admin')` — commissions, prestataires, retraits, catégories,
+journal complet — n'étaient vérifiables qu'avec le compte du propriétaire du
+dépôt. Il ne possède aucun espace volontairement : un administrateur plateforme
+n'est pas un éditeur, et lui donner les deux casquettes masquerait les 403 que
+l'on cherche justement à vérifier.
 
 Vérifié contre l'API réelle : 7 œuvres au catalogue agrégé, l'œuvre
 `tenant_only` accessible par lien direct mais absente de l'agrégat, le brouillon
@@ -690,12 +698,38 @@ l'écran ou documentée plutôt que simulée : liste et détail des utilisateurs
 réordonnancement des catégories (B21), réattribution des œuvres à la
 suppression d'une catégorie (B14).
 
-*Vérifications* : `pnpm -r test` — shared 108, admin 129, web 126 ;
-`pnpm -r lint` ; `pnpm -r typecheck` ; `pnpm -r lint:arch` ; `pnpm build`
-dans `admin`. **Le contrôle visuel reste à faire** : les écrans
-d'administration de la plateforme exigent une session `admin` plateforme, et
-le seul compte qui porte ce rôle dans la base de développement est celui du
-propriétaire du dépôt. Le jeu de données `dev-data` n'en crée aucun.
+**Écran de relecture.** Le document donne un panneau « Décision » sur l'œuvre
+soumise : les quatre points de contrôle, « Publier l'œuvre », « Demander des
+corrections », « Refuser » et le message à l'auteur. Les trois décisions sont
+distinctes dans le modèle, pas seulement à l'écran — `published`, `draft`,
+`rejected` avec son `statusReason`, que `sendWorkRejected` transmet par
+e-mail. Les quatre points ne sont enregistrés nulle part : ils retiennent le
+bouton « Publier » tant qu'ils ne sont pas faits, et l'écran le dit.
+
+*Vérifications* : `pnpm -r test` — shared 108, admin 136, web 126, api 308 ;
+`pnpm -r lint` et `pnpm lint` (api) ; `pnpm -r typecheck` et `tsc --noEmit`
+(api) ; `pnpm -r lint:arch` ; `pnpm build` dans `admin`.
+
+**Contrôle visuel fait**, en session administrateur de la plateforme
+(`admin@gebook.test`, second facteur activé — l'administration l'exige) :
+tableau de bord et ses deux nouveaux panneaux, commissions (règle d'essai
+créée puis supprimée : l'avertissement de neutralisation apparaît et
+disparaît, l'historique se rafraîchit), prestataires et son environnement en
+lecture seule, `/oeuvres?statut=en-relecture`, relecture complète d'une œuvre
+— refus avec motif (courriel reçu par l'auteur, motif au journal) puis
+publication —, catégories et son avertissement chiffré, journal d'activité,
+retraits, modèle économique, auteurs, commandes, mise en avant, équipe.
+
+Quatre défauts trouvés à l'écran et corrigés dans la foulée :
+
+1. la fiche d'œuvre annonçait « Éditeur GeBook » à un administrateur de la
+   plateforme — `isPlatformAdmin` n'était pas transmis au composant ;
+2. dix-huit codes d'action s'affichaient en clair dans le journal
+   (« auth.2fa.enabled ») faute de libellé ;
+3. « Équipe » répondait « n'ont pas pu être chargées » à un administrateur
+   sans espace, alors que l'API renvoie un 403 explicite — désormais affiché ;
+4. la confirmation de publication promettait un e-mail à l'auteur que l'API
+   n'envoie pas (tâche B23) — texte corrigé.
 
 ### Lot 6 — Responsive et recette finale
 

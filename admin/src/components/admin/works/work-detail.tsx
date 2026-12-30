@@ -27,6 +27,8 @@ import { PublicationTimeline } from "@/src/components/admin/works/publication-ti
 import { WorkFicheForm } from "@/src/components/admin/works/work-editor";
 import { WorkFiles } from "@/src/components/admin/works/work-files";
 import { WorkSales } from "@/src/components/admin/works/work-sales";
+import { WorkReviewPanel } from "@/src/components/admin/works/work-review-panel";
+import { awaitsReviewDecision } from "@/src/components/admin/works/work-review";
 import { BookPreview } from "@/src/components/preview/book-preview";
 import { adminSpaceKind, SPACE_LABEL } from "@/src/components/admin/shell/admin-space";
 import { useTenant } from "@/src/components/providers/tenant-provider";
@@ -60,19 +62,26 @@ const TABS: readonly AdminTab<TabKey>[] = [
  * Les onglets sont un état local et non des routes : tout vient d'une seule
  * requête, et changer d'onglet ne doit pas perdre une saisie en cours.
  */
-export function WorkDetail({ workId }: { workId: string }) {
+export function WorkDetail({
+  workId,
+  isPlatformAdmin,
+}: {
+  workId: string;
+  isPlatformAdmin: boolean;
+}) {
   const [tab, setTab] = useState<TabKey>("suivi");
   const [confirmWithdraw, setConfirmWithdraw] = useState(false);
   const tabsId = useTabsId();
   const queryClient = useQueryClient();
   const { role, activeTenant } = useTenant();
   /*
-   * Seule la question « sommes-nous dans un espace auteur ? » compte ici : elle
-   * décide quelle agrégation de ventes interroger. `isPlatformAdmin` n'est pas
-   * disponible côté client et ne changerait pas la réponse — un administrateur
+   * `isPlatformAdmin` vient du serveur (`requireAdminAccess`) : il n'est pas
+   * dans le contexte client, et sans lui un administrateur plateforme était
+   * pris pour un éditeur — le titre de l'onglet annonçait « Éditeur GeBook ».
+   * Il ne change pas l'agrégation de ventes interrogée : un administrateur
    * plateforme lit les ventes de l'espace actif, comme un éditeur.
    */
-  const space = adminSpaceKind(false, role, activeTenant?.tenantType ?? null);
+  const space = adminSpaceKind(isPlatformAdmin, role, activeTenant?.tenantType ?? null);
   const isAuthorSpace = space === "author";
 
   const workQuery = useQuery({
@@ -170,7 +179,12 @@ export function WorkDetail({ workId }: { workId: string }) {
                 publishedAt={work.publishedAt}
               />
 
-              {canWithdrawFromReview(work.status) && (
+              {/*
+               * Pour l'administration, « Demander des corrections » du panneau de
+               * décision fait déjà ce retrait, et le dit mieux. Deux boutons pour
+               * la même transition laisseraient croire à deux effets.
+               */}
+              {!isPlatformAdmin && canWithdrawFromReview(work.status) && (
                 <div className="border-border mt-6 border-t pt-5">
                   <Button
                     type="button"
@@ -189,32 +203,38 @@ export function WorkDetail({ workId }: { workId: string }) {
               )}
             </AdminPanel>
 
-            <AdminPanel title="Fiche">
-              <dl className="space-y-3 text-sm">
-                <WorkFact label="Langue" value={work.language} />
-                <WorkFact
-                  label="Pages"
-                  value={work.pageCount === null ? null : String(work.pageCount)}
-                />
-                <WorkFact
-                  label="Année"
-                  value={
-                    work.publicationYear === null ? null : String(work.publicationYear)
-                  }
-                />
-                <WorkFact label="ISBN" value={work.isbn} />
-                <WorkFact label="Édition" value={work.edition} />
-              </dl>
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                className="mt-4 -ml-2"
-                onClick={() => setTab("fiche")}
-              >
-                Modifier la fiche
-              </Button>
-            </AdminPanel>
+            <div className="space-y-6">
+              {isPlatformAdmin && awaitsReviewDecision(work.status) && (
+                <WorkReviewPanel work={work} />
+              )}
+
+              <AdminPanel title="Fiche">
+                <dl className="space-y-3 text-sm">
+                  <WorkFact label="Langue" value={work.language} />
+                  <WorkFact
+                    label="Pages"
+                    value={work.pageCount === null ? null : String(work.pageCount)}
+                  />
+                  <WorkFact
+                    label="Année"
+                    value={
+                      work.publicationYear === null ? null : String(work.publicationYear)
+                    }
+                  />
+                  <WorkFact label="ISBN" value={work.isbn} />
+                  <WorkFact label="Édition" value={work.edition} />
+                </dl>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  className="mt-4 -ml-2"
+                  onClick={() => setTab("fiche")}
+                >
+                  Modifier la fiche
+                </Button>
+              </AdminPanel>
+            </div>
           </div>
         </AdminTabPanel>
       )}
