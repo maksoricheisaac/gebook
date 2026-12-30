@@ -70,9 +70,13 @@ const STATUS_TABS: {
  * back-office). La pagination et la recherche passent par le serveur
  * (`AdminListQuery`, déjà supporté par l'API).
  */
-export function WorkList() {
+export function WorkList({
+  initialStatus = null,
+}: {
+  initialStatus?: WorkStatus | null;
+}) {
   const [search, setSearch] = useState("");
-  const [status, setStatus] = useState<WorkStatus | null>(null);
+  const [status, setStatus] = useState<WorkStatus | null>(initialStatus);
   const [page, setPage] = useState(1);
   const [toDelete, setToDelete] = useState<WorkListItem | null>(null);
   const [toView, setToView] = useState<WorkListItem | null>(null);

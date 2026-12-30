@@ -4,6 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useMemo, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import {
+  AlertTriangle,
   CheckCircle2,
   Filter,
   Percent,
@@ -15,6 +16,7 @@ import {
 } from "lucide-react";
 
 import {
+  AdminPanel,
   AdminStatCard,
   AdminStatGrid,
   AdminTablePanel,
@@ -35,7 +37,7 @@ import {
 import { Field, FormError } from "@gebook/shared/ui/field";
 import { Input } from "@gebook/shared/ui/input";
 import { RetryRow, TableSkeleton } from "@gebook/shared/ui/states";
-import { formatDate } from "@gebook/shared/utils/format";
+import { formatDate, formatDateTime } from "@gebook/shared/utils/format";
 import {
   BASE_LABELS,
   type CommissionRule,
@@ -47,6 +49,11 @@ import {
   TENANT_TYPE_LABELS,
 } from "./commission-rule.schema";
 import { useCommissionRules } from "./use-commission-rules";
+import {
+  commissionRuleHistory,
+  type CommissionRuleLogEntry,
+} from "./commission-rule-history";
+import { ruleInsights, SCOPE_LABELS, type RuleInsight } from "./commission-rule-scope";
 
 const EMPTY_RULES: CommissionRule[] = [];
 
@@ -76,23 +83,29 @@ export function CommissionRuleManager() {
     defaultValues: EMPTY_COMMISSION_RULE,
   });
 
-  const { rulesQuery, tenants, createMutation, updateMutation, deleteMutation } =
-    useCommissionRules({
-      editing,
-      onSaved: () => {
-        setEditing(null);
-        reset(EMPTY_COMMISSION_RULE);
+  const {
+    rulesQuery,
+    historyQuery,
+    tenants,
+    createMutation,
+    updateMutation,
+    deleteMutation,
+  } = useCommissionRules({
+    editing,
+    onSaved: () => {
+      setEditing(null);
+      reset(EMPTY_COMMISSION_RULE);
+      setServerError(null);
+      setIsFormOpen(false);
+    },
+    onDeleteReset: (clearServerError) => {
+      setToDelete(null);
+      if (clearServerError) {
         setServerError(null);
-        setIsFormOpen(false);
-      },
-      onDeleteReset: (clearServerError) => {
-        setToDelete(null);
-        if (clearServerError) {
-          setServerError(null);
-        }
-      },
-      onServerError: setServerError,
-    });
+      }
+    },
+    onServerError: setServerError,
+  });
   const { data, isLoading, isError, refetch } = rulesQuery;
 
   // `useWatch` plutôt que le `watch()` rendu par `useForm()` : ce dernier est
@@ -135,6 +148,22 @@ export function CommissionRuleManager() {
     return rules.filter((rule) => rule.name.toLowerCase().includes(query));
   }, [rules, search]);
 
+  /*
+   * Portée de chaque règle, et règles qui la précèdent. `selectRule()` côté
+   * API arbitre déjà ; l'écran taisait le résultat, au point qu'une règle
+   * saisie pouvait n'être jamais appliquée sans que personne ne le voie.
+   */
+  const insights = useMemo(
+    () =>
+      ruleInsights(
+        rules,
+        new Map(tenants.map((tenant) => [tenant.id, tenant.type])),
+        new Date(),
+      ),
+    [rules, tenants],
+  );
+  const maskedCount = [...insights.values()].filter((i) => i.maskedBy !== null).length;
+
   const activeCount = rules.filter((rule) => rule.status === "active").length;
   const generalCount = rules.filter(
     (rule) => commissionRuleScopeOf(rule) === "global",
@@ -158,6 +187,24 @@ export function CommissionRuleManager() {
           icon={Filter}
         />
       </AdminStatGrid>
+
+      {maskedCount > 0 && (
+        <div
+          role="alert"
+          className="border-destructive/30 bg-destructive/5 rounded-panel border p-4"
+        >
+          <p className="type-libelle text-destructive flex items-center gap-2">
+            <AlertTriangle aria-hidden className="size-4" />
+            {maskedCount === 1
+              ? "Une règle ne s’appliquera jamais"
+              : `${maskedCount} règles ne s’appliqueront jamais`}
+          </p>
+          <p className="type-caption mt-1">
+            À portée égale, c’est la règle entrée en vigueur le plus récemment qui
+            l’emporte. Les règles concernées sont signalées dans le tableau.
+          </p>
+        </div>
+      )}
 
       <AdminTablePanel
         title="Règles en place"
@@ -195,6 +242,7 @@ export function CommissionRuleManager() {
             head={
               <>
                 <th scope="col">Règle</th>
+                <th scope="col">Portée</th>
                 <th scope="col">Taux</th>
                 <th scope="col">Base de calcul</th>
                 <th scope="col">En vigueur</th>
@@ -206,7 +254,7 @@ export function CommissionRuleManager() {
             }
           >
             {filtered.length === 0 ? (
-              <DataRowFull colSpan={6}>
+              <DataRowFull colSpan={7}>
                 {search
                   ? "Aucune règle ne correspond à cette recherche."
                   : "Aucune règle de commission pour le moment."}
@@ -216,9 +264,16 @@ export function CommissionRuleManager() {
                 <DataRow key={rule.id}>
                   <td>
                     <span className="text-secondary font-medium">{rule.name}</span>
-                    <span className="type-caption block">
-                      {commissionRuleScopeDetail(rule)}
-                    </span>
+                    {insights.get(rule.id)?.maskedBy && (
+                      <span className="type-caption text-destructive mt-0.5 flex items-start gap-1.5">
+                        <AlertTriangle aria-hidden className="mt-0.5 size-3.5 shrink-0" />
+                        Jamais appliquée : « {insights.get(rule.id)?.maskedBy?.name} » a
+                        la même portée et est entrée en vigueur plus tard.
+                      </span>
+                    )}
+                  </td>
+                  <td>
+                    <ScopeCell rule={rule} insight={insights.get(rule.id)} />
                   </td>
                   <td className="tnum text-secondary">
                     {rule.commissionType === "percentage"
@@ -263,6 +318,14 @@ export function CommissionRuleManager() {
           </DataTable>
         )}
       </AdminTablePanel>
+
+      <RuleHistory
+        entries={historyQuery.data?.data}
+        isLoading={historyQuery.isLoading}
+        isError={historyQuery.isError}
+        onRetry={() => void historyQuery.refetch()}
+        rules={rules}
+      />
 
       <Dialog
         open={isFormOpen}
@@ -470,5 +533,97 @@ export function CommissionRuleManager() {
         onConfirm={() => toDelete && deleteMutation.mutate(toDelete)}
       />
     </div>
+  );
+}
+
+/**
+ * Portée d'une règle : son niveau, sa cible, et ce qui la précède.
+ *
+ * Le recouvrement des portées est voulu — c'est la raison d'être de la
+ * hiérarchie. Ce qui ne doit pas rester muet, c'est le nombre de règles plus
+ * spécifiques qui passeront avant celle-ci : sans ce chiffre, un taux saisi
+ * ici semble s'appliquer partout.
+ */
+function ScopeCell({
+  rule,
+  insight,
+}: {
+  rule: CommissionRule;
+  insight: RuleInsight | undefined;
+}) {
+  const scope = commissionRuleScopeOf(rule);
+
+  return (
+    <div className="min-w-0">
+      <Badge variant={scope === "global" ? "neutral" : "info"}>
+        {SCOPE_LABELS[scope]}
+      </Badge>
+      <span className="type-caption mt-1 block">{commissionRuleScopeDetail(rule)}</span>
+      {insight !== undefined && insight.moreSpecificCount > 0 && (
+        <span className="type-caption mt-0.5 block">
+          {insight.moreSpecificCount === 1
+            ? "1 règle plus spécifique passe avant."
+            : `${insight.moreSpecificCount} règles plus spécifiques passent avant.`}
+        </span>
+      )}
+    </div>
+  );
+}
+
+/**
+ * Historique des règles — panneau du document validé.
+ *
+ * Alimenté par le journal d'activité réel (`entityType: commission_rule`), pas
+ * par une liste reconstituée : chaque ligne correspond à une écriture de
+ * `AdminCommissionRulesService`. Le journal est immuable, donc l'historique
+ * aussi.
+ */
+function RuleHistory({
+  entries,
+  isLoading,
+  isError,
+  onRetry,
+  rules,
+}: {
+  entries: CommissionRuleLogEntry[] | undefined;
+  isLoading: boolean;
+  isError: boolean;
+  onRetry: () => void;
+  rules: readonly CommissionRule[];
+}) {
+  const lines = commissionRuleHistory(entries ?? [], rules);
+
+  return (
+    <AdminPanel
+      title="Historique des règles"
+      description="Les dix dernières écritures du journal d'activité. Les entrées ne peuvent pas être modifiées."
+    >
+      {isLoading ? (
+        <p className="type-caption">Chargement…</p>
+      ) : isError ? (
+        <div className="flex flex-wrap items-center gap-3">
+          <p className="type-caption">L’historique n’a pas pu être chargé.</p>
+          <Button variant="outline" size="sm" onClick={onRetry}>
+            Réessayer
+          </Button>
+        </div>
+      ) : lines.length === 0 ? (
+        <p className="type-caption">
+          Aucune règle n’a encore été créée, modifiée ou supprimée.
+        </p>
+      ) : (
+        <ol className="space-y-3">
+          {lines.map((line) => (
+            <li key={line.id} className="border-border border-l-2 pl-3">
+              <p className="text-secondary type-small">
+                {line.text}
+                {line.actor !== null && ` — par ${line.actor}`}
+              </p>
+              <p className="type-caption">{formatDateTime(line.createdAt)}</p>
+            </li>
+          ))}
+        </ol>
+      )}
+    </AdminPanel>
   );
 }

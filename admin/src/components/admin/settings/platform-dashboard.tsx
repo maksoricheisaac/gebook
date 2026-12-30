@@ -20,6 +20,7 @@ import type { PlatformStatistics } from "@gebook/shared/domain/api-types";
 import { formatPrice } from "@gebook/shared/utils/format";
 import type { CurrentUser } from "@gebook/shared/domain/auth-shared";
 import { useStatisticsDashboard } from "./use-statistics-dashboard";
+import { PlatformRecentPanels, WorksToReview } from "./platform-attention";
 import type { CatalogSnapshot } from "./statistics.schema";
 
 export function PlatformDashboard({
@@ -64,6 +65,8 @@ export function PlatformDashboard({
           </Button>
         }
       />
+
+      <WorksToReview />
 
       <AdminStatGrid>
         <AdminStatCard label="Œuvres en ligne" value={catalog.publishedWorks} />
@@ -186,6 +189,8 @@ export function PlatformDashboard({
           )}
         </div>
       </section>
+
+      <PlatformRecentPanels />
     </>
   );
 }

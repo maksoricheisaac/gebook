@@ -36,7 +36,7 @@ import {
   DialogTitle,
 } from "@gebook/shared/ui/dialog";
 import { Field, FormError } from "@gebook/shared/ui/field";
-import { Input, Select } from "@gebook/shared/ui/input";
+import { Input } from "@gebook/shared/ui/input";
 import { RetryRow, TableSkeleton } from "@gebook/shared/ui/states";
 import {
   type AdminPaymentProvider,
@@ -375,28 +375,31 @@ export function PaymentProvidersManager() {
                   </div>
                 )}
 
-                <Field
-                  id="cfg-environment"
-                  label="Environnement"
-                  hint="Basculez en production une fois de vrais identifiants renseignés — jamais avant."
-                >
-                  <Select
-                    value={capabilities.environment}
-                    onChange={(event) =>
-                      setCapabilities((current) =>
-                        current
-                          ? {
-                              ...current,
-                              environment: event.target.value as "sandbox" | "production",
-                            }
-                          : current,
-                      )
-                    }
-                  >
-                    <option value="sandbox">Sandbox</option>
-                    <option value="production">Production</option>
-                  </Select>
-                </Field>
+                <div className="grid gap-3">
+                  <h3 className="text-secondary text-sm font-semibold">Environnement</h3>
+                  <div className="border-border rounded-control flex flex-wrap items-center gap-2.5 border px-3 py-2">
+                    <Badge
+                      variant={
+                        capabilities.environment === "production" ? "danger" : "info"
+                      }
+                    >
+                      {capabilities.environment === "production"
+                        ? "PRODUCTION"
+                        : "SANDBOX"}
+                    </Badge>
+                    <span className="type-caption">
+                      {capabilities.environment === "production"
+                        ? "Les paiements de ce prestataire sont réels."
+                        : "Aucun paiement réel n’est encaissé par ce prestataire."}
+                    </span>
+                  </div>
+                  <p className="type-caption">
+                    La bascule entre bac à sable et production ne se fait pas depuis cette
+                    page : elle est indissociable des identifiants, qui diffèrent entre
+                    les deux environnements. Un clic de travers encaisserait de vrais
+                    paiements avec des clés de test, ou l’inverse.
+                  </p>
+                </div>
 
                 <div className="grid gap-3">
                   <h3 className="text-secondary text-sm font-semibold">Disponibilité</h3>

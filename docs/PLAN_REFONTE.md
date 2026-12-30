@@ -635,11 +635,67 @@ Les quatre points marqués « à confirmer » par le document ont été tranché
 - **Suppression d'une catégorie** : refusée sans catégorie de destination —
   tâche B14.
 
-Les deux premiers sont implémentables dans ce lot ; les deux derniers passent
-par leur tâche backend, spécifiée avant écriture.
+Les deux premiers sont livrés ; les deux derniers passent par leur tâche
+backend, spécifiée avant écriture.
 
 *Terminé quand* : chaque tableau filtre et pagine pour de vrai, chaque action
 sensible passe par son guard, et aucune statistique n'est codée en dur.
+
+#### Lot 5 livré — administration GeBook
+
+Audit d'abord : les onze écrans d'administration du document ont été comparés
+un par un aux routes existantes. **Dix existent déjà** ; deux n'ont aucune API
+et ne sont donc pas construits.
+
+**Barre latérale remise sur le document.** Trois groupes et non quatre —
+« Catalogue » (Œuvres, Catégories, Auteurs, Mise en avant), « Ventes »
+(Commandes, Commissions, Prestataires, Retraits, Modèle économique),
+« Plateforme » (Journal d'activité, Équipe). Le découpage « Finance » /
+« Espace » introduit à l'étape 4b était une proposition : il cède la place.
+L'entrée qui menait à `/paiements` s'appelle désormais « Prestataires », parce
+que c'est tout ce que cette page porte — la liste des paiements du document n'a
+pas d'API.
+
+**Commissions.** Colonne « Portée » (Auteur, Espace, Type d'espace, Globale)
+avec sa cible et le nombre de règles plus spécifiques qui passent avant ;
+avertissement rouge sur toute règle qu'une règle de même portée, entrée en
+vigueur plus tard, neutralise définitivement, avec un rappel en tête de page.
+Le calcul vit dans `commission-rule-scope.ts` (onze tests) et réutilise
+l'arbitrage de `selectRule()` sans le dupliquer. Panneau « Historique des
+règles » du document, alimenté par le journal d'activité réel
+(`GET /admin/logs?entityType=commission_rule`, six tests) : le taux qu'affiche
+la maquette dans chaque ligne n'est pas repris, `activity_logs` ne le conserve
+pas et le reconstituer afficherait la valeur d'aujourd'hui sous une date
+d'hier.
+
+**Prestataires.** L'environnement (bac à sable / production) passe en lecture
+seule, avec sa raison : la bascule est indissociable des identifiants, qui
+diffèrent d'un environnement à l'autre.
+
+**Tableau de bord.** Bandeau « N œuvres en relecture » avec son bouton
+« Relire », qui ouvre la liste filtrée — `/oeuvres?statut=en-relecture`, le
+filtre de statut devient adressable. Panneaux « Dernières commandes » et
+« Activité récente ». Tout vient de routes existantes ; le bandeau
+« 3 paiements à vérifier » du document n'est pas construit, faute d'API.
+
+**Catégories.** La confirmation de suppression annonce le nombre exact
+d'œuvres rattachées — la même valeur que la colonne « Livres » — et ce qu'il
+leur arrive. Le menu « Déplacer les œuvres vers » n'est pas construit : l'API
+décatégorise (`onDelete: SetNull`), proposer une destination qui ne serait pas
+respectée serait un faux (B14).
+
+**Quatre promesses du document délibérément non tenues**, chacune dite à
+l'écran ou documentée plutôt que simulée : liste et détail des utilisateurs
+(B19), liste et détail des paiements avec son journal d'événements (B20),
+réordonnancement des catégories (B21), réattribution des œuvres à la
+suppression d'une catégorie (B14).
+
+*Vérifications* : `pnpm -r test` — shared 108, admin 129, web 126 ;
+`pnpm -r lint` ; `pnpm -r typecheck` ; `pnpm -r lint:arch` ; `pnpm build`
+dans `admin`. **Le contrôle visuel reste à faire** : les écrans
+d'administration de la plateforme exigent une session `admin` plateforme, et
+le seul compte qui porte ce rôle dans la base de développement est celui du
+propriétaire du dépôt. Le jeu de données `dev-data` n'en crée aucun.
 
 ### Lot 6 — Responsive et recette finale
 

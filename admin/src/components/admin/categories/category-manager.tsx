@@ -23,6 +23,7 @@ import {
 } from "@/src/components/admin/shell/admin-page";
 import { DataTableActionMenu } from "@/src/components/admin/shell/data-table-action-menu";
 import { ConfirmDialog } from "@gebook/shared/ui/confirm-dialog";
+import { deleteCategoryWarning } from "./delete-category-warning";
 import { LocaleTabs } from "@/src/components/admin/shell/locale-tabs";
 import { Badge } from "@gebook/shared/ui/badge";
 import { Button } from "@gebook/shared/ui/button";
@@ -396,9 +397,7 @@ export function CategoryManager() {
         open={toDelete !== null}
         title="Supprimer cette catégorie ?"
         description={
-          toDelete
-            ? `« ${toDelete.name} » disparaîtra des filtres du catalogue. Les œuvres qui y sont rattachées ne seront pas supprimées.`
-            : ""
+          toDelete ? deleteCategoryWarning(toDelete.name, toDelete._count.works) : ""
         }
         confirmLabel="Supprimer la catégorie"
         isPending={deleteMutation.isPending}

@@ -442,15 +442,15 @@ ci-dessus passent toutes par `TenantAccessGuard`, et RLS décide du reste.
 
 | Écran du document | Route | État |
 | --- | --- | --- |
-| Tableau de bord | `/` | 🔁 |
-| Utilisateurs / détail | — | 🆕 |
+| Tableau de bord | `/` | 🔁 + bandeau « œuvres en relecture », « Dernières commandes », « Activité récente » (lot 5). Le bandeau « paiements à vérifier » du document reste dehors : B20. |
+| Utilisateurs / détail | — | ❌ sans API (**B19**) |
 | Auteurs et éditeurs / détail | `/auteurs`, `/auteurs/[id]` | 🔁 |
 | Œuvres / détail / relecture | `/oeuvres`, `/oeuvres/[id]` | 🔁 |
-| Catégories (+ suppression) | `/categories`, `/categories/[id]` | 🔁 |
+| Catégories (+ suppression) | `/categories`, `/categories/[id]` | 🔁 + nombre d'œuvres annoncé avant suppression (lot 5). Le réordonnancement par glisser-déposer reste dehors : B21 ; la réattribution : B14. |
 | Commandes / détail / annulation | `/commandes`, `/commandes/[id]` | 🔁 |
-| Paiements / détail et événements | `/paiements` | 🔁 + 🆕 détail |
-| Commissions / règles / historique | `/commissions` | 🔁 |
-| Prestataires / configuration | `/paiements` (onglet) | 🔁 à extraire en page propre |
+| Paiements / détail et événements | `/paiements` | ❌ sans API (**B20**) |
+| Commissions / règles / historique | `/commissions` | 🔁 + colonne « Portée » et avertissement de neutralisation (lot 5) |
+| Prestataires / configuration | `/paiements` | 🔁 **page propre** : `/paiements` ne porte que les prestataires, il n’y a pas d’onglet à extraire. |
 | Journal d'activité | `/logs` | 🔁 |
 | Paramètres | `/parametres` | 🔁 |
 
@@ -474,7 +474,18 @@ main, réattribution des œuvres lors d'une suppression de catégorie.
 | **Marquer un paiement en échec à la main** | Action ouverte, mais encadrée : réservée au rôle `admin` plateforme, motif obligatoire, tracée au journal d'activité, **refusée sur un paiement déjà `succeeded`**. Un humain peut contredire le prestataire sur un paiement resté en attente, jamais sur un paiement abouti. | Tâche backend **B13**, spécifiée avant écriture. |
 | **Réattribution des œuvres à la suppression d'une catégorie** | La suppression d'une catégorie non vide est **refusée** tant qu'une catégorie de destination n'est pas fournie. L'écran annonce le nombre d'œuvres concernées avant d'agir. Le `onDelete: SetNull` actuel décatégorise en silence. | Tâche backend **B14**, spécifiée avant écriture. |
 
-Les deux premiers points sont implémentables dans le lot 5. Les deux derniers
+**Les deux premiers sont livrés au lot 5.** « Commissions » affiche désormais
+une colonne « Portée » (Auteur, Espace, Type d'espace, Globale), le nombre de
+règles plus spécifiques qui passent avant, et un avertissement rouge sur toute
+règle qu'une règle de même portée, entrée en vigueur plus tard, neutralise
+définitivement — avec un rappel en tête de page. Le calcul vit dans
+`admin/src/components/admin/settings/commission-rule-scope.ts`, onze cas de
+test, et réutilise l'arbitrage de `selectRule()` sans le dupliquer.
+« Paiements » affiche l'environnement du prestataire en lecture seule, avec la
+raison : la bascule est indissociable des identifiants, qui diffèrent entre bac
+à sable et production.
+
+Les deux derniers
 touchent les paiements et les règles métier : chacun passe par sa tâche
 backend, proposée avec sa spécification avant toute écriture, comme le brief
 l'exige.
@@ -505,6 +516,9 @@ Récapitulatif, sans contournement possible côté frontend.
 | **B12c** — Agrégation des ventes d’un auteur | « Ventes par œuvre » et « Exemplaires vendus » de l’espace auteur | **Livrée** (lot 4d). `GET /authors/me/sales/works` et `/sales/units-timeseries`, bornées à l’`author_id` du demandeur ; deux cas e2e supplémentaires. |
 | **B13** — Marquer un paiement en échec à la main | Action du détail de paiement | **Absente**, et ouverte par décision du 30 décembre 2026. Rôle `admin` plateforme uniquement, motif obligatoire, trace au journal d'activité, refusée sur un paiement déjà `succeeded`. |
 | **B14** — Garde-fou à la suppression d'une catégorie | Écran « Catégories » | **Absent**. `onDelete: SetNull` décatégorise les œuvres en silence. Par décision du 30 décembre 2026 : refus tant qu'aucune catégorie de destination n'est fournie, et comptage des œuvres annoncé avant d'agir. |
+| **B21** — Ordre d'affichage des catégories | « Glissez les lignes pour changer l'ordre d'affichage » | **Absent du modèle**. La table `categories` n'a aucune colonne de rang, et `GET /categories` trie par nom. Les lignes ne sont pas rendues glissables : un glissement sans effet serait un faux. |
+| **B19** — Liste et détail des utilisateurs | « Utilisateurs / détail » de l'administration | **Absent**. Aucun contrôleur `admin/users` : ni liste, ni détail, ni changement de rôle ou de statut. Les seuls comptes visibles depuis le back-office sont les auteurs (`/auteurs`) et les membres d'un espace (`/team`). L'écran n'est pas construit. |
+| **B20** — Liste et détail des paiements | « Paiements / détail et événements » de l'administration | **Absent**. Aucun contrôleur `admin/payments`. Les paiements ne sont lisibles qu'à travers leur commande (`/admin/orders/:id`), sans journal d'événements prestataire. `/paiements` ne porte donc que la configuration des prestataires. **B13** en dépend : l'action « marquer en échec » n'a pas d'écran où vivre. |
 | **B15** — Taux de commission lisible par l'auteur | « Vous recevez X FCFA par vente », étape « Prix » de l'assistant | **Absent**. `GET /admin/commission-rules` est réservé au rôle `admin` de la plateforme, et `/authors/me/revenue` ne renvoie que des totaux — nuls pour une œuvre qui n'a jamais été vendue. Le montant net n'est donc pas affiché à la saisie du prix : il serait inventé. |
 | **B16** — Co-auteurs d'une œuvre | « Ajouter un co-auteur », étape « Auteur(s) » | **Absent du modèle**. `Work.authorId` désigne un auteur unique, et aucune table n'associe plusieurs auteurs à une œuvre. Le bouton de la maquette n'est pas construit. |
 | **B17** — Date de soumission à la relecture | Frise « Suivi de publication » | **Absente**. `works` stocke `createdAt` et `publishedAt`, pas d'horodatage de soumission. Le jalon affiche son état, jamais une date reconstituée. |

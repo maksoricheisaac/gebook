@@ -4,6 +4,7 @@ import { AdminPageHeader } from "@/src/components/admin/shell/admin-page";
 import { adminSpaceKind } from "@/src/components/admin/shell/admin-space";
 import { WorkList } from "@/src/components/admin/works/work-list";
 import { requireAdminAccess } from "@/src/lib/server/auth";
+import { workListStatus } from "@/src/components/admin/works/work-list-status";
 
 export const dynamic = "force-dynamic";
 
@@ -20,8 +21,10 @@ export const metadata: Metadata = {
  * pluriel impersonnel laisserait croire à un auteur qu'il voit le catalogue
  * entier.
  */
-export default async function AdminWorksPage() {
+export default async function AdminWorksPage({ searchParams }: PageProps<"/oeuvres">) {
   const { isPlatformAdmin, activeTenant } = await requireAdminAccess();
+  // `?statut=en-relecture` : le tableau de bord y renvoie pour « Relire ».
+  const initialStatus = workListStatus((await searchParams).statut);
   const space = adminSpaceKind(
     isPlatformAdmin,
     activeTenant?.role ?? null,
@@ -38,7 +41,7 @@ export default async function AdminWorksPage() {
             : "Créer, publier et retirer les ouvrages du catalogue. Les formats et les prix se gèrent dans la fiche de chaque œuvre."
         }
       />
-      <WorkList />
+      <WorkList initialStatus={initialStatus} />
     </>
   );
 }

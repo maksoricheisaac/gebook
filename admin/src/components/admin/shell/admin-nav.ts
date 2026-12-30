@@ -56,13 +56,28 @@ export interface AdminNavSection {
 }
 
 /**
- * Administration GeBook — inchangée (lot 5).
+ * Administration GeBook — alignée sur le document validé (lot 5).
  *
- * Quatre groupes et non deux : « Opérations » rassemblait sept entrées allant
- * des commandes au journal d'activité, un intitulé qui ne distinguait plus
- * rien. Les quatre ci-dessous correspondent à des moments de travail
- * différents : on gère son catalogue, on suit ses ventes, on règle ses
- * finances, on administre la plateforme.
+ * Le document donne trois groupes et non quatre : « Catalogue » (Œuvres,
+ * Catégories, Auteurs et éditeurs), « Ventes » (Commandes, Paiements,
+ * Commissions, Prestataires) et « Plateforme » (Utilisateurs, Journal
+ * d'activité, Paramètres). Le découpage « Finance » / « Espace » introduit à
+ * l'étape 4b était une proposition : il cède la place.
+ *
+ * Trois écarts assumés, chacun pour une raison vérifiable :
+ *
+ * - « Prestataires » pointe sur `/paiements`, qui ne porte que la
+ *   configuration des prestataires. La **liste des paiements** du document
+ *   n'existe pas : aucun contrôleur `admin/payments` (tâche B20). Garder un
+ *   lien « Paiements » menant aux prestataires mentirait sur sa destination.
+ * - « Utilisateurs » est absent : aucun contrôleur `admin/users` (tâche B19).
+ *   Les comptes ne sont visibles que par `/auteurs` et `/team`.
+ * - « Paramètres » n'est pas dans la barre : il vit dans le menu du compte,
+ *   par décision de l'utilisateur (passe de design des espaces de compte).
+ *
+ * « Mise en avant », « Retraits », « Modèle économique » et « Équipe » sont
+ * absents du document mais bien réels : ils sont rangés dans le groupe dont
+ * ils relèvent plutôt que supprimés.
  */
 const PLATFORM_NAV: AdminNavSection[] = [
   {
@@ -73,34 +88,29 @@ const PLATFORM_NAV: AdminNavSection[] = [
     title: "Catalogue",
     items: [
       { href: "/oeuvres", label: "Œuvres", icon: BookText },
-      { href: "/mise-en-avant", label: "Mise en avant", icon: Star },
-      { href: "/auteurs", label: "Auteurs", icon: UserSquare2 },
       { href: "/categories", label: "Catégories", icon: FolderTree },
+      { href: "/auteurs", label: "Auteurs", icon: UserSquare2 },
+      { href: "/mise-en-avant", label: "Mise en avant", icon: Star },
     ],
   },
   {
     title: "Ventes",
     items: [
       { href: "/commandes", label: "Commandes", icon: ReceiptText },
-      // `CreditCard` et non `Wallet` : « Paiements » et « Retraits » portaient
+      { href: "/commissions", label: "Commissions", icon: Percent },
+      // `CreditCard` et non `Wallet` : « Prestataires » et « Retraits » portaient
       // la même icône, ce qui les rendait indistinguables une fois la barre
       // repliée en rail — là où l'icône est la seule chose qui reste.
-      { href: "/paiements", label: "Paiements", icon: CreditCard },
+      { href: "/paiements", label: "Prestataires", icon: CreditCard },
       { href: "/retraits", label: "Retraits", icon: Banknote },
-    ],
-  },
-  {
-    title: "Finance",
-    items: [
-      { href: "/commissions", label: "Commissions", icon: Percent },
       { href: "/modele-economique", label: "Modèle économique", icon: Coins },
     ],
   },
   {
-    title: "Espace",
+    title: "Plateforme",
     items: [
-      { href: "/team", label: "Équipe", icon: Users },
       { href: "/logs", label: "Journal d'activité", icon: ListChecks },
+      { href: "/team", label: "Équipe", icon: Users },
     ],
   },
 ];

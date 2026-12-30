@@ -5,6 +5,7 @@ import { toast } from "sonner";
 
 import { AdminApiError, adminFetch } from "@/src/lib/api/admin-api";
 import type { Paginated } from "@gebook/shared/domain/api-types";
+import type { CommissionRuleLogEntry } from "./commission-rule-history";
 import {
   type AdminTenantOption,
   buildCommissionRuleScopeFields,
@@ -45,8 +46,28 @@ export function useCommissionRules({
     queryFn: () => adminFetch<AdminTenantOption[]>("/tenants"),
   });
 
-  const invalidate = (): Promise<void> =>
-    queryClient.invalidateQueries({ queryKey: ["admin", "commission-rules"] });
+  /*
+   * Historique des règles — le panneau « Historique » du document validé.
+   *
+   * Rien à construire côté API : `AdminCommissionRulesService` écrit déjà
+   * trois actions au journal d'activité (`create`, `update`, `delete`) avec
+   * `entityType: 'commission_rule'`, et `GET /admin/logs` filtre sur ce champ.
+   * Dix entrées suffisent au panneau ; le journal complet reste sur `/logs`.
+   */
+  const historyQuery = useQuery({
+    queryKey: ["admin", "logs", "commission_rule"],
+    queryFn: () =>
+      adminFetch<Paginated<CommissionRuleLogEntry>>(
+        "/logs?entityType=commission_rule&perPage=10",
+      ),
+  });
+
+  const invalidate = async (): Promise<void> => {
+    await queryClient.invalidateQueries({ queryKey: ["admin", "commission-rules"] });
+    await queryClient.invalidateQueries({
+      queryKey: ["admin", "logs", "commission_rule"],
+    });
+  };
 
   const createMutation = useMutation({
     mutationFn: (values: CommissionRuleFormValues) =>
@@ -108,6 +129,7 @@ export function useCommissionRules({
 
   return {
     rulesQuery,
+    historyQuery,
     tenants: tenantsQuery.data ?? ([] as AdminTenantOption[]),
     createMutation,
     updateMutation,
