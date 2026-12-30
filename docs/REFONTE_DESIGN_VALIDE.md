@@ -463,6 +463,21 @@ couvre simplement pas, et le brief demande de construire les écrans manquants
 Le document signale comme à valider : règles de commission multiples, mode
 sandbox par prestataire, permission de marquer un paiement comme échoué à la
 main, réattribution des œuvres lors d'une suppression de catégorie.
+**Les quatre points ont été tranchés le 30 décembre 2026** (décisions ci-dessous).
+
+#### Les quatre points « à confirmer » du lot 5 — décisions
+
+| Point | Décision | Portée |
+| --- | --- | --- |
+| **Règles de commission multiples** | Le recouvrement des portées est autorisé — c'est la raison d'être de la hiérarchie. L'écran affiche la portée de chaque règle et avertit lorsqu'une règle plus spécifique la neutralise déjà. | Interface seule : `selectRule()` arbitre déjà, de façon déterministe et testée. |
+| **Mode bac à sable par prestataire** | L'environnement est **affiché, jamais modifiable depuis l'interface**. La bascule `sandbox` → `production` reste hors du back-office tant que son garde-fou n'est pas décidé — elle est indissociable des identifiants, qui diffèrent entre les deux environnements. | Interface seule, en lecture. |
+| **Marquer un paiement en échec à la main** | Action ouverte, mais encadrée : réservée au rôle `admin` plateforme, motif obligatoire, tracée au journal d'activité, **refusée sur un paiement déjà `succeeded`**. Un humain peut contredire le prestataire sur un paiement resté en attente, jamais sur un paiement abouti. | Tâche backend **B13**, spécifiée avant écriture. |
+| **Réattribution des œuvres à la suppression d'une catégorie** | La suppression d'une catégorie non vide est **refusée** tant qu'une catégorie de destination n'est pas fournie. L'écran annonce le nombre d'œuvres concernées avant d'agir. Le `onDelete: SetNull` actuel décatégorise en silence. | Tâche backend **B14**, spécifiée avant écriture. |
+
+Les deux premiers points sont implémentables dans le lot 5. Les deux derniers
+touchent les paiements et les règles métier : chacun passe par sa tâche
+backend, proposée avec sa spécification avant toute écriture, comme le brief
+l'exige.
 
 ### 3.7 Expérience mobile
 
@@ -488,6 +503,8 @@ Récapitulatif, sans contournement possible côté frontend.
 | **B12a** — Filtre `status` sur `/admin/works` | Onglets « Toutes / Publiées / En relecture / Brouillons » | **Livré**. Paramètre optionnel validé par `@IsEnum(WorkStatus)`, combiné au périmètre du tenant ; trois cas e2e dans `api/test/admin-works-tenant.e2e-spec.ts`. |
 | **B12b** — Agrégation des ventes par œuvre et par auteur | « Ventes par œuvre », « Les plus vendus », « Finances » (éditeur), colonne « Ventes » des auteurs associés | **Livrée** (lot 4c). Quatre routes sous `/admin/tenant/statistics` : `works` (exemplaires, brut, frais prestataire, commission, net, avec `limit`), `formats`, `authors`, `sales-timeseries`. Mêmes rôles financiers que la policy RLS `sale_distributions_select` ; sept cas e2e dans `api/test/commissions.e2e-spec.ts`. |
 | **B12c** — Agrégation des ventes d’un auteur | « Ventes par œuvre » et « Exemplaires vendus » de l’espace auteur | **Livrée** (lot 4d). `GET /authors/me/sales/works` et `/sales/units-timeseries`, bornées à l’`author_id` du demandeur ; deux cas e2e supplémentaires. |
+| **B13** — Marquer un paiement en échec à la main | Action du détail de paiement | **Absente**, et ouverte par décision du 30 décembre 2026. Rôle `admin` plateforme uniquement, motif obligatoire, trace au journal d'activité, refusée sur un paiement déjà `succeeded`. |
+| **B14** — Garde-fou à la suppression d'une catégorie | Écran « Catégories » | **Absent**. `onDelete: SetNull` décatégorise les œuvres en silence. Par décision du 30 décembre 2026 : refus tant qu'aucune catégorie de destination n'est fournie, et comptage des œuvres annoncé avant d'agir. |
 | Lettre d'information | Pied de page, accueil | Signalé « fonctionnalité à confirmer » par le document. |
 | Format broché : stock, livraison, retrait | Fiche livre, achat | Signalé « reste à définir » par le document. |
 | **B4** — Mémoriser et exposer le moyen de paiement | Les huit écrans d'état du tunnel, la confirmation | **Absent**. Le canal choisi n'est pas persisté, et `PaymentResponse` n'expose pas `paymentMethod`. |

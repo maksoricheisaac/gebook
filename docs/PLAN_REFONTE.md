@@ -545,11 +545,19 @@ Le socle existe entièrement ; l'essentiel est de mettre la barre latérale, les
 tableaux, les filtres et les états sur la maquette — groupes « Catalogue »,
 « Ventes », « Plateforme », pastille d'identité en pied de barre.
 
-Quatre points sont marqués « à confirmer » par le document et ne sont pas
-tranchés par moi : règles de commission multiples, mode bac à sable par
-prestataire, permission de marquer un paiement en échec à la main,
-réattribution des œuvres à la suppression d'une catégorie. Je les signale et
-j'attends.
+Les quatre points marqués « à confirmer » par le document ont été tranchés le
+30 décembre 2026 (décisions détaillées dans `REFONTE_DESIGN_VALIDE.md` §3.6) :
+
+- **Règles de commission multiples** : recouvrement autorisé, portée affichée,
+  avertissement quand une règle plus spécifique en neutralise une autre.
+- **Bac à sable par prestataire** : environnement affiché, jamais modifiable
+  depuis l'interface.
+- **Paiement en échec à la main** : ouvert mais encadré — tâche B13.
+- **Suppression d'une catégorie** : refusée sans catégorie de destination —
+  tâche B14.
+
+Les deux premiers sont implémentables dans ce lot ; les deux derniers passent
+par leur tâche backend, spécifiée avant écriture.
 
 *Terminé quand* : chaque tableau filtre et pagine pour de vrai, chaque action
 sensible passe par son guard, et aucune statistique n'est codée en dur.
@@ -581,6 +589,8 @@ Chacune sera proposée séparément, avec sa spécification, avant toute écritu
 | B5 | Statut de paiement `expired` | l'état « Transaction expirée » du document | ouverte par le lot 2 |
 | B6 | Nature du canal (carte / Mobile Money) sur `PaymentChannel` | la description de chaque moyen de paiement | ouverte par le lot 2 |
 | B7 | `workSlug` sur `OrderItemResponse` | « Revenir au livre » depuis un écran d'état | ouverte par le lot 2 |
+| B13 | Marquer un paiement en échec à la main, encadré | l'action du détail de paiement | ouverte par la décision du lot 5 |
+| B14 | Garde-fou à la suppression d'une catégorie | l'écran « Catégories » | ouverte par la décision du lot 5 |
 
 Et, déjà documentées, sans lot assigné : classement public des ventes, champ
 `quote` sur l'auteur, inscription à la lettre d'information, taille de fichier
