@@ -42,13 +42,14 @@ export function useAuthorSales(page: number, perPage = 20) {
   });
 }
 
-export function useAuthorWorkSales(range: DateRange, limit?: number) {
+export function useAuthorWorkSales(range: DateRange, limit?: number, enabled = true) {
   const query = buildStatisticsQuery(range);
   const suffix = limit === undefined ? "" : `&limit=${limit}`;
 
   return useQuery({
     queryKey: ["admin", "author-sales", "works", range.from, range.to, limit ?? "all"],
     queryFn: () => authorFetch<TenantWorkSales[]>(`/me/sales/works${query}${suffix}`),
+    enabled,
   });
 }
 

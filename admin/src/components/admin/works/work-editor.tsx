@@ -1,20 +1,12 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
-import {
-  ArrowLeft,
-  BookOpenCheck,
-  ExternalLink,
-  ImagePlus,
-  RefreshCw,
-} from "lucide-react";
+import { ImagePlus, RefreshCw } from "lucide-react";
 
-import { AdminPageHeader, AdminPanel } from "@/src/components/admin/shell/admin-page";
+import { AdminPanel } from "@/src/components/admin/shell/admin-page";
 import { CoverCropperDialog } from "@/src/components/admin/works/cover-cropper-dialog";
-import { FormatManager } from "@/src/components/admin/works/format-manager";
 import { LocaleTabs } from "@/src/components/admin/shell/locale-tabs";
 import { useWorkEditor } from "@/src/components/admin/works/use-work-editor";
 import {
@@ -23,9 +15,7 @@ import {
   workSchema,
   type WorkFormValues,
 } from "@/src/components/admin/works/work-editor.schema";
-import { BookPreview } from "@/src/components/preview/book-preview";
 import { useTenant } from "@/src/components/providers/tenant-provider";
-import { Badge } from "@gebook/shared/ui/badge";
 import { Button } from "@gebook/shared/ui/button";
 import { Field, FormError } from "@gebook/shared/ui/field";
 import { Input, Select, Textarea } from "@gebook/shared/ui/input";
@@ -35,22 +25,22 @@ import { AdminApiError } from "@/src/lib/api/admin-api";
 import { resolveAssetUrl } from "@gebook/shared/utils/assets";
 import { slugify } from "@gebook/shared/utils/slugify";
 import { hasAnyValue } from "@gebook/shared/utils/translation-form";
-import { WORK_STATUS_LABELS, workStatusTone } from "@gebook/shared/domain/work-status";
+import { WORK_STATUS_LABELS } from "@gebook/shared/domain/work-status";
 
 /**
- * Éditeur d'une œuvre.
+ * Onglet « Fiche » du détail d'une œuvre : couverture et informations.
  *
- * Trois blocs séparés — couverture, informations, formats — au lieu d'un seul
- * long formulaire. Le bouton d'enregistrement reste désactivé tant que rien n'a
- * changé (`isDirty`), et l'état de publication est visible en tête de page :
- * c'est la première question que se pose un éditeur en ouvrant une fiche.
+ * L'en-tête, le lien de retour et les formats ont rejoint `WorkDetail`, qui
+ * porte désormais les onglets de la maquette — ce composant ne garde que la
+ * fiche elle-même. Le bouton d'enregistrement reste désactivé tant que rien
+ * n'a changé (`isDirty`).
  *
  * Le titre, le sous-titre, l'accroche et la présentation sont traduisibles
  * (Phase 1 « bilinguisme ») : `LocaleTabs` bascule entre le français — seule
  * langue obligatoire — et l'anglais, facultatif tant qu'aucun champ n'y est
  * rempli.
  */
-export function WorkEditor({ workId }: { workId: string }) {
+export function WorkFicheForm({ workId }: { workId: string }) {
   const coverInputRef = useRef<HTMLInputElement>(null);
   // URL objet du fichier choisi, tant que la modale de rognage est ouverte —
   // `null` sinon. Révoquée à chaque fermeture (annulation ou envoi réussi) :
@@ -101,13 +91,6 @@ export function WorkEditor({ workId }: { workId: string }) {
     description: enFields?.description,
   });
 
-  useEffect(() => {
-    // Suit le titre pour l'onglet du navigateur ; pas de logique métier ici.
-    if (work?.title && typeof document !== "undefined") {
-      document.title = `${work.title} · Administration GeBook`;
-    }
-  }, [work?.title]);
-
   if (isLoading || !work) {
     return (
       <div className="space-y-6">
@@ -119,43 +102,6 @@ export function WorkEditor({ workId }: { workId: string }) {
 
   return (
     <div className="space-y-6">
-      <Link
-        href="/oeuvres"
-        className="text-muted-foreground hover:text-secondary inline-flex items-center gap-1.5 text-sm font-medium transition-colors"
-      >
-        <ArrowLeft aria-hidden className="size-4" />
-        Toutes les œuvres
-      </Link>
-
-      <AdminPageHeader
-        title={work.title}
-        description={`/livres/${work.slug}`}
-        actions={
-          <>
-            <Badge variant={workStatusTone(work.status)}>
-              {WORK_STATUS_LABELS[work.status]}
-            </Badge>
-            <BookPreview
-              slug={work.slug}
-              trigger={
-                <Button type="button" variant="outline" size="sm">
-                  <BookOpenCheck aria-hidden />
-                  Prévisualiser
-                </Button>
-              }
-            />
-            {work.status === "published" && (
-              <Button asChild variant="outline" size="sm">
-                <Link href={`/livres/${work.slug}`} target="_blank" rel="noreferrer">
-                  <ExternalLink aria-hidden />
-                  Voir en ligne
-                </Link>
-              </Button>
-            )}
-          </>
-        }
-      />
-
       <div className="grid gap-6 lg:grid-cols-[minmax(0,15rem)_minmax(0,1fr)] lg:items-start">
         <AdminPanel title="Couverture">
           <div className="bg-paper-200 ring-ink-900/10 relative aspect-2/3 overflow-hidden rounded-sm ring-1">
@@ -253,14 +199,27 @@ export function WorkEditor({ workId }: { workId: string }) {
               </Field>
 
               <Field id="work-category" label="Domaine" optional>
-                <Select {...register("categoryId")}>
-                  <option value="">Aucun</option>
-                  {categories?.data.map((category) => (
-                    <option key={category.id} value={category.id}>
-                      {category.name}
-                    </option>
-                  ))}
-                </Select>
+                {/*
+                 * Le menu n'est monté qu'une fois les catégories reçues. Un
+                 * `<select>` dont la valeur ne figure pas parmi ses options
+                 * retombe sur la première : monté avant la liste, il affichait
+                 * « Aucun » pour une œuvre pourtant classée, et enregistrer la
+                 * fiche aurait effacé sa catégorie sans rien demander.
+                 */}
+                {categories === undefined ? (
+                  <Select disabled aria-label="Chargement des domaines">
+                    <option>Chargement…</option>
+                  </Select>
+                ) : (
+                  <Select {...register("categoryId")}>
+                    <option value="">Aucun</option>
+                    {categories.map((category) => (
+                      <option key={category.id} value={category.id}>
+                        {category.name}
+                      </option>
+                    ))}
+                  </Select>
+                )}
               </Field>
             </div>
 
@@ -465,8 +424,6 @@ export function WorkEditor({ workId }: { workId: string }) {
           </form>
         </AdminPanel>
       </div>
-
-      <FormatManager workId={workId} />
     </div>
   );
 }

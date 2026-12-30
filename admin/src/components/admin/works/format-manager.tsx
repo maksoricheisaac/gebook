@@ -95,8 +95,14 @@ export function FormatManager({ workId }: { workId: string }) {
                     {format.label ?? formatTypeLabel(format.formatType)}
                   </p>
                   <p className="type-caption">
-                    {format.formatType.toUpperCase()} ·{" "}
-                    {deliveryTypeLabel(format.deliveryType)}
+                    {/*
+                     * Le type n'est rappelé que si le titre affiche autre
+                     * chose : sans ce test, un format sans libellé propre se
+                     * lisait « Numérique / Numérique · Téléchargement ».
+                     */}
+                    {format.label
+                      ? `${formatTypeLabel(format.formatType)} · ${deliveryTypeLabel(format.deliveryType)}`
+                      : deliveryTypeLabel(format.deliveryType)}
                   </p>
                 </div>
 
@@ -144,7 +150,7 @@ export function FormatManager({ workId }: { workId: string }) {
                         step={1}
                         className="h-9 w-20"
                         placeholder="Stock"
-                        aria-label={`Stock du format ${format.formatType.toUpperCase()}`}
+                        aria-label={`Stock du format ${formatTypeLabel(format.formatType)}`}
                         value={
                           stockDrafts[format.id] ??
                           (format.stockQuantity != null
@@ -230,7 +236,7 @@ export function FormatManager({ workId }: { workId: string }) {
                                 {fullFile ? "Remplacer" : "Fichier"}
                                 <span className="sr-only">
                                   {" "}
-                                  du format {format.formatType.toUpperCase()}
+                                  du format {formatTypeLabel(format.formatType)}
                                 </span>
                               </Button>
 
@@ -268,7 +274,7 @@ export function FormatManager({ workId }: { workId: string }) {
                 >
                   <Trash2 aria-hidden />
                   <span className="sr-only">
-                    Supprimer le format {format.formatType.toUpperCase()}
+                    Supprimer le format {formatTypeLabel(format.formatType)}
                   </span>
                 </Button>
               </li>
@@ -364,7 +370,7 @@ export function FormatManager({ workId }: { workId: string }) {
         title="Supprimer ce format ?"
         description={
           toDelete
-            ? `Le format ${toDelete.formatType.toUpperCase()} à ${formatPrice(toDelete.price)} ne sera plus proposé à la vente. Les commandes déjà passées ne sont pas modifiées.`
+            ? `Le format ${formatTypeLabel(toDelete.formatType)} à ${formatPrice(toDelete.price)} ne sera plus proposé à la vente. Les commandes déjà passées ne sont pas modifiées.`
             : ""
         }
         confirmLabel="Supprimer le format"

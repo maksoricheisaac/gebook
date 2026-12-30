@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
-import { WorkEditor } from "@/src/components/admin/works/work-editor";
+import { WorkDetail } from "@/src/components/admin/works/work-detail";
 
 export const metadata: Metadata = {
-  title: "Modifier une œuvre",
+  title: "Œuvre",
 };
 
-export default async function AdminWorkEditPage(props: PageProps<"/oeuvres/[id]">) {
+export default async function AdminWorkDetailPage(props: PageProps<"/oeuvres/[id]">) {
   const { id } = await props.params;
 
-  return <WorkEditor workId={id} />;
+  return <WorkDetail workId={id} />;
 }

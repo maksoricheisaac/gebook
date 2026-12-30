@@ -522,6 +522,46 @@ d'auteur peut exister sans espace — et que le back-office ne laisse donc pas
 entrer. Le supprimer leur retirerait tout accès à leurs ventes. Il reste le
 repli, l'espace auteur du back-office étant la voie principale.
 
+#### Étape 4e (1/2) livrée — fiche d'œuvre en onglets
+
+- **Cinq onglets**, comme la maquette : Suivi, Fiche, Formats et prix,
+  Fichiers, Ventes. L'écran déroulait auparavant couverture, informations et
+  formats à la suite. Le découpage n'est pas cosmétique : « Suivi » répond
+  d'abord à la question qu'un auteur se pose — où en est mon livre — sans lui
+  faire traverser un formulaire.
+- **Frise de publication** sur les quatre jalons du document, dérivée du
+  statut réel et des deux seules dates stockées. Le jalon « Soumise à
+  relecture » affiche son état et non une date : `works` n'horodate pas la
+  soumission (tâche B17), et en fabriquer une ferait mentir la frise
+  précisément là où l'auteur vient chercher une réponse. Onze tests couvrent
+  la table des états.
+- **« Retirer de la relecture »** n'apparaît que depuis le statut `submitted`,
+  seul retour que `assertAllowedStatus` autorise à un auteur. Le bouton ne
+  promet rien que le backend refuserait, et le backend revalide quand même.
+- **Onglet Ventes** : la ligne de cette œuvre, extraite des agrégations déjà
+  livrées. Aucune route nouvelle — la donnée est filtrée, jamais recalculée.
+- **Limite de téléversement** : l'écran annonce 200 Mo, la valeur réellement
+  appliquée par `MAX_WORK_FILE_UPLOAD_BYTES`. La maquette dit 50 Mo ; afficher
+  ce chiffre ferait refuser à l'écran des fichiers que le serveur accepte.
+
+**Deux défauts préexistants corrigés au passage**, tous deux dans l'éditeur
+d'œuvre et visibles aussi dans l'espace éditeur :
+
+- Le menu « Domaine » était **toujours vide** : il lisait
+  `GET /admin/categories`, réservée au rôle `admin` de la plateforme, et tout
+  membre d'un espace recevait un 403. Il lit désormais le catalogue public,
+  qui expose les mêmes identifiants et noms sans authentification — plutôt que
+  d'ouvrir une route qui sert aussi à créer et supprimer des catégories.
+- Le menu était monté **avant** l'arrivée des options : un `<select>` dont la
+  valeur ne figure pas parmi ses options retombe sur la première, si bien
+  qu'une œuvre classée s'affichait « Aucun » — et qu'enregistrer la fiche
+  aurait effacé sa catégorie sans rien demander.
+
+Les libellés de format n'exposent plus l'énumération brute (« PAPER ») mais
+« Numérique » et « Broché », comme le site public.
+
+**Reste de l'étape 4e** : l'assistant de création en neuf étapes.
+
 #### 4.4 Jeu de données de développement
 
 Ce lot et le précédent ne se contrôlent pas visuellement avec un faux backend :

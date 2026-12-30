@@ -86,6 +86,9 @@ export interface WorkFileSummary {
   id: string;
   fileType: "full" | "sample" | "cover" | "supplement";
   originalName: string | null;
+  /** Déjà renvoyés par `WorkFileSummary` côté API (voir `admin/dto/work.response.ts`), simplement non déclarés ici. */
+  mimeType: string | null;
+  fileSize: number | null;
   createdAt: string;
 }
 
@@ -114,6 +117,7 @@ export interface WorkTranslation {
 export interface AdminWork {
   id: string;
   title: string;
+  subtitle: string | null;
   slug: string;
   coverPath: string | null;
   authorId: string;
@@ -121,6 +125,18 @@ export interface AdminWork {
   status: WorkStatus;
   visibility: "private" | "tenant_only" | "public";
   pageCount: number | null;
+  /**
+   * Champs renvoyés depuis toujours par `GET /admin/works/:id` — la route
+   * sérialise la ligne `Work` entière — mais que cette interface ne
+   * déclarait pas. Les ajouter ne change aucun contrat d'API : cela rend
+   * lisible, côté TypeScript, ce qui arrivait déjà dans la réponse.
+   */
+  isbn: string | null;
+  language: string;
+  publicationYear: number | null;
+  edition: string | null;
+  createdAt: string;
+  publishedAt: string | null;
   translations: WorkTranslation[];
 }
 

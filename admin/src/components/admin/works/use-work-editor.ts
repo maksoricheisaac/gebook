@@ -36,9 +36,21 @@ export function useWorkEditor({
     queryFn: () => adminFetch<Paginated<WorkSelectOption>>("/authors?perPage=100"),
   });
 
+  /*
+   * Les catégories viennent du catalogue public, et non de
+   * `GET /admin/categories` : cette route est réservée au rôle `admin` de la
+   * plateforme, si bien que tout membre d'un espace — auteur comme éditeur —
+   * recevait un 403 et un menu « Domaine » vide. Voir `app/api/categories`.
+   */
   const categoriesQuery = useQuery({
-    queryKey: ["admin", "categories", "options"],
-    queryFn: () => adminFetch<Paginated<WorkSelectOption>>("/categories?perPage=100"),
+    queryKey: ["catalog", "categories", "options"],
+    queryFn: async (): Promise<WorkSelectOption[]> => {
+      const response = await fetch("/api/categories");
+      if (!response.ok) {
+        throw new Error("Les catégories n’ont pas pu être chargées.");
+      }
+      return (await response.json()) as WorkSelectOption[];
+    },
   });
 
   const invalidate = (): Promise<void> =>
