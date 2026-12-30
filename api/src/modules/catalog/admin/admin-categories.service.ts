@@ -21,7 +21,9 @@ type CategoryWithTranslations = Category & {
 
 const categoryInclude = {
   translations: true,
-  _count: { select: { works: true } },
+  // Le compteur exclut les œuvres supprimées : un nombre qui compterait des
+  // œuvres invisibles tromperait l'avertissement de suppression.
+  _count: { select: { works: { where: { deletedAt: null } } } },
 };
 
 export interface AdminCategoryStats {
@@ -43,13 +45,16 @@ export class AdminCategoriesService {
   async list(
     query: AdminListQuery,
   ): Promise<AdminPaginatedResponse<CategoryWithTranslations>> {
-    const where: Prisma.CategoryWhereInput = query.q
-      ? {
-          translations: {
-            some: { name: { contains: query.q, mode: 'insensitive' } },
-          },
-        }
-      : {};
+    const where: Prisma.CategoryWhereInput = {
+      // Suppression douce : une catégorie supprimée disparaît des listes
+      // d'administration comme du catalogue public.
+      deletedAt: null,
+      ...(query.q && {
+        translations: {
+          some: { name: { contains: query.q, mode: 'insensitive' } },
+        },
+      }),
+    };
 
     const [total, data] = await Promise.all([
       this.prisma.category.count({ where }),
@@ -80,8 +85,10 @@ export class AdminCategoriesService {
    */
   async stats(): Promise<AdminCategoryStats> {
     const [total, active, totalWorks] = await Promise.all([
-      this.prisma.category.count(),
-      this.prisma.category.count({ where: { status: 'active' } }),
+      this.prisma.category.count({ where: { deletedAt: null } }),
+      this.prisma.category.count({
+        where: { deletedAt: null, status: 'active' },
+      }),
       this.prisma.work.count({
         where: { categoryId: { not: null }, deletedAt: null },
       }),
@@ -97,8 +104,10 @@ export class AdminCategoriesService {
   }
 
   async findOne(id: string): Promise<CategoryWithTranslations> {
-    const category = await this.prisma.category.findUnique({
-      where: { id },
+    // `findFirst` et non `findUnique` : la suppression douce ajoute un
+    // critère non unique au filtre.
+    const category = await this.prisma.category.findFirst({
+      where: { id, deletedAt: null },
       include: categoryInclude,
     });
     if (!category) {
@@ -213,8 +222,11 @@ export class AdminCategoriesService {
   async remove(id: string, adminId: string): Promise<void> {
     await this.findOne(id);
 
+    // Suppression douce : les œuvres rattachées gardent leur `categoryId`
+    // (voir `Category.deletedAt`), la suppression reste donc réversible en
+    // base sans avoir à reclasser le catalogue.
     await this.prisma.category
-      .delete({ where: { id } })
+      .update({ where: { id }, data: { deletedAt: new Date() } })
       .catch((error: unknown) => {
         throw translateError(error);
       });
@@ -231,7 +243,9 @@ export class AdminCategoriesService {
 function translateError(error: unknown): Error {
   if (error instanceof Prisma.PrismaClientKnownRequestError) {
     if (error.code === 'P2002') {
-      return new ConflictException('Ce slug de catégorie est déjà utilisé.');
+      return new ConflictException(
+        'Ce slug de catégorie est déjà utilisé, éventuellement par une catégorie supprimée : les lignes supprimées gardent leur slug.',
+      );
     }
     if (error.code === 'P2025') {
       return new NotFoundException("Cette catégorie n'existe pas.");

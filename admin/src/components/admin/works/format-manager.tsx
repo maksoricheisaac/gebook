@@ -370,7 +370,7 @@ export function FormatManager({ workId }: { workId: string }) {
         title="Supprimer ce format ?"
         description={
           toDelete
-            ? `Le format ${formatTypeLabel(toDelete.formatType)} à ${formatPrice(toDelete.price)} ne sera plus proposé à la vente. Les commandes déjà passées ne sont pas modifiées.`
+            ? `Le format ${formatTypeLabel(toDelete.formatType)} à ${formatPrice(toDelete.price)} ne sera plus proposé à la vente. Les commandes déjà passées ne sont pas modifiées, et les lecteurs qui l’ont acheté gardent leur accès. Recréer un format ${formatTypeLabel(toDelete.formatType)} sur cette œuvre le remettra en vente.`
             : ""
         }
         confirmLabel="Supprimer le format"

@@ -360,7 +360,7 @@ describe('Équipe de tenant (e2e)', () => {
         .expect(200);
 
       const lastOwner = await adminPrisma.tenantMember.findFirstOrThrow({
-        where: { tenantId: tenantAId, role: 'owner' },
+        where: { tenantId: tenantAId, role: 'owner', deletedAt: null },
       });
 
       const response = await ownerAgent
@@ -388,10 +388,22 @@ describe('Équipe de tenant (e2e)', () => {
         .set('Origin', ORIGIN)
         .expect(204);
 
-      const stillThere = await adminPrisma.tenantMember.findUnique({
+      // Suppression douce : la ligne reste en base, pour garder la trace de
+      // qui a eu accès à cet espace — mais elle est datée, suspendue, et
+      // l'espace ne la liste plus.
+      const stillThere = await adminPrisma.tenantMember.findUniqueOrThrow({
         where: { id: editorMemberId },
       });
-      expect(stillThere).toBeNull();
+      expect(stillThere.deletedAt).not.toBeNull();
+      expect(stillThere.status).toBe('suspended');
+
+      const team = await ownerAgent
+        .get('/admin/team')
+        .set('Origin', ORIGIN)
+        .expect(200);
+      expect(
+        (team.body as { id: string }[]).map((member) => member.id),
+      ).not.toContain(editorMemberId);
     });
 
     it('un propriétaire retire un autre membre', async () => {
@@ -415,7 +427,7 @@ describe('Équipe de tenant (e2e)', () => {
         .expect(204);
 
       const lastOwner = await adminPrisma.tenantMember.findFirstOrThrow({
-        where: { tenantId: tenantAId, role: 'owner' },
+        where: { tenantId: tenantAId, role: 'owner', deletedAt: null },
       });
 
       const response = await ownerAgent

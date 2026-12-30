@@ -342,6 +342,14 @@ model TenantMember {
   userId    String             @map("user_id") @db.Uuid
   role      TenantMemberRole
   status    TenantMemberStatus @default(active)
+  /// Suppression douce (même principe que `Work.deletedAt`) : retirer quelqu'un
+  /// de l'équipe pose cette date au lieu d'effacer la ligne, pour garder la
+  /// trace de qui a eu accès à cet espace et quand. **Toute lecture qui décide
+  /// d'un droit d'accès doit exclure `deletedAt: null`** — une appartenance
+  /// soft-supprimée qui resterait visible rendrait l'accès à l'espace.
+  /// Réinviter la même personne réactive cette ligne (l'unicité
+  /// `[tenantId, userId]` ne laisse pas le choix) plutôt que d'échouer.
+  deletedAt DateTime?          @map("deleted_at") @db.Timestamptz(6)
   createdAt DateTime           @default(now()) @map("created_at") @db.Timestamptz(6)
 
   tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade, map: "fk_tenant_members_tenant")
@@ -349,6 +357,7 @@ model TenantMember {
 
   @@unique([tenantId, userId], map: "uq_tenant_members")
   @@index([userId], map: "idx_tenant_members_user")
+  @@index([deletedAt], map: "idx_tenant_members_deleted_at")
   @@map("tenant_members")
 }
 
@@ -658,6 +667,14 @@ model Author {
   payoutPhone    String?      @map("payout_phone") @db.VarChar(30)
   payoutMethod   String?      @map("payout_method") @db.VarChar(100)
   status         AuthorStatus @default(draft)
+  /// Suppression douce (même principe que `Work.deletedAt`) : un auteur dont
+  /// des œuvres ont déjà été vendues (`order_items.author_id`,
+  /// `onDelete: Restrict`) ne peut pas être effacé sans perdre l'historique de
+  /// vente. Ses œuvres, traductions et règles de commission restent en base :
+  /// rien n'est perdu, seulement caché. `slug` reste unique y compris sur une
+  /// ligne supprimée — recréer un auteur avec le même slug échoue en conflit,
+  /// et le message le dit.
+  deletedAt      DateTime?    @map("deleted_at") @db.Timestamptz(6)
   createdAt      DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt      DateTime     @updatedAt @map("updated_at") @db.Timestamptz(6)
 
@@ -673,6 +690,7 @@ model Author {
   @@index([tenantId], map: "idx_authors_tenant")
   @@index([status], map: "idx_authors_status")
   @@index([penName], map: "idx_authors_pen_name")
+  @@index([deletedAt], map: "idx_authors_deleted_at")
   @@map("authors")
 }
 
@@ -683,6 +701,11 @@ model Category {
   description String?        @db.Text
   parentId    String?        @map("parent_id") @db.Uuid
   status      CategoryStatus @default(active)
+  /// Suppression douce (même principe que `Work.deletedAt`) : les œuvres
+  /// rattachées gardent leur `category_id` (`onDelete: SetNull` ne se
+  /// déclenche plus puisqu'il n'y a plus de `DELETE`), ce qui rend la
+  /// suppression réversible sans perdre le classement du catalogue.
+  deletedAt   DateTime?      @map("deleted_at") @db.Timestamptz(6)
   createdAt   DateTime       @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt   DateTime       @updatedAt @map("updated_at") @db.Timestamptz(6)
 
@@ -693,6 +716,7 @@ model Category {
 
   @@index([status], map: "idx_categories_status")
   @@index([parentId], map: "idx_categories_parent")
+  @@index([deletedAt], map: "idx_categories_deleted_at")
   @@map("categories")
 }
 
@@ -848,6 +872,12 @@ model WorkFormat {
   /// Motif de l'échec, à l'usage de l'équipe GeBook — jamais montré tel quel
   /// au lecteur (règle n° 16, jamais d'erreur technique brute).
   previewError       String?       @map("preview_error") @db.Text
+  /// Suppression douce (même principe que `Work.deletedAt`) : un format déjà
+  /// commandé est référencé par `order_items` et par `reader_library` —
+  /// l'effacer couperait l'accès d'un lecteur qui a payé. Retirer un format
+  /// le masque de la boutique ; recréer le même `formatType` sur la même
+  /// œuvre réactive cette ligne (unicité `[workId, formatType]`).
+  deletedAt          DateTime?     @map("deleted_at") @db.Timestamptz(6)
   createdAt          DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt          DateTime      @updatedAt @map("updated_at") @db.Timestamptz(6)
 
@@ -861,6 +891,7 @@ model WorkFormat {
   /// Une œuvre ne peut avoir qu'un seul format de chaque type (règle n° 2).
   @@unique([workId, formatType], map: "uq_work_format")
   @@index([isAvailable], map: "idx_work_formats_available")
+  @@index([deletedAt], map: "idx_work_formats_deleted_at")
   @@map("work_formats")
 }
 
@@ -1243,6 +1274,12 @@ model CommissionRule {
   effectiveFrom   DateTime             @map("effective_from") @db.Timestamptz(6)
   effectiveTo     DateTime?            @map("effective_to") @db.Timestamptz(6)
   status          CommissionRuleStatus @default(active)
+  /// Suppression douce (même principe que `Work.deletedAt`) : une règle a pu
+  /// servir à figer des `sale_distributions` passées, qui la référencent.
+  /// **La résolution de règle au moment d'une vente doit exclure
+  /// `deletedAt: null`** — une règle supprimée qui resterait éligible
+  /// fausserait la commission prélevée.
+  deletedAt       DateTime?            @map("deleted_at") @db.Timestamptz(6)
   createdAt       DateTime             @default(now()) @map("created_at") @db.Timestamptz(6)
 
   author            Author?            @relation(fields: [authorId], references: [id], onDelete: Cascade, map: "fk_commission_rules_author")
@@ -1253,6 +1290,7 @@ model CommissionRule {
   @@index([tenantId], map: "idx_commission_rules_tenant")
   @@index([tenantType], map: "idx_commission_rules_tenant_type")
   @@index([status, effectiveFrom, effectiveTo], map: "idx_commission_rules_status_dates")
+  @@index([deletedAt], map: "idx_commission_rules_deleted_at")
   @@map("commission_rules")
 }
 

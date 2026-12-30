@@ -96,6 +96,10 @@ export class PreviewPolicyService {
                   tenantId: work.tenantId,
                   userId: user.id,
                   status: 'active',
+                  // Cette lecture ouvre la prévisualisation complète d'une
+                  // œuvre à l'équipe de l'espace : une appartenance retirée
+                  // ne doit plus rien ouvrir du tout.
+                  deletedAt: null,
                 },
                 select: { role: true },
               })

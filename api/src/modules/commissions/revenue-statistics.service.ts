@@ -158,7 +158,7 @@ export class RevenueStatisticsService {
     ] = await this.prisma.withRlsContext(ctx, (tx) =>
       Promise.all([
         tx.work.count({ where: { status: 'published', deletedAt: null } }),
-        tx.author.count({ where: { status: 'active' } }),
+        tx.author.count({ where: { status: 'active', deletedAt: null } }),
         tx.payment.count({
           where: { status: 'successful', paidAt: { gte: from, lte: to } },
         }),
@@ -233,7 +233,9 @@ export class RevenueStatisticsService {
           tx.work.count({
             where: { tenantId, status: 'published', deletedAt: null },
           }),
-          tx.author.count({ where: { tenantId, status: 'active' } }),
+          tx.author.count({
+            where: { tenantId, status: 'active', deletedAt: null },
+          }),
           tx.saleDistribution.aggregate({
             where: {
               orderItem: { tenantId },

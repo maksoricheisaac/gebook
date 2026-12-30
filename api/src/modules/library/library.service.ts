@@ -341,7 +341,9 @@ export class LibraryService {
       where: {
         id: formatId,
         // Un extrait ne s'obtient que sur une œuvre réellement publiée, avec le
-        // même filtre de visibilité que le catalogue (règle n° 3).
+        // même filtre de visibilité que le catalogue (règle n° 3) — et jamais
+        // sur un format retiré de la vente.
+        deletedAt: null,
         work: { slug: workSlug, ...publiclyVisible },
       },
       include: { work: { select: { title: true } } },

@@ -85,7 +85,7 @@ export class TeamService {
       buildRlsContext(admin, tenantId),
       (tx) =>
         tx.tenantMember.findMany({
-          where: { tenantId },
+          where: { tenantId, deletedAt: null },
           include: memberInclude,
           orderBy: { createdAt: 'asc' },
         }),
@@ -118,15 +118,29 @@ export class TeamService {
         // statut prévu par le schéma. La personne devient réellement membre
         // à l'acceptation (`TenantsService.acceptInvitation`), pas à
         // l'invitation elle-même.
-        const created = await tx.tenantMember.create({
-          data: {
-            tenantId,
-            userId: user.id,
-            role: dto.role,
-            status: 'invited',
-          },
-          include: memberInclude,
+        // Suppression douce : la ligne d'une personne retirée de l'équipe
+        // reste en base, et l'unicité `[tenantId, userId]` interdit d'en
+        // créer une seconde. Réinviter la même personne réactive donc son
+        // appartenance — en la remettant à `invited`, pas à `active` : elle
+        // doit accepter de nouveau avant de retrouver le moindre accès.
+        const removed = await tx.tenantMember.findFirst({
+          where: { tenantId, userId: user.id, deletedAt: { not: null } },
         });
+        const created = removed
+          ? await tx.tenantMember.update({
+              where: { id: removed.id },
+              data: { role: dto.role, status: 'invited', deletedAt: null },
+              include: memberInclude,
+            })
+          : await tx.tenantMember.create({
+              data: {
+                tenantId,
+                userId: user.id,
+                role: dto.role,
+                status: 'invited',
+              },
+              include: memberInclude,
+            });
 
         const tenantRecord = await tx.tenant.findUniqueOrThrow({
           where: { id: tenantId },
@@ -217,8 +231,8 @@ export class TeamService {
 
     const updated = await this.prisma
       .withRlsContext(buildRlsContext(admin, tenantId), async (tx) => {
-        const existing = await tx.tenantMember.findUnique({
-          where: { id: memberId },
+        const existing = await tx.tenantMember.findFirst({
+          where: { id: memberId, deletedAt: null },
         });
         if (!existing || existing.tenantId !== tenantId) {
           throw new NotFoundException(
@@ -272,8 +286,8 @@ export class TeamService {
 
     await this.prisma
       .withRlsContext(buildRlsContext(admin, tenantId), async (tx) => {
-        const existing = await tx.tenantMember.findUnique({
-          where: { id: memberId },
+        const existing = await tx.tenantMember.findFirst({
+          where: { id: memberId, deletedAt: null },
         });
         if (!existing || existing.tenantId !== tenantId) {
           throw new NotFoundException(
@@ -294,7 +308,15 @@ export class TeamService {
           await assertNotLastOwner(tx, tenantId, existing.id);
         }
 
-        await tx.tenantMember.delete({ where: { id: memberId } });
+        // Suppression douce : on garde la trace de qui a eu accès à cet
+        // espace et quand. Le statut passe aussi à `suspended` pour que même
+        // une lecture qui oublierait `deletedAt` ne voie pas une
+        // appartenance active (défense en profondeur — voir
+        // `TenantMember.deletedAt`).
+        await tx.tenantMember.update({
+          where: { id: memberId },
+          data: { deletedAt: new Date(), status: 'suspended' },
+        });
       })
       .catch((error: unknown) => {
         throw translateMemberError(error);
@@ -321,6 +343,7 @@ async function assertNotLastOwner(
       tenantId,
       role: 'owner',
       status: 'active',
+      deletedAt: null,
       id: { not: excludingMemberId },
     },
   });

@@ -7,14 +7,21 @@ describe("deleteCategoryWarning", () => {
     const text = deleteCategoryWarning("Correspondance", 0);
 
     expect(text).toContain("Aucune œuvre n’y est rattachée.");
-    expect(text).toContain("définitive");
   });
 
   it("accorde le singulier", () => {
     const text = deleteCategoryWarning("Poésie", 1);
 
     expect(text).toContain("1 œuvre y est rattachée");
-    expect(text).toContain("sans catégorie");
+    expect(text).toContain("garde ce classement");
+  });
+
+  it("n’annonce ni effacement ni perte de classement, qui n’ont plus lieu", () => {
+    const text = deleteCategoryWarning("Roman", 12);
+
+    expect(text).not.toContain("définitive");
+    expect(text).not.toContain("sans catégorie");
+    expect(text).toContain("n’est pas effacée");
   });
 
   it("annonce le nombre exact d’œuvres concernées", () => {

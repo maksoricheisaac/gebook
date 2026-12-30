@@ -37,8 +37,9 @@ export class AdminCommissionRulesService {
 
     const [total, data] = await this.prisma.withRlsContext(ctx, (tx) =>
       Promise.all([
-        tx.commissionRule.count(),
+        tx.commissionRule.count({ where: { deletedAt: null } }),
         tx.commissionRule.findMany({
+          where: { deletedAt: null },
           include: {
             author: { select: { penName: true } },
             tenant: { select: { name: true } },
@@ -100,8 +101,8 @@ export class AdminCommissionRulesService {
     dto: UpdateCommissionRuleDto,
     adminId: string,
   ): Promise<CommissionRule> {
-    const existing = await this.prisma.commissionRule.findUnique({
-      where: { id },
+    const existing = await this.prisma.commissionRule.findFirst({
+      where: { id, deletedAt: null },
     });
     if (!existing) {
       throw new NotFoundException("Cette règle de commission n'existe pas.");
@@ -164,19 +165,24 @@ export class AdminCommissionRulesService {
   }
 
   /**
-   * Supprime une règle. Les répartitions déjà figées la perdent en référence
-   * (`ON DELETE SET NULL`) mais conservent leurs montants : une suppression ne
-   * réécrit jamais l'histoire comptable (règle n° 14).
+   * Supprime une règle, en douceur : la ligne reste en base, marquée
+   * `deletedAt`, et les répartitions déjà figées gardent à la fois leurs
+   * montants ET leur référence vers la règle qui les a produites — une
+   * suppression ne réécrit jamais l'histoire comptable (règle n° 14), et avec
+   * la suppression douce elle n'en efface même plus la trace.
    */
   async remove(id: string, adminId: string): Promise<void> {
-    const existing = await this.prisma.commissionRule.findUnique({
-      where: { id },
+    const existing = await this.prisma.commissionRule.findFirst({
+      where: { id, deletedAt: null },
     });
     if (!existing) {
       throw new NotFoundException("Cette règle de commission n'existe pas.");
     }
 
-    await this.prisma.commissionRule.delete({ where: { id } });
+    await this.prisma.commissionRule.update({
+      where: { id },
+      data: { deletedAt: new Date() },
+    });
 
     await this.activityLog.record({
       userId: adminId,

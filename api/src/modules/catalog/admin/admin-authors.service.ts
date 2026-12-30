@@ -38,7 +38,9 @@ type AuthorWithTranslations = Author & {
 
 const authorInclude = {
   translations: true,
-  _count: { select: { works: true } },
+  // Le compteur exclut les œuvres supprimées : un nombre qui compterait des
+  // œuvres invisibles tromperait l'avertissement de suppression.
+  _count: { select: { works: { where: { deletedAt: null } } } },
 };
 
 export interface AdminAuthorStats {
@@ -121,6 +123,9 @@ export class AdminAuthorsService {
     tenant: TenantContext,
   ): Promise<AdminPaginatedResponse<AuthorWithTranslations>> {
     const where: Prisma.AuthorWhereInput = {
+      // Suppression douce : un auteur supprimé n'apparaît dans aucune liste
+      // d'administration, exactement comme une œuvre supprimée.
+      deletedAt: null,
       ...(query.q && {
         penName: { contains: query.q, mode: 'insensitive' },
       }),
@@ -165,6 +170,7 @@ export class AdminAuthorsService {
     tenant: TenantContext,
   ): Promise<AdminAuthorStats> {
     const where: Prisma.AuthorWhereInput = {
+      deletedAt: null,
       ...(tenant.tenantId !== null && { tenantId: tenant.tenantId }),
     };
 
@@ -207,6 +213,7 @@ export class AdminAuthorsService {
         tx.author.findFirst({
           where: {
             id,
+            deletedAt: null,
             ...(tenant.tenantId !== null && { tenantId: tenant.tenantId }),
           },
           include: authorInclude,
@@ -309,6 +316,7 @@ export class AdminAuthorsService {
         const existing = await tx.author.findFirst({
           where: {
             id,
+            deletedAt: null,
             ...(tenant.tenantId !== null && { tenantId: tenant.tenantId }),
           },
         });
@@ -392,13 +400,21 @@ export class AdminAuthorsService {
         const existing = await tx.author.findFirst({
           where: {
             id,
+            deletedAt: null,
             ...(tenant.tenantId !== null && { tenantId: tenant.tenantId }),
           },
         });
         if (!existing) {
           throw new NotFoundException("Cet auteur n'existe pas.");
         }
-        await tx.author.delete({ where: { id } });
+        // Suppression douce : ses œuvres, traductions et règles de commission
+        // restent en base (voir `Author.deletedAt`). Un vrai `DELETE` serait
+        // de toute façon refusé par `order_items.author_id` dès la première
+        // vente.
+        await tx.author.update({
+          where: { id },
+          data: { deletedAt: new Date() },
+        });
       })
       .catch((error: unknown) => {
         throw translateError(error);
@@ -454,7 +470,7 @@ function translateError(error: unknown): Error {
   if (error instanceof Prisma.PrismaClientKnownRequestError) {
     if (error.code === 'P2002') {
       return new ConflictException(
-        "Ce slug d'auteur ou ce compte utilisateur est déjà associé à un autre auteur.",
+        "Ce slug d'auteur ou ce compte utilisateur est déjà associé à un autre auteur, éventuellement supprimé : les lignes supprimées gardent leur slug.",
       );
     }
     if (error.code === 'P2025') {

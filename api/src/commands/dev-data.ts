@@ -197,6 +197,7 @@ async function main(): Promise<void> {
     }
 
     const categories = await prisma.category.findMany({
+      where: { deletedAt: null },
       select: { id: true, slug: true },
     });
     const categoryIdBySlug = new Map(
@@ -347,6 +348,9 @@ async function main(): Promise<void> {
             biography: author.biography,
             photoPath,
             status: author.status,
+            // Rejouer la commande remet un jeu de données propre : une fiche
+            // supprimée en recette redevient visible.
+            deletedAt: null,
           },
           create: {
             id: author.id,
@@ -442,6 +446,7 @@ async function main(): Promise<void> {
             featured: work.featuredRank !== null,
             featuredRank: work.featuredRank,
             publishedAt,
+            deletedAt: null,
           },
           create: {
             id: work.id,
@@ -497,6 +502,7 @@ async function main(): Promise<void> {
               stockQuantity: format.stockQuantity,
               unlimitedStock: format.unlimitedStock,
               isAvailable: true,
+              deletedAt: null,
             },
             create: {
               id: format.id,

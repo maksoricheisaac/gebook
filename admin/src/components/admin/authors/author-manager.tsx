@@ -435,7 +435,7 @@ export function AuthorManager() {
         title="Supprimer cet auteur ?"
         description={
           toDelete
-            ? `La fiche de « ${toDelete.penName} » sera retirée. Cette action échouera si des œuvres lui sont encore rattachées.`
+            ? `La fiche de « ${toDelete.penName} » disparaîtra de cette liste et du site public, ses œuvres avec elle. Rien n’est effacé : ni ses œuvres, ni ses ventes, ni son historique — son rétablissement reste possible côté serveur.`
             : ""
         }
         confirmLabel="Supprimer l’auteur"

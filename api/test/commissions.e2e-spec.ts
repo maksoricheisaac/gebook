@@ -389,11 +389,27 @@ describe('Commissions (e2e)', () => {
         .expect(204);
 
       const after = await distributionOf(orderNumber);
-      // La référence disparaît, les montants restent : l'histoire comptable ne
-      // se réécrit pas.
-      expect(after.commissionRuleId).toBeNull();
+      // Les montants restent, et depuis la suppression douce la référence
+      // aussi : l'histoire comptable ne se réécrit pas, et on peut encore dire
+      // QUELLE règle a produit cette répartition (règle n° 14).
+      expect(after.commissionRuleId).toBe(ephemereId);
       expect(after.gebookCommissionAmount.toFixed(2)).toBe('2925.00');
       expect(after.authorNetAmount.toFixed(2)).toBe('6825.00');
+
+      // Et elle ne s'applique plus à la vente suivante : la règle principale
+      // reprend la main.
+      const nextOrder = await buyAndSettle();
+      const next = await distributionOf(nextOrder);
+      expect(next.commissionRuleId).not.toBe(ephemereId);
+
+      // La règle supprimée a bien disparu de la liste d'administration.
+      const list = await adminAgent
+        .get('/admin/commission-rules?perPage=100')
+        .set('Origin', ORIGIN)
+        .expect(200);
+      expect(
+        (list.body as { data: { id: string }[] }).data.map((r) => r.id),
+      ).not.toContain(ephemereId);
     });
   });
 

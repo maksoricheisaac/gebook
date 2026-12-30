@@ -262,7 +262,7 @@ export function TeamManager() {
         title="Retirer ce membre ?"
         description={
           toRemove
-            ? `${toRemove.firstName} ${toRemove.lastName ?? ""} perdra immédiatement l'accès à cet espace.`
+            ? `${toRemove.firstName} ${toRemove.lastName ?? ""} perdra immédiatement l’accès à cet espace. Son appartenance reste tracée, et la réinviter lui rendra l’accès après une nouvelle acceptation de sa part.`
             : ""
         }
         confirmLabel="Retirer"

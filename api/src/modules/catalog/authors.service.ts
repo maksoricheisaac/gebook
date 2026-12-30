@@ -16,7 +16,7 @@ import {
 } from './dto/catalog.response';
 
 /** Un auteur n'apparaît publiquement que s'il est actif. */
-const publiclyVisible = { status: AuthorStatus.active };
+const publiclyVisible = { status: AuthorStatus.active, deletedAt: null };
 
 /**
  * Ne comptent que les œuvres réellement publiées et strictement `public` —

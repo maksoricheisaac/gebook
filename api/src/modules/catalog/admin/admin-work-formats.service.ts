@@ -61,6 +61,26 @@ export class AdminWorkFormatsService {
           { tenantId: work.tenantId, authorUserId: work.author.userId },
           admin.id,
         );
+        // Suppression douce : un format du même type peut exister en base
+        // tout en étant retiré de la vente. L'unicité `[workId, formatType]`
+        // interdit d'en créer un second — on réactive donc la ligne avec les
+        // nouvelles valeurs, ce qui rend aussi leur accès aux lecteurs qui
+        // l'avaient déjà acheté. Un format du même type encore actif reste un
+        // conflit (règle métier n° 2).
+        const sameType = await tx.workFormat.findFirst({
+          where: { workId, formatType: dto.formatType },
+        });
+        if (sameType !== null) {
+          if (sameType.deletedAt === null) {
+            throw new ConflictException(
+              'Cette œuvre possède déjà un format de ce type.',
+            );
+          }
+          return tx.workFormat.update({
+            where: { id: sameType.id },
+            data: { ...dto, deletedAt: null },
+          });
+        }
         return tx.workFormat.create({ data: { ...dto, workId } });
       })
       .catch((error: unknown) => {
@@ -114,7 +134,13 @@ export class AdminWorkFormatsService {
     await this.prisma
       .withRlsContext(buildRlsContext(admin, tenant.tenantId), async (tx) => {
         await this.findFormatOrThrow(tx, workId, formatId);
-        await tx.workFormat.delete({ where: { id: formatId } });
+        // Suppression douce : `order_items` et `reader_library` référencent
+        // ce format — l'effacer couperait l'accès d'un lecteur qui a payé
+        // (voir `WorkFormat.deletedAt`).
+        await tx.workFormat.update({
+          where: { id: formatId },
+          data: { deletedAt: new Date() },
+        });
       })
       .catch((error: unknown) => {
         throw translateFormatError(error);
@@ -269,8 +295,9 @@ export class AdminWorkFormatsService {
     workId: string,
     formatId: string,
   ): Promise<WorkFormat> {
-    const format = await tx.workFormat.findUnique({
-      where: { id: formatId },
+    // `findFirst` : la suppression douce ajoute un critère non unique.
+    const format = await tx.workFormat.findFirst({
+      where: { id: formatId, deletedAt: null },
     });
     if (!format || format.workId !== workId) {
       throw new NotFoundException("Ce format n'existe pas pour cette œuvre.");

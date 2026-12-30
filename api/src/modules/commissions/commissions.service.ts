@@ -66,6 +66,10 @@ export class CommissionsService {
     const rules = await tx.commissionRule.findMany({
       where: {
         status: CommissionRuleStatus.active,
+        // Une règle supprimée ne prélève plus rien : sans ce critère, la
+        // suppression douce laisserait une règle invisible décider de la
+        // commission d'une vente (voir `CommissionRule.deletedAt`).
+        deletedAt: null,
         OR: [{ effectiveTo: null }, { effectiveTo: { gte: params.soldAt } }],
       },
     });
@@ -229,7 +233,8 @@ export class CommissionsService {
    */
   async authorIdForUser(userId: string): Promise<string> {
     const author = await this.prisma.author.findFirst({
-      where: { userId },
+      // Une fiche auteur supprimée ne donne plus accès à l'espace auteur.
+      where: { userId, deletedAt: null },
       select: { id: true },
     });
 

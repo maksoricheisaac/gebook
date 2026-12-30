@@ -147,7 +147,9 @@ export class TenantsService {
       buildRlsContext(user),
       (tx) =>
         tx.tenantMember.findMany({
-          where: { userId: user.id },
+          // Une appartenance retirée ne figure plus dans « mes espaces » : le
+          // statut `suspended` s'affiche grisé, une suppression disparaît.
+          where: { userId: user.id, deletedAt: null },
           include: { tenant: true },
           orderBy: { createdAt: 'asc' },
         }),
@@ -171,7 +173,14 @@ export class TenantsService {
       buildRlsContext(user),
       (tx) =>
         tx.tenantMember.findFirst({
-          where: { userId: user.id, tenantId, status: 'active' },
+          // `deletedAt: null` : c'est ici qu'on valide l'espace actif demandé
+          // par le client — l'oublier rendrait l'accès à un espace quitté.
+          where: {
+            userId: user.id,
+            tenantId,
+            status: 'active',
+            deletedAt: null,
+          },
           include: { tenant: true },
         }),
     );
@@ -195,7 +204,12 @@ export class TenantsService {
       buildRlsContext(user),
       async (tx) => {
         const existing = await tx.tenantMember.findFirst({
-          where: { tenantId, userId: user.id, status: 'invited' },
+          where: {
+            tenantId,
+            userId: user.id,
+            status: 'invited',
+            deletedAt: null,
+          },
         });
         if (!existing) {
           throw new NotFoundException(

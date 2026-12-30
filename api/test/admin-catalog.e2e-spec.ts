@@ -432,6 +432,152 @@ describe('Back-office du catalogue (e2e)', () => {
     });
   });
 
+  describe('Suppression douce', () => {
+    it('masque une catégorie supprimée sans perdre le classement de ses œuvres', async () => {
+      const author = await adminAgent
+        .post('/admin/authors')
+        .set('Origin', ORIGIN)
+        .send({ penName: 'Auteur Douce', slug: 'phase6-auteur-douce' })
+        .expect(201);
+      const authorId = (author.body as { id: string }).id;
+
+      const category = await adminAgent
+        .post('/admin/categories')
+        .set('Origin', ORIGIN)
+        .send({
+          translations: { fr: { name: 'Genre Douce' } },
+          slug: 'phase6-genre-douce',
+        })
+        .expect(201);
+      const categoryId = (category.body as { id: string }).id;
+
+      const work = await adminAgent
+        .post('/admin/works')
+        .set('Origin', ORIGIN)
+        .send({
+          authorId,
+          categoryId,
+          translations: { fr: { title: 'Œuvre Classée' } },
+          slug: 'phase6-oeuvre-classee',
+        })
+        .expect(201);
+      const workId = (work.body as { id: string }).id;
+
+      await adminAgent
+        .delete(`/admin/categories/${categoryId}`)
+        .set('Origin', ORIGIN)
+        .expect(204);
+
+      // La ligne est datée, pas effacée.
+      const row = await prisma.category.findUniqueOrThrow({
+        where: { id: categoryId },
+      });
+      expect(row.deletedAt).not.toBeNull();
+
+      // Invisible partout où l'administration la listait.
+      await adminAgent.get(`/admin/categories/${categoryId}`).expect(404);
+      const list = await adminAgent
+        .get('/admin/categories?q=Genre Douce')
+        .expect(200);
+      expect((list.body as { data: unknown[] }).data).toHaveLength(0);
+
+      // Et l'œuvre garde son rattachement : la suppression reste réversible,
+      // là où l'ancien `ON DELETE SET NULL` effaçait le classement.
+      const classified = await adminDb(prisma, (tx) =>
+        tx.work.findUniqueOrThrow({ where: { id: workId } }),
+      );
+      expect(classified.categoryId).toBe(categoryId);
+    });
+
+    it('retire un auteur supprimé des listes d’administration et du site public', async () => {
+      const author = await adminAgent
+        .post('/admin/authors')
+        .set('Origin', ORIGIN)
+        .send({ penName: 'Auteur Retiré', slug: 'phase6-auteur-retire' })
+        .expect(201);
+      const authorId = (author.body as { id: string }).id;
+
+      await adminAgent
+        .delete(`/admin/authors/${authorId}`)
+        .set('Origin', ORIGIN)
+        .expect(204);
+
+      const row = await adminDb(prisma, (tx) =>
+        tx.author.findUniqueOrThrow({ where: { id: authorId } }),
+      );
+      expect(row.deletedAt).not.toBeNull();
+
+      await adminAgent.get(`/admin/authors/${authorId}`).expect(404);
+      const list = await adminAgent
+        .get('/admin/authors?q=Auteur Retiré')
+        .expect(200);
+      expect((list.body as { data: unknown[] }).data).toHaveLength(0);
+
+      await request(app.getHttpServer())
+        .get('/authors/phase6-auteur-retire')
+        .expect(404);
+    });
+
+    it('réactive un format recréé du même type plutôt que d’échouer en doublon', async () => {
+      const author = await adminAgent
+        .post('/admin/authors')
+        .set('Origin', ORIGIN)
+        .send({ penName: 'Auteur Format', slug: 'phase6-auteur-format' })
+        .expect(201);
+      const authorId = (author.body as { id: string }).id;
+
+      const work = await adminAgent
+        .post('/admin/works')
+        .set('Origin', ORIGIN)
+        .send({
+          authorId,
+          translations: { fr: { title: 'Œuvre Format' } },
+          slug: 'phase6-oeuvre-format',
+        })
+        .expect(201);
+      const workId = (work.body as { id: string }).id;
+
+      const created = await adminAgent
+        .post(`/admin/works/${workId}/formats`)
+        .set('Origin', ORIGIN)
+        .send({
+          formatType: 'pdf',
+          price: '5000.00',
+          deliveryType: 'digital_download',
+        })
+        .expect(201);
+      const formatId = (created.body as { id: string }).id;
+
+      await adminAgent
+        .delete(`/admin/works/${workId}/formats/${formatId}`)
+        .set('Origin', ORIGIN)
+        .expect(204);
+
+      const removed = await adminDb(prisma, (tx) =>
+        tx.workFormat.findUniqueOrThrow({ where: { id: formatId } }),
+      );
+      expect(removed.deletedAt).not.toBeNull();
+
+      // Le format disparaît de la fiche d'administration...
+      const detail = await adminAgent.get(`/admin/works/${workId}`).expect(200);
+      expect((detail.body as { formats: unknown[] }).formats).toHaveLength(0);
+
+      // ...et le recréer réactive la MÊME ligne, nouveau prix compris : les
+      // lecteurs qui l'avaient acheté gardent leur accès.
+      const again = await adminAgent
+        .post(`/admin/works/${workId}/formats`)
+        .set('Origin', ORIGIN)
+        .send({
+          formatType: 'pdf',
+          price: '7000.00',
+          deliveryType: 'digital_download',
+        })
+        .expect(201);
+      expect((again.body as { id: string }).id).toBe(formatId);
+      expect((again.body as { price: string }).price).toBe('7000');
+    });
+  });
+
   describe('Journalisation', () => {
     it('journalise les actions d’administration', async () => {
       const create = await adminAgent

@@ -246,6 +246,11 @@ export function buildWorkSelection(locale: ContentLocale) {
       select: {
         id: true,
         slug: true,
+        // Lu pour être écarté à la projection : Prisma ne sait pas rendre
+        // `null` une relation vers-un selon un critère, et une catégorie
+        // supprimée ne doit pas s'afficher — son filtre de catalogue ne
+        // renverrait plus rien.
+        deletedAt: true,
         translations: {
           where: { locale: { in: translationLocales(locale) } },
           select: { locale: true, name: true },
@@ -253,6 +258,10 @@ export function buildWorkSelection(locale: ContentLocale) {
       },
     },
     formats: {
+      // Un format retiré de la vente (suppression douce) disparaît de la
+      // fiche : il reste en base pour les lecteurs qui l'ont déjà acheté,
+      // jamais à l'achat.
+      where: { deletedAt: null },
       select: {
         id: true,
         formatType: true,
@@ -345,13 +354,14 @@ export function toWorkSummary(
     publishedAt: work.publishedAt?.toISOString() ?? null,
     author: work.author,
     tenant: work.tenant,
-    category: work.category
-      ? {
-          id: work.category.id,
-          slug: work.category.slug,
-          name: resolveCategoryName(work.category.translations, locale),
-        }
-      : null,
+    category:
+      work.category && work.category.deletedAt === null
+        ? {
+            id: work.category.id,
+            slug: work.category.slug,
+            name: resolveCategoryName(work.category.translations, locale),
+          }
+        : null,
     formats,
     // Les formats sont déjà triés par prix croissant côté base.
     priceFrom: cheapest?.price ?? null,

@@ -25,7 +25,7 @@ export class CategoriesService {
    */
   async list(locale: ContentLocale): Promise<CategoryResponse[]> {
     const categories = await this.prisma.category.findMany({
-      where: { status: CategoryStatus.active },
+      where: { status: CategoryStatus.active, deletedAt: null },
       select: {
         ...buildCategorySelection(locale),
         _count: {
@@ -33,7 +33,8 @@ export class CategoriesService {
             works: {
               where: {
                 status: WorkStatus.published,
-                author: { status: AuthorStatus.active },
+                deletedAt: null,
+                author: { status: AuthorStatus.active, deletedAt: null },
               },
             },
           },

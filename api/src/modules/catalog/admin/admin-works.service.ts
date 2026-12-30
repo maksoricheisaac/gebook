@@ -57,6 +57,7 @@ const workFileSummarySelect = {
 
 const workInclude = {
   formats: {
+    where: { deletedAt: null },
     orderBy: { formatType: 'asc' as const },
     include: {
       files: {
@@ -233,8 +234,10 @@ export class AdminWorksService {
 
     const work = await this.prisma
       .withRlsContext(buildRlsContext(admin, tenant.tenantId), async (tx) => {
-        const author = await tx.author.findUnique({
-          where: { id: rest.authorId },
+        // `findFirst` : on n'attache pas une œuvre neuve à un auteur
+        // supprimé.
+        const author = await tx.author.findFirst({
+          where: { id: rest.authorId, deletedAt: null },
           select: { tenantId: true, userId: true },
         });
         if (!author) {

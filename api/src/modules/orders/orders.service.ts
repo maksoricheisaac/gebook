@@ -58,6 +58,9 @@ export class OrdersService {
       where: {
         id: { in: formatIds },
         isAvailable: true,
+        // Un format retiré de la vente ne s'achète plus, même si son
+        // identifiant traîne encore dans un panier ouvert avant le retrait.
+        deletedAt: null,
         work: publiclyVisible,
       },
       include: { work: { include: { author: true } } },

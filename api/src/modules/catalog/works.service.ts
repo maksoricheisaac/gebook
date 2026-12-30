@@ -36,7 +36,7 @@ import {
 export const publiclyVisible = {
   status: WorkStatus.published,
   visibility: WorkVisibility.public,
-  author: { status: AuthorStatus.active },
+  author: { status: AuthorStatus.active, deletedAt: null },
   deletedAt: null,
 } satisfies Prisma.WorkWhereInput;
 
@@ -51,7 +51,7 @@ export const publiclyVisible = {
 const visibleWithinOwnTenant = {
   status: WorkStatus.published,
   visibility: { not: WorkVisibility.private },
-  author: { status: AuthorStatus.active },
+  author: { status: AuthorStatus.active, deletedAt: null },
   deletedAt: null,
 } satisfies Prisma.WorkWhereInput;
 
@@ -167,9 +167,15 @@ export class WorksService {
             },
           },
         },
-        { author: { penName: { contains: query.q, mode: 'insensitive' } } },
+        {
+          author: {
+            deletedAt: null,
+            penName: { contains: query.q, mode: 'insensitive' },
+          },
+        },
         {
           category: {
+            deletedAt: null,
             translations: {
               some: {
                 locale: { in: locales },
@@ -182,7 +188,7 @@ export class WorksService {
     }
 
     if (query.category) {
-      filters.category = { slug: query.category };
+      filters.category = { slug: query.category, deletedAt: null };
     }
 
     if (query.author) {
@@ -200,10 +206,19 @@ export class WorksService {
     //
     // Un format indisponible ne doit jamais faire apparaître l'œuvre dans un
     // filtre : le lecteur ne pourrait pas l'acheter.
-    const formatFilter: Prisma.WorkFormatWhereInput = { isAvailable: true };
+    // `deletedAt: null` dès le départ : un format retiré ne doit jamais
+    // faire remonter une œuvre dans un filtre, le lecteur ne pourrait pas
+    // l'acheter. Le drapeau remplace le comptage de clés d'origine, que ce
+    // critère permanent fausserait.
+    const formatFilter: Prisma.WorkFormatWhereInput = {
+      isAvailable: true,
+      deletedAt: null,
+    };
+    let hasFormatCriteria = false;
 
     if (query.format) {
       formatFilter.formatType = query.format;
+      hasFormatCriteria = true;
     }
 
     if (query.priceMin !== undefined || query.priceMax !== undefined) {
@@ -211,9 +226,10 @@ export class WorksService {
         ...(query.priceMin !== undefined ? { gte: query.priceMin } : {}),
         ...(query.priceMax !== undefined ? { lte: query.priceMax } : {}),
       };
+      hasFormatCriteria = true;
     }
 
-    if (Object.keys(formatFilter).length > 1) {
+    if (hasFormatCriteria) {
       filters.formats = { some: formatFilter };
     }
 

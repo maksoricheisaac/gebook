@@ -593,3 +593,84 @@ une icône, jamais pour du texte, comme le document le dit lui-même.
 Le basculement du design system a restylé toutes les pages existantes des deux
 applications. Aucune n'a encore été **recomposée** sur les maquettes : c'est
 l'objet des lots 3 à 8.
+
+---
+
+## 7. Suppression douce — généralisation (30 décembre 2026)
+
+Demande : « Mets le soft delete partout. »
+
+### Ce que « partout » veut dire ici
+
+La suppression douce porte sur **ce que l'application supprime pour le compte
+d'une personne**. Avant ce lot, deux tables seulement l'avaient : `works` et
+`payment_providers`. Les cinq autres suppressions que le produit expose
+passaient par un `DELETE` réel ; elles ont basculé :
+
+| Entité | Suppression déclenchée depuis | Effet |
+| --- | --- | --- |
+| `authors` | Auteurs → Supprimer | Disparaît de l'administration et du site public, ses œuvres avec elle. Ventes, traductions et règles de commission intactes. |
+| `categories` | Catégories → Supprimer | Disparaît des filtres. **Les œuvres gardent leur `category_id`** : l'ancien `ON DELETE SET NULL` effaçait le classement, plus maintenant. |
+| `work_formats` | Fiche d'œuvre → Formats → Supprimer | Retiré de la vente. Les lecteurs qui l'ont acheté gardent leur accès. Recréer le même `format_type` **réactive la même ligne**. |
+| `commission_rules` | Modèle économique → Supprimer | Ne s'applique plus aux ventes suivantes. Les répartitions figées gardent leurs montants **et leur référence** vers la règle qui les a produites. |
+| `tenant_members` | Équipe → Retirer | Accès perdu immédiatement. Réinviter la même personne réactive la ligne, en `invited` : elle doit accepter de nouveau. |
+
+### Ce qui garde un `DELETE` réel, et pourquoi
+
+Ce n'est pas un oubli, c'est la limite du principe :
+
+- **Sessions, jetons et codes à usage unique** (`sessions`, `login_otp`,
+  `email_verification_tokens`, `password_reset_tokens`, `pending_logins`,
+  `two_factor_recovery_codes`, `user_two_factor`). Un jeton « supprimé » qui
+  existe encore est une faille, pas une archive. Révoquer doit effacer.
+- **Tables en ajout seul** (`activity_logs`, `payment_events`,
+  `payout_events`, `login_attempts`). Personne ne les supprime depuis le
+  produit ; les seules suppressions sont des purges d'exploitation.
+- **`work_preview_pages`.** Les pages d'extrait sont *reconstruites* à chaque
+  régénération : ce `deleteMany` est un recalcul, pas une suppression.
+- **`system.service.ts`.** Remise à zéro d'exploitation, volontairement
+  destructrice.
+- **`users`, `tenants`, `orders`.** Aucun endpoint ne les supprime (cf. B19 pour
+  les comptes). Ajouter une colonne que rien n'écrit n'apporte rien, et sur
+  `users` ce serait un piège : l'authentification ne la lirait pas, donc un
+  compte « supprimé » pourrait encore ouvrir une session.
+
+### Conséquences de sécurité — le point le plus important
+
+Retirer un membre d'équipe était un `DELETE`, c'est devenu un `UPDATE`. Trois
+corrections étaient nécessaires, toutes dans
+`20261230130000_tenant_member_soft_delete_rls` :
+
+1. **`app_is_tenant_member()` exclut désormais `deleted_at IS NOT NULL`.** Cette
+   fonction décide de presque tous les accès d'un espace : sans ce critère, une
+   personne retirée de l'équipe aurait gardé l'intégralité de ses droits en
+   base. C'est la ligne la plus importante de tout le lot.
+2. **La policy `tenant_members_update` reprend le cas « quitter un espace »**,
+   que `tenant_members_delete` portait et que plus personne n'emprunte.
+3. **Un déclencheur borne ce qu'une personne sans droit de gestion d'équipe peut
+   changer sur sa propre ligne** : accepter une invitation, ou partir. Jamais
+   son rôle, jamais lever sa propre suspension. Sans lui, élargir la policy
+   UPDATE aurait ouvert une escalade de privilèges.
+
+Même logique pour les auteurs
+(`20261230140000_author_soft_delete_guard`) : `authors_delete` n'autorisait que
+les propriétaires et admins d'espace, là où `authors_update` accepte aussi un
+éditeur. Un déclencheur rend à la base son mot à dire, pour que la défense en
+profondeur ne disparaisse pas par effet de bord d'un changement de mécanique.
+
+La résolution de règle de commission exclut elle aussi les règles supprimées :
+une règle invisible qui continuerait à décider d'une commission fausserait le
+montant prélevé.
+
+### Ce que ce lot ne livre pas
+
+**Il n'y a pas d'écran de corbeille.** Rétablir une ligne supprimée se fait en
+base, pas depuis l'administration. Les textes de confirmation le disent ainsi
+(« son rétablissement reste possible côté serveur ») plutôt que de promettre un
+bouton qui n'existe pas. Un écran de restauration est une tâche à part, à
+spécifier : qui peut rétablir quoi, et ce que devient une ligne dont l'unicité
+a été reprise entre-temps.
+
+**Les valeurs uniques ne sont pas libérées.** Un auteur ou une catégorie
+supprimé garde son `slug`. Recréer une entrée avec le même slug échoue en
+conflit, et le message le dit désormais explicitement.

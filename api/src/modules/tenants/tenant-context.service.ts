@@ -50,7 +50,10 @@ export class TenantContextService {
       { userId: user.id, tenantId: null, isPlatformAdmin: false },
       (tx) =>
         tx.tenantMember.findMany({
-          where: { userId: user.id, status: 'active' },
+          // `deletedAt: null` : cette lecture décide de l'espace actif et du
+          // rôle qui va avec. Une appartenance retirée qui resterait visible
+          // ici rendrait l'accès à tout l'espace.
+          where: { userId: user.id, status: 'active', deletedAt: null },
           select: { tenantId: true, role: true },
           orderBy: { createdAt: 'asc' },
         }),
