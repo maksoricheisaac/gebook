@@ -101,7 +101,7 @@ export function CategoryCard({
       <div className="flex items-baseline justify-between gap-3 p-4">
         <h3 className="type-card text-secondary min-w-0 truncate">
           <Link
-            href={`/livres?category=${category.slug}`}
+            href={`/books?category=${category.slug}`}
             className="hover:text-primary transition-colors duration-[var(--duration-fast)] after:absolute after:inset-0 after:content-['']"
           >
             {category.name}

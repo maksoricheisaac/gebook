@@ -150,7 +150,7 @@ export function PaymentFlow({
               />
             )}
             <Button asChild variant="outline" size="lg">
-              <Link href={`/mes-commandes`}>Suivre ma commande</Link>
+              <Link href={`/my-orders`}>Suivre ma commande</Link>
             </Button>
           </>
         }
@@ -181,7 +181,7 @@ export function PaymentFlow({
         recap={recap}
         actions={
           <Button asChild size="lg">
-            <Link href={`/paiement/${orderNumber}/confirmation`}>
+            <Link href={`/payment/${orderNumber}/confirmation`}>
               Voir ma confirmation
             </Link>
           </Button>
@@ -309,7 +309,7 @@ export function PaymentFlow({
         recap={recap}
         actions={
           <Button asChild variant="outline" size="lg">
-            <Link href="/mes-commandes">Voir mes commandes</Link>
+            <Link href="/my-orders">Voir mes commandes</Link>
           </Button>
         }
       />
@@ -362,7 +362,7 @@ function OutcomeScreen({
               Reprendre le paiement
             </Button>
             <Button asChild variant="outline" size="lg">
-              <Link href="/livres">Parcourir le catalogue</Link>
+              <Link href="/books">Parcourir le catalogue</Link>
             </Button>
           </>
         }
@@ -398,7 +398,7 @@ function OutcomeScreen({
             Choisir un moyen de paiement
           </Button>
           <Button asChild variant="outline" size="lg">
-            <Link href="/mes-commandes">Suivre ma commande</Link>
+            <Link href="/my-orders">Suivre ma commande</Link>
           </Button>
         </>
       }
@@ -596,7 +596,7 @@ function MethodChoice({
 
           <p className="type-secondary mt-4">
             En payant, vous acceptez les{" "}
-            <Link href="/cgv" className="underline underline-offset-4">
+            <Link href="/terms-of-sale" className="underline underline-offset-4">
               conditions générales de vente
             </Link>
             .

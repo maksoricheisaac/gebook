@@ -28,7 +28,7 @@ export async function GET(
   // variable d'environnement supplémentaire, et l'origine reste toujours juste.
   if (!token) {
     return NextResponse.redirect(
-      new URL(`/connexion?retour=${encodeURIComponent("/bibliotheque")}`, request.url),
+      new URL(`/login?redirect=${encodeURIComponent("/library")}`, request.url),
     );
   }
 
@@ -45,7 +45,7 @@ export async function GET(
   // la situation avec les données à jour.
   if (!response.ok) {
     return NextResponse.redirect(
-      new URL(`/bibliotheque?echec=${response.status}`, request.url),
+      new URL(`/library?error=${response.status}`, request.url),
     );
   }
 

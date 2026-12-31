@@ -28,7 +28,7 @@ const initialState: AuthFormState = {};
  * le code à six chiffres n'a aucun sens une fois passé au code de récupération,
  * et un état partagé le laisserait affiché.
  */
-export function TotpLoginForm({ retour }: { retour?: string }) {
+export function TotpLoginForm({ redirectTo }: { redirectTo?: string }) {
   const [mode, setMode] = useState<"totp" | "recovery">("totp");
 
   const [totpState, totpFormAction, totpPending] = useActionState(
@@ -44,7 +44,7 @@ export function TotpLoginForm({ retour }: { retour?: string }) {
     return (
       <div className="space-y-6">
         <form action={recoveryFormAction} className="space-y-5">
-          {retour && <input type="hidden" name="retour" value={retour} />}
+          {redirectTo && <input type="hidden" name="redirect" value={redirectTo} />}
 
           <FormError message={recoveryState.error} />
 
@@ -89,7 +89,7 @@ export function TotpLoginForm({ retour }: { retour?: string }) {
   return (
     <div className="space-y-6">
       <form action={totpFormAction} className="space-y-5">
-        {retour && <input type="hidden" name="retour" value={retour} />}
+        {redirectTo && <input type="hidden" name="redirect" value={redirectTo} />}
 
         <FormError message={totpState.error} />
 

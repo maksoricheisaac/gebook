@@ -142,13 +142,13 @@ describe("loginSchema", () => {
       formData({
         email: "awa@example.test",
         password: "x",
-        retour: "https://ailleurs.test",
+        redirectTo: "https://ailleurs.test",
       }),
     );
 
     expect(result.ok).toBe(true);
     if (!result.ok) return;
-    expect(result.data).not.toHaveProperty("retour");
+    expect(result.data).not.toHaveProperty("redirect");
   });
 });
 

@@ -87,7 +87,7 @@ export async function createTenantAction(
     maxAge: 60 * 60 * 24 * 365,
   });
 
-  redirect("/?espace_cree=1");
+  redirect("/?workspace_created=1");
 }
 
 /**
@@ -225,5 +225,5 @@ export async function acceptInvitationAction(
     maxAge: 60 * 60 * 24 * 365,
   });
 
-  redirect("/?invitation_acceptee=1");
+  redirect("/?invitation_accepted=1");
 }

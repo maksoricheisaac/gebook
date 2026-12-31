@@ -116,7 +116,7 @@ export function CartRecap({ isAuthenticated }: { isAuthenticated: boolean }) {
           Parcourez le catalogue pour ajouter des œuvres.
         </p>
         <Button asChild className="mt-5">
-          <Link href="/livres">Parcourir le catalogue</Link>
+          <Link href="/books">Parcourir le catalogue</Link>
         </Button>
       </div>
     );
@@ -144,7 +144,7 @@ export function CartRecap({ isAuthenticated }: { isAuthenticated: boolean }) {
     if (!isAuthenticated) {
       // Étape 2 du tunnel : l'identification s'insère ici, et ramène au
       // récapitulatif une fois faite.
-      router.push(`/connexion?retour=${encodeURIComponent("/panier")}`);
+      router.push(`/login?redirect=${encodeURIComponent("/cart")}`);
       return;
     }
 
@@ -167,7 +167,7 @@ export function CartRecap({ isAuthenticated }: { isAuthenticated: boolean }) {
       }
 
       cart.clear();
-      router.push(`/paiement/${result.orderNumber}`);
+      router.push(`/payment/${result.orderNumber}`);
     });
   };
 
@@ -219,7 +219,7 @@ export function CartRecap({ isAuthenticated }: { isAuthenticated: boolean }) {
                 {isAuthenticated ? "Continuer" : "Se connecter pour continuer"}
               </Button>
               <Button asChild variant="outline" size="lg">
-                <Link href={single ? `/livres/${single.workSlug}` : "/livres"}>
+                <Link href={single ? `/books/${single.workSlug}` : "/books"}>
                   {single ? "Revenir au livre" : "Continuer mes achats"}
                 </Link>
               </Button>
@@ -353,7 +353,7 @@ function CartLineRow({
 
       <div className="min-w-0 flex-1">
         <Link
-          href={`/livres/${line.workSlug}`}
+          href={`/books/${line.workSlug}`}
           className="text-secondary line-clamp-2 text-sm font-semibold hover:underline"
         >
           {line.workTitle}

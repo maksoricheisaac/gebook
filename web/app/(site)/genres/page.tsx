@@ -75,7 +75,7 @@ export default async function GenresPage() {
             description="Les genres apparaîtront ici dès qu’un ouvrage y sera publié."
           >
             <Button asChild variant="soft">
-              <Link href="/livres">Voir tout le catalogue</Link>
+              <Link href="/books">Voir tout le catalogue</Link>
             </Button>
           </EmptyState>
         )}

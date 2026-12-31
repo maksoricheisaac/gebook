@@ -26,7 +26,7 @@ export interface AuthUserResponse {
   /**
    * Le compte doit-il activer le TOTP avant d'accéder à l'administration ?
    * Vrai pour un administrateur qui ne l'a pas encore configuré — c'est ce
-   * champ que lit le frontend pour rediriger vers `/admin/securite`.
+   * champ que lit le frontend pour rediriger vers `/admin/security`.
    */
   twoFactorRequired: boolean;
 }

@@ -36,10 +36,10 @@ export async function getCurrentUser(): Promise<CurrentUser | null> {
 }
 
 /** Redirige vers la connexion si personne n'est authentifié. */
-export async function requireUser(retour?: string): Promise<CurrentUser> {
+export async function requireUser(redirectTo?: string): Promise<CurrentUser> {
   const user = await getCurrentUser();
   if (!user) {
-    redirect(retour ? `/connexion?retour=${encodeURIComponent(retour)}` : "/connexion");
+    redirect(redirectTo ? `/login?redirect=${encodeURIComponent(redirectTo)}` : "/login");
   }
   return user;
 }
@@ -50,11 +50,11 @@ export async function requireUser(retour?: string): Promise<CurrentUser> {
  */
 export async function requireRole(
   roles: string[],
-  retour?: string,
+  redirectTo?: string,
 ): Promise<CurrentUser> {
-  const user = await requireUser(retour);
+  const user = await requireUser(redirectTo);
   if (!roles.some((role) => user.roles.includes(role))) {
-    redirect("/mon-espace");
+    redirect("/my-account");
   }
   return user;
 }

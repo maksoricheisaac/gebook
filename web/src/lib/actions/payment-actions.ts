@@ -113,7 +113,7 @@ export async function startPaymentAction(
     redirect(checkoutUrl);
   }
 
-  revalidatePath(`/paiement/${orderNumber}`);
+  revalidatePath(`/payment/${orderNumber}`);
   return {};
 }
 
@@ -140,7 +140,7 @@ export async function simulatePaymentAction(
     return { error: result.message };
   }
 
-  revalidatePath(`/paiement/${orderNumber}`);
+  revalidatePath(`/payment/${orderNumber}`);
   return {};
 }
 
@@ -193,8 +193,8 @@ export async function verifyPaymentAction(
    * que le tunnel : sans ces lignes, la page d'où part la demande continuerait
    * d'afficher l'état d'avant, et la vérification paraîtrait sans effet.
    */
-  revalidatePath(`/paiement/${orderNumber}`);
-  revalidatePath(`/mes-commandes/${orderNumber}`);
-  revalidatePath("/mes-paiements");
+  revalidatePath(`/payment/${orderNumber}`);
+  revalidatePath(`/my-orders/${orderNumber}`);
+  revalidatePath("/my-payments");
   return {};
 }

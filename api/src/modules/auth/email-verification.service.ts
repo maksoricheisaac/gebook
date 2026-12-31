@@ -53,7 +53,7 @@ export class EmailVerificationService {
     ]);
 
     const frontendUrl = this.frontendUrl();
-    const verifyUrl = `${frontendUrl}/verifier-email?token=${token}`;
+    const verifyUrl = `${frontendUrl}/verify-email?token=${token}`;
     const firstName = escapeHtml(user.firstName);
 
     const html = renderEmailLayout({

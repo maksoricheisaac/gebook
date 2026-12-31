@@ -156,8 +156,8 @@ export async function proxyAuthRequest(
   return { status: "ok", user: (payload as { user: AuthUserPayload }).user };
 }
 
-function retourFrom(formData: FormData): string | undefined {
-  return safeRedirectPath(formData.get("retour"));
+function redirectFrom(formData: FormData): string | undefined {
+  return safeRedirectPath(formData.get("redirect"));
 }
 
 export async function registerAction(
@@ -176,22 +176,22 @@ export async function registerAction(
   }
 
   if (result.status === "verification_required" || result.status === "otp_required") {
-    redirect(`/verifier-email?email=${encodeURIComponent(result.email)}`);
+    redirect(`/verify-email?email=${encodeURIComponent(result.email)}`);
   }
 
   // Une inscription publique crée un lecteur sans second facteur : `register`
   // ne peut donc pas renvoyer `totp_required`. Le cas est traité tout de même,
   // plutôt que laissé à un `result.user` qui n'existerait pas.
   if (result.status === "totp_required") {
-    redirect(totpPath(retourFrom(formData)));
+    redirect(totpPath(redirectFrom(formData)));
   }
 
-  redirect(retourFrom(formData) ?? (await resolveDestination(result.user.roles)));
+  redirect(redirectFrom(formData) ?? (await resolveDestination(result.user.roles)));
 }
 
 /** Page de saisie du code TOTP, en conservant la destination demandée. */
-function totpPath(retour: string | undefined): string {
-  return `/connexion/totp${retour ? `?retour=${encodeURIComponent(retour)}` : ""}`;
+function totpPath(redirectTo: string | undefined): string {
+  return `/login/totp${redirectTo ? `?redirect=${encodeURIComponent(redirectTo)}` : ""}`;
 }
 
 export async function loginAction(
@@ -210,14 +210,14 @@ export async function loginAction(
   }
 
   if (result.status === "verification_required") {
-    redirect(`/verifier-email?email=${encodeURIComponent(result.email)}`);
+    redirect(`/verify-email?email=${encodeURIComponent(result.email)}`);
   }
 
   if (result.status === "otp_required") {
-    const retour = retourFrom(formData);
+    const redirectTo = redirectFrom(formData);
     redirect(
-      `/connexion/code?email=${encodeURIComponent(result.email)}` +
-        (retour ? `&retour=${encodeURIComponent(retour)}` : ""),
+      `/login/code?email=${encodeURIComponent(result.email)}` +
+        (redirectTo ? `&redirect=${encodeURIComponent(redirectTo)}` : ""),
     );
   }
 
@@ -226,10 +226,10 @@ export async function loginAction(
   // identifié par le cookie de l'étape intermédiaire — et une adresse dans une
   // barre d'adresse se retrouve dans l'historique et les journaux de serveur.
   if (result.status === "totp_required") {
-    redirect(totpPath(retourFrom(formData)));
+    redirect(totpPath(redirectFrom(formData)));
   }
 
-  redirect(retourFrom(formData) ?? (await resolveDestination(result.user.roles)));
+  redirect(redirectFrom(formData) ?? (await resolveDestination(result.user.roles)));
 }
 
 /**
@@ -237,7 +237,7 @@ export async function loginAction(
  * directement (brief « un clic sur le lien envoyé par e-mail vaut connexion »).
  *
  * Même forme que `registerAction`/`loginAction` (état de formulaire en cas
- * d'échec, `redirect()` en cas de succès) : la page `/verifier-email` soumet
+ * d'échec, `redirect()` en cas de succès) : la page `/verify-email` soumet
  * un formulaire caché automatiquement au chargement plutôt que d'appeler ceci
  * directement, pour que la résolution de destination (rôles, tenant actif)
  * reste côté serveur, exactement comme après une connexion normale.
@@ -298,7 +298,7 @@ export async function resendVerificationAction(email: string): Promise<void> {
 }
 
 /**
- * Termine une connexion en attente de code (`loginAction` → `/connexion/code`) :
+ * Termine une connexion en attente de code (`loginAction` → `/login/code`) :
  * seule cette action ouvre réellement une session après une connexion par mot
  * de passe (audit pré-production).
  */
@@ -330,7 +330,7 @@ export async function verifyLoginOtpAction(
   await applySessionCookie(response);
 
   const user = payload as AuthUserPayload;
-  redirect(retourFrom(formData) ?? (await resolveDestination(user.roles)));
+  redirect(redirectFrom(formData) ?? (await resolveDestination(user.roles)));
 }
 
 /**
@@ -355,7 +355,7 @@ export async function resendLoginOtpAction(email: string): Promise<void> {
 
 /**
  * Termine une connexion protégée par TOTP (`loginAction` →
- * `/connexion/totp`) : avec `verifyRecoveryCodeAction`, l'une des deux seules
+ * `/login/totp`) : avec `verifyRecoveryCodeAction`, l'une des deux seules
  * actions qui ouvrent une session pour un compte protégé.
  *
  * Aucune adresse e-mail n'est transmise : le compte est identifié côté API par
@@ -404,7 +404,7 @@ async function completeSecondFactor(
   // Sans jeton d'étape intermédiaire, inutile d'appeler l'API : la personne a
   // ouvert cette page directement, ou son étape a expiré il y a longtemps.
   if (!pendingToken) {
-    redirect("/connexion");
+    redirect("/login");
   }
 
   const response = await fetch(`${apiBaseUrl()}${path}`, {
@@ -432,7 +432,7 @@ async function completeSecondFactor(
   await applySessionCookie(response);
 
   const user = payload as AuthUserPayload;
-  return redirect(retourFrom(formData) ?? (await resolveDestination(user.roles)));
+  return redirect(redirectFrom(formData) ?? (await resolveDestination(user.roles)));
 }
 
 export async function logoutAction(): Promise<void> {
@@ -530,5 +530,5 @@ export async function resetPasswordAction(
     };
   }
 
-  redirect("/connexion?mot_de_passe=change");
+  redirect("/login?password=changed");
 }

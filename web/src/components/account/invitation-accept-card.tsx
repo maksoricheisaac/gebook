@@ -24,7 +24,7 @@ const ROLE_LABELS: Record<string, string> = {
 const initialState: AcceptInvitationResult = {};
 
 /**
- * Une invitation d'équipe en attente (Phase 8), affichée sur `/mon-espace`.
+ * Une invitation d'équipe en attente (Phase 8), affichée sur `/my-account`.
  *
  * `TeamService.invite()` crée désormais la ligne en `invited` plutôt qu'en
  * `active` : sans ce composant, la personne invitée n'aurait aucun moyen de

@@ -139,11 +139,11 @@ function PreviewWall({
       </div>
       <Button asChild>
         {showLogin ? (
-          <Link href={`/connexion?retour=${encodeURIComponent(`/livres/${bookSlug}`)}`}>
+          <Link href={`/login?redirect=${encodeURIComponent(`/books/${bookSlug}`)}`}>
             Se connecter pour continuer
           </Link>
         ) : (
-          <Link href={`/livres/${bookSlug}`}>Acheter le livre</Link>
+          <Link href={`/books/${bookSlug}`}>Acheter le livre</Link>
         )}
       </Button>
     </div>

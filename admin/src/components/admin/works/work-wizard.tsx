@@ -76,7 +76,7 @@ export function WorkWizard() {
    * de page laissait en base une œuvre que l'assistant ne retrouvait plus :
    * l'auteur repartait de zéro et abandonnait un brouillon orphelin.
    */
-  const resumedWorkId = useSearchParams().get("brouillon");
+  const resumedWorkId = useSearchParams().get("draft");
   const [index, setIndex] = useState(0);
   const [hydrated, setHydrated] = useState(resumedWorkId === null);
   const [infos, setInfos] = useState<WizardInfos>(EMPTY_INFOS);
@@ -120,7 +120,7 @@ export function WorkWizard() {
   const workId = wizard.workId;
   useEffect(() => {
     if (workId !== null && resumedWorkId !== workId) {
-      router.replace(`/oeuvres/nouvelle?brouillon=${workId}`);
+      router.replace(`/works/new?draft=${workId}`);
     }
   }, [workId, resumedWorkId, router]);
 
@@ -166,7 +166,7 @@ export function WorkWizard() {
   const submit = async (): Promise<void> => {
     await wizard.submitForReview.mutateAsync(wizard.formats.map((f) => f.id));
     toast.success("Œuvre soumise à la relecture de GeBook.");
-    router.push(wizard.workId ? `/oeuvres/${wizard.workId}` : "/oeuvres");
+    router.push(wizard.workId ? `/works/${wizard.workId}` : "/works");
   };
 
   return (
@@ -174,7 +174,7 @@ export function WorkWizard() {
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0">
           <Link
-            href="/oeuvres"
+            href="/works"
             className="text-muted-foreground hover:text-secondary inline-flex items-center gap-1.5 text-sm font-medium transition-colors"
           >
             <ArrowLeft aria-hidden className="size-4" />
@@ -411,7 +411,7 @@ export function WorkWizard() {
             </AdminPanel>
           )}
 
-          {step.key === "categorie" && (
+          {step.key === "category" && (
             <AdminPanel
               title="Catégorie"
               description="Choisissez le domaine principal de l’œuvre."

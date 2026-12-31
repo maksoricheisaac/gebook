@@ -287,7 +287,7 @@ export function OrderList() {
                             {
                               label: "Gérer",
                               icon: Pencil,
-                              href: `/commandes/${order.id}`,
+                              href: `/orders/${order.id}`,
                             },
                           ]}
                         />

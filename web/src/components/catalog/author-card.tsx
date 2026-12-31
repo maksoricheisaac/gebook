@@ -54,7 +54,7 @@ export function AuthorCard({
 
         <h3 className="type-card text-secondary mt-3">
           <Link
-            href={`/auteurs/${author.slug}`}
+            href={`/authors/${author.slug}`}
             className="hover:text-primary transition-colors duration-[var(--duration-fast)] after:absolute after:inset-0 after:content-['']"
           >
             {author.penName}

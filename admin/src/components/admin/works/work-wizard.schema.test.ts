@@ -45,7 +45,7 @@ describe("WIZARD_STEPS", () => {
       "infos",
       "description",
       "auteur",
-      "categorie",
+      "category",
       "couverture",
       "formats",
       "fichiers",
@@ -133,7 +133,7 @@ describe("wizardIssues", () => {
     // règle métier.
     const issues = wizardIssues(draft({ coverPath: null, categoryId: "" }));
     expect(issues.some((i) => i.step === "couverture")).toBe(true);
-    expect(issues.some((i) => i.step === "categorie")).toBe(true);
+    expect(issues.some((i) => i.step === "category")).toBe(true);
     expect(issues.every((i) => !i.blocking)).toBe(true);
   });
 

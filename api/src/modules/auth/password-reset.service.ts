@@ -58,7 +58,7 @@ export class PasswordResetService {
     ]);
 
     const frontendUrl = this.frontendUrl();
-    const resetUrl = `${frontendUrl}/mot-de-passe/reinitialiser?token=${token}`;
+    const resetUrl = `${frontendUrl}/password/reset?token=${token}`;
     const firstName = escapeHtml(user.firstName);
 
     const html = renderEmailLayout({

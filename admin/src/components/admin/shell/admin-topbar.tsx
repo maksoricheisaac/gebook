@@ -166,7 +166,7 @@ export function AdminTopbar({
 
             <div className="p-1.5">
               <Link
-                href="/parametres/profil"
+                href="/settings/profile"
                 role="menuitem"
                 onClick={() => setIsOpen(false)}
                 className="text-secondary hover:bg-muted flex items-center gap-2.5 rounded-md px-2.5 py-2 text-sm transition-colors duration-[var(--duration-fast)]"
@@ -180,7 +180,7 @@ export function AdminTopbar({
                * il se range donc avec le profil et la déconnexion.
                */}
               <Link
-                href="/parametres"
+                href="/settings"
                 role="menuitem"
                 onClick={() => setIsOpen(false)}
                 className="text-secondary hover:bg-muted flex items-center gap-2.5 rounded-md px-2.5 py-2 text-sm transition-colors duration-[var(--duration-fast)]"

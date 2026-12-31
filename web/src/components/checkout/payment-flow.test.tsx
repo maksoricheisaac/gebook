@@ -280,7 +280,7 @@ describe("<PaymentFlow />", () => {
         payment({
           providerCode: "saspay",
           status: "pending",
-          checkoutUrl: "https://paiement.example.test/abc",
+          checkoutUrl: "https://payment.example.test/abc",
         }),
       ],
     });
@@ -292,7 +292,7 @@ describe("<PaymentFlow />", () => {
     ).toBeNull();
     expect(
       screen.getByRole("link", { name: /Reprendre le paiement chez le prestataire/ }),
-    ).toHaveAttribute("href", "https://paiement.example.test/abc");
+    ).toHaveAttribute("href", "https://payment.example.test/abc");
   });
 
   /**

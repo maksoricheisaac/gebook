@@ -5,7 +5,7 @@ import { BrowserApiError, browserFetch } from "./browser-api";
 /**
  * Client HTTP des routes de l'auteur connecté, côté navigateur.
  *
- * Passe par `/api/auteur/*` — le relais vers `AuthorRevenueController`
+ * Passe par `/api/author/*` — le relais vers `AuthorRevenueController`
  * (`/authors/me/revenue`, `/sales`, `/sales/works`, `/sales/timeseries`), qui
  * n'est pas scopé au back-office et n'a donc pas sa place derrière
  * `/api/admin`.
@@ -23,7 +23,7 @@ export class AuthorApiError extends BrowserApiError {
 
 export function authorFetch<T>(path: string): Promise<T> {
   return browserFetch<T>(
-    "/api/auteur",
+    "/api/author",
     path,
     {},
     (statusCode, message, fieldErrors) =>

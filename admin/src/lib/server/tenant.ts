@@ -50,7 +50,7 @@ export async function getPersistedActiveTenantId(): Promise<string | null> {
 
 /**
  * Adhésions et tenant actif résolus pour le rendu serveur d'une coquille
- * tenant-scoped (ex. `app/(site)/auteur/layout.tsx`), en un seul appel.
+ * tenant-scoped (ex. `app/(site)/author/layout.tsx`), en un seul appel.
  */
 export async function resolveActiveTenant(): Promise<{
   memberships: TenantMembership[];

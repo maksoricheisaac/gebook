@@ -93,7 +93,7 @@ export function AuthorManager() {
       reset(EMPTY_AUTHOR_CREATE);
       setServerError(null);
       setIsFormOpen(false);
-      router.push(`/auteurs/${authorId}`);
+      router.push(`/authors/${authorId}`);
     },
     onDeleteReset: () => setToDelete(null),
     onServerError: setServerError,
@@ -228,7 +228,7 @@ export function AuthorManager() {
                       <IdCell id={author.id} />
                     </td>
                     <td className="text-secondary font-medium">{author.penName}</td>
-                    <td className="text-muted-foreground">/auteurs/{author.slug}</td>
+                    <td className="text-muted-foreground">/authors/{author.slug}</td>
                     <td>
                       <Badge variant={AUTHOR_STATUS_TONES[author.status]}>
                         {AUTHOR_STATUS_LABELS[author.status]}
@@ -248,7 +248,7 @@ export function AuthorManager() {
                             {
                               label: "Gérer",
                               icon: Pencil,
-                              href: `/auteurs/${author.id}`,
+                              href: `/authors/${author.id}`,
                             },
                             { type: "separator" },
                             {

@@ -50,13 +50,13 @@ describe("<TotpLoginForm />", () => {
 
   it("transmet la destination de retour, pour ne pas perdre la page demandée", async () => {
     const actor = userEvent.setup();
-    render(<TotpLoginForm retour="/admin/oeuvres" />);
+    render(<TotpLoginForm redirectTo="/admin/works" />);
 
     await actor.type(screen.getByLabelText(/Code de vérification/), "123456");
     await actor.click(screen.getByRole("button", { name: /Valider le code/ }));
 
     await waitFor(() => expect(verifyTotpAction).toHaveBeenCalled());
-    expect(submittedData(verifyTotpAction).get("retour")).toBe("/admin/oeuvres");
+    expect(submittedData(verifyTotpAction).get("redirect")).toBe("/admin/works");
   });
 
   it("affiche le refus renvoyé par le serveur", async () => {
@@ -96,7 +96,7 @@ describe("<TotpLoginForm />", () => {
 
   it("envoie le code de récupération à sa propre action", async () => {
     const actor = userEvent.setup();
-    render(<TotpLoginForm retour="/mon-espace" />);
+    render(<TotpLoginForm redirectTo="/my-account" />);
 
     await actor.click(
       screen.getByRole("button", { name: /Je n’ai plus accès à mon application/ }),
@@ -107,7 +107,7 @@ describe("<TotpLoginForm />", () => {
     await waitFor(() => expect(verifyRecoveryCodeAction).toHaveBeenCalledTimes(1));
     const data = submittedData(verifyRecoveryCodeAction);
     expect(data.get("code")).toBe("ABCDE-FGHJK");
-    expect(data.get("retour")).toBe("/mon-espace");
+    expect(data.get("redirect")).toBe("/my-account");
     expect(verifyTotpAction).not.toHaveBeenCalled();
   });
 

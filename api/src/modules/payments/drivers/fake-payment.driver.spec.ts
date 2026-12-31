@@ -158,7 +158,7 @@ describe('FakePaymentDriver', () => {
       amountMinor: 1500000,
       currency: 'XAF',
       customerEmail: 'lecteur@example.test',
-      returnUrl: 'http://localhost:3000/paiement/GB-20260813-ABCDEF',
+      returnUrl: 'http://localhost:3000/payment/GB-20260813-ABCDEF',
     });
 
     expect(initialized.providerTransactionId).toMatch(/^fake_tx_/);

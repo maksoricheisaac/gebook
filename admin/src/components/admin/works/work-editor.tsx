@@ -226,7 +226,7 @@ export function WorkFicheForm({ workId }: { workId: string }) {
             <Field
               id="work-slug"
               label="Adresse (slug)"
-              hint={`/livres/${work.slug} — modifier l’adresse change l’URL publique de l’œuvre.`}
+              hint={`/books/${work.slug} — modifier l’adresse change l’URL publique de l’œuvre.`}
               required
               error={errors.slug?.message}
             >

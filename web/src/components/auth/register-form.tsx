@@ -13,10 +13,10 @@ import { TurnstileWidget } from "./turnstile-widget";
 const initialState: AuthFormState = {};
 
 export function RegisterForm({
-  retour,
+  redirectTo,
   inCheckout = false,
 }: {
-  retour?: string;
+  redirectTo?: string;
   /** La création de compte est l'étape 2 bis d'un achat en cours. */
   inCheckout?: boolean;
 }) {
@@ -25,7 +25,7 @@ export function RegisterForm({
 
   return (
     <form action={formAction} className="space-y-5">
-      {retour && <input type="hidden" name="retour" value={retour} />}
+      {redirectTo && <input type="hidden" name="redirect" value={redirectTo} />}
 
       <FormError message={state.error} />
 
@@ -95,7 +95,7 @@ export function RegisterForm({
           <span className="text-secondary leading-relaxed">
             J’accepte les{" "}
             <a
-              href="/cgu"
+              href="/terms-of-use"
               target="_blank"
               className="text-primary underline-offset-4 hover:underline"
             >
@@ -104,7 +104,7 @@ export function RegisterForm({
             de GeBook et le traitement de mes données pour le suivi de mes commandes,
             conformément à la{" "}
             <a
-              href="/confidentialite"
+              href="/privacy"
               target="_blank"
               className="text-primary underline-offset-4 hover:underline"
             >

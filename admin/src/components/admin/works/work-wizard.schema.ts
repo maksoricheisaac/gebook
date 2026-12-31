@@ -16,7 +16,7 @@ export type WizardStepKey =
   | "infos"
   | "description"
   | "auteur"
-  | "categorie"
+  | "category"
   | "couverture"
   | "formats"
   | "fichiers"
@@ -33,7 +33,7 @@ export const WIZARD_STEPS: readonly WizardStep[] = [
   { key: "infos", label: "Informations générales", icon: BookType },
   { key: "description", label: "Description", icon: AlignLeft },
   { key: "auteur", label: "Auteur", icon: UserRound },
-  { key: "categorie", label: "Catégorie", icon: Tags },
+  { key: "category", label: "Catégorie", icon: Tags },
   { key: "couverture", label: "Couverture", icon: Image },
   { key: "formats", label: "Formats", icon: Layers },
   { key: "fichiers", label: "Fichiers", icon: FileText },
@@ -118,7 +118,7 @@ export function wizardIssues(draft: WizardDraftState): WizardIssue[] {
 
   if (draft.categoryId === "") {
     issues.push({
-      step: "categorie",
+      step: "category",
       message: "Sans domaine, l’œuvre est plus difficile à trouver dans le catalogue.",
       blocking: false,
     });

@@ -38,10 +38,10 @@ export async function getCurrentUser(): Promise<CurrentUser | null> {
 }
 
 /** Redirige vers la connexion si personne n'est authentifié. */
-export async function requireUser(retour?: string): Promise<CurrentUser> {
+export async function requireUser(redirectTo?: string): Promise<CurrentUser> {
   const user = await getCurrentUser();
   if (!user) {
-    redirect(retour ? `/connexion?retour=${encodeURIComponent(retour)}` : "/connexion");
+    redirect(redirectTo ? `/login?redirect=${encodeURIComponent(redirectTo)}` : "/login");
   }
   return user;
 }
@@ -52,11 +52,11 @@ export async function requireUser(retour?: string): Promise<CurrentUser> {
  */
 export async function requireRole(
   roles: string[],
-  retour?: string,
+  redirectTo?: string,
 ): Promise<CurrentUser> {
-  const user = await requireUser(retour);
+  const user = await requireUser(redirectTo);
   if (!roles.some((role) => user.roles.includes(role))) {
-    redirect("/mon-espace");
+    redirect("/my-account");
   }
   return user;
 }
@@ -90,8 +90,8 @@ export interface AdminAccess {
  * données reste RLS + `TenantAccessGuard` côté API — ceci ne fait qu'éviter
  * d'afficher un back-office à quelqu'un qui n'y a stricement rien à faire.
  */
-export async function requireAdminAccess(retour = "/"): Promise<AdminAccess> {
-  const user = await requireUser(retour);
+export async function requireAdminAccess(redirectTo = "/"): Promise<AdminAccess> {
+  const user = await requireUser(redirectTo);
   const isPlatformAdmin = user.roles.includes("admin");
 
   // La double authentification est obligatoire pour un administrateur
@@ -103,20 +103,20 @@ export async function requireAdminAccess(retour = "/"): Promise<AdminAccess> {
   // route `@Roles('admin')` au même compte — un appel direct à l'API avec un
   // cookie valide ne contourne donc rien.
   //
-  // `/admin/securite` vit dans le groupe de routes `(securite)`, pas `(admin)` :
+  // `/admin/security` vit dans le groupe de routes `(securite)`, pas `(admin)` :
   // sans cela, la cible de cette redirection repasserait par ce même contrôle,
   // en boucle.
   if (isPlatformAdmin && user.twoFactorRequired) {
-    redirect("/securite");
+    redirect("/security");
   }
 
   const { memberships, activeTenant } = await resolveActiveTenant();
 
   if (!isPlatformAdmin && memberships.length === 0) {
     // Compte authentifié mais sans aucun droit ici. Le site public renvoyait ce
-    // cas vers `/mon-espace` ; cette route n'existe pas dans le back-office, et
+    // cas vers `/my-account` ; cette route n'existe pas dans le back-office, et
     // une redirection muette vers un autre domaine ne dirait rien à la personne.
-    redirect("/acces-refuse");
+    redirect("/access-denied");
   }
 
   return { user, isPlatformAdmin, memberships, activeTenant };

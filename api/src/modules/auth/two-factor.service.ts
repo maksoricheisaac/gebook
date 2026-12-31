@@ -349,7 +349,7 @@ export class TwoFactorService {
    * Tout est supprimé (secret, codes de récupération, étapes en attente) et
    * **toutes** les sessions du compte sont révoquées, celle qui agit comprise :
    * après cette opération, le compte repart d'un enrôlement vierge, et un
-   * administrateur se retrouve bloqué devant `/admin/securite` jusqu'à sa
+   * administrateur se retrouve bloqué devant `/admin/security` jusqu'à sa
    * reconfiguration — ce qui est précisément l'effet recherché.
    */
   async resetForUser(userId: string): Promise<void> {

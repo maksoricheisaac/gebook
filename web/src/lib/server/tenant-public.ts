@@ -17,7 +17,7 @@ export interface TenantPublicProfile {
   socialLinks: Record<string, string> | null;
 }
 
-/** Ligne de l'annuaire public (`/editeurs`) — reflet de `TenantPublicSummaryResponse`. */
+/** Ligne de l'annuaire public (`/publishers`) — reflet de `TenantPublicSummaryResponse`. */
 export interface TenantPublicSummary {
   slug: string;
   name: string;

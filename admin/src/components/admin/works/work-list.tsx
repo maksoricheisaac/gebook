@@ -176,7 +176,7 @@ export function WorkList({
               />
             </div>
             <Button asChild size="sm">
-              <Link href="/oeuvres/nouvelle">
+              <Link href="/works/new">
                 <Plus aria-hidden />
                 Nouvelle œuvre
               </Link>
@@ -221,7 +221,7 @@ export function WorkList({
                     </td>
                     <td>
                       <p className="text-secondary font-medium">{work.title}</p>
-                      <p className="type-secondary">/livres/{work.slug}</p>
+                      <p className="type-secondary">/books/{work.slug}</p>
                     </td>
                     <td>
                       <p className="text-muted-foreground text-sm">
@@ -251,7 +251,7 @@ export function WorkList({
                             {
                               label: "Gérer",
                               icon: Pencil,
-                              href: `/oeuvres/${work.id}`,
+                              href: `/works/${work.id}`,
                             },
                             { type: "separator" },
                             {
@@ -310,7 +310,7 @@ export function WorkList({
                 <InfoRow label="Nombre de pages">
                   {toView.pageCount ?? "Non précisé"}
                 </InfoRow>
-                <InfoRow label="Adresse">/livres/{toView.slug}</InfoRow>
+                <InfoRow label="Adresse">/books/{toView.slug}</InfoRow>
               </dl>
             </DialogBody>
           )}
@@ -320,7 +320,7 @@ export function WorkList({
             </Button>
             {toView && (
               <Button asChild>
-                <Link href={`/oeuvres/${toView.id}`}>Gérer cette œuvre</Link>
+                <Link href={`/works/${toView.id}`}>Gérer cette œuvre</Link>
               </Button>
             )}
           </DialogFooter>

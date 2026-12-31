@@ -11,5 +11,5 @@
  */
 export function isCheckoutReturn(path: string | null | undefined): boolean {
   if (!path) return false;
-  return path === "/panier" || path.startsWith("/paiement/");
+  return path === "/cart" || path.startsWith("/payment/");
 }

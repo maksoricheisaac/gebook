@@ -103,7 +103,7 @@ export default async function HomePage() {
             works={toDiscover}
             overline="Sélection de l’équipe"
             title="À découvrir"
-            href="/livres?sort=featured"
+            href="/books?sort=featured"
             linkLabel="Tout voir"
           />
         </Container>
@@ -140,7 +140,7 @@ export default async function HomePage() {
           <SectionHeader
             overline="Dernières parutions"
             title="Nouveautés"
-            href="/livres?sort=newest"
+            href="/books?sort=newest"
             linkLabel="Tout voir"
           />
           <BookGrid works={latest} />
@@ -152,7 +152,7 @@ export default async function HomePage() {
           <SectionHeader
             overline="Les voix de GeBook"
             title="Celles et ceux qui écrivent"
-            href="/auteurs"
+            href="/authors"
             linkLabel="Tous les auteurs"
           />
           <Reveal stagger={0.06} className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -204,10 +204,10 @@ export default async function HomePage() {
 
               <div className="mt-7 flex flex-wrap gap-3">
                 <Button asChild size="lg" variant="accent">
-                  <Link href="/publier">Publier mon livre</Link>
+                  <Link href="/publish">Publier mon livre</Link>
                 </Button>
                 <Button asChild size="lg" variant="soft">
-                  <Link href="/creer-un-espace">Inscrire une maison d’édition</Link>
+                  <Link href="/create-workspace">Inscrire une maison d’édition</Link>
                 </Button>
               </div>
             </div>

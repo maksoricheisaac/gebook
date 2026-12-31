@@ -19,7 +19,7 @@ interface CartContextValue {
    * client avant montage). Sans lui, un panier réellement rempli s'afficherait
    * un instant comme vide à chaque rechargement — `lines` vaut `[]` jusqu'à ce
    * que l'effet de lecture s'exécute. Les pages qui distinguent « vide » de
-   * « en cours de lecture » (ex. `/panier`) doivent l'utiliser plutôt que de
+   * « en cours de lecture » (ex. `/cart`) doivent l'utiliser plutôt que de
    * décider sur `lines.length === 0` seul.
    */
   isHydrated: boolean;
@@ -38,7 +38,7 @@ const CartContext = createContext<CartContextValue | null>(null);
  * Panier de courses (mission — Tâche 4), volontairement client-only
  * (`localStorage`), pas un modèle Prisma : voir `cart-shared.ts` pour le
  * raisonnement. Monté une seule fois dans `(site)/layout.tsx`, donc partagé
- * entre le catalogue public, la fiche œuvre et `/panier`.
+ * entre le catalogue public, la fiche œuvre et `/cart`.
  *
  * Comme `AdminShell` pour sa préférence de repli de barre latérale : le
  * premier rendu (serveur ET client, avant hydratation) est toujours un

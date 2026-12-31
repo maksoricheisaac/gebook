@@ -17,7 +17,7 @@ export function CartLink() {
 
   return (
     <Link
-      href="/panier"
+      href="/cart"
       aria-label={
         itemCount > 0
           ? `Panier, ${itemCount} article${itemCount > 1 ? "s" : ""}`

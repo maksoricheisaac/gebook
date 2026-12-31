@@ -112,7 +112,7 @@ describe("<CartRecap />", () => {
     expect(screen.getByText("Votre panier est vide.")).toBeVisible();
     expect(screen.getByRole("link", { name: "Parcourir le catalogue" })).toHaveAttribute(
       "href",
-      "/livres",
+      "/books",
     );
   });
 
@@ -174,7 +174,7 @@ describe("<CartRecap />", () => {
     expect(screen.queryByText(/article de/)).toBeNull();
     expect(screen.getByRole("link", { name: "Revenir au livre" })).toHaveAttribute(
       "href",
-      "/livres/le-cercle-des-pluies",
+      "/books/le-cercle-des-pluies",
     );
   });
 
@@ -281,7 +281,7 @@ describe("<CartRecap />", () => {
 
     await user.click(screen.getByRole("button", { name: "Se connecter pour continuer" }));
 
-    expect(push).toHaveBeenCalledWith("/connexion?retour=%2Fpanier");
+    expect(push).toHaveBeenCalledWith("/login?redirect=%2Fcart");
     // Aucune commande n'est tentée : l'API la refuserait, et l'échec
     // s'afficherait comme une erreur alors que rien n'est anormal.
     expect(checkoutCartAction).not.toHaveBeenCalled();
@@ -316,7 +316,7 @@ describe("<CartRecap />", () => {
     await user.click(screen.getByRole("button", { name: "Continuer" }));
 
     await waitFor(() => expect(cart.clear).toHaveBeenCalledTimes(1));
-    expect(push).toHaveBeenCalledWith("/paiement/CMD-0007");
+    expect(push).toHaveBeenCalledWith("/payment/CMD-0007");
   });
 
   /**

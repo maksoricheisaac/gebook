@@ -26,7 +26,7 @@ const nextConfig: NextConfig = {
     imageSizes: [96, 128, 176, 220, 256, 320, 384],
   },
   /*
-   * `/espaces` est devenu `/editeurs` (décision produit du 28 décembre 2026 :
+   * `/espaces` est devenu `/publishers` (décision produit du 28 décembre 2026 :
    * le produit adopte le vocabulaire des maquettes validées).
    *
    * Redirection permanente plutôt que simple suppression : ces adresses ont été
@@ -37,8 +37,8 @@ const nextConfig: NextConfig = {
    */
   async redirects() {
     return [
-      { source: "/espaces", destination: "/editeurs", permanent: true },
-      { source: "/espaces/:slug", destination: "/editeurs/:slug", permanent: true },
+      { source: "/espaces", destination: "/publishers", permanent: true },
+      { source: "/espaces/:slug", destination: "/publishers/:slug", permanent: true },
     ];
   },
 };

@@ -34,7 +34,7 @@ export function AuthorFilters({ currentQuery }: { currentQuery: string }) {
         else params.delete("q");
 
         const next = params.toString();
-        router.push(next ? `/auteurs?${next}` : "/auteurs");
+        router.push(next ? `/authors?${next}` : "/authors");
       }}
     >
       <Label htmlFor="recherche-auteurs" className="sr-only">

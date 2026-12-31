@@ -13,7 +13,7 @@ import type { DistributionTermsResponse } from './dto/distribution-terms.respons
 
 /**
  * Lecture des conditions de distribution en vigueur — utilisée par
- * `/creer-un-espace` pour afficher le texte à accepter avant la création
+ * `/create-workspace` pour afficher le texte à accepter avant la création
  * (brief §17). Authentifié seulement (`AuthGuard`) : aucune donnée sensible,
  * un lecteur doit pouvoir lire les conditions avant de créer son espace.
  */

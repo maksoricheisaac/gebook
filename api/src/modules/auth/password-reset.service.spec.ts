@@ -140,7 +140,7 @@ describe('PasswordResetService', () => {
       const [message] = send.mock.calls[0] as [{ to: string; html: string }];
       expect(message.to).toBe(RECIPIENT.email);
       expect(message.html).toContain(
-        'https://gebook.test/mot-de-passe/reinitialiser?token=',
+        'https://gebook.test/password/reset?token=',
       );
     });
   });

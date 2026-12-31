@@ -19,9 +19,10 @@ import type {
 /*
  * Lecture publique du catalogue.
  *
- * Les URL de l'API sont en anglais, celles du site restent en français : Next.js
- * sert `/livres/{slug}` et appelle `/works/:slug`. La frontière est nette et
- * volontaire — le référencement d'un côté, la convention de code de l'autre.
+ * Les URL de l'API et celles du site sont en anglais depuis le 31 décembre
+ * 2026 : Next.js sert `/books/{slug}` et appelle `/works/:slug`. Les deux
+ * vocabulaires restent distincts — un livre du catalogue public est une œuvre
+ * côté métier — mais la langue, elle, est la même des deux côtés.
  *
  * Les trois ressources partagent un contrôleur parce qu'elles se lisent ensemble et
  * n'ont aucune logique propre à isoler. Le jour où l'écriture arrivera, elle vivra

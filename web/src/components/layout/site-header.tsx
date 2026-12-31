@@ -67,10 +67,10 @@ export async function SiteHeader() {
           ) : (
             <div className="hidden items-center gap-2 lg:flex">
               <Button asChild variant="ghost">
-                <Link href="/connexion">Se connecter</Link>
+                <Link href="/login">Se connecter</Link>
               </Button>
               <Button asChild>
-                <Link href="/inscription">Créer un compte</Link>
+                <Link href="/register">Créer un compte</Link>
               </Button>
             </div>
           )}

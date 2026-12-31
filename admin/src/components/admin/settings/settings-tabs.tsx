@@ -15,11 +15,11 @@ interface SettingsTab {
 }
 
 const TABS: SettingsTab[] = [
-  { href: "/parametres", label: "Espace", icon: Building2 },
-  { href: "/parametres/profil", label: "Mon profil", icon: UserRound },
-  { href: "/parametres/securite", label: "Sécurité", icon: ShieldCheck },
+  { href: "/settings", label: "Espace", icon: Building2 },
+  { href: "/settings/profile", label: "Mon profil", icon: UserRound },
+  { href: "/settings/security", label: "Sécurité", icon: ShieldCheck },
   {
-    href: "/parametres/site-public",
+    href: "/settings/public-site",
     label: "Site public",
     icon: Globe,
     platformOnly: true,

@@ -14,7 +14,7 @@ describe("adminBreadcrumb", () => {
   });
 
   it("intercale le groupe de la section", () => {
-    expect(adminBreadcrumb("/commandes")).toEqual([
+    expect(adminBreadcrumb("/orders")).toEqual([
       { label: "Administration", href: "/" },
       { label: "Ventes" },
       { label: "Commandes", href: undefined },
@@ -27,16 +27,16 @@ describe("adminBreadcrumb", () => {
    * titre de l'élément appartient à la page.
    */
   it("rend la section cliquable depuis une page de détail", () => {
-    expect(adminBreadcrumb("/oeuvres/abc-123")).toEqual([
+    expect(adminBreadcrumb("/works/abc-123")).toEqual([
       { label: "Administration", href: "/" },
       { label: "Catalogue" },
-      { label: "Œuvres", href: "/oeuvres" },
+      { label: "Œuvres", href: "/works" },
     ]);
   });
 
   /** Les entrées du pied de barre n'ont pas de groupe : deux étapes, pas trois. */
   it("gère une entrée sans groupe", () => {
-    expect(adminBreadcrumb("/parametres")).toEqual([
+    expect(adminBreadcrumb("/settings")).toEqual([
       { label: "Administration", href: "/" },
       { label: "Paramètres", href: undefined },
     ]);
@@ -48,7 +48,7 @@ describe("adminBreadcrumb", () => {
    * « Tableau de bord ».
    */
   it("ne confond pas une sous-section avec le tableau de bord", () => {
-    const trail = adminBreadcrumb("/modele-economique");
+    const trail = adminBreadcrumb("/business-model");
 
     expect(trail.at(-1)).toEqual({
       label: "Modèle économique",
@@ -96,7 +96,7 @@ describe("adminSpaceKind", () => {
 
 describe("adminBreadcrumb — par espace", () => {
   it("part de l'espace où l'on se trouve", () => {
-    expect(adminBreadcrumb("/oeuvres", "publisher")).toEqual([
+    expect(adminBreadcrumb("/works", "publisher")).toEqual([
       { label: "Éditeur", href: "/" },
       { label: "Catalogue" },
       { label: "Œuvres", href: undefined },
@@ -105,7 +105,7 @@ describe("adminBreadcrumb — par espace", () => {
 
   /** L'auteur voit « Mes œuvres » : la route est la même, pas l'intitulé. */
   it("reprend l'intitulé de l'espace auteur", () => {
-    expect(adminBreadcrumb("/oeuvres", "author")).toEqual([
+    expect(adminBreadcrumb("/works", "author")).toEqual([
       { label: "Auteur", href: "/" },
       { label: "Publication" },
       { label: "Mes œuvres", href: undefined },
@@ -117,7 +117,7 @@ describe("adminBreadcrumb — par espace", () => {
    * groupe : le fil reste juste plutôt que d'inventer une section.
    */
   it("n'invente pas de section pour une route d'un autre espace", () => {
-    expect(adminBreadcrumb("/commandes", "author")).toEqual([
+    expect(adminBreadcrumb("/orders", "author")).toEqual([
       { label: "Auteur", href: "/" },
       { label: "Commandes", href: undefined },
     ]);
@@ -133,7 +133,7 @@ describe("adminBreadcrumb — par espace", () => {
 
 describe("adminBreadcrumb — Activité de l'éditeur", () => {
   it("situe « Performances » dans Activité", () => {
-    expect(adminBreadcrumb("/performances", "publisher")).toEqual([
+    expect(adminBreadcrumb("/performance", "publisher")).toEqual([
       { label: "Éditeur", href: "/" },
       { label: "Activité" },
       { label: "Performances" },
@@ -151,7 +151,7 @@ describe("adminBreadcrumb — Activité de l'éditeur", () => {
 
 describe("adminBreadcrumb — Activité de l'auteur", () => {
   it("situe « Ventes et revenus » dans Activité", () => {
-    expect(adminBreadcrumb("/ventes", "author")).toEqual([
+    expect(adminBreadcrumb("/sales", "author")).toEqual([
       { label: "Auteur", href: "/" },
       { label: "Activité" },
       { label: "Ventes et revenus" },

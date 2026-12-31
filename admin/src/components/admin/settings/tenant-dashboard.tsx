@@ -88,13 +88,13 @@ export function TenantDashboard() {
     authors?.data.find((author) => author.id === authorId)?.penName ?? "—";
 
   // Moment d'accueil après « Créer mon espace » (Phase 2, onboarding) :
-  // `createTenantAction` redirige ici avec `?espace_cree=1`. Le nom de
+  // `createTenantAction` redirige ici avec `?workspace_created=1`. Le nom de
   // l'espace apparaît déjà juste en dessous dans l'en-tête — le message reste
   // donc générique et n'attend pas `profile` pour s'afficher. Le paramètre
   // est retiré de l'URL après lecture pour qu'un rafraîchissement de la page
   // ne redéclenche pas le message.
   useEffect(() => {
-    if (searchParams.get("espace_cree") !== "1") {
+    if (searchParams.get("workspace_created") !== "1") {
       return;
     }
     toast.success("Votre espace est prêt.", {
@@ -138,7 +138,7 @@ export function TenantDashboard() {
         description="Vue d’ensemble du catalogue et de ses ventes."
         actions={
           <Button asChild>
-            <Link href="/oeuvres">Gérer le catalogue</Link>
+            <Link href="/works">Gérer le catalogue</Link>
           </Button>
         }
       />
@@ -278,7 +278,7 @@ export function TenantDashboard() {
               description="Sur la période choisie."
               actions={
                 <Button asChild variant="outline" size="sm">
-                  <Link href="/performances">Voir les performances</Link>
+                  <Link href="/performance">Voir les performances</Link>
                 </Button>
               }
             >
@@ -330,7 +330,7 @@ export function TenantDashboard() {
               description="Les cinq dernières œuvres de l’espace."
               actions={
                 <Button asChild variant="outline" size="sm">
-                  <Link href="/oeuvres">Gérer le catalogue</Link>
+                  <Link href="/works">Gérer le catalogue</Link>
                 </Button>
               }
             >
@@ -349,7 +349,7 @@ export function TenantDashboard() {
                     Aucune œuvre dans cet espace pour le moment.
                   </p>
                   <Button asChild size="sm" className="mt-4">
-                    <Link href="/oeuvres">Ajouter une œuvre</Link>
+                    <Link href="/works">Ajouter une œuvre</Link>
                   </Button>
                 </div>
               ) : (
@@ -357,7 +357,7 @@ export function TenantDashboard() {
                   {works.data.map((work) => (
                     <li key={work.id}>
                       <Link
-                        href={`/oeuvres/${work.id}`}
+                        href={`/works/${work.id}`}
                         className="hover:bg-muted/60 flex items-center justify-between gap-4 px-5 py-3 transition-colors duration-[var(--duration-fast)]"
                       >
                         <span className="min-w-0">

@@ -98,8 +98,8 @@ export async function updateProfileAction(
 
   // Le nom affiché vit dans la coquille de l'espace et dans l'en-tête du site :
   // sans cette invalidation, il resterait l'ancien jusqu'au prochain cycle.
-  revalidatePath("/mon-espace/profil");
-  revalidatePath("/mon-espace");
+  revalidatePath("/my-account/profile");
+  revalidatePath("/my-account");
   return { saved: true };
 }
 

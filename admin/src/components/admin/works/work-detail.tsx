@@ -122,7 +122,7 @@ export function WorkDetail({
   return (
     <div className="space-y-6">
       <Link
-        href="/oeuvres"
+        href="/works"
         className="text-muted-foreground hover:text-secondary inline-flex items-center gap-1.5 text-sm font-medium transition-colors"
       >
         <ArrowLeft aria-hidden className="size-4" />
@@ -131,7 +131,7 @@ export function WorkDetail({
 
       <AdminPageHeader
         title={work.title}
-        description={`/livres/${work.slug}`}
+        description={`/books/${work.slug}`}
         actions={
           <>
             <Badge variant={workStatusTone(work.status)}>
@@ -148,7 +148,7 @@ export function WorkDetail({
             />
             {work.status === "published" && (
               <Button asChild variant="outline" size="sm">
-                <Link href={`/livres/${work.slug}`} target="_blank" rel="noreferrer">
+                <Link href={`/books/${work.slug}`} target="_blank" rel="noreferrer">
                   <ExternalLink aria-hidden />
                   Voir en ligne
                 </Link>

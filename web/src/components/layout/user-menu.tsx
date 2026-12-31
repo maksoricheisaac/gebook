@@ -122,7 +122,7 @@ export function UserMenu({
                 Gérer mes livres
               </MenuLink>
             )}
-            <MenuLink href="/mes-commandes" icon={Receipt}>
+            <MenuLink href="/my-orders" icon={Receipt}>
               Mes commandes
             </MenuLink>
           </div>

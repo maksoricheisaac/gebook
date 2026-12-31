@@ -93,7 +93,7 @@ export function CatalogFilters({
     params.delete("page");
 
     const query = params.toString();
-    return query ? `/livres?${query}` : "/livres";
+    return query ? `/books?${query}` : "/books";
   };
 
   const visibleAuthors = useMemo(() => {

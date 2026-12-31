@@ -66,12 +66,12 @@ export interface AdminNavSection {
  *
  * Trois écarts assumés, chacun pour une raison vérifiable :
  *
- * - « Prestataires » pointe sur `/paiements`, qui ne porte que la
+ * - « Prestataires » pointe sur `/payments`, qui ne porte que la
  *   configuration des prestataires. La **liste des paiements** du document
  *   n'existe pas : aucun contrôleur `admin/payments` (tâche B20). Garder un
  *   lien « Paiements » menant aux prestataires mentirait sur sa destination.
  * - « Utilisateurs » est absent : aucun contrôleur `admin/users` (tâche B19).
- *   Les comptes ne sont visibles que par `/auteurs` et `/team`.
+ *   Les comptes ne sont visibles que par `/authors` et `/team`.
  * - « Paramètres » n'est pas dans la barre : il vit dans le menu du compte,
  *   par décision de l'utilisateur (passe de design des espaces de compte).
  *
@@ -87,23 +87,23 @@ const PLATFORM_NAV: AdminNavSection[] = [
   {
     title: "Catalogue",
     items: [
-      { href: "/oeuvres", label: "Œuvres", icon: BookText },
+      { href: "/works", label: "Œuvres", icon: BookText },
       { href: "/categories", label: "Catégories", icon: FolderTree },
-      { href: "/auteurs", label: "Auteurs", icon: UserSquare2 },
-      { href: "/mise-en-avant", label: "Mise en avant", icon: Star },
+      { href: "/authors", label: "Auteurs", icon: UserSquare2 },
+      { href: "/featured", label: "Mise en avant", icon: Star },
     ],
   },
   {
     title: "Ventes",
     items: [
-      { href: "/commandes", label: "Commandes", icon: ReceiptText },
+      { href: "/orders", label: "Commandes", icon: ReceiptText },
       { href: "/commissions", label: "Commissions", icon: Percent },
       // `CreditCard` et non `Wallet` : « Prestataires » et « Retraits » portaient
       // la même icône, ce qui les rendait indistinguables une fois la barre
       // repliée en rail — là où l'icône est la seule chose qui reste.
-      { href: "/paiements", label: "Prestataires", icon: CreditCard },
-      { href: "/retraits", label: "Retraits", icon: Banknote },
-      { href: "/modele-economique", label: "Modèle économique", icon: Coins },
+      { href: "/payments", label: "Prestataires", icon: CreditCard },
+      { href: "/payouts", label: "Retraits", icon: Banknote },
+      { href: "/business-model", label: "Modèle économique", icon: Coins },
     ],
   },
   {
@@ -148,16 +148,16 @@ const PUBLISHER_NAV: AdminNavSection[] = [
   {
     title: "Catalogue",
     items: [
-      { href: "/oeuvres", label: "Œuvres", icon: BookText },
+      { href: "/works", label: "Œuvres", icon: BookText },
       { href: "/publications", label: "Publications", icon: ListChecks },
-      { href: "/auteurs", label: "Auteurs associés", icon: UserSquare2 },
+      { href: "/authors", label: "Auteurs associés", icon: UserSquare2 },
     ],
   },
   {
     title: "Activité",
     items: [
       {
-        href: "/performances",
+        href: "/performance",
         label: "Performances",
         icon: TrendingUp,
         roles: FINANCE_ROLES,
@@ -200,15 +200,15 @@ const AUTHOR_NAV: AdminNavSection[] = [
   },
   {
     title: "Publication",
-    items: [{ href: "/oeuvres", label: "Mes œuvres", icon: BookText }],
+    items: [{ href: "/works", label: "Mes œuvres", icon: BookText }],
   },
   {
     title: "Activité",
-    items: [{ href: "/ventes", label: "Ventes et revenus", icon: Coins }],
+    items: [{ href: "/sales", label: "Ventes et revenus", icon: Coins }],
   },
   {
     title: "Compte",
-    items: [{ href: "/parametres/profil", label: "Mon profil", icon: UserRound }],
+    items: [{ href: "/settings/profile", label: "Mon profil", icon: UserRound }],
   },
 ];
 
@@ -220,7 +220,7 @@ const NAV_BY_SPACE: Record<AdminSpaceKind, AdminNavSection[]> = {
 
 /** Séparé du reste : un réglage de l'espace, pas une section qu'on visite aussi souvent. */
 export const SETTINGS_NAV_ITEM: AdminNavItem = {
-  href: "/parametres",
+  href: "/settings",
   label: "Paramètres",
   icon: Settings,
 };
@@ -235,7 +235,7 @@ export const SETTINGS_NAV_ITEM: AdminNavItem = {
  * aux administrateurs de la plateforme.
  */
 export const SECURITY_NAV_ITEM: AdminNavItem = {
-  href: "/securite",
+  href: "/security",
   label: "Sécurité",
   icon: ShieldCheck,
 };
@@ -290,7 +290,7 @@ export function useAdminNav(isPlatformAdmin: boolean): {
  * latérale était repliée ou fermée. Le dériver ici évite une seconde liste
  * d'intitulés qui aurait divergé de la première au premier renommage.
  *
- * Les pages de détail (`/oeuvres/{id}`) héritent du fil de leur section : seule
+ * Les pages de détail (`/works/{id}`) héritent du fil de leur section : seule
  * la section est connue de cette liste, le titre de l'élément appartient à la
  * page.
  */
@@ -321,7 +321,7 @@ export function adminBreadcrumb(
       );
 
   /*
-   * Les entrées de l'espace courant passent en premier : `/oeuvres` existe
+   * Les entrées de l'espace courant passent en premier : `/works` existe
    * dans les trois, et l'auteur y lit « Mes œuvres ». Chercher d'abord dans la
    * liste commune lui aurait servi l'intitulé d'un autre espace.
    *

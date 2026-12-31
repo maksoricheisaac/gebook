@@ -55,7 +55,7 @@ export function OrderDetail({ orderId }: { orderId: string }) {
   return (
     <div className="space-y-6">
       <Link
-        href="/commandes"
+        href="/orders"
         className="text-muted-foreground hover:text-secondary inline-flex items-center gap-1.5 text-sm font-medium transition-colors"
       >
         <ArrowLeft aria-hidden className="size-4" />

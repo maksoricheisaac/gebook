@@ -35,7 +35,7 @@
  *   - inscrit l'opération dans `activity_logs`, avec la raison fournie.
  *
  * Après exécution, le compte repart d'un enrôlement vierge. Pour un
- * administrateur, cela signifie qu'il sera bloqué devant `/admin/securite`
+ * administrateur, cela signifie qu'il sera bloqué devant `/admin/security`
  * jusqu'à reconfiguration — c'est précisément l'effet recherché : la
  * réinitialisation rouvre la porte de la configuration, pas celle de
  * l'administration.

@@ -73,7 +73,7 @@ export function AuthorDetail({ authorId }: { authorId: string }) {
   return (
     <div className="space-y-6">
       <Link
-        href="/auteurs"
+        href="/authors"
         className="text-muted-foreground hover:text-secondary inline-flex items-center gap-1.5 text-sm font-medium transition-colors"
       >
         <ArrowLeft aria-hidden className="size-4" />
@@ -82,7 +82,7 @@ export function AuthorDetail({ authorId }: { authorId: string }) {
 
       <AdminPageHeader
         title={author.penName}
-        description={`/auteurs/${author.slug}`}
+        description={`/authors/${author.slug}`}
         actions={
           <Badge variant={AUTHOR_STATUS_TONES[author.status]}>
             {AUTHOR_STATUS_LABELS[author.status]}
@@ -340,7 +340,7 @@ export function AuthorDetail({ authorId }: { authorId: string }) {
                 </td>
                 <td>
                   <p className="text-secondary font-medium">{work.title}</p>
-                  <p className="type-secondary">/livres/{work.slug}</p>
+                  <p className="type-secondary">/books/{work.slug}</p>
                 </td>
                 <td>
                   <Badge variant={workStatusTone(work.status)}>
@@ -349,7 +349,7 @@ export function AuthorDetail({ authorId }: { authorId: string }) {
                 </td>
                 <td className="text-right">
                   <Button asChild variant="outline" size="sm">
-                    <Link href={`/oeuvres/${work.id}`}>
+                    <Link href={`/works/${work.id}`}>
                       <BookText aria-hidden />
                       Gérer
                     </Link>

@@ -186,7 +186,7 @@ export function FeaturedWorksManager() {
                         <p className="text-secondary truncate font-medium">
                           {work.title}
                         </p>
-                        <p className="type-secondary truncate">/livres/{work.slug}</p>
+                        <p className="type-secondary truncate">/books/{work.slug}</p>
                       </div>
                     </div>
                   </td>

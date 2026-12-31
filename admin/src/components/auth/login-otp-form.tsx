@@ -9,13 +9,19 @@ import { verifyLoginOtpAction, type AuthFormState } from "@/src/lib/actions/auth
 
 const initialState: AuthFormState = {};
 
-export function LoginOtpForm({ email, retour }: { email: string; retour?: string }) {
+export function LoginOtpForm({
+  email,
+  redirectTo,
+}: {
+  email: string;
+  redirectTo?: string;
+}) {
   const [state, formAction, pending] = useActionState(verifyLoginOtpAction, initialState);
 
   return (
     <form action={formAction} className="space-y-5">
       <input type="hidden" name="email" value={email} />
-      {retour && <input type="hidden" name="retour" value={retour} />}
+      {redirectTo && <input type="hidden" name="redirect" value={redirectTo} />}
 
       <FormError message={state.error} />
 

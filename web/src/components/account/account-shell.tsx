@@ -60,7 +60,7 @@ export async function AccountShell({
         <div className="min-w-0">
           <div className="mb-6 flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
             <Link
-              href={back?.href ?? "/livres"}
+              href={back?.href ?? "/books"}
               className="text-muted-foreground hover:text-secondary inline-flex items-center gap-2 text-sm font-medium transition-colors duration-[var(--duration-fast)]"
             >
               <ArrowLeft aria-hidden className="size-4 lg:hidden" />
@@ -79,7 +79,7 @@ export async function AccountShell({
             </Link>
 
             <Button asChild variant="ghost" size="sm">
-              <Link href="/livres">Découvrir des livres</Link>
+              <Link href="/books">Découvrir des livres</Link>
             </Button>
           </div>
 

@@ -24,9 +24,9 @@ export function fakeMailService(): {
   };
 }
 
-/** Extrait le jeton du lien `/verifier-email?token=...` d'un e-mail capturé. */
+/** Extrait le jeton du lien `/verify-email?token=...` d'un e-mail capturé. */
 export function extractVerificationToken(html: string): string {
-  const match = /verifier-email\?token=([^"&\s]+)/.exec(html);
+  const match = /verify-email\?token=([^"&\s]+)/.exec(html);
   if (!match) {
     throw new Error("Aucun jeton de vérification trouvé dans l'e-mail.");
   }
@@ -45,9 +45,9 @@ export function extractLoginOtp(html: string): string {
   return `${match[1]}${match[2]}`;
 }
 
-/** Extrait le jeton du lien `/mot-de-passe/reinitialiser?token=...`. */
+/** Extrait le jeton du lien `/password/reset?token=...`. */
 export function extractPasswordResetToken(html: string): string {
-  const match = /reinitialiser\?token=([^"&\s]+)/.exec(html);
+  const match = /reset\?token=([^"&\s]+)/.exec(html);
   if (!match) {
     throw new Error("Aucun jeton de réinitialisation trouvé dans l'e-mail.");
   }

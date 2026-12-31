@@ -27,24 +27,24 @@ export interface NavItem {
  * de recours, le second un répertoire qu'on atteint depuis « Publier ».
  */
 export const MAIN_NAVIGATION: NavItem[] = [
-  { href: "/livres", label: "Livres", hint: "Toutes les œuvres publiées" },
+  { href: "/books", label: "Livres", hint: "Toutes les œuvres publiées" },
   { href: "/genres", label: "Genres", hint: "Parcourir par genre" },
-  { href: "/auteurs", label: "Auteurs", hint: "Les voix de GeBook" },
-  { href: "/publier", label: "Publier", hint: "Auteurs et maisons d'édition" },
+  { href: "/authors", label: "Auteurs", hint: "Les voix de GeBook" },
+  { href: "/publish", label: "Publier", hint: "Auteurs et maisons d'édition" },
 ];
 
 /** Espace personnel du lecteur connecté. */
 export const READER_NAVIGATION: NavItem[] = [
-  { href: "/mon-espace", label: "Mon espace" },
-  { href: "/mes-commandes", label: "Mes commandes" },
+  { href: "/my-account", label: "Mon espace" },
+  { href: "/my-orders", label: "Mes commandes" },
 ];
 
 /**
  * Vrai si `pathname` se trouve dans la section `href`.
  *
  * Utilisé pour marquer le lien courant. La comparaison tient compte des
- * sous-pages (`/livres/mon-titre` allume bien « Catalogue ») sans qu'un préfixe
- * commun ne déborde : `/auteur` ne doit pas allumer `/auteurs`.
+ * sous-pages (`/books/mon-titre` allume bien « Catalogue ») sans qu'un préfixe
+ * commun ne déborde : `/author` ne doit pas allumer `/authors`.
  */
 export function isActivePath(pathname: string, href: string): boolean {
   if (href === "/") {

@@ -67,7 +67,7 @@ export class LoginOtpService {
         `<span style="display:inline-block;margin:4px 0;font-size:28px;font-weight:700;letter-spacing:6px;color:#07264a;">${displayCode}</span>`,
       ],
       ctaLabel: 'Saisir mon code',
-      ctaUrl: `${frontendUrl}/connexion/code?email=${encodeURIComponent(user.email)}`,
+      ctaUrl: `${frontendUrl}/login/code?email=${encodeURIComponent(user.email)}`,
       footnote: `Ce code est valable ${OTP_TTL_MINUTES} minutes. Si vous n'êtes pas à l'origine de cette tentative de connexion, ignorez cet e-mail et envisagez de changer votre mot de passe.`,
       logoUrl: `${frontendUrl}/logo_gebook.png`,
     });

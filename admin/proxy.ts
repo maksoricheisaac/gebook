@@ -15,7 +15,7 @@ import { SESSION_COOKIE_NAME } from "@/src/lib/shared/session-cookie";
  * `RolesGuard`. Un cookie présent mais périmé est donc rejeté à l'étape
  * suivante, jamais traité comme un accès légitime.
  *
- * `/connexion` et les relais `/api/*` sont exclus : la page de connexion doit
+ * `/login` et les relais `/api/*` sont exclus : la page de connexion doit
  * rester atteignable sans session, et les relais portent leur propre contrôle.
  */
 export function proxy(request: NextRequest): NextResponse {
@@ -23,17 +23,17 @@ export function proxy(request: NextRequest): NextResponse {
     return NextResponse.next();
   }
 
-  const loginUrl = new URL("/connexion", request.url);
+  const loginUrl = new URL("/login", request.url);
   const { pathname, search } = request.nextUrl;
   if (pathname !== "/") {
-    loginUrl.searchParams.set("retour", `${pathname}${search}`);
+    loginUrl.searchParams.set("redirect", `${pathname}${search}`);
   }
   return NextResponse.redirect(loginUrl);
 }
 
 export const config = {
   /*
-   * Tout sauf : la connexion, les relais API, les fichiers statiques de Next et
+   * Tout sauf : l'identification, les relais API, les fichiers statiques de Next et
    * les fichiers servis depuis `public/`. Le back-office n'a aucune page
    * publique — l'inclusion par défaut est donc le bon réglage, à l'inverse du
    * site public où seules trois sections sont protégées.
@@ -41,12 +41,12 @@ export const config = {
    * L'exclusion par extension n'est pas un confort : `favicon.ico` et
    * `robots.txt` étaient nommés un par un, et `logo_gebook.png` ne l'était
    * pas. L'optimiseur d'images de Next va chercher le fichier par une requête
-   * interne, sans cookie : il recevait une redirection vers `/connexion` au
+   * interne, sans cookie : il recevait une redirection vers `/login` au
    * lieu de l'image, et le logo GeBook restait cassé sur **toutes** les pages
    * du back-office, connexion comprise. Protéger un fichier déjà public
    * n'apportait rien ; l'oublier cassait l'interface.
    */
   matcher: [
-    "/((?!connexion|api/|_next/|.*\\.(?:png|jpe?g|svg|webp|avif|gif|ico|txt|xml|webmanifest)$).*)",
+    "/((?!login|api/|_next/|.*\\.(?:png|jpe?g|svg|webp|avif|gif|ico|txt|xml|webmanifest)$).*)",
   ],
 };

@@ -2,7 +2,7 @@ import { apiFetch } from "@/src/lib/server/api";
 
 /*
  * Coordonnées publiques du site, telles qu'un administrateur de la plateforme
- * les a saisies dans `/parametres`.
+ * les a saisies dans `/settings`.
  *
  * Tout champ vide reste vide : le pied de page n'affiche que ce qui existe.
  * Rien ici n'a de valeur de repli inventée.

@@ -53,17 +53,17 @@ const GROUPS: NavGroup[] = [
     title: null,
     items: [
       // `exact` : sans cela, « Vue d'ensemble » resterait allumé sur
-      // `/mon-espace/profil`, qui en est une sous-route — même correctif que
+      // `/my-account/profile`, qui en est une sous-route — même correctif que
       // l'entrée « Tableau de bord » de `admin-nav.ts`.
       {
-        href: "/mon-espace",
+        href: "/my-account",
         label: "Vue d’ensemble",
         icon: LayoutDashboard,
         exact: true,
       },
-      { href: "/bibliotheque", label: "Ma bibliothèque", icon: Library },
+      { href: "/library", label: "Ma bibliothèque", icon: Library },
       {
-        href: "/mes-telechargements",
+        href: "/my-downloads",
         label: "Mes téléchargements",
         icon: Download,
       },
@@ -72,15 +72,15 @@ const GROUPS: NavGroup[] = [
   {
     title: "Achats",
     items: [
-      { href: "/mes-commandes", label: "Mes commandes", icon: Receipt },
-      { href: "/mes-paiements", label: "Mes paiements", icon: Wallet },
+      { href: "/my-orders", label: "Mes commandes", icon: Receipt },
+      { href: "/my-payments", label: "Mes paiements", icon: Wallet },
     ],
   },
   {
     title: "Compte",
     items: [
-      { href: "/mon-espace/profil", label: "Mon profil", icon: UserRound },
-      { href: "/mon-espace/parametres", label: "Paramètres", icon: Settings },
+      { href: "/my-account/profile", label: "Mon profil", icon: UserRound },
+      { href: "/my-account/settings", label: "Paramètres", icon: Settings },
     ],
   },
 ];
@@ -131,7 +131,7 @@ export function AccountNav({
         ]
       : []),
     ...(isAuthor
-      ? [{ href: "/auteur/tableau-de-bord", label: "Mes revenus d’auteur", icon: Wallet }]
+      ? [{ href: "/author/dashboard", label: "Mes revenus d’auteur", icon: Wallet }]
       : []),
   ];
 

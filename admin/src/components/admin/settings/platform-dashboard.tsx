@@ -59,7 +59,7 @@ export function PlatformDashboard({
         description="Vue du catalogue tel qu’il apparaît publiquement, et des ventes sur la période choisie."
         actions={
           <Button asChild variant="outline">
-            <Link href="/livres" target="_blank" rel="noreferrer">
+            <Link href="/books" target="_blank" rel="noreferrer">
               Voir le site public
             </Link>
           </Button>

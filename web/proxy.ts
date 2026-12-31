@@ -17,11 +17,11 @@ export function proxy(request: NextRequest): NextResponse {
     return NextResponse.next();
   }
 
-  const loginUrl = new URL("/connexion", request.url);
-  loginUrl.searchParams.set("retour", request.nextUrl.pathname);
+  const loginUrl = new URL("/login", request.url);
+  loginUrl.searchParams.set("redirect", request.nextUrl.pathname);
   return NextResponse.redirect(loginUrl);
 }
 
 export const config = {
-  matcher: ["/mon-espace/:path*", "/auteur/:path*"],
+  matcher: ["/my-account/:path*", "/author/:path*"],
 };

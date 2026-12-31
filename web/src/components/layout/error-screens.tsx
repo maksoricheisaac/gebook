@@ -47,7 +47,7 @@ export function NotFoundScreen() {
       actions={
         <>
           <Button asChild size="lg">
-            <Link href="/livres">Parcourir les livres</Link>
+            <Link href="/books">Parcourir les livres</Link>
           </Button>
           <Button asChild size="lg" variant="outline">
             <Link href="/">Revenir à l&rsquo;accueil</Link>
@@ -84,7 +84,7 @@ export function ServerErrorScreen({ onRetry }: { onRetry: React.ReactNode }) {
         <>
           {onRetry}
           <Button asChild size="lg" variant="outline">
-            <Link href="/mes-commandes">Voir mes commandes</Link>
+            <Link href="/my-orders">Voir mes commandes</Link>
           </Button>
         </>
       }

@@ -125,8 +125,8 @@ export function FormatSelector({
 
   // L'achat exige un compte. La destination souhaitée est transmise à la page de
   // connexion pour que le lecteur y revienne, son format toujours sélectionné.
-  const purchaseHref = `/connexion?retour=${encodeURIComponent(
-    `/livres/${workSlug}?format=${selected.id}`,
+  const purchaseHref = `/login?redirect=${encodeURIComponent(
+    `/books/${workSlug}?format=${selected.id}`,
   )}`;
 
   return (

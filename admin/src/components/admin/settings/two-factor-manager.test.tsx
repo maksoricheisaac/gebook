@@ -251,7 +251,7 @@ describe("<TwoFactorManager />", () => {
       expect(screen.getByText(code)).toBeVisible();
     }
     // Sans ce rafraîchissement, le layout serveur continuerait de rediriger un
-    // administrateur vers `/admin/securite` alors que l'obligation est levée.
+    // administrateur vers `/admin/security` alors que l'obligation est levée.
     await waitFor(() => expect(refresh).toHaveBeenCalled());
   });
 

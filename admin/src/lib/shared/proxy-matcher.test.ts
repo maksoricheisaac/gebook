@@ -10,21 +10,21 @@ import { config } from "@/proxy";
  * vers la page de connexion.
  */
 // Next ancre les filtres sur le chemin entier : sans ancre, une correspondance
-// partielle ferait passer `/connexion/code` pour une page protégée.
+// partielle ferait passer `/login/code` pour une page protégée.
 const matcher = new RegExp("^" + config.matcher[0]! + "$");
 const matches = (pathname: string): boolean => matcher.test(pathname);
 
 describe("filtre du proxy du back-office", () => {
   it("protège les pages", () => {
     expect(matches("/")).toBe(true);
-    expect(matches("/oeuvres")).toBe(true);
-    expect(matches("/oeuvres/abc-123")).toBe(true);
-    expect(matches("/parametres")).toBe(true);
+    expect(matches("/works")).toBe(true);
+    expect(matches("/works/abc-123")).toBe(true);
+    expect(matches("/settings")).toBe(true);
   });
 
   it("laisse passer la connexion et les relais", () => {
-    expect(matches("/connexion")).toBe(false);
-    expect(matches("/connexion/code")).toBe(false);
+    expect(matches("/login")).toBe(false);
+    expect(matches("/login/code")).toBe(false);
     expect(matches("/api/admin/works")).toBe(false);
     expect(matches("/_next/static/chunk.js")).toBe(false);
   });
@@ -44,6 +44,6 @@ describe("filtre du proxy du back-office", () => {
 
   /** Une page dont le chemin contient un point reste protégée. */
   it("ne confond pas un chemin pointé avec un fichier", () => {
-    expect(matches("/auteurs/jean-l.kouka")).toBe(true);
+    expect(matches("/authors/jean-l.kouka")).toBe(true);
   });
 });

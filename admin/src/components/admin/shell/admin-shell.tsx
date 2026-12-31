@@ -60,14 +60,14 @@ export function AdminShell({
               {space !== "platform" && (
                 <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
                   <a
-                    href={siteUrl("/livres")}
+                    href={siteUrl("/books")}
                     className="text-muted-foreground hover:text-secondary inline-flex items-center gap-1.5 text-sm transition-colors duration-[var(--duration-fast)]"
                   >
                     <ArrowLeft aria-hidden className="size-4" />
                     Retour à la librairie
                   </a>
                   <a
-                    href={siteUrl("/livres")}
+                    href={siteUrl("/books")}
                     className="text-secondary text-sm font-semibold hover:underline"
                   >
                     Découvrir des livres

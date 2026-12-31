@@ -30,7 +30,7 @@ export const metadata: Metadata = {
  * recherche dans la page, et la FAQ reste utilisable sans JavaScript. La seule
  * part cliente est le champ de recherche, qui doit conserver la rubrique.
  *
- * Rubrique et recherche vivent dans l'URL (`?categorie=`, `?q=`) : une réponse
+ * Rubrique et recherche vivent dans l'URL (`?category=`, `?q=`) : une réponse
  * se partage donc par lien, et le bouton « précédent » fonctionne.
  */
 export default async function FaqPage(props: PageProps<"/faq">) {
@@ -183,7 +183,7 @@ function RubricLink({
 /** Construit `/faq?…` en laissant tomber les paramètres vides. */
 function hrefWith(params: { q?: string; categorie?: string }): string {
   const search = new URLSearchParams();
-  if (params.categorie) search.set("categorie", params.categorie);
+  if (params.categorie) search.set("category", params.categorie);
   if (params.q?.trim()) search.set("q", params.q.trim());
   const query = search.toString();
   return query ? `/faq?${query}` : "/faq";

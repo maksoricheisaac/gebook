@@ -80,7 +80,7 @@ export function PublicationBoard() {
         description="Où en est chaque œuvre, du brouillon à la vente."
         actions={
           <Button asChild variant="outline">
-            <Link href="/oeuvres">Voir toutes les œuvres</Link>
+            <Link href="/works">Voir toutes les œuvres</Link>
           </Button>
         }
       />
@@ -151,7 +151,7 @@ function PublicationColumn({
             <p className="text-muted-foreground text-sm">{column.emptyLabel}</p>
             {column.status === "draft" && (
               <Button asChild size="sm" variant="outline" className="mt-4">
-                <Link href="/oeuvres">Ajouter une œuvre</Link>
+                <Link href="/works">Ajouter une œuvre</Link>
               </Button>
             )}
           </div>
@@ -161,7 +161,7 @@ function PublicationColumn({
               {data.data.map((work) => (
                 <li key={work.id}>
                   <Link
-                    href={`/oeuvres/${work.id}`}
+                    href={`/works/${work.id}`}
                     className="border-border hover:bg-muted/60 block rounded-md border px-3.5 py-3 transition-colors duration-[var(--duration-fast)]"
                   >
                     <span className="text-secondary block truncate text-sm font-semibold">
@@ -179,7 +179,7 @@ function PublicationColumn({
             {data.meta.total > data.data.length && (
               <p className="type-meta mt-3 text-center">
                 {data.data.length} sur {data.meta.total} —{" "}
-                <Link href="/oeuvres" className="underline">
+                <Link href="/works" className="underline">
                   voir toutes les œuvres
                 </Link>
               </p>

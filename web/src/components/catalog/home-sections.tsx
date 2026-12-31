@@ -135,7 +135,7 @@ function HeroCovers({ works }: { works: WorkSummary[] }) {
         {works.slice(0, 3).map((work, index) => (
           <Link
             key={work.id}
-            href={`/livres/${work.slug}`}
+            href={`/books/${work.slug}`}
             className="w-36 shrink-0 transition-transform duration-[var(--duration-base)] ease-[var(--ease-out)] hover:-translate-y-2 xl:w-40"
             style={{ transform: `translateY(${index % 2 === 0 ? 0 : 28}px)` }}
           >
@@ -157,7 +157,7 @@ function HeroCovers({ works }: { works: WorkSummary[] }) {
       <ul className="snap-row scrollbar-none -mx-5 flex gap-4 overflow-x-auto px-5 lg:hidden">
         {works.map((work, index) => (
           <li key={work.id} className="w-28 shrink-0 sm:w-32">
-            <Link href={`/livres/${work.slug}`}>
+            <Link href={`/books/${work.slug}`}>
               <BookCover
                 title={work.title}
                 authorName={work.author.penName}
@@ -205,25 +205,25 @@ const ENTRY_CARDS: {
     icon: FileText,
     title: "Livres numériques",
     description: "À lire aussitôt le paiement confirmé.",
-    href: "/livres?format=pdf",
+    href: "/books?format=pdf",
   },
   {
     icon: Package,
     title: "Livres brochés",
     description: "Les éditions papier disponibles.",
-    href: "/livres?format=paper",
+    href: "/books?format=paper",
   },
   {
     icon: BookOpen,
     title: "Extraits gratuits",
     description: "Lire les premières pages avant d’acheter.",
-    href: "/livres",
+    href: "/books",
   },
   {
     icon: CreditCard,
     title: "Achat et paiement",
     description: "Comment commander et régler sur GeBook.",
-    href: "/faq?categorie=achat-et-paiement",
+    href: "/faq?category=achat-et-paiement",
   },
 ];
 
@@ -302,7 +302,7 @@ export function MonthlyRead({ work }: { work: WorkDetail | WorkSummary }) {
 
             <div className="mt-6 flex flex-wrap gap-3">
               <Button asChild size="lg">
-                <Link href={`/livres/${work.slug}`}>Voir le livre</Link>
+                <Link href={`/books/${work.slug}`}>Voir le livre</Link>
               </Button>
             </div>
           </div>

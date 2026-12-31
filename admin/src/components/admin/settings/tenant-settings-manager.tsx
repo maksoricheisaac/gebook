@@ -70,7 +70,7 @@ export function TenantSettingsManager() {
   });
 
   const copyStorefrontLink = async (slug: string): Promise<void> => {
-    const url = `${window.location.origin}/editeurs/${slug}`;
+    const url = `${window.location.origin}/publishers/${slug}`;
     try {
       await navigator.clipboard.writeText(url);
       toast.success("Lien copié.", { description: url });
@@ -295,7 +295,7 @@ export function TenantSettingsManager() {
         actions={
           <div className="flex flex-wrap gap-2">
             <Button asChild variant="outline" size="sm">
-              <a href={`/editeurs/${profile.slug}`} target="_blank" rel="noreferrer">
+              <a href={`/publishers/${profile.slug}`} target="_blank" rel="noreferrer">
                 <ExternalLink aria-hidden />
                 Voir ma boutique
               </a>
@@ -330,13 +330,13 @@ export function TenantSettingsManager() {
             <dt className="type-overline text-muted-foreground">Adresse publique</dt>
             <dd className="mt-1 text-sm">
               <a
-                href={`/editeurs/${profile.slug}`}
+                href={`/publishers/${profile.slug}`}
                 target="_blank"
                 rel="noreferrer"
                 className="text-primary inline-flex items-start gap-1.5 break-all hover:underline"
               >
                 <Link2 aria-hidden className="mt-0.5 size-3.5 shrink-0" />
-                /editeurs/{profile.slug}
+                /publishers/{profile.slug}
               </a>
             </dd>
           </div>

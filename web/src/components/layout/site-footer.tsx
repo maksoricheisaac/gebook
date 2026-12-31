@@ -11,7 +11,7 @@ import { LogoLink } from "./logo";
  * page s'ouvre et se referme sur la même matière.
  *
  * **Les coordonnées viennent des réglages**, jamais du code : un administrateur
- * de la plateforme les saisit dans `/parametres`, onglet « Site public », et
+ * de la plateforme les saisit dans `/settings`, onglet « Site public », et
  * elles sont lues ici. Chaque champ vide reste absent — publier un numéro
  * inventé est pire que n'en afficher aucun, et `/contact` reste le point
  * d'entrée tant que rien n'est renseigné.
@@ -38,18 +38,18 @@ const SECTIONS: FooterSection[] = [
   {
     title: "Découvrir",
     links: [
-      { href: "/livres", label: "Tous les livres" },
+      { href: "/books", label: "Tous les livres" },
       { href: "/genres", label: "Genres" },
-      { href: "/auteurs", label: "Auteurs" },
-      { href: "/editeurs", label: "Éditeurs" },
+      { href: "/authors", label: "Auteurs" },
+      { href: "/publishers", label: "Éditeurs" },
     ],
   },
   {
     title: "Publier",
     links: [
-      { href: "/publier", label: "Comment ça marche" },
-      { href: "/auteur/tableau-de-bord", label: "Espace auteur" },
-      { href: "/creer-un-espace", label: "Espace éditeur" },
+      { href: "/publish", label: "Comment ça marche" },
+      { href: "/author/dashboard", label: "Espace auteur" },
+      { href: "/create-workspace", label: "Espace éditeur" },
     ],
   },
   {
@@ -63,17 +63,17 @@ const SECTIONS: FooterSection[] = [
        * prestataire configuré décide seul, et qu'aucune route publique
        * n'expose.
        */
-      { href: "/faq?categorie=achat-et-paiement", label: "Moyens de paiement" },
-      { href: "/mes-commandes", label: "Suivre ma commande" },
+      { href: "/faq?category=achat-et-paiement", label: "Moyens de paiement" },
+      { href: "/my-orders", label: "Suivre ma commande" },
     ],
   },
   {
     title: "GeBook",
     links: [
-      { href: "/a-propos", label: "À propos" },
-      { href: "/cgv", label: "Conditions générales" },
-      { href: "/confidentialite", label: "Confidentialité" },
-      { href: "/mentions-legales", label: "Mentions légales" },
+      { href: "/about", label: "À propos" },
+      { href: "/terms-of-sale", label: "Conditions générales" },
+      { href: "/privacy", label: "Confidentialité" },
+      { href: "/legal-notice", label: "Mentions légales" },
     ],
   },
 ];

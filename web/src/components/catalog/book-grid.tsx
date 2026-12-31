@@ -41,7 +41,7 @@ export function BookGrid({
       <EmptyState title={emptyTitle} description={emptyDescription}>
         {emptyAction ?? (
           <Button asChild variant="outline">
-            <Link href="/livres">Voir tout le catalogue</Link>
+            <Link href="/books">Voir tout le catalogue</Link>
           </Button>
         )}
       </EmptyState>

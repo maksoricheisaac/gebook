@@ -57,7 +57,7 @@ export const purchaseSchema = z.object({
     .uuid("Veuillez choisir un format."),
 
   /**
-   * Facultatif et borné : il finit encodé dans une URL de retour, jamais dans
+   * Facultatif et borné : il finit encodé dans une URL de redirectTo, jamais dans
    * une requête vers l'API.
    */
   workSlug: z

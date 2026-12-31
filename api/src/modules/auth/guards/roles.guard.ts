@@ -28,7 +28,7 @@ const ADMIN_ROLE = 'admin';
  * Le contrôle vit côté API, et pas seulement dans la redirection frontend :
  * sans lui, « bloquer l'accès à l'administration » ne serait qu'une convention
  * d'affichage, contournable par un appel direct avec un cookie de session
- * valide. La redirection vers `/admin/securite` rend le parcours utilisable ;
+ * valide. La redirection vers `/admin/security` rend le parcours utilisable ;
  * ce guard le rend réel.
  */
 @Injectable()

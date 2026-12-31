@@ -10,7 +10,7 @@ import { cn } from "@gebook/shared/utils/utils";
  * Recherche du catalogue.
  *
  * Elle remplace l'icône de loupe de l'en-tête, qui n'était qu'un lien vers
- * `/livres` : le visiteur cliquait sur une loupe et arrivait sur une liste, sans
+ * `/books` : le visiteur cliquait sur une loupe et arrivait sur une liste, sans
  * champ de saisie sous le curseur.
  *
  * C'est un vrai `<form method="GET">` : il fonctionne sans JavaScript, la
@@ -38,14 +38,14 @@ export function SearchField({
 
   return (
     <form
-      action="/livres"
+      action="/books"
       method="get"
       role="search"
       className={cn("relative", className)}
       onSubmit={(event) => {
         event.preventDefault();
         const trimmed = query.trim();
-        router.push(trimmed ? `/livres?q=${encodeURIComponent(trimmed)}` : "/livres");
+        router.push(trimmed ? `/books?q=${encodeURIComponent(trimmed)}` : "/books");
         onSubmitted?.();
       }}
     >

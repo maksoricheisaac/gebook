@@ -92,7 +92,7 @@ export function CategoryDetail({ categoryId }: { categoryId: string }) {
 
       <AdminPageHeader
         title={category.name}
-        description={`/livres?category=${category.slug}`}
+        description={`/books?category=${category.slug}`}
         actions={
           <Badge variant={STATUS_TONES[category.status]}>
             {STATUS_LABELS[category.status]}
@@ -157,7 +157,7 @@ export function CategoryDetail({ categoryId }: { categoryId: string }) {
                 </td>
                 <td>
                   <p className="text-secondary font-medium">{work.title}</p>
-                  <p className="type-secondary">/livres/{work.slug}</p>
+                  <p className="type-secondary">/books/{work.slug}</p>
                 </td>
                 <td className="text-muted-foreground">
                   {authors?.data.find((author) => author.id === work.authorId)?.penName ??
@@ -170,7 +170,7 @@ export function CategoryDetail({ categoryId }: { categoryId: string }) {
                 </td>
                 <td className="text-right">
                   <Button asChild variant="outline" size="sm">
-                    <Link href={`/oeuvres/${work.id}`}>
+                    <Link href={`/works/${work.id}`}>
                       <BookText aria-hidden />
                       Gérer
                     </Link>

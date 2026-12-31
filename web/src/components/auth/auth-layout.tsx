@@ -114,7 +114,7 @@ export function AuthLayout({
           <p className="text-muted-foreground text-xs">
             En créant un compte, vous acceptez les{" "}
             <Link
-              href="/a-propos"
+              href="/about"
               className="hover:text-secondary underline underline-offset-4"
             >
               conditions d’utilisation

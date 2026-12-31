@@ -11,7 +11,7 @@
  *
  * Les destinations d'administration sont désormais **absolues** : le
  * back-office est une autre application, sur un autre domaine. Leurs chemins
- * ont aussi changé — `/admin/oeuvres` est devenu `/oeuvres`, la racine du
+ * ont aussi changé — `/admin/works` est devenu `/works`, la racine du
  * back-office étant déjà l'administration.
  */
 import { adminUrl } from "@/src/lib/shared/admin-url";
@@ -27,9 +27,9 @@ export function destinationFor(roles: string[]): string {
     return adminUrl();
   }
   if (roles.includes("author")) {
-    return "/auteur/tableau-de-bord";
+    return "/author/dashboard";
   }
-  return "/mon-espace";
+  return "/my-account";
 }
 
 export interface AccountLinks {
@@ -49,7 +49,7 @@ export interface AccountLinks {
  * tenant — même distinction que `resolveDestination()` (`auth.ts`) : un
  * membre de tenant (owner/admin/editor…) n'a que le rôle global `reader`,
  * jamais `admin` (brief §7), donc `destinationFor()` seul l'enverrait à tort
- * vers `/mon-espace` au lieu de son espace de gestion.
+ * vers `/my-account` au lieu de son espace de gestion.
  *
  * Fonction pure (pas de `next/headers`) : `SiteHeader` la calcule une fois,
  * côté serveur, à partir des adhésions déjà résolues par
@@ -65,7 +65,7 @@ export function resolveAccountLinks(
     return { destination: adminUrl(), worksHref: null };
   }
   if (memberships.some((membership) => membership.status === "active")) {
-    return { destination: adminUrl(), worksHref: adminUrl("/oeuvres") };
+    return { destination: adminUrl(), worksHref: adminUrl("/works") };
   }
   return { destination: destinationFor(roles), worksHref: null };
 }

@@ -24,7 +24,7 @@ export const metadata: Metadata = {
 export default async function SetupPage() {
   const status = await getSetupStatus();
   if (status.completed) {
-    redirect("/connexion");
+    redirect("/login");
   }
 
   return (
@@ -36,7 +36,7 @@ export default async function SetupPage() {
         <p className="text-muted-foreground text-sm">
           Un compte superadmin existe déjà ? Retournez à la{" "}
           <a
-            href="/connexion"
+            href="/login"
             className="text-primary font-semibold underline-offset-4 hover:underline"
           >
             connexion

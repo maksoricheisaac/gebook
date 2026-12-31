@@ -446,7 +446,7 @@ describe('TwoFactorService', () => {
       expect(rows.userTwoFactor).toBeNull();
       // `except` non renseigné : même la session qui a déclenché l'opération
       // tombe — un administrateur réinitialisé doit repasser par
-      // `/admin/securite`.
+      // `/admin/security`.
       expect(sessionsDestroyed).toEqual([
         { userId: USER_ID, except: undefined },
       ]);

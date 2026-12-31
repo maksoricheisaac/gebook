@@ -3,7 +3,7 @@ import { Button } from "@gebook/shared/ui/button";
 
 /**
  * Bouton de déconnexion autonome, pour les pages servies hors de la coquille
- * d'administration (`/acces-refuse`, `/securite`) où la barre supérieure — et
+ * d'administration (`/access-denied`, `/security`) où la barre supérieure — et
  * donc son menu de compte — n'est pas montée.
  *
  * Un `<form>` et une Server Action plutôt qu'un `onClick` : la déconnexion doit

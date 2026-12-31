@@ -114,7 +114,7 @@ export function BookCard({
          */}
         <h3 className="type-card text-secondary line-clamp-2 min-h-[2.6em]">
           <Link
-            href={`/livres/${work.slug}`}
+            href={`/books/${work.slug}`}
             /* `after:absolute inset-0` étend la zone cliquable à toute la
                vignette sans dupliquer le lien dans l'arbre d'accessibilité. */
             className="hover:text-primary transition-colors duration-[var(--duration-fast)] after:absolute after:inset-0 after:content-['']"

@@ -76,7 +76,7 @@ export default async function AdminDashboardPage() {
     }
     // Les autres rôles (editor, marketing, viewer) n'ont pas accès aux
     // chiffres de ventes : leur porte d'entrée reste les auteurs de l'espace.
-    redirect("/auteurs");
+    redirect("/authors");
   }
 
   const [published, featured, authors, categories] = await Promise.all([

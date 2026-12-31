@@ -458,7 +458,7 @@ describe('Authentification (e2e)', () => {
 
     /**
      * Le lien prouve la possession de la boîte mail, pas le second facteur :
-     * aucune session n'est ouverte en retour, sans quoi la réinitialisation
+     * aucune session n'est ouverte en redirectTo, sans quoi la réinitialisation
      * contournerait le TOTP d'un compte protégé.
      */
     it('n’ouvre aucune session', async () => {

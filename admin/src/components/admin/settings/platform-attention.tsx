@@ -56,7 +56,7 @@ export function WorksToReview() {
         </div>
       </div>
       <Button asChild variant="outline" size="sm">
-        <Link href="/oeuvres?statut=en-relecture">Relire</Link>
+        <Link href="/works?statut=en-relecture">Relire</Link>
       </Button>
     </div>
   );
@@ -93,7 +93,7 @@ function RecentOrders() {
       title="Dernières commandes"
       actions={
         <Button asChild variant="ghost" size="sm">
-          <Link href="/commandes">Tout voir</Link>
+          <Link href="/orders">Tout voir</Link>
         </Button>
       }
     >
@@ -112,7 +112,7 @@ function RecentOrders() {
             >
               <div className="min-w-0">
                 <Link
-                  href={`/commandes/${order.id}`}
+                  href={`/orders/${order.id}`}
                   className="text-secondary hover:text-accent-strong type-secondary font-medium"
                 >
                   {order.orderNumber}

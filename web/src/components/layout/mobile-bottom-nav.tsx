@@ -42,39 +42,39 @@ interface BottomNavItem {
 const ITEMS: BottomNavItem[] = [
   { href: "/", label: "Accueil", icon: Home, matches: (path) => path === "/" },
   {
-    href: "/livres",
+    href: "/books",
     label: "Rechercher",
     icon: Search,
     matches: (path) =>
-      path === "/livres" || path.startsWith("/livres/") || path === "/genres",
+      path === "/books" || path.startsWith("/books/") || path === "/genres",
   },
   {
-    href: "/bibliotheque",
+    href: "/library",
     label: "Bibliothèque",
     icon: Library,
-    matches: (path) => path === "/bibliotheque",
+    matches: (path) => path === "/library",
   },
   {
-    href: "/mon-espace",
+    href: "/my-account",
     label: "Compte",
     icon: UserRound,
     /*
-     * « Compte » mène à `/mon-espace`, protégé côté serveur : un visiteur non
+     * « Compte » mène à `/my-account`, protégé côté serveur : un visiteur non
      * connecté y est renvoyé vers la connexion, puis ramené où il allait. Le
      * lien n'est donc pas un leurre, et la barre n'a pas à connaître l'état de
      * session — ce qui lui éviterait d'être un composant client de plus.
      */
     matches: (path) =>
-      path.startsWith("/mon-espace") ||
-      path.startsWith("/mes-commandes") ||
-      path.startsWith("/mes-paiements") ||
-      path.startsWith("/mes-telechargements"),
+      path.startsWith("/my-account") ||
+      path.startsWith("/my-orders") ||
+      path.startsWith("/my-payments") ||
+      path.startsWith("/my-downloads"),
   },
 ];
 
 /** Chemins où la barre ne doit pas apparaître. */
 function isHidden(pathname: string): boolean {
-  return pathname.startsWith("/paiement") || pathname.startsWith("/panier");
+  return pathname.startsWith("/payment") || pathname.startsWith("/cart");
 }
 
 export function MobileBottomNav() {

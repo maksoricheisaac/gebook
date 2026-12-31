@@ -13,10 +13,10 @@ import { TurnstileWidget } from "./turnstile-widget";
 const initialState: AuthFormState = {};
 
 export function LoginForm({
-  retour,
+  redirectTo,
   inCheckout = false,
 }: {
-  retour?: string;
+  redirectTo?: string;
   /** L'identification est l'étape 2 d'un achat en cours. */
   inCheckout?: boolean;
 }) {
@@ -24,7 +24,7 @@ export function LoginForm({
 
   return (
     <form action={formAction} className="space-y-5">
-      {retour && <input type="hidden" name="retour" value={retour} />}
+      {redirectTo && <input type="hidden" name="redirect" value={redirectTo} />}
 
       <FormError message={state.error} />
 
@@ -61,7 +61,7 @@ export function LoginForm({
          */}
         <div className="flex justify-end">
           <Link
-            href="/mot-de-passe-oublie"
+            href="/forgot-password"
             className="text-muted-foreground hover:text-primary text-xs underline-offset-4 hover:underline"
           >
             Mot de passe oublié ?

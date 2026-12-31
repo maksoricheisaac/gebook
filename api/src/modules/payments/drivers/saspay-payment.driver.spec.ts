@@ -129,7 +129,7 @@ function initRequest(overrides: Record<string, unknown> = {}) {
     amountMinor: 250000,
     currency: 'XOF',
     customerEmail: 'lecteur@example.test',
-    returnUrl: 'https://gebook.test/paiement/GB-20261210-ABCDEF',
+    returnUrl: 'https://gebook.test/payment/GB-20261210-ABCDEF',
     customerPhone: '+242066600000',
     customerFirstName: 'Awa',
     customerLastName: 'Sossou',

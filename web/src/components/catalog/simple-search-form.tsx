@@ -8,9 +8,9 @@ import { Input } from "@gebook/shared/ui/input";
 import { Label } from "@gebook/shared/ui/label";
 
 /**
- * Barre de recherche minimale, partagée par `/auteurs` et `/editeurs`.
+ * Barre de recherche minimale, partagée par `/authors` et `/publishers`.
  *
- * Même principe que `CatalogFilters` (`/livres`), en plus simple : ni
+ * Même principe que `CatalogFilters` (`/books`), en plus simple : ni
  * catégorie ni format ici, un seul champ. Le résultat reste dans l'URL
  * (`?q=`) plutôt que dans un état local isolé — une recherche demeure donc
  * partageable et compatible avec le bouton « précédent ».
@@ -21,7 +21,7 @@ export function SimpleSearchForm({
   placeholder,
   initialQuery,
 }: {
-  /** Chemin de la page courante (`/auteurs`, `/editeurs`). */
+  /** Chemin de la page courante (`/authors`, `/publishers`). */
   action: string;
   label: string;
   placeholder: string;

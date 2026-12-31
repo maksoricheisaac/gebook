@@ -66,7 +66,7 @@ export const FAQ_ENTRIES: FaqEntry[] = [
         <p>
           Votre commande n&rsquo;est pas perdue. Elle reste dans{" "}
           <Link
-            href="/mes-commandes"
+            href="/my-orders"
             className="text-primary font-medium underline-offset-4 hover:underline"
           >
             Mes commandes
@@ -114,7 +114,7 @@ export const FAQ_ENTRIES: FaqEntry[] = [
       <p>
         En tête de chaque commande dans{" "}
         <Link
-          href="/mes-commandes"
+          href="/my-orders"
           className="text-primary font-medium underline-offset-4 hover:underline"
         >
           Mes commandes
@@ -136,7 +136,7 @@ export const FAQ_ENTRIES: FaqEntry[] = [
         sur un téléphone, une tablette ou un ordinateur, avec n&rsquo;importe quelle
         application de lecture PDF. Le fichier se télécharge depuis{" "}
         <Link
-          href="/bibliotheque"
+          href="/library"
           className="text-primary font-medium underline-offset-4 hover:underline"
         >
           votre bibliothèque
@@ -171,7 +171,7 @@ export const FAQ_ENTRIES: FaqEntry[] = [
         puis expédié par le vendeur une fois le paiement confirmé. Son avancement se suit
         depuis{" "}
         <Link
-          href="/mes-commandes"
+          href="/my-orders"
           className="text-primary font-medium underline-offset-4 hover:underline"
         >
           Mes commandes
@@ -211,7 +211,7 @@ export const FAQ_ENTRIES: FaqEntry[] = [
       <p>
         Demandez un lien de réinitialisation depuis{" "}
         <Link
-          href="/mot-de-passe-oublie"
+          href="/forgot-password"
           className="text-primary font-medium underline-offset-4 hover:underline"
         >
           Mot de passe oublié
@@ -231,7 +231,7 @@ export const FAQ_ENTRIES: FaqEntry[] = [
       <p>
         Activez la double authentification depuis{" "}
         <Link
-          href="/mon-espace/parametres"
+          href="/my-account/settings"
           className="text-primary font-medium underline-offset-4 hover:underline"
         >
           Sécurité
@@ -254,7 +254,7 @@ export const FAQ_ENTRIES: FaqEntry[] = [
         soumettez-le à la validation de GeBook. La marche à suivre complète est décrite
         sur{" "}
         <Link
-          href="/publier"
+          href="/publish"
           className="text-primary font-medium underline-offset-4 hover:underline"
         >
           Publier sur GeBook

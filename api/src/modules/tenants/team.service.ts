@@ -187,7 +187,7 @@ export class TeamService {
 
   /**
    * L'adhésion `invited` est déjà écrite en base et reste découvrable dans
-   * `/mon-espace` sans dépendre de cet e-mail (l'acceptation est authentifiée
+   * `/my-account` sans dépendre de cet e-mail (l'acceptation est authentifiée
    * par session, pas par un jeton mailé — voir `TenantsService.acceptInvitation`).
    * Contrairement à `EmailVerificationService` (où l'e-mail EST l'action), un
    * échec SMTP ne doit donc pas faire échouer l'invitation déjà réussie :
@@ -209,7 +209,7 @@ export class TeamService {
         `Vous avez été invité(e) à rejoindre l'équipe de « ${tenant} » sur GeBook. Connectez-vous à votre compte pour accepter cette invitation depuis votre espace.`,
       ],
       ctaLabel: 'Voir l’invitation',
-      ctaUrl: `${frontendUrl}/mon-espace`,
+      ctaUrl: `${frontendUrl}/my-account`,
       logoUrl: `${frontendUrl}/logo_gebook.png`,
     });
 

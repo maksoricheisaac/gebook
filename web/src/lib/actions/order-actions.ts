@@ -77,8 +77,8 @@ export async function cancelOrderAction(
     };
   }
 
-  revalidatePath(`/paiement/${orderNumber}`);
-  revalidatePath("/mes-commandes");
+  revalidatePath(`/payment/${orderNumber}`);
+  revalidatePath("/my-orders");
   return {};
 }
 
@@ -88,16 +88,16 @@ export async function cancelOrderAction(
  * Seuls le format et le slug sont relus ici — la vérification de session passe
  * avant celle du formulaire, et le reste n'a pas encore été validé. Ces deux
  * valeurs finissent dans une URL : une valeur hors forme attendue ne produit
- * aucun lien de retour, plutôt qu'un lien forgé.
+ * aucun lien de redirectTo, plutôt qu'un lien forgé.
  */
 function loginReturnPath(formData: FormData): string {
   const parsed = parseFormData(purchaseReturnSchema, formData);
   if (!parsed.ok || !parsed.data.workSlug) {
-    return "/connexion";
+    return "/login";
   }
 
-  const retour = `/livres/${parsed.data.workSlug}?format=${parsed.data.workFormatId}`;
-  return `/connexion?retour=${encodeURIComponent(retour)}`;
+  const redirectTo = `/books/${parsed.data.workSlug}?format=${parsed.data.workFormatId}`;
+  return `/login?redirect=${encodeURIComponent(redirectTo)}`;
 }
 
 /**
@@ -165,7 +165,7 @@ export async function purchaseAction(
     };
   }
 
-  // `workSlug` n'est pas transmis à l'API : il n'a servi qu'au lien de retour,
+  // `workSlug` n'est pas transmis à l'API : il n'a servi qu'au lien de redirectTo,
   // et `onlyFilled()` ne retient de toute façon que les champs de remise.
   const { workFormatId } = parsed.data;
 
@@ -197,7 +197,7 @@ export async function purchaseAction(
     };
   }
 
-  redirect(`/paiement/${payload.orderNumber}`);
+  redirect(`/payment/${payload.orderNumber}`);
 }
 
 export interface CheckoutCartResult {
@@ -212,7 +212,7 @@ export interface CheckoutCartResult {
  * déjà ça (`CreateOrderDto.items`, panier multi-tenant, `OrdersService.create()`).
  *
  * Ne redirige pas elle-même (contrairement à `purchaseAction`) : le panier vit
- * en `localStorage`, côté client — seul l'appelant (la page `/panier`) peut le
+ * en `localStorage`, côté client — seul l'appelant (la page `/cart`) peut le
  * vider, et seulement après un succès confirmé. Rediriger ici viderait l'ordre
  * des opérations : le panier serait perdu même en cas d'échec réseau après
  * l'appel.

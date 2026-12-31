@@ -6,7 +6,7 @@ import { TENANT_TYPE_LABELS } from "@gebook/shared/domain/tenant-type";
 import type { TenantPublicSummary } from "@/src/lib/server/tenant-public";
 
 /**
- * Fiche d'un éditeur dans l'annuaire public (`/editeurs`).
+ * Fiche d'un éditeur dans l'annuaire public (`/publishers`).
  *
  * La ligne de méta affiche le type réel du locataire — maison d'édition,
  * collectif, organisation culturelle ou auteur indépendant. C'est ce qui
@@ -26,7 +26,7 @@ export function TenantDirectoryCard({ tenant }: { tenant: TenantPublicSummary })
       <div className="min-w-0 flex-1">
         <h3 className="type-card text-secondary">
           <Link
-            href={`/editeurs/${tenant.slug}`}
+            href={`/publishers/${tenant.slug}`}
             className="after:absolute after:inset-0 after:content-[''] group-hover:text-primary transition-colors duration-[var(--duration-fast)]"
           >
             {tenant.name}

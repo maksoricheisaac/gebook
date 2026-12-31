@@ -193,7 +193,7 @@ export class PaymentsService {
         amountMinor: toMinorUnits(order.totalAmount),
         currency: order.currency,
         customerEmail: order.user.email,
-        returnUrl: `${this.frontendUrl()}/paiement/${order.orderNumber}`,
+        returnUrl: `${this.frontendUrl()}/payment/${order.orderNumber}`,
         // Le numéro saisi au moment du paiement l'emporte sur celui du
         // profil : c'est ce téléphone-là qui recevra le push.
         customerPhone: dto.customerPhone ?? order.user.phone ?? undefined,

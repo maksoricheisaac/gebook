@@ -65,7 +65,7 @@ export function AuthorDashboard({ firstName }: { firstName: string }) {
         description="Vos œuvres, vos ventes et ce qu’elles vous rapportent."
         actions={
           <Button asChild>
-            <Link href="/oeuvres">Mes œuvres</Link>
+            <Link href="/works">Mes œuvres</Link>
           </Button>
         }
       />
@@ -83,7 +83,7 @@ export function AuthorDashboard({ firstName }: { firstName: string }) {
           description="Vos ventes apparaîtront ici dès qu’un éditeur aura associé votre compte à une fiche d’auteur."
         >
           <Button asChild variant="outline">
-            <Link href="/oeuvres">Voir les œuvres</Link>
+            <Link href="/works">Voir les œuvres</Link>
           </Button>
         </EmptyState>
       ) : (
@@ -147,7 +147,7 @@ export function AuthorDashboard({ firstName }: { firstName: string }) {
             className="mt-6"
             actions={
               <Button asChild variant="outline" size="sm">
-                <Link href="/ventes">Ventes et revenus</Link>
+                <Link href="/sales">Ventes et revenus</Link>
               </Button>
             }
           >
