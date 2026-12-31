@@ -1,37 +1,36 @@
 "use client";
 
 import { useRouter, useSearchParams } from "next/navigation";
-import { useState } from "react";
+import { useId, useState } from "react";
 import { Search } from "lucide-react";
 
-import { Input, Select } from "@gebook/shared/ui/input";
+import { Select } from "@gebook/shared/ui/input";
 import { Label } from "@gebook/shared/ui/label";
 import { SORT_OPTIONS } from "@gebook/shared/domain/catalog-shared";
+import { cn } from "@gebook/shared/utils/utils";
 
-/**
+/*
  * Recherche et tri du catalogue.
  *
  * Les deux conservent les facettes déjà posées : chercher « Kouilou » dans un
  * genre ne doit pas rouvrir le catalogue entier, et changer le tri ne doit
- * rien effacer. C'est la raison d'être de ce composant plutôt que d'un
- * formulaire qui réécrit l'adresse de zéro.
+ * rien effacer. C'est la raison d'être de ces composants plutôt que d'un
+ * formulaire qui réécrit l'adresse de zéro — et c'est aussi pourquoi la
+ * recherche de l'en-tête (`SearchField`) ne peut pas servir ici : elle repart
+ * systématiquement de `/books?q=…`, ce qui est juste depuis une autre page et
+ * faux une fois dans le catalogue.
  *
- * Le tri est un `<select>` natif : il s'ouvre en sélecteur plein écran sur
- * téléphone, se parcourt au clavier, et chaque valeur correspond à un ordre
- * réellement appliqué par l'API — pas un libellé décoratif.
+ * Ils sont séparés parce qu'ils ne vivent plus au même endroit : la recherche
+ * est montée dans le bandeau de marque, en haut de page, où elle est la
+ * première chose qu'on cherche ; le tri reste au-dessus de la grille, collé au
+ * nombre de résultats qu'il réordonne.
  */
-export function CatalogToolbar({
-  currentQuery,
-  currentSort,
-}: {
-  currentQuery: string;
-  currentSort: string;
-}) {
-  const router = useRouter();
-  const searchParams = useSearchParams();
-  const [query, setQuery] = useState(currentQuery);
 
-  const hrefWith = (changes: Record<string, string>): string => {
+/** Adresse obtenue en changeant un paramètre, les autres conservés. */
+function useCatalogHref(): (changes: Record<string, string>) => string {
+  const searchParams = useSearchParams();
+
+  return (changes) => {
     const params = new URLSearchParams(searchParams.toString());
 
     for (const [key, value] of Object.entries(changes)) {
@@ -45,53 +44,110 @@ export function CatalogToolbar({
     const query = params.toString();
     return query ? `/books?${query}` : "/books";
   };
+}
+
+/**
+ * Recherche du catalogue, dans le bandeau de marque.
+ *
+ * Même vocabulaire que la recherche du hero d'accueil — champ blanc en pastille,
+ * bouton jaune — parce que c'est le même geste : le jaune de marque est la
+ * seule couleur qui ressorte sur le dégradé sombre.
+ */
+export function CatalogSearch({
+  currentQuery,
+  className,
+}: {
+  currentQuery: string;
+  className?: string;
+}) {
+  const router = useRouter();
+  const hrefWith = useCatalogHref();
+  const inputId = useId();
+  const [query, setQuery] = useState(currentQuery);
 
   return (
-    <div className="flex flex-col gap-4 sm:items-end">
-      <form
-        role="search"
-        className="w-full sm:max-w-xs"
-        onSubmit={(event) => {
-          event.preventDefault();
-          router.push(hrefWith({ q: query.trim() }));
-        }}
-      >
-        <Label htmlFor="recherche-catalogue" className="sr-only">
-          Rechercher dans le catalogue
-        </Label>
-        <div className="relative">
-          <Search
-            aria-hidden
-            className="text-muted-foreground pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2"
-          />
-          <Input
-            id="recherche-catalogue"
-            type="search"
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            placeholder="Titre, auteur, genre"
-            className="pl-10"
-          />
-        </div>
-      </form>
+    <form
+      role="search"
+      className={cn("relative", className)}
+      onSubmit={(event) => {
+        event.preventDefault();
+        router.push(hrefWith({ q: query.trim() }));
+      }}
+    >
+      <Label htmlFor={inputId} className="sr-only">
+        Rechercher dans le catalogue
+      </Label>
 
-      <div className="flex items-center gap-2">
-        <Label htmlFor="tri-catalogue" className="type-secondary text-muted-foreground">
-          Trier par
-        </Label>
-        <Select
-          id="tri-catalogue"
-          value={currentSort}
-          onChange={(event) => router.push(hrefWith({ sort: event.target.value }))}
-          className="w-auto"
-        >
-          {SORT_OPTIONS.map((option) => (
-            <option key={option.value} value={option.value}>
-              {option.label}
-            </option>
-          ))}
-        </Select>
-      </div>
+      <Search
+        aria-hidden
+        className="text-muted-foreground pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2"
+      />
+
+      <input
+        id={inputId}
+        name="q"
+        type="search"
+        value={query}
+        onChange={(event) => setQuery(event.target.value)}
+        placeholder="Titre, auteur, genre"
+        className={cn(
+          "bg-card rounded-pill h-14 w-full min-w-0 border border-transparent pr-32 pl-12 text-base sm:pr-36",
+          "shadow-card placeholder:text-muted-foreground/70",
+          "transition-[border-color,box-shadow] duration-[var(--duration-fast)]",
+          "focus-visible:border-ring focus-visible:ring-ring/30 focus-visible:ring-[3px] focus-visible:outline-none",
+        )}
+      />
+
+      <button
+        type="submit"
+        className={cn(
+          "bg-accent text-accent-foreground rounded-pill absolute top-1.5 right-1.5 bottom-1.5",
+          "px-5 text-sm font-bold whitespace-nowrap sm:px-7",
+          "transition-colors duration-[var(--duration-fast)] hover:bg-accent-hover",
+          "focus-visible:ring-ring/40 focus-visible:ring-[3px] focus-visible:outline-none",
+        )}
+      >
+        Rechercher
+      </button>
+    </form>
+  );
+}
+
+/**
+ * Tri du catalogue.
+ *
+ * Un `<select>` natif : il s'ouvre en sélecteur plein écran sur téléphone, se
+ * parcourt au clavier, et chaque valeur correspond à un ordre réellement
+ * appliqué par l'API — pas un libellé décoratif.
+ */
+export function CatalogSort({
+  currentSort,
+  className,
+}: {
+  currentSort: string;
+  className?: string;
+}) {
+  const router = useRouter();
+  const hrefWith = useCatalogHref();
+  const selectId = useId();
+
+  return (
+    <div className={cn("flex shrink-0 items-center gap-2", className)}>
+      <Label htmlFor={selectId} className="type-secondary text-muted-foreground">
+        Trier par
+      </Label>
+      <Select
+        id={selectId}
+        value={currentSort}
+        onChange={(event) => router.push(hrefWith({ sort: event.target.value }))}
+        className="w-auto"
+      >
+        {SORT_OPTIONS.map((option) => (
+          <option key={option.value} value={option.value}>
+            {option.label}
+          </option>
+        ))}
+      </Select>
     </div>
   );
 }

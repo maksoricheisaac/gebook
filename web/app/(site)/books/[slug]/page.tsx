@@ -68,6 +68,12 @@ export async function generateMetadata(
  * d'achat à droite ; puis « Présentation » face à « Informations » ; puis les
  * autres livres de l'auteur, puis ceux du même genre.
  *
+ * La page alterne blanc et gris bleuté d'une bande à l'autre, comme le veut le
+ * système : l'achat sur blanc, la lecture (présentation, informations) sur le
+ * fond alterné, les suggestions de nouveau sur blanc. Sans ce rythme, une
+ * fiche longue se lit comme un seul bloc où rien ne commence ni ne finit — et
+ * c'est ce qui remplace les filets horizontaux de la version précédente.
+ *
  * Le bloc d'achat est **collant** sur grand écran. Sur une fiche longue, le
  * prix et le bouton disparaissaient dès qu'on commençait à lire le résumé, et
  * il fallait remonter pour commander.
@@ -114,7 +120,7 @@ export default async function WorkPage(props: PageProps<"/books/[slug]">) {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(buildJsonLd(work)) }}
       />
 
-      <Container size="wide" className="pb-20">
+      <Container size="wide">
         <div className="pt-8">
           <Breadcrumb
             items={[
@@ -199,7 +205,13 @@ export default async function WorkPage(props: PageProps<"/books/[slug]">) {
               </p>
             )}
 
-            <div className="mt-8">
+            {/*
+             * Le bloc d'achat est un objet : carte blanche, rayon de carte,
+             * ombre de carte. Posé à nu sur la page, le choix du format, le
+             * total et les deux boutons flottaient au milieu du texte sans
+             * qu'on sache où commençait la commande.
+             */}
+            <div className="card-surface mt-8 p-5 sm:p-6">
               <FormatSelector
                 formats={work.formats}
                 workSlug={work.slug}
@@ -215,9 +227,14 @@ export default async function WorkPage(props: PageProps<"/books/[slug]">) {
             </div>
           </div>
         </div>
+      </Container>
 
-        {/* ------------------------------------- Présentation et informations */}
-        <div className="border-border mt-20 grid grid-cols-[minmax(0,1fr)] gap-12 border-t pt-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] lg:gap-16">
+      {/* ------------------------------------- Présentation et informations */}
+      <section className="bg-surface-alt mt-section-sm md:mt-section">
+        <Container
+          size="wide"
+          className="py-section-sm md:py-section grid grid-cols-[minmax(0,1fr)] gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] lg:gap-16"
+        >
           <section>
             <h2 className="type-panel text-secondary">Présentation</h2>
 
@@ -240,10 +257,10 @@ export default async function WorkPage(props: PageProps<"/books/[slug]">) {
             )}
           </section>
 
-          <section>
+          <section className="card-surface h-fit p-5 sm:p-6">
             <h2 className="type-panel text-secondary">Informations</h2>
 
-            <dl className="mt-5">
+            <dl className="mt-4">
               <Information label="Éditeur">
                 <Link
                   href={`/publishers/${work.tenant.slug}`}
@@ -261,10 +278,12 @@ export default async function WorkPage(props: PageProps<"/books/[slug]">) {
               {work.isbn && <Information label="ISBN">{work.isbn}</Information>}
             </dl>
           </section>
-        </div>
+        </Container>
+      </section>
 
+      <Container size="wide" className="py-section-sm md:py-section">
         {sameAuthor.length > 0 && (
-          <section className="mt-20">
+          <section>
             <SectionHeader
               title={`Autres livres de ${work.author.penName}`}
               href={`/authors/${work.author.slug}`}
@@ -275,7 +294,7 @@ export default async function WorkPage(props: PageProps<"/books/[slug]">) {
         )}
 
         {sameCategory.length > 0 && (
-          <section className="mt-16">
+          <section className={sameAuthor.length > 0 ? "mt-section-sm" : undefined}>
             <SectionHeader
               title="Dans le même courant"
               href={work.category ? `/books?category=${work.category.slug}` : "/books"}
@@ -289,10 +308,16 @@ export default async function WorkPage(props: PageProps<"/books/[slug]">) {
   );
 }
 
-/** Une ligne du tableau d'informations : libellé à gauche, valeur à droite. */
+/**
+ * Une ligne du tableau d'informations : libellé à gauche, valeur à droite.
+ *
+ * `last:border-b-0` plutôt que `first:border-t` : le tableau vit maintenant
+ * dans un panneau, où le dernier filet doublait le bord de la carte — deux
+ * traits à deux pixels l'un de l'autre.
+ */
 function Information({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <div className="border-border flex items-baseline justify-between gap-6 border-b py-3 first:border-t">
+    <div className="border-border flex items-baseline justify-between gap-6 border-b py-3 last:border-b-0">
       <dt className="type-secondary text-muted-foreground shrink-0">{label}</dt>
       <dd className="type-secondary text-secondary min-w-0 text-right font-medium">
         {children}

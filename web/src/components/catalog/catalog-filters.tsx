@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useMemo, useState } from "react";
-import { SlidersHorizontal } from "lucide-react";
+import { RotateCcw, SlidersHorizontal } from "lucide-react";
 
 import { Button } from "@gebook/shared/ui/button";
 import { Input } from "@gebook/shared/ui/input";
@@ -64,11 +64,14 @@ export function CatalogFilters({
   formats,
   authors,
   current,
+  hasFilters,
 }: {
   categories: (Category & { count: number | null })[];
   formats: FacetOption[];
   authors: FacetOption[];
   current: CatalogFilterState;
+  /** Au moins une facette ou une recherche est posée : la porte de sortie s'affiche. */
+  hasFilters: boolean;
 }) {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -217,7 +220,14 @@ export function CatalogFilters({
         />
       </div>
 
-      <ul className="mt-3 max-h-72 overflow-y-auto">
+      {/*
+       * `-mx-2 px-2` : les lignes débordent de huit pixels de chaque côté
+       * (l'aplat de l'état actif). Sans la même marge sur la boîte de
+       * défilement, elle les juge trop larges et se donne une barre
+       * horizontale sous la liste — une seule des deux propriétés
+       * `overflow` suffit à rendre l'autre `auto`.
+       */}
+      <ul className="-mx-2 mt-3 max-h-72 overflow-y-auto px-2">
         {visibleAuthors.map((author) => (
           <li key={author.value}>
             <FacetLink
@@ -242,7 +252,21 @@ export function CatalogFilters({
 
   return (
     <>
-      <aside aria-label="Filtres du catalogue" className="hidden space-y-8 lg:block">
+      {/*
+       * La colonne suit le défilement : sur une page de vingt-quatre livres,
+       * les facettes disparaissaient dès la deuxième rangée et il fallait
+       * remonter toute la grille pour changer de genre.
+       */}
+      <aside
+        aria-label="Filtres du catalogue"
+        className="hidden space-y-8 lg:sticky lg:top-24 lg:block lg:self-start"
+      >
+        {/*
+         * Pas de « Tout effacer » ici : la page en pose déjà un à côté du
+         * nombre de résultats, c'est-à-dire exactement là où l'on constate que
+         * la liste est restreinte. Deux portes de sortie côte à côte font
+         * douter qu'elles fassent la même chose.
+         */}
         {genres}
         {formatsFacet}
         {priceFacet}
@@ -274,6 +298,15 @@ export function CatalogFilters({
                 {formatsFacet}
                 {priceFacet}
                 {authorsFacet}
+
+                {hasFilters && (
+                  <div className="border-border border-t pt-6">
+                    {/* Refermer le panneau fait partie du geste : laisser la
+                        liste réinitialisée derrière un volet encore ouvert
+                        donne l'impression que rien ne s'est passé. */}
+                    <ResetLink onNavigate={() => setPanelOpen(false)} />
+                  </div>
+                )}
               </div>
             </SheetContent>
           </Sheet>
@@ -310,6 +343,26 @@ export function CatalogFilters({
   );
 }
 
+/**
+ * La porte de sortie des facettes.
+ *
+ * Elle n'existait que dans l'état vide : un visiteur qui avait posé trois
+ * facettes et obtenait deux résultats devait les retirer une par une, ou
+ * effacer l'adresse à la main.
+ */
+function ResetLink({ onNavigate }: { onNavigate?: () => void }) {
+  return (
+    <Link
+      href="/books"
+      onClick={onNavigate}
+      className="text-primary type-secondary inline-flex items-center gap-1.5 font-semibold underline-offset-4 hover:underline"
+    >
+      <RotateCcw aria-hidden className="size-3.5" />
+      Tout effacer
+    </Link>
+  );
+}
+
 function Facet({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section>
@@ -342,8 +395,15 @@ function FacetLink({
       href={href}
       aria-pressed={active}
       className={cn(
-        "flex items-baseline justify-between gap-3 py-1.5 transition-colors duration-[var(--duration-fast)]",
-        active ? "text-primary font-semibold" : "text-foreground hover:text-primary",
+        /* `-mx-2 px-2` : l'aplat de l'état actif déborde légèrement la colonne,
+           sinon il serre le libellé contre son propre bord. La hauteur est
+           celle d'un contrôle compact du système — 36 px, assez pour viser la
+           ligne au doigt dans le panneau mobile. */
+        "min-h-control-sm rounded-field -mx-2 flex items-center justify-between gap-3 px-2",
+        "transition-colors duration-[var(--duration-fast)]",
+        active
+          ? "bg-soft text-soft-foreground font-semibold"
+          : "text-foreground hover:bg-muted hover:text-primary",
       )}
     >
       <span className="type-secondary min-w-0 truncate">{label}</span>

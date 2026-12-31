@@ -80,7 +80,7 @@ export function FormatSelector({
 
   if (available.length === 0) {
     return (
-      <div className="border-border bg-muted rounded-lg border p-5">
+      <div className="border-border bg-muted rounded-card border p-5">
         <p className="text-secondary text-sm font-semibold">
           Aucun format n’est disponible à la vente pour le moment.
         </p>
@@ -234,7 +234,7 @@ function DeliveryFields({
   const firstError = (name: string) => fieldErrors?.[name]?.[0];
 
   return (
-    <fieldset className="border-border bg-paper-100/70 space-y-4 rounded-lg border p-5">
+    <fieldset className="border-border bg-paper-100/70 rounded-card space-y-4 border p-5">
       <legend className="sr-only">Coordonnées de remise</legend>
 
       <p className="text-secondary flex items-center gap-2 text-sm font-semibold">

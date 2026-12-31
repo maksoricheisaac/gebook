@@ -1,11 +1,11 @@
 import Link from "next/link";
 import type { Metadata } from "next";
+import { RotateCcw } from "lucide-react";
 
 import { BookGrid } from "@/src/components/catalog/book-grid";
 import { CatalogFilters } from "@/src/components/catalog/catalog-filters";
-import { CatalogToolbar } from "@/src/components/catalog/catalog-toolbar";
+import { CatalogSearch, CatalogSort } from "@/src/components/catalog/catalog-toolbar";
 import { Pagination } from "@/src/components/catalog/pagination";
-import { pageRange, pageRangeLabel } from "@gebook/shared/domain/pagination";
 import { Container } from "@/src/components/layout/page-shell";
 import { Button } from "@gebook/shared/ui/button";
 import {
@@ -31,8 +31,15 @@ export const metadata: Metadata = {
 /**
  * Catalogue.
  *
- * Facettes à gauche, grille à droite, recherche et tri au-dessus — la
- * disposition du document validé.
+ * Trois bandes, dans l'ordre où l'on s'en sert : le bandeau de marque qui
+ * porte la recherche, puis les facettes à gauche et la grille à droite.
+ *
+ * Le bandeau sombre est celui de l'accueil et de `/genres` — c'est la même
+ * entrée de catalogue, elle doit se reconnaître. La recherche y est montée
+ * parce qu'elle était jusqu'ici coincée en haut à droite, à la même taille
+ * qu'un champ de formulaire, alors que c'est le premier geste du visiteur qui
+ * sait ce qu'il cherche. Le tri, lui, reste collé au nombre de résultats
+ * qu'il réordonne.
  *
  * Le tri par défaut est « Nouveautés », comme le montre le document : la mise
  * en avant garde sa place sur l'accueil (« À découvrir ») et reste accessible
@@ -116,108 +123,131 @@ export default async function CatalogPage(props: PageProps<"/books">) {
   }));
 
   return (
-    <Container size="wide" className="pb-20">
-      <div className="grid gap-6 pt-10 pb-10 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-start sm:gap-10">
-        <div className="max-w-xl">
-          <h1 className="type-page text-secondary">Tous les livres</h1>
-          <p className="type-lead text-muted-foreground mt-3 text-pretty">
+    <>
+      <section className="surface-brand surface-hero">
+        <Container size="wide" className="py-12 lg:py-16">
+          <p className="type-overline">Catalogue</p>
+          <h1 className="type-page mt-2">Tous les livres</h1>
+          <p className="type-lead mt-3 max-w-xl text-pretty">
             Numériques ou brochés, écrits par des auteurs indépendants ou publiés par des
             maisons d’édition.
           </p>
-        </div>
 
-        <CatalogToolbar currentQuery={q} currentSort={sort} />
-      </div>
+          <CatalogSearch currentQuery={q} className="mt-8 max-w-xl" />
+        </Container>
+      </section>
 
-      {/*
-       * `grid-cols-[minmax(0,1fr)]` même sur une seule colonne : sans gabarit
-       * explicite, une grille se donne une colonne dimensionnée au contenu
-       * (`max-content`). La grille de couvertures imbriquée réclamait alors sa
-       * largeur idéale et débordait de l'écran — deux colonnes de 346 px dans
-       * un téléphone de 390 px.
-       */}
-      <div className="grid grid-cols-[minmax(0,1fr)] gap-10 lg:grid-cols-[14rem_minmax(0,1fr)] lg:gap-12">
-        <CatalogFilters
-          categories={activeCategories}
-          formats={formatOptions}
-          authors={authorOptions}
-          current={{
-            q,
-            category,
-            format,
-            author,
-            priceMin: priceMin === undefined ? "" : String(priceMin),
-            priceMax: priceMax === undefined ? "" : String(priceMax),
-          }}
-        />
-
-        <div>
-          {/* `aria-live` : après un filtrage, le nombre de résultats est annoncé
-              sans interrompre ce que l'utilisateur est en train de faire. */}
-          <p aria-live="polite" className="type-secondary text-muted-foreground mb-5">
-            <strong className="text-secondary font-semibold tnum">
-              {works.meta.total}
-            </strong>{" "}
-            {works.meta.total > 1 ? "livres" : "livre"}
-          </p>
-
-          <BookGrid
-            works={works.data}
-            priorityCount={4}
-            emptyTitle={
-              hasFilters
-                ? "Aucun livre ne correspond à cette recherche"
-                : "Le catalogue est encore vide"
-            }
-            emptyDescription={
-              hasFilters
-                ? "Essayez un autre mot-clé, élargissez le genre ou la fourchette de prix."
-                : "Les premiers livres seront publiés très prochainement."
-            }
-            emptyAction={
-              hasFilters ? (
-                <Button asChild variant="outline">
-                  <Link href="/books">Réinitialiser la recherche</Link>
-                </Button>
-              ) : (
-                <Button asChild variant="outline">
-                  <Link href="/authors">Découvrir les auteurs</Link>
-                </Button>
-              )
-            }
+      <Container size="wide" className="mt-section-sm md:mt-section pb-20">
+        {/*
+         * `grid-cols-[minmax(0,1fr)]` même sur une seule colonne : sans gabarit
+         * explicite, une grille se donne une colonne dimensionnée au contenu
+         * (`max-content`). La grille de couvertures imbriquée réclamait alors sa
+         * largeur idéale et débordait de l'écran — deux colonnes de 346 px dans
+         * un téléphone de 390 px.
+         */}
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-10 lg:grid-cols-[14rem_minmax(0,1fr)] lg:gap-12">
+          <CatalogFilters
+            categories={activeCategories}
+            formats={formatOptions}
+            authors={authorOptions}
+            hasFilters={hasFilters}
+            current={{
+              q,
+              category,
+              format,
+              author,
+              priceMin: priceMin === undefined ? "" : String(priceMin),
+              priceMax: priceMax === undefined ? "" : String(priceMax),
+            }}
           />
 
-          {works.data.length > 0 && (
-            <div className="mt-12 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-              <p className="type-secondary text-muted-foreground tnum">
-                {pageRangeLabel(
-                  pageRange(works.meta.page, works.meta.perPage, works.meta.total),
-                  "Livre",
+          <div>
+            {/*
+             * La rangée de résultats : ce que la recherche a trouvé à gauche,
+             * ce qui le réordonne à droite. `aria-live` annonce le nouveau
+             * nombre après un filtrage sans interrompre la saisie en cours.
+             */}
+            <div className="mb-6 flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+              <p aria-live="polite" className="type-secondary text-muted-foreground">
+                <strong className="text-secondary font-semibold tnum">
+                  {works.meta.total}
+                </strong>{" "}
+                {works.meta.total > 1 ? "livres" : "livre"}
+                {hasFilters && (
+                  <>
+                    {" · "}
+                    <Link
+                      href="/books"
+                      className="text-primary underline-offset-4 hover:underline"
+                    >
+                      <RotateCcw
+                        aria-hidden
+                        className="mr-1 inline size-3.5 align-text-bottom"
+                      />
+                      Tout effacer
+                    </Link>
+                  </>
                 )}
               </p>
 
-              <Pagination
-                page={works.meta.page}
-                totalPages={works.meta.totalPages}
-                className="justify-start pt-0 sm:justify-end"
-                buildHref={(targetPage) =>
-                  buildCatalogHref({
-                    q,
-                    category,
-                    format,
-                    author,
-                    priceMin,
-                    priceMax,
-                    sort,
-                    page: targetPage,
-                  })
-                }
-              />
+              <CatalogSort currentSort={sort} />
             </div>
-          )}
+
+            <BookGrid
+              works={works.data}
+              priorityCount={4}
+              emptyTitle={
+                hasFilters
+                  ? "Aucun livre ne correspond à cette recherche"
+                  : "Le catalogue est encore vide"
+              }
+              emptyDescription={
+                hasFilters
+                  ? "Essayez un autre mot-clé, élargissez le genre ou la fourchette de prix."
+                  : "Les premiers livres seront publiés très prochainement."
+              }
+              emptyAction={
+                hasFilters ? (
+                  <Button asChild variant="outline">
+                    <Link href="/books">Réinitialiser la recherche</Link>
+                  </Button>
+                ) : (
+                  <Button asChild variant="outline">
+                    <Link href="/authors">Découvrir les auteurs</Link>
+                  </Button>
+                )
+              }
+            />
+
+            {/*
+             * La ligne de repère (« Livres 1 à 12 sur 24 ») est désormais rendue
+             * par la pagination elle-même, qui sait déjà la composer : la page
+             * la calculait une seconde fois à côté, et les deux pouvaient
+             * diverger à la première retouche.
+             */}
+            <Pagination
+              page={works.meta.page}
+              totalPages={works.meta.totalPages}
+              perPage={works.meta.perPage}
+              total={works.meta.total}
+              noun="Livre"
+              buildHref={(targetPage) =>
+                buildCatalogHref({
+                  q,
+                  category,
+                  format,
+                  author,
+                  priceMin,
+                  priceMax,
+                  sort,
+                  page: targetPage,
+                })
+              }
+            />
+          </div>
         </div>
-      </div>
-    </Container>
+      </Container>
+    </>
   );
 }
 

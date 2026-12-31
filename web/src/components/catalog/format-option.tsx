@@ -71,7 +71,14 @@ export function FormatOption({
     <label
       htmlFor={inputId}
       className={cn(
-        "relative flex items-center gap-4 rounded-lg border p-4",
+        /*
+         * La ligne se replie sur un téléphone. Sur une seule ligne, la pastille,
+         * l'icône et le prix laissaient cent pixels à la description, qui
+         * tombait sur cinq lignes (« Mise en page fixe, à lire sur écran ·
+         * Téléchargement immédiat »). Le prix descend d'un cran, aligné à
+         * droite sous le texte, et la description retrouve toute la largeur.
+         */
+        "rounded-field relative flex flex-wrap items-center gap-x-4 gap-y-2 border p-4",
         "transition-[border-color,background-color] duration-[var(--duration-fast)]",
         "has-focus-visible:ring-ring/40 has-focus-visible:ring-[3px]",
         disabled ? "cursor-wait opacity-60" : "cursor-pointer",
@@ -105,14 +112,16 @@ export function FormatOption({
 
       <FormatIcon format={format} isSelected={isSelected} />
 
-      <span className="flex min-w-0 flex-1 flex-col">
+      {/* `min-w-[9rem]` : en dessous, le nom du support se couperait lui-même.
+          C'est ce plancher qui décide du passage à la ligne du prix. */}
+      <span className="flex min-w-[9rem] flex-1 flex-col">
         <span className="text-secondary text-[0.9375rem] font-semibold">
           {format.label ?? formatTypeLabel(format.formatType)}
         </span>
         <span className="type-secondary">{describeFormat(format, pageCount)}</span>
       </span>
 
-      <span className="text-secondary tnum text-base font-semibold whitespace-nowrap">
+      <span className="text-secondary tnum ml-auto text-base font-semibold whitespace-nowrap">
         {formatPrice(format.price)}
       </span>
     </label>
