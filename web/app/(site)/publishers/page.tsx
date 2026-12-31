@@ -1,9 +1,9 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 
-import { SimpleSearchForm } from "@/src/components/catalog/simple-search-form";
+import { BannerSearch } from "@/src/components/catalog/banner-search";
 import { TenantDirectoryCard } from "@/src/components/catalog/tenant-directory-card";
-import { Container, PageHeader } from "@/src/components/layout/page-shell";
+import { Container, PageBanner } from "@/src/components/layout/page-shell";
 import { Reveal } from "@/src/components/motion/reveal";
 import { Button } from "@gebook/shared/ui/button";
 import { Pagination } from "@/src/components/catalog/pagination";
@@ -47,64 +47,67 @@ export default async function TenantsDirectoryPage(props: PageProps<"/publishers
   const tenants = await fetchTenantsPublic({ q: q || undefined, page });
 
   return (
-    <Container className="pb-20">
-      <PageHeader
+    <>
+      <PageBanner
         overline="Qui publie sur GeBook"
         title="Celles et ceux qui publient"
         description="Maisons d’édition, auteurs indépendants, collectifs et organisations culturelles. Chaque éditeur a sa propre vitrine et son propre catalogue."
-      />
+        size="default"
+      >
+        <BannerSearch
+          action="/publishers"
+          label="Rechercher un éditeur"
+          placeholder="Nom de l’éditeur"
+          currentQuery={q}
+        />
+      </PageBanner>
 
-      <SimpleSearchForm
-        action="/publishers"
-        label="Rechercher un éditeur"
-        placeholder="Nom de l’éditeur"
-        initialQuery={q}
-      />
+      <Container className="mt-section-sm md:mt-section pb-20">
+        {tenants.data.length === 0 ? (
+          <EmptyState
+            title={
+              q
+                ? "Aucun éditeur ne correspond à cette recherche"
+                : "Aucun éditeur n’est publié pour le moment"
+            }
+            description={
+              q
+                ? "Essayez un autre mot-clé."
+                : "Les premiers éditeurs arriveront avec les prochaines publications."
+            }
+          >
+            <Button asChild variant="outline">
+              <Link href={q ? "/publishers" : "/books"}>
+                {q ? "Réinitialiser la recherche" : "Voir le catalogue"}
+              </Link>
+            </Button>
+          </EmptyState>
+        ) : (
+          <Reveal
+            as="ul"
+            stagger={0.06}
+            className="divide-border grid divide-y sm:grid-cols-2 sm:gap-x-12 sm:divide-y-0 lg:grid-cols-2"
+          >
+            {tenants.data.map((tenant) => (
+              <li key={tenant.slug} className="border-border py-8 sm:border-t">
+                <TenantDirectoryCard tenant={tenant} />
+              </li>
+            ))}
+          </Reveal>
+        )}
 
-      {tenants.data.length === 0 ? (
-        <EmptyState
-          title={
-            q
-              ? "Aucun éditeur ne correspond à cette recherche"
-              : "Aucun éditeur n’est publié pour le moment"
+        <Pagination
+          page={tenants.meta.page}
+          totalPages={tenants.meta.totalPages}
+          perPage={tenants.meta.perPage}
+          total={tenants.meta.total}
+          noun="Éditeur"
+          buildHref={(targetPage) =>
+            buildDirectoryHref({ q, page: targetPage === 1 ? undefined : targetPage })
           }
-          description={
-            q
-              ? "Essayez un autre mot-clé."
-              : "Les premiers éditeurs arriveront avec les prochaines publications."
-          }
-        >
-          <Button asChild variant="outline">
-            <Link href={q ? "/publishers" : "/books"}>
-              {q ? "Réinitialiser la recherche" : "Voir le catalogue"}
-            </Link>
-          </Button>
-        </EmptyState>
-      ) : (
-        <Reveal
-          as="ul"
-          stagger={0.06}
-          className="divide-border grid divide-y sm:grid-cols-2 sm:gap-x-12 sm:divide-y-0 lg:grid-cols-2"
-        >
-          {tenants.data.map((tenant) => (
-            <li key={tenant.slug} className="border-border py-8 sm:border-t">
-              <TenantDirectoryCard tenant={tenant} />
-            </li>
-          ))}
-        </Reveal>
-      )}
-
-      <Pagination
-        page={tenants.meta.page}
-        totalPages={tenants.meta.totalPages}
-        perPage={tenants.meta.perPage}
-        total={tenants.meta.total}
-        noun="Éditeur"
-        buildHref={(targetPage) =>
-          buildDirectoryHref({ q, page: targetPage === 1 ? undefined : targetPage })
-        }
-      />
-    </Container>
+        />
+      </Container>
+    </>
   );
 }
 

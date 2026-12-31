@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { CategoryCard } from "@/src/components/catalog/category-card";
-import { Container } from "@/src/components/layout/page-shell";
+import { Container, PageBanner } from "@/src/components/layout/page-shell";
 import { Reveal } from "@/src/components/motion/reveal";
 import { Button } from "@gebook/shared/ui/button";
 import { EmptyState } from "@gebook/shared/ui/states";
@@ -48,15 +48,12 @@ export default async function GenresPage() {
 
   return (
     <>
-      <section className="surface-brand surface-hero">
-        <Container className="py-12 lg:py-16">
-          <p className="type-overline">Catalogue</p>
-          <h1 className="type-page mt-2">Parcourir par genre</h1>
-          <p className="type-lead mt-3 max-w-xl text-pretty">
-            Chaque genre ouvre sur les ouvrages publiés qui lui appartiennent.
-          </p>
-        </Container>
-      </section>
+      <PageBanner
+        overline="Catalogue"
+        title="Parcourir par genre"
+        description="Chaque genre ouvre sur les ouvrages publiés qui lui appartiennent."
+        size="default"
+      />
 
       <Container className="mt-section-sm md:mt-section-lg mb-section-sm md:mb-section-lg">
         {active.length > 0 ? (

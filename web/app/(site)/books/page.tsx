@@ -4,9 +4,10 @@ import { RotateCcw } from "lucide-react";
 
 import { BookGrid } from "@/src/components/catalog/book-grid";
 import { CatalogFilters } from "@/src/components/catalog/catalog-filters";
-import { CatalogSearch, CatalogSort } from "@/src/components/catalog/catalog-toolbar";
+import { BannerSearch } from "@/src/components/catalog/banner-search";
+import { CatalogSort } from "@/src/components/catalog/catalog-toolbar";
 import { Pagination } from "@/src/components/catalog/pagination";
-import { Container } from "@/src/components/layout/page-shell";
+import { Container, PageBanner } from "@/src/components/layout/page-shell";
 import { Button } from "@gebook/shared/ui/button";
 import {
   fetchAuthorOptions,
@@ -124,18 +125,18 @@ export default async function CatalogPage(props: PageProps<"/books">) {
 
   return (
     <>
-      <section className="surface-brand surface-hero">
-        <Container size="wide" className="py-12 lg:py-16">
-          <p className="type-overline">Catalogue</p>
-          <h1 className="type-page mt-2">Tous les livres</h1>
-          <p className="type-lead mt-3 max-w-xl text-pretty">
-            Numériques ou brochés, écrits par des auteurs indépendants ou publiés par des
-            maisons d’édition.
-          </p>
-
-          <CatalogSearch currentQuery={q} className="mt-8 max-w-xl" />
-        </Container>
-      </section>
+      <PageBanner
+        overline="Catalogue"
+        title="Tous les livres"
+        description="Numériques ou brochés, écrits par des auteurs indépendants ou publiés par des maisons d’édition."
+      >
+        <BannerSearch
+          action="/books"
+          label="Rechercher dans le catalogue"
+          placeholder="Titre, auteur, genre"
+          currentQuery={q}
+        />
+      </PageBanner>
 
       <Container size="wide" className="mt-section-sm md:mt-section pb-20">
         {/*

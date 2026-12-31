@@ -16,6 +16,7 @@ import {
   SheetTrigger,
 } from "@gebook/shared/ui/sheet";
 import type { Category } from "@gebook/shared/domain/api-types";
+import { FilterChip } from "./filter-chip";
 import { cn } from "@gebook/shared/utils/utils";
 
 /** Un choix de facette et son décompte, quand il peut être affirmé. */
@@ -320,20 +321,23 @@ export function CatalogFilters({
            */}
           <ul className="scrollbar-none -mx-1 flex min-w-0 flex-1 gap-2 overflow-x-auto px-1 py-1">
             <li>
-              <Chip href={hrefWith({ category: "" })} active={current.category === ""}>
+              <FilterChip
+                href={hrefWith({ category: "" })}
+                active={current.category === ""}
+              >
                 Tous
-              </Chip>
+              </FilterChip>
             </li>
             {categories.map((category) => (
               <li key={category.id}>
-                <Chip
+                <FilterChip
                   href={hrefWith({
                     category: current.category === category.slug ? "" : category.slug,
                   })}
                   active={current.category === category.slug}
                 >
                   {category.name}
-                </Chip>
+                </FilterChip>
               </li>
             ))}
           </ul>
@@ -412,32 +416,6 @@ function FacetLink({
           {count}
         </span>
       )}
-    </Link>
-  );
-}
-
-/** Pastille de genre, sous 1024 px. */
-function Chip({
-  href,
-  active,
-  children,
-}: {
-  href: string;
-  active: boolean;
-  children: React.ReactNode;
-}) {
-  return (
-    <Link
-      href={href}
-      aria-pressed={active}
-      className={cn(
-        "type-secondary inline-flex shrink-0 items-center whitespace-nowrap rounded-full border px-3.5 py-1.5 transition-colors duration-[var(--duration-fast)]",
-        active
-          ? "border-primary bg-primary text-primary-foreground font-semibold"
-          : "border-border text-secondary hover:border-primary hover:text-primary",
-      )}
-    >
-      {children}
     </Link>
   );
 }

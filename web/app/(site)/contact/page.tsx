@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 import { ContactForm } from "@/src/components/layout/contact-form";
-import { Container } from "@/src/components/layout/page-shell";
+import { Container, PageBanner } from "@/src/components/layout/page-shell";
 import { ToProvide } from "@/src/components/legal/legal-page";
 
 export const metadata: Metadata = {
@@ -24,39 +24,44 @@ export const metadata: Metadata = {
  */
 export default function ContactPage() {
   return (
-    <Container size="wide" className="pb-24">
-      <div className="grid grid-cols-[minmax(0,1fr)] gap-12 pt-10 sm:pt-14 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)] lg:gap-20">
-        <div>
-          <h1 className="type-page text-secondary">Écrivez-nous</h1>
-          <p className="type-lead mt-5">
-            Une question sur une commande, un livre ou une publication&nbsp;? Nous
-            répondons par e-mail.
-          </p>
+    <>
+      <PageBanner
+        overline="Contact"
+        title="Écrivez-nous"
+        description="Une question sur une commande, un livre ou une publication ? Nous répondons par e-mail."
+      />
 
-          <dl className="border-border mt-10 divide-y divide-[var(--color-border)] border-t border-b">
-            <Coordinate label="E-mail">
-              <ToProvide>adresse de contact à fournir</ToProvide>
-            </Coordinate>
-            <Coordinate label="Téléphone">
-              <ToProvide>numéro à fournir</ToProvide>
-            </Coordinate>
-            <Coordinate label="Horaires">
-              <ToProvide>horaires à fournir</ToProvide>
-            </Coordinate>
-          </dl>
+      <Container size="wide" className="mt-section-sm md:mt-section pb-24">
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-12 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)] lg:gap-20">
+          <div>
+            <h2 className="type-panel text-secondary">Nos coordonnées</h2>
 
-          <div className="border-border mt-10 rounded-card border px-5 py-4">
-            <h2 className="type-panel text-secondary">Un paiement en cours&nbsp;?</h2>
-            <p className="text-muted-foreground mt-2 text-[0.9375rem] leading-relaxed text-pretty">
-              Gardez votre référence de commande sous la main, elle commence par GB&nbsp;:
-              elle nous permet de retrouver votre dossier sans échange supplémentaire.
-            </p>
+            <dl className="border-border mt-5 divide-y divide-[var(--color-border)] border-t border-b">
+              <Coordinate label="E-mail">
+                <ToProvide>adresse de contact à fournir</ToProvide>
+              </Coordinate>
+              <Coordinate label="Téléphone">
+                <ToProvide>numéro à fournir</ToProvide>
+              </Coordinate>
+              <Coordinate label="Horaires">
+                <ToProvide>horaires à fournir</ToProvide>
+              </Coordinate>
+            </dl>
+
+            <div className="card-surface mt-8 px-5 py-4">
+              <h2 className="type-panel text-secondary">Un paiement en cours&nbsp;?</h2>
+              <p className="text-muted-foreground mt-2 text-[0.9375rem] leading-relaxed text-pretty">
+                Gardez votre référence de commande sous la main, elle commence par
+                GB&nbsp;: elle nous permet de retrouver votre dossier sans échange
+                supplémentaire.
+              </p>
+            </div>
           </div>
-        </div>
 
-        <ContactForm />
-      </div>
-    </Container>
+          <ContactForm />
+        </div>
+      </Container>
+    </>
   );
 }
 

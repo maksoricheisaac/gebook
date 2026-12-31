@@ -2,8 +2,9 @@ import Link from "next/link";
 import type { Metadata } from "next";
 
 import { AuthorCard } from "@/src/components/catalog/author-card";
-import { AuthorFilters } from "@/src/components/catalog/author-filters";
-import { Container } from "@/src/components/layout/page-shell";
+import { BannerSearch } from "@/src/components/catalog/banner-search";
+import { FilterChip } from "@/src/components/catalog/filter-chip";
+import { Container, PageBanner } from "@/src/components/layout/page-shell";
 import { Reveal } from "@/src/components/motion/reveal";
 import { Button } from "@gebook/shared/ui/button";
 import { EmptyState } from "@gebook/shared/ui/states";
@@ -23,8 +24,10 @@ export const metadata: Metadata = {
 /**
  * Annuaire des auteurs.
  *
- * Recherche en haut à droite, rangée de genres, puis la grille — la
- * disposition du document validé.
+ * Bandeau de marque et recherche, rangée de genres, puis la grille — la même
+ * entrée que le catalogue et les éditeurs. Les trois répertoires du site se
+ * parcourent du même geste ; les voir se ressembler n'est pas une économie de
+ * code, c'est ce qui permet d'apprendre le site une fois.
  *
  * Le filtre par genre s'appuie sur le paramètre `category` de `GET /authors` :
  * il ne garde que les auteurs ayant au moins une œuvre réellement visible dans
@@ -49,71 +52,74 @@ export default async function AuthorsPage(props: PageProps<"/authors">) {
   const hasFilters = q !== "" || category !== "";
 
   return (
-    <Container size="wide" className="pb-20">
-      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 pt-10 pb-8 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-start sm:gap-10">
-        <div className="max-w-xl">
-          <h1 className="type-page text-secondary">Les auteurs</h1>
-          <p className="type-lead text-muted-foreground mt-3 text-pretty">
-            Romanciers, poètes, chercheurs, cuisinières : rencontrez les voix du
-            catalogue.
-          </p>
-        </div>
+    <>
+      <PageBanner
+        overline="Annuaire"
+        title="Les auteurs"
+        description="Romanciers, poètes, chercheurs, cuisinières : rencontrez les voix du catalogue."
+      >
+        <BannerSearch
+          action="/authors"
+          label="Chercher un auteur"
+          placeholder="Nom de l’auteur"
+          currentQuery={q}
+        />
+      </PageBanner>
 
-        <AuthorFilters currentQuery={q} />
-      </div>
+      <Container size="wide" className="mt-section-sm md:mt-section pb-20">
+        <AuthorGenres categories={activeCategories} current={category} />
 
-      <AuthorGenres categories={activeCategories} current={category} />
-
-      {authors.data.length === 0 ? (
-        <div className="mt-12">
-          <EmptyState
-            title={
-              hasFilters
-                ? "Aucun auteur ne correspond à cette recherche"
-                : "Aucun auteur n’est publié pour le moment"
-            }
-            description={
-              hasFilters
-                ? "Essayez un autre nom, ou retirez le genre sélectionné."
-                : "Les premières fiches d’auteur arriveront avec les prochaines publications."
-            }
+        {authors.data.length === 0 ? (
+          <div className="mt-12">
+            <EmptyState
+              title={
+                hasFilters
+                  ? "Aucun auteur ne correspond à cette recherche"
+                  : "Aucun auteur n’est publié pour le moment"
+              }
+              description={
+                hasFilters
+                  ? "Essayez un autre nom, ou retirez le genre sélectionné."
+                  : "Les premières fiches d’auteur arriveront avec les prochaines publications."
+              }
+            >
+              <Button asChild variant="outline">
+                <Link href={hasFilters ? "/authors" : "/books"}>
+                  {hasFilters ? "Réinitialiser la recherche" : "Voir le catalogue"}
+                </Link>
+              </Button>
+            </EmptyState>
+          </div>
+        ) : (
+          <Reveal
+            as="ul"
+            stagger={0.05}
+            className="mt-10 grid grid-cols-[minmax(0,1fr)] gap-4 sm:grid-cols-2 lg:grid-cols-4"
           >
-            <Button asChild variant="outline">
-              <Link href={hasFilters ? "/authors" : "/books"}>
-                {hasFilters ? "Réinitialiser la recherche" : "Voir le catalogue"}
-              </Link>
-            </Button>
-          </EmptyState>
-        </div>
-      ) : (
-        <Reveal
-          as="ul"
-          stagger={0.05}
-          className="mt-10 grid grid-cols-[minmax(0,1fr)] gap-4 sm:grid-cols-2 lg:grid-cols-4"
-        >
-          {authors.data.map((author) => (
-            <li key={author.id}>
-              <AuthorCard author={author} />
-            </li>
-          ))}
-        </Reveal>
-      )}
+            {authors.data.map((author) => (
+              <li key={author.id}>
+                <AuthorCard author={author} />
+              </li>
+            ))}
+          </Reveal>
+        )}
 
-      <Pagination
-        page={authors.meta.page}
-        totalPages={authors.meta.totalPages}
-        perPage={authors.meta.perPage}
-        total={authors.meta.total}
-        noun="Auteur"
-        buildHref={(targetPage) =>
-          buildAuthorsHref({
-            q,
-            category,
-            page: targetPage === 1 ? undefined : targetPage,
-          })
-        }
-      />
-    </Container>
+        <Pagination
+          page={authors.meta.page}
+          totalPages={authors.meta.totalPages}
+          perPage={authors.meta.perPage}
+          total={authors.meta.total}
+          noun="Auteur"
+          buildHref={(targetPage) =>
+            buildAuthorsHref({
+              q,
+              category,
+              page: targetPage === 1 ? undefined : targetPage,
+            })
+          }
+        />
+      </Container>
+    </>
   );
 }
 
@@ -160,13 +166,13 @@ function AuthorGenres({
     <nav aria-label="Genres">
       <ul className="scrollbar-none -mx-1 flex gap-2 overflow-x-auto px-1 py-1">
         <li className="shrink-0">
-          <GenreChip href="/authors" active={current === ""}>
+          <FilterChip href="/authors" active={current === ""}>
             Tous
-          </GenreChip>
+          </FilterChip>
         </li>
         {categories.map((category) => (
           <li key={category.id} className="shrink-0">
-            <GenreChip
+            <FilterChip
               href={
                 current === category.slug
                   ? "/authors"
@@ -175,35 +181,11 @@ function AuthorGenres({
               active={current === category.slug}
             >
               {category.name}
-            </GenreChip>
+            </FilterChip>
           </li>
         ))}
       </ul>
     </nav>
-  );
-}
-
-function GenreChip({
-  href,
-  active,
-  children,
-}: {
-  href: string;
-  active: boolean;
-  children: React.ReactNode;
-}) {
-  return (
-    <Link
-      href={href}
-      aria-pressed={active}
-      className={
-        active
-          ? "type-secondary border-primary bg-primary text-primary-foreground inline-flex shrink-0 items-center rounded-full border px-3.5 py-1.5 whitespace-nowrap font-semibold"
-          : "type-secondary border-border text-secondary hover:border-primary hover:text-primary inline-flex shrink-0 items-center rounded-full border px-3.5 py-1.5 whitespace-nowrap transition-colors duration-[var(--duration-fast)]"
-      }
-    >
-      {children}
-    </Link>
   );
 }
 

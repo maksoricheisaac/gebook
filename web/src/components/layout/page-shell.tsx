@@ -48,6 +48,50 @@ export function Container({
 }
 
 /**
+ * Bandeau de marque en tête de page.
+ *
+ * L'aplat bleu nuit, son dégradé, ses halos et ses coins bas arrondis : la
+ * signature posée par l'accueil. C'est ce qui dit « vous êtes sur GeBook, et
+ * voici de quelle page il s'agit » avant toute lecture.
+ *
+ * Il existe parce que chacune des dix pages publiques composait son propre
+ * en-tête — un `h1` nu ici, un `PageHeader` là, un sur-titre ailleurs — et
+ * qu'aucune ne se ressemblait. `children` reçoit ce qui appartient au bandeau
+ * plutôt qu'au contenu : la recherche du catalogue, celle de l'annuaire.
+ *
+ * `PageHeader` reste pour les pages de travail (espace lecteur, commandes),
+ * où un aplat sombre pleine largeur à chaque écran serait écrasant.
+ */
+export function PageBanner({
+  overline,
+  title,
+  description,
+  size = "wide",
+  children,
+}: {
+  overline?: string;
+  title: string;
+  description?: string;
+  /** La largeur du conteneur, à accorder à celle du contenu sous le bandeau. */
+  size?: "narrow" | "default" | "wide";
+  /** Ce que le bandeau porte en plus du discours : une recherche, le plus souvent. */
+  children?: React.ReactNode;
+}) {
+  return (
+    <section className="surface-brand surface-hero">
+      <Container size={size} className="py-12 lg:py-16">
+        {overline && <p className="type-overline">{overline}</p>}
+        <h1 className={cn("type-page", overline && "mt-2")}>{title}</h1>
+        {description && (
+          <p className="type-lead mt-3 max-w-xl text-pretty">{description}</p>
+        )}
+        {children && <div className="mt-8 max-w-xl">{children}</div>}
+      </Container>
+    </section>
+  );
+}
+
+/**
  * En-tête de page : sur-titre, titre, chapô, actions.
  *
  * Le sur-titre est le seul usage systématique de l'or (le filet de `.rule-accent`),

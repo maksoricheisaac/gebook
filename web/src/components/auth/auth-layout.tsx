@@ -11,8 +11,15 @@ import { LogoLink } from "@/src/components/layout/logo";
  * blanc de 28 rem au milieu d'une page vide — le formulaire flottait sans
  * contexte, et rien ne donnait envie de le remplir.
  *
- * Le panneau de droite disparaît sous 1024 px : sur un téléphone, l'écran doit
- * être entièrement consacré à la saisie.
+ * Le panneau d'encre porte maintenant la surface de marque — aplat bleu nuit,
+ * dégradé, halos et trame — au lieu du gris neutre qu'il avait jusqu'ici. Ce
+ * gris ne disait rien : ni GeBook, ni « panneau », juste une zone plus sombre.
+ * C'est l'un des rares écrans où le visiteur n'a aucune couverture ni aucune
+ * image sous les yeux, et la seule chose qui puisse y porter l'identité est
+ * l'aplat lui-même.
+ *
+ * Le panneau disparaît sous 1024 px : sur un téléphone, l'écran doit être
+ * entièrement consacré à la saisie.
  */
 export function AuthLayout({
   title,
@@ -63,17 +70,17 @@ export function AuthLayout({
           </div>
         </div>
 
-        <aside className="bg-muted border-border relative hidden flex-col justify-between overflow-hidden border-l p-12 lg:flex">
-          <div aria-hidden className="bg-accent absolute inset-x-0 top-0 h-0.5" />
-
-          <LogoLink variant="light" />
+        <aside className="surface-brand relative hidden flex-col justify-between overflow-hidden p-12 lg:flex">
+          {/* Le filet d'or ne sert plus à signer un panneau gris : sur l'aplat
+              de marque, le halo chaud s'en charge. */}
+          <LogoLink variant="plaque" />
 
           {asideContent ?? (
             <div>
-              <p className="type-overline text-muted-foreground">
+              <p className="type-overline">
                 {aside === "publisher" ? "Votre espace GeBook" : "Votre compte GeBook"}
               </p>
-              <h2 className="type-section text-secondary mt-3 max-w-sm">
+              <h2 className="type-section mt-3 max-w-sm text-balance">
                 {aside === "publisher"
                   ? "Publiez, vendez, rayonnez — à votre nom."
                   : aside === "welcome"
@@ -111,11 +118,16 @@ export function AuthLayout({
             </div>
           )}
 
-          <p className="text-muted-foreground text-xs">
+          {/*
+           * Le lien pointait sur « À propos », qui ne contient aucune condition.
+           * Une mention « vous acceptez les conditions » qui mène ailleurs que
+           * sur les conditions n'engage rien et trompe le lecteur.
+           */}
+          <p className="type-meta">
             En créant un compte, vous acceptez les{" "}
             <Link
-              href="/about"
-              className="hover:text-secondary underline underline-offset-4"
+              href="/terms-of-use"
+              className="underline underline-offset-4 hover:text-white"
             >
               conditions d’utilisation
             </Link>{" "}
@@ -135,8 +147,12 @@ function Benefit({
   children: React.ReactNode;
 }) {
   return (
-    <li className="text-foreground/85 flex items-start gap-3 text-sm leading-relaxed">
-      <Icon aria-hidden className="text-accent-strong mt-0.5 size-4 shrink-0" />
+    /* `text-ink-200` plutôt que blanc pur : sur un aplat sombre, le blanc pur
+       vibre et il ne resterait plus rien pour distinguer le titre du panneau.
+       L'icône, elle, prend le jaune de marque — il ne porte jamais de texte,
+       mais il signale très bien. */
+    <li className="text-ink-200 flex items-start gap-3 text-sm leading-relaxed">
+      <Icon aria-hidden className="text-accent mt-0.5 size-4 shrink-0" />
       {children}
     </li>
   );

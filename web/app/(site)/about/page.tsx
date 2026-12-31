@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { BookOpen, Building2, PenLine, type LucideIcon } from "lucide-react";
 
-import { Container } from "@/src/components/layout/page-shell";
+import { Container, PageBanner } from "@/src/components/layout/page-shell";
 import { Reveal } from "@/src/components/motion/reveal";
 import { Button } from "@gebook/shared/ui/button";
 
@@ -55,47 +55,46 @@ const AUDIENCES: { icon: LucideIcon; title: string; description: string }[] = [
 
 export default function AboutPage() {
   return (
-    <Container size="wide" className="pb-24">
-      <div className="max-w-3xl pt-10 sm:pt-16">
-        <h1 className="type-page text-secondary text-balance">
-          Une plateforme ouverte à tous les livres
-        </h1>
-        <p className="type-lead mt-6 max-w-2xl">
-          GeBook est une plateforme indépendante. Elle n’appartient à aucune maison
-          d’édition et accueille des auteurs et des éditeurs différents, aux mêmes
-          conditions.
-        </p>
-      </div>
+    <>
+      <PageBanner
+        overline="À propos"
+        title="Une plateforme ouverte à tous les livres"
+        description="GeBook est une plateforme indépendante. Elle n’appartient à aucune maison d’édition et accueille des auteurs et des éditeurs différents, aux mêmes conditions."
+      />
 
-      <Reveal
-        as="ul"
-        stagger={0.07}
-        className="border-border mt-14 grid grid-cols-[minmax(0,1fr)] gap-10 border-t pt-12 md:grid-cols-3 md:gap-12"
-      >
-        {AUDIENCES.map(({ icon: Icon, title, description }) => (
-          <li key={title}>
-            <Icon aria-hidden className="text-primary size-5" />
-            <h2 className="type-panel text-secondary mt-4">{title}</h2>
-            <p className="text-muted-foreground mt-2 text-[0.9375rem] leading-relaxed text-pretty">
-              {description}
-            </p>
-          </li>
-        ))}
-      </Reveal>
+      <Container size="wide" className="mt-section-sm md:mt-section pb-24">
+        <Reveal
+          as="ul"
+          stagger={0.07}
+          className="grid grid-cols-[minmax(0,1fr)] gap-10 md:grid-cols-3 md:gap-12"
+        >
+          {AUDIENCES.map(({ icon: Icon, title, description }) => (
+            /* Chaque public est une carte : trois colonnes de texte nu sous un
+               filet se lisaient comme un seul paragraphe en trois morceaux. */
+            <li key={title} className="card-surface h-full p-6">
+              <Icon aria-hidden className="text-primary size-5" />
+              <h2 className="type-panel text-secondary mt-4">{title}</h2>
+              <p className="text-muted-foreground mt-2 text-[0.9375rem] leading-relaxed text-pretty">
+                {description}
+              </p>
+            </li>
+          ))}
+        </Reveal>
 
-      {/*
-       * Deux portes, pas un argumentaire : le document ne met pas de bloc
-       * d'appel sur cette page, mais la laisser sans issue obligerait à
-       * repasser par le menu pour agir.
-       */}
-      <div className="mt-14 flex flex-wrap gap-3">
-        <Button asChild size="lg">
-          <Link href="/books">Parcourir les livres</Link>
-        </Button>
-        <Button asChild size="lg" variant="outline">
-          <Link href="/publish">Publier sur GeBook</Link>
-        </Button>
-      </div>
-    </Container>
+        {/*
+         * Deux portes, pas un argumentaire : le document ne met pas de bloc
+         * d'appel sur cette page, mais la laisser sans issue obligerait à
+         * repasser par le menu pour agir.
+         */}
+        <div className="mt-14 flex flex-wrap gap-3">
+          <Button asChild size="lg">
+            <Link href="/books">Parcourir les livres</Link>
+          </Button>
+          <Button asChild size="lg" variant="outline">
+            <Link href="/publish">Publier sur GeBook</Link>
+          </Button>
+        </div>
+      </Container>
+    </>
   );
 }
