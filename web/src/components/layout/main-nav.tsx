@@ -33,7 +33,7 @@ export function MainNav() {
                 href={item.href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "relative inline-flex h-10 items-center rounded-md px-2.5 text-sm font-medium whitespace-nowrap",
+                  "relative inline-flex h-10 items-center rounded-field px-2.5 text-sm font-medium whitespace-nowrap",
                   "transition-colors duration-[var(--duration-fast)]",
                   "after:absolute after:inset-x-2.5 after:bottom-1.5 after:h-px after:origin-left after:scale-x-0 after:bg-accent after:transition-transform after:duration-[var(--duration-base)] after:ease-[var(--ease-out)]",
                   "hover:after:scale-x-100",

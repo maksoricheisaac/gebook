@@ -96,7 +96,7 @@ export function Pagination({
                   aria-current={entry === page ? "page" : undefined}
                   aria-label={`Page ${entry}`}
                   className={cn(
-                    "tnum grid size-9 place-items-center rounded-md text-sm transition-colors duration-[var(--duration-fast)] sm:size-10",
+                    "tnum grid size-11 place-items-center rounded-field text-sm transition-colors duration-[var(--duration-fast)] sm:size-10",
                     entry === page
                       ? "bg-secondary text-secondary-foreground font-semibold"
                       : "text-secondary hover:bg-muted",
@@ -137,7 +137,7 @@ function Step({
     return (
       <span
         aria-hidden
-        className="text-ink-300 grid size-9 place-items-center rounded-md sm:size-10"
+        className="text-ink-300 grid size-11 place-items-center rounded-field sm:size-10"
       >
         {icon}
       </span>
@@ -148,7 +148,7 @@ function Step({
     <Link
       href={href}
       aria-label={label}
-      className="text-secondary hover:bg-muted grid size-9 place-items-center rounded-md transition-colors duration-[var(--duration-fast)] sm:size-10"
+      className="text-secondary hover:bg-muted grid size-11 place-items-center rounded-field transition-colors duration-[var(--duration-fast)] sm:size-10"
     >
       {icon}
     </Link>

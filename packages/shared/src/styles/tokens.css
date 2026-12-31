@@ -385,6 +385,18 @@
   --color-clay-600: var(--clay-600);
   --color-clay-100: var(--clay-100);
 
+  /*
+   * Un cran de texte resserré, entre `text-sm` (14 px) et `text-base` (16 px).
+   * Il n'est pas inventé ici : treize appels l'écrivaient déjà en dur sous la
+   * forme `text-[0.9375rem]`, pour un paragraphe secondaire, un prix compact
+   * ou un libellé de formulaire. Le nommer vaut mieux que de l'effacer — une
+   * valeur recopiée treize fois est un cran de l'échelle qui n'avait pas de nom.
+   *
+   * Taille seule, sans interligne apparié : les appels posent le leur
+   * (`leading-relaxed` sur un paragraphe, l'interligne hérité ailleurs).
+   */
+  --text-compact: 0.9375rem;
+
   /* Une seule famille pour les titres et l'interface. `--font-data` n'est
      appelée que par les tableaux du back-office. */
   --font-sans: var(--font-jakarta);

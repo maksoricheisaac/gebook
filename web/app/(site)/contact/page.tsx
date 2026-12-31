@@ -50,7 +50,7 @@ export default function ContactPage() {
 
             <div className="card-surface mt-8 px-5 py-4">
               <h2 className="type-panel text-secondary">Un paiement en cours&nbsp;?</h2>
-              <p className="text-muted-foreground mt-2 text-[0.9375rem] leading-relaxed text-pretty">
+              <p className="text-muted-foreground mt-2 text-compact leading-relaxed text-pretty">
                 Gardez votre référence de commande sous la main, elle commence par
                 GB&nbsp;: elle nous permet de retrouver votre dossier sans échange
                 supplémentaire.
@@ -69,7 +69,7 @@ function Coordinate({ label, children }: { label: string; children: React.ReactN
   return (
     <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 py-3.5">
       <dt className="type-field text-secondary">{label}</dt>
-      <dd className="text-muted-foreground text-[0.9375rem]">{children}</dd>
+      <dd className="text-muted-foreground text-compact">{children}</dd>
     </div>
   );
 }

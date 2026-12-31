@@ -176,7 +176,7 @@ export function SectionHeader({
         {href && linkLabel && (
           <Link
             href={href}
-            className="text-primary group inline-flex shrink-0 items-center gap-1 text-sm font-bold hover:underline"
+            className="text-primary group min-h-control sm:min-h-0 inline-flex shrink-0 items-center gap-1 text-sm font-bold hover:underline"
           >
             {linkLabel}
             <ChevronRight
@@ -207,7 +207,10 @@ export function Breadcrumb({
           return (
             <li key={item.label} className="flex items-center gap-1.5">
               {item.href && !isLast ? (
-                <Link href={item.href} className="hover:text-primary transition-colors">
+                <Link
+                  href={item.href}
+                  className="hover:text-primary min-h-control sm:min-h-0 inline-flex items-center transition-colors"
+                >
                   {item.label}
                 </Link>
               ) : (

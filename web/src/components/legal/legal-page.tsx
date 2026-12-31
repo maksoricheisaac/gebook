@@ -59,7 +59,7 @@ export function LegalPage({
               className="border-accent bg-accent-muted/40 rounded-card mt-6 border-l-2 px-5 py-4"
             >
               <p className="type-panel text-secondary">Gabarit de mise en page</p>
-              <p className="text-muted-foreground mt-1.5 text-[0.9375rem] leading-relaxed text-pretty">
+              <p className="text-muted-foreground mt-1.5 text-compact leading-relaxed text-pretty">
                 Le texte juridique doit être fourni et validé par GeBook avant la mise en
                 ligne.
               </p>
@@ -76,7 +76,9 @@ export function LegalPage({
                 <li key={section.id}>
                   <a
                     href={`#${section.id}`}
-                    className="text-muted-foreground hover:text-secondary border-border block border-l-2 py-1.5 pl-3 text-[0.9375rem] transition-colors duration-[var(--duration-fast)]"
+                    // Voir `faq/page.tsx` : 44 px au téléphone, la hauteur
+                    // de ligne d'origine dès `sm`.
+                    className="text-muted-foreground hover:text-secondary border-border min-h-control sm:min-h-0 flex items-center border-l-2 py-1.5 pl-3 text-compact transition-colors duration-[var(--duration-fast)] sm:block"
                   >
                     <span className="tnum mr-2 tabular-nums">{index + 1}.</span>
                     {section.title}
@@ -131,7 +133,7 @@ export function LegalLink({
  */
 export function ToProvide({ children }: { children: React.ReactNode }) {
   return (
-    <span className="text-muted-foreground bg-muted rounded-sm px-1.5 py-0.5 text-[0.9375rem]">
+    <span className="text-muted-foreground bg-muted rounded-field px-1.5 py-0.5 text-compact">
       [{children}]
     </span>
   );

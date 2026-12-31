@@ -93,7 +93,7 @@ export default async function OrderConfirmationPage(
             Bonne lecture, {user.firstName}
           </h1>
 
-          <p className="text-muted-foreground mt-4 text-[0.9375rem] leading-relaxed text-pretty">
+          <p className="text-muted-foreground mt-4 text-compact leading-relaxed text-pretty">
             {inLibrary && inLibrary.length > 0
               ? `${joinTitles(inLibrary.map((item) => item.workTitle))} ${
                   inLibrary.length > 1 ? "sont" : "est"

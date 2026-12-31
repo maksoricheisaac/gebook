@@ -220,14 +220,17 @@ export default async function AuthorPage(props: PageProps<"/authors/[slug]">) {
                       key={work.id}
                       /* `last:border-b-0` : dans un panneau, le dernier filet
                          doublait le bord de la carte. */
-                      className="border-border flex items-baseline justify-between gap-6 border-b py-3 last:border-b-0"
+                      /* « items-center » et non « items-baseline » : le titre
+                         doit pouvoir occuper les 44 px de la ligne au doigt, ce
+                         qu'un alignement sur la ligne de base interdit. */
+                      className="border-border flex items-center justify-between gap-6 border-b py-3 last:border-b-0"
                     >
                       <span className="type-secondary text-muted-foreground tnum shrink-0">
                         {work.publicationYear ?? "—"}
                       </span>
                       <Link
                         href={`/books/${work.slug}`}
-                        className="type-secondary text-secondary hover:text-primary min-w-0 text-right font-medium transition-colors duration-[var(--duration-fast)]"
+                        className="type-secondary text-secondary hover:text-primary min-h-control sm:min-h-0 inline-flex min-w-0 items-center justify-end text-right font-medium transition-colors duration-[var(--duration-fast)]"
                       >
                         {work.title}
                       </Link>

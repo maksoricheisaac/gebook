@@ -68,7 +68,7 @@ export default async function LoginPage(props: PageProps<"/login">) {
       {passwordChanged && (
         <div
           role="status"
-          className="border-primary/30 bg-primary/5 mb-5 flex items-start gap-3 rounded-md border p-4"
+          className="border-primary/30 bg-primary/5 mb-5 flex items-start gap-3 rounded-card border p-4"
         >
           <CheckCircle2 aria-hidden className="text-primary mt-0.5 size-5 shrink-0" />
           <p className="text-secondary text-sm leading-relaxed">

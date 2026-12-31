@@ -254,6 +254,14 @@
    * au-dessus du contenu, et il faudrait remonter chaque enfant au-dessus.
    */
   .surface-brand {
+    /*
+     * Le halo de focus par défaut (« --ring », soit « --leaf-600 ») ne tient que
+     * 2,76:1 sur cet aplat : en dessous des 3:1 exigés d'un indicateur non
+     * textuel, il disparaît. L'or le remonte à 7,97:1. « @theme inline » rend
+     * l'utilitaire « outline-ring » littéralement « outline-color: var(--ring) »,
+     * donc le redéfinir ici suffit à couvrir tout le sous-arbre.
+     */
+    --ring: var(--gold-500);
     position: relative;
     isolation: isolate;
     background-color: var(--ink-900);
@@ -271,6 +279,8 @@
    * dans un angle. La trame de points, elle, n'a pas la place d'être lue.
    */
   .surface-brand-sm {
+    /* Voir « .surface-brand » : même aplat, même besoin. */
+    --ring: var(--gold-500);
     position: relative;
     isolation: isolate;
     background-color: var(--ink-900);

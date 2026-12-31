@@ -115,7 +115,7 @@ export function FormatOption({
       {/* `min-w-[9rem]` : en dessous, le nom du support se couperait lui-même.
           C'est ce plancher qui décide du passage à la ligne du prix. */}
       <span className="flex min-w-[9rem] flex-1 flex-col">
-        <span className="text-secondary text-[0.9375rem] font-semibold">
+        <span className="text-secondary text-compact font-semibold">
           {format.label ?? formatTypeLabel(format.formatType)}
         </span>
         <span className="type-secondary">{describeFormat(format, pageCount)}</span>

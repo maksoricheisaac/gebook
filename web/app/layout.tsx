@@ -5,6 +5,7 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
 import { CartProvider } from "@/src/components/providers/cart-provider";
+import { SITE_BASE_URL } from "@/src/lib/shared/site-url";
 
 /*
  * Plus Jakarta Sans variable porte les titres ET l'interface : une seule
@@ -25,7 +26,12 @@ import { CartProvider } from "@/src/components/providers/cart-provider";
  */
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://gebook.com"),
+  /*
+   * Base de toute URL absolue produite par les métadonnées : image Open Graph,
+   * lien canonique, plan du site. Elle valait `https://gebook.com` en dur, ce
+   * qui annonçait le domaine d'une installation depuis toutes les autres.
+   */
+  metadataBase: new URL(SITE_BASE_URL),
   title: {
     default: "GeBook — La plateforme numérique des éditeurs et auteurs africains",
     template: "%s · GeBook",

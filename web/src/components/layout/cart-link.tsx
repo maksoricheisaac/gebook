@@ -23,13 +23,13 @@ export function CartLink() {
           ? `Panier, ${itemCount} article${itemCount > 1 ? "s" : ""}`
           : "Panier"
       }
-      className="hover:bg-paper-100 text-secondary relative inline-flex size-10 items-center justify-center rounded-md transition-colors duration-[var(--duration-fast)]"
+      className="hover:bg-paper-100 text-secondary relative inline-flex size-11 items-center justify-center rounded-field transition-colors duration-[var(--duration-fast)] sm:size-10"
     >
       <ShoppingCart aria-hidden className="size-5" />
       {itemCount > 0 && (
         <span
           aria-hidden
-          className="bg-primary text-primary-foreground tnum absolute -top-1 -right-1 grid min-w-4.5 place-items-center rounded-full px-1 text-[0.6875rem] font-semibold leading-4.5"
+          className="bg-primary text-primary-foreground tnum absolute -top-1 -right-1 grid min-w-4.5 place-items-center rounded-full px-1 text-xs font-semibold leading-4.5"
         >
           {itemCount > 99 ? "99+" : itemCount}
         </span>

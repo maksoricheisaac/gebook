@@ -77,7 +77,7 @@ export default async function PaymentDetailPage(
         <Panel title="Transaction" className="min-w-0">
           <dl className="divide-border divide-y text-sm">
             <Row label="Référence de la tentative">
-              <span className="font-mono text-[0.8125rem] break-all">{payment.id}</span>
+              <span className="font-mono text-sm break-all">{payment.id}</span>
             </Row>
             <Row label="Date">
               <span className="tnum">{formatDateTime(payment.createdAt)}</span>

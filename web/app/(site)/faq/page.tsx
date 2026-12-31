@@ -171,10 +171,14 @@ function RubricLink({
     <Link
       href={href}
       aria-current={active ? "true" : undefined}
+      // `min-h-control` au téléphone : 35 px dans une liste serrée, c'est une
+      // rubrique sur deux qu'on ouvre par erreur. Dès `sm`, la hauteur de
+      // ligne d'origine revient — le sommaire y est un menu, pas une cible.
       className={
-        active
-          ? "text-primary block border-l-2 border-current py-1.5 pl-3 text-[0.9375rem] font-semibold"
-          : "text-muted-foreground hover:text-secondary border-border block border-l-2 py-1.5 pl-3 text-[0.9375rem] transition-colors duration-[var(--duration-fast)]"
+        "min-h-control sm:min-h-0 flex items-center border-l-2 py-1.5 pl-3 text-compact " +
+        (active
+          ? "text-primary border-current font-semibold"
+          : "text-muted-foreground hover:text-secondary border-border transition-colors duration-[var(--duration-fast)]")
       }
     >
       {children}

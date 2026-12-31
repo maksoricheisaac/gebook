@@ -5,7 +5,7 @@ import { useQuery } from "@tanstack/react-query";
 import { BookOpenCheck } from "lucide-react";
 
 import { AdminPanel } from "@/src/components/admin/shell/admin-page";
-import { OrderStatusBadge } from "@/src/components/orders/order-status-badge";
+import { OrderStatusBadge } from "@gebook/shared/ui/order-status-badge";
 import { adminFetch } from "@/src/lib/api/admin-api";
 import { activityActionLabel } from "@gebook/shared/domain/activity-log";
 import type { AdminOrderSummary, Paginated } from "@gebook/shared/domain/api-types";

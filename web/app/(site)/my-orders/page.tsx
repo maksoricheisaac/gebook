@@ -7,7 +7,7 @@ import { Pagination } from "@/src/components/catalog/pagination";
 import { IdCell } from "@gebook/shared/ui/id-cell";
 import { Button } from "@gebook/shared/ui/button";
 import { EmptyState } from "@gebook/shared/ui/states";
-import { OrderStatusBadge } from "@/src/components/orders/order-status-badge";
+import { OrderStatusBadge } from "@gebook/shared/ui/order-status-badge";
 import { requireUser } from "@/src/lib/server/auth";
 import { fetchMyOrders, type Order } from "@/src/lib/server/orders";
 import { isPayable } from "@gebook/shared/domain/order-transitions";

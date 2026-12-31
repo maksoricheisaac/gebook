@@ -6,8 +6,8 @@ import { Button } from "@gebook/shared/ui/button";
 import { Field, FormError } from "@gebook/shared/ui/field";
 import { Input } from "@gebook/shared/ui/input";
 import { registerAction, type AuthFormState } from "@/src/lib/actions/auth-actions";
-import { PasswordInput } from "./password-input";
-import { PasswordRules } from "./password-rules";
+import { PasswordInput } from "@gebook/shared/ui/password-input";
+import { PasswordRules } from "@gebook/shared/ui/password-rules";
 import { TurnstileWidget } from "./turnstile-widget";
 
 const initialState: AuthFormState = {};

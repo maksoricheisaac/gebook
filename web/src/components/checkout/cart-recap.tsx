@@ -112,6 +112,7 @@ export function CartRecap({ isAuthenticated }: { isAuthenticated: boolean }) {
       <EmptyState
         icon={ShoppingBag}
         title="Votre panier est vide."
+        titleAs="h1"
         description="Parcourez le catalogue pour ajouter des œuvres."
         className="mx-auto mt-14 max-w-lg"
       >

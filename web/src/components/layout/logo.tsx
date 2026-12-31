@@ -63,7 +63,13 @@ export function LogoLink({
     <Link
       href="/"
       aria-label="GeBook — retour à l’accueil"
-      className="rounded-field focus-visible:outline-2 focus-visible:outline-offset-4"
+      /*
+       * `min-h-control` au téléphone : la signature n'y mesure que 32 px de
+       * haut, et le lien qui ramène à l'accueil est l'une des cibles les plus
+       * touchées du site. Elle reprend la hauteur de son dessin dès `sm`, où
+       * il y a une souris.
+       */
+      className="min-h-control sm:min-h-0 rounded-field inline-flex items-center focus-visible:outline-2 focus-visible:outline-offset-4"
     >
       <Logo variant={variant} className={className} priority={priority} />
     </Link>

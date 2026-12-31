@@ -15,9 +15,10 @@ import { cn } from "@gebook/shared/utils/utils";
  * Deux copies d'une pastille finissent toujours par diverger d'un pixel et
  * d'un survol.
  *
- * `min-h-control-sm` : 36 px, la hauteur de contrôle compacte du système. En
- * dessous, la rangée de genres d'un téléphone n'offre plus une cible qu'on
- * atteint du pouce sans viser.
+ * Hauteur : 44 px au téléphone (`min-h-control`), 36 px dès `sm`
+ * (`min-h-control-sm`, la hauteur compacte du système). La pastille compacte
+ * est le bon dessin pour une rangée de genres ; 36 px est en revanche une
+ * cible qu'on rate du pouce, et personne ne vise à la souris.
  */
 export function FilterChip({
   href,
@@ -35,7 +36,7 @@ export function FilterChip({
       href={href}
       aria-pressed={active}
       className={cn(
-        "type-secondary min-h-control-sm rounded-pill inline-flex shrink-0 items-center border px-3.5 whitespace-nowrap",
+        "type-secondary min-h-control sm:min-h-control-sm rounded-pill inline-flex shrink-0 items-center border px-3.5 whitespace-nowrap",
         "transition-colors duration-[var(--duration-fast)]",
         active
           ? "border-primary bg-primary text-primary-foreground font-semibold"

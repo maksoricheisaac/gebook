@@ -105,7 +105,7 @@ export function PaymentStatusScreen({
       />
 
       <h1 className="type-page text-secondary mt-6 text-balance">{title}</h1>
-      <div className="text-muted-foreground mx-auto mt-4 max-w-md text-[0.9375rem] leading-relaxed text-pretty">
+      <div className="text-muted-foreground mx-auto mt-4 max-w-md text-compact leading-relaxed text-pretty">
         {message}
       </div>
 

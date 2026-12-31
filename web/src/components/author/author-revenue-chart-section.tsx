@@ -87,9 +87,9 @@ export function AuthorRevenueChartSection() {
         <DateRangePicker value={range} onChange={handleRangeChange} />
       </div>
 
-      <div className="border-border bg-card rounded-lg border p-5">
+      <div className="border-border bg-card rounded-card border p-5">
         {state.status === "loading" ? (
-          <div className="bg-paper-200 h-64 w-full animate-pulse rounded-md" />
+          <div className="bg-paper-200 h-64 w-full animate-pulse rounded-card" />
         ) : state.status === "error" ? (
           <ErrorState
             description="Le graphe n’a pas pu être chargé."

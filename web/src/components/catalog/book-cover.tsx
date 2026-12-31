@@ -168,7 +168,14 @@ export function BookCover3D({
  */
 
 interface CoverModel {
-  /** Aplat de fond, pris dans les primitives de la palette. */
+  /**
+   * Aplat de fond, pris dans les primitives de la palette.
+   *
+   * Référence `var(--…)` et non valeur littérale : ces deux champs partent
+   * dans un `style={{ … }}` en ligne, où le navigateur résout la variable.
+   * La couverture générée suit donc la palette si elle bouge, au lieu d'en
+   * figer une copie — ce que faisaient ces six modèles jusqu'ici.
+   */
   ground: string;
   /** Teinte du motif, toujours la même famille que l'aplat. */
   ink: string;
@@ -177,8 +184,8 @@ interface CoverModel {
 
 const MODELS: CoverModel[] = [
   {
-    ground: "#042a56",
-    ink: "#ffffff",
+    ground: "var(--ink-900)",
+    ink: "var(--paper-000)",
     // Arcs concentriques, depuis le coin bas gauche.
     pattern: (id) => (
       <pattern id={id} width="48" height="48" patternUnits="userSpaceOnUse">
@@ -191,8 +198,8 @@ const MODELS: CoverModel[] = [
     ),
   },
   {
-    ground: "#0a4e95",
-    ink: "#ffffff",
+    ground: "var(--ink-700)",
+    ink: "var(--paper-000)",
     // Rayures diagonales.
     pattern: (id) => (
       <pattern
@@ -207,8 +214,8 @@ const MODELS: CoverModel[] = [
     ),
   },
   {
-    ground: "#0a6e39",
-    ink: "#ffffff",
+    ground: "var(--leaf-700)",
+    ink: "var(--paper-000)",
     // Trame de points.
     pattern: (id) => (
       <pattern id={id} width="22" height="22" patternUnits="userSpaceOnUse">
@@ -217,8 +224,8 @@ const MODELS: CoverModel[] = [
     ),
   },
   {
-    ground: "#063a74",
-    ink: "#fdbb19",
+    ground: "var(--ink-800)",
+    ink: "var(--gold-500)",
     // Chevrons.
     pattern: (id) => (
       <pattern id={id} width="32" height="26" patternUnits="userSpaceOnUse">
@@ -232,8 +239,8 @@ const MODELS: CoverModel[] = [
     ),
   },
   {
-    ground: "#01101f",
-    ink: "#76a8db",
+    ground: "var(--ink-950)",
+    ink: "var(--ink-400)",
     // Cercles concentriques réguliers.
     pattern: (id) => (
       <pattern id={id} width="56" height="56" patternUnits="userSpaceOnUse">
@@ -246,8 +253,8 @@ const MODELS: CoverModel[] = [
     ),
   },
   {
-    ground: "#053c20",
-    ink: "#fdbb19",
+    ground: "var(--leaf-900)",
+    ink: "var(--gold-500)",
     // Triangles alternés.
     pattern: (id) => (
       <pattern id={id} width="28" height="28" patternUnits="userSpaceOnUse">
@@ -308,7 +315,11 @@ function FallbackCover({
               {title}
             </span>
 
-            <span className="truncate text-[clamp(0.5rem,2.6cqw,0.72rem)] font-semibold tracking-[0.14em] text-white/70 uppercase">
+            {/* 80 % et pas 70 % : sur le fond le plus clair du nuancier
+                (« --leaf-700 »), 70 % tombait à 4,00:1 une fois le voile
+                retiré du calcul. 80 % tient 4,69:1 sur ce même fond, et le
+                titre reste en blanc pur au-dessus. */}
+            <span className="truncate text-[clamp(0.5rem,2.6cqw,0.72rem)] font-semibold tracking-[0.14em] text-white/80 uppercase">
               {authorName}
             </span>
           </>

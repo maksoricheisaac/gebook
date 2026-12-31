@@ -21,6 +21,7 @@ function StateFrame({
   icon: Icon,
   tone = "neutral",
   title,
+  titleAs: Title = "h3",
   description,
   children,
   className,
@@ -28,6 +29,7 @@ function StateFrame({
   icon: LucideIcon;
   tone?: "neutral" | "danger";
   title: string;
+  titleAs?: "h1" | "h2" | "h3";
   description?: string;
   children?: React.ReactNode;
   className?: string;
@@ -56,7 +58,10 @@ function StateFrame({
           )}
         />
       </span>
-      <h3 className="type-panel text-secondary">{title}</h3>
+      {/* Le niveau suit la place de l'état dans la page : `h3` dans une section,
+          `h1` quand l'état remplace le contenu entier et qu'il devient donc le
+          seul titre — une page sans `h1` laisse un lecteur d'écran sans repère. */}
+      <Title className="type-panel text-secondary">{title}</Title>
       {description && (
         <p className="type-secondary max-w-sm text-pretty">{description}</p>
       )}
@@ -70,19 +75,27 @@ function StateFrame({
 /** Rien à afficher, mais tout fonctionne. Doit toujours proposer une suite. */
 export function EmptyState({
   title,
+  titleAs,
   description,
   icon = BookOpen,
   children,
   className,
 }: {
   title: string;
+  titleAs?: "h1" | "h2" | "h3";
   description?: string;
   icon?: LucideIcon;
   children?: React.ReactNode;
   className?: string;
 }) {
   return (
-    <StateFrame icon={icon} title={title} description={description} className={className}>
+    <StateFrame
+      icon={icon}
+      title={title}
+      titleAs={titleAs}
+      description={description}
+      className={className}
+    >
       {children}
     </StateFrame>
   );

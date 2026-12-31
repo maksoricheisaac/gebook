@@ -33,12 +33,6 @@ export const MAIN_NAVIGATION: NavItem[] = [
   { href: "/publish", label: "Publier", hint: "Auteurs et maisons d'édition" },
 ];
 
-/** Espace personnel du lecteur connecté. */
-export const READER_NAVIGATION: NavItem[] = [
-  { href: "/my-account", label: "Mon espace" },
-  { href: "/my-orders", label: "Mes commandes" },
-];
-
 /**
  * Vrai si `pathname` se trouve dans la section `href`.
  *

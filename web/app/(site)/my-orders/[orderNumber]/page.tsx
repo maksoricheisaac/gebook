@@ -5,7 +5,7 @@ import { AlertTriangle, ArrowRight, Download } from "lucide-react";
 
 import { AccountShell } from "@/src/components/account/account-shell";
 import { BookCover } from "@/src/components/catalog/book-cover";
-import { OrderStatusBadge } from "@/src/components/orders/order-status-badge";
+import { OrderStatusBadge } from "@gebook/shared/ui/order-status-badge";
 import { OrderTimeline } from "@/src/components/orders/order-timeline";
 import { PaymentStatusBadge } from "@/src/components/orders/payment-status-badge";
 import { VerifyPaymentButton } from "@/src/components/orders/verify-payment-button";

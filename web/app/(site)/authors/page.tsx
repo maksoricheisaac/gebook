@@ -5,6 +5,7 @@ import { AuthorCard } from "@/src/components/catalog/author-card";
 import { BannerSearch } from "@/src/components/catalog/banner-search";
 import { FilterChip } from "@/src/components/catalog/filter-chip";
 import { Container, PageBanner } from "@/src/components/layout/page-shell";
+import { AUTHORS_BANNER } from "@/src/components/layout/page-banners";
 import { Reveal } from "@/src/components/motion/reveal";
 import { Button } from "@gebook/shared/ui/button";
 import { EmptyState } from "@gebook/shared/ui/states";
@@ -53,11 +54,7 @@ export default async function AuthorsPage(props: PageProps<"/authors">) {
 
   return (
     <>
-      <PageBanner
-        overline="Annuaire"
-        title="Les auteurs"
-        description="Romanciers, poètes, chercheurs, cuisinières : rencontrez les voix du catalogue."
-      >
+      <PageBanner {...AUTHORS_BANNER}>
         <BannerSearch
           action="/authors"
           label="Chercher un auteur"

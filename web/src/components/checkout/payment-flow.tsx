@@ -659,7 +659,7 @@ function ChannelOption({
          * homonymes — « MTN » congolais et béninois dans le même compte.
          */}
         <span className="flex flex-wrap items-baseline justify-between gap-x-4">
-          <span className="text-secondary text-[0.9375rem] font-semibold">
+          <span className="text-secondary text-compact font-semibold">
             {channel.label}
           </span>
           <span className="type-secondary shrink-0">{channel.countryName}</span>

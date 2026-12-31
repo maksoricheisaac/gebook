@@ -149,7 +149,7 @@ export default async function AuthorDashboardPage(props: PageProps<"/author/dash
  */
 function SaleCard({ sale }: { sale: AuthorSale }) {
   return (
-    <article className="border-border bg-card rounded-lg border p-4 sm:p-5">
+    <article className="border-border bg-card rounded-card border p-4 sm:p-5">
       <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
         <div className="min-w-0">
           <h3 className="text-secondary leading-snug font-semibold">{sale.workTitle}</h3>
@@ -214,8 +214,8 @@ function Metric({
     <div
       className={
         emphasis
-          ? "border-accent/40 bg-card rounded-lg border p-5"
-          : "border-border bg-card rounded-lg border p-5"
+          ? "border-accent/40 bg-card rounded-card border p-5"
+          : "border-border bg-card rounded-card border p-5"
       }
     >
       <dt className="type-overline text-muted-foreground">{label}</dt>

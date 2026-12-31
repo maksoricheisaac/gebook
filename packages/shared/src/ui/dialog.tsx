@@ -98,7 +98,7 @@ function DialogContent({
           <DialogPrimitive.Close
             className={cn(
               "text-muted-foreground hover:bg-muted hover:text-secondary absolute top-4 right-4",
-              "grid size-9 cursor-pointer place-items-center rounded-md transition-colors duration-[var(--duration-fast)]",
+              "grid size-9 cursor-pointer place-items-center rounded-field transition-colors duration-[var(--duration-fast)]",
               "focus-visible:ring-ring/40 outline-none focus-visible:ring-[3px]",
             )}
           >

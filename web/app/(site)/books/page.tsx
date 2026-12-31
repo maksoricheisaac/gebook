@@ -8,6 +8,7 @@ import { BannerSearch } from "@/src/components/catalog/banner-search";
 import { CatalogSort } from "@/src/components/catalog/catalog-toolbar";
 import { Pagination } from "@/src/components/catalog/pagination";
 import { Container, PageBanner } from "@/src/components/layout/page-shell";
+import { BOOKS_BANNER } from "@/src/components/layout/page-banners";
 import { Button } from "@gebook/shared/ui/button";
 import {
   fetchAuthorOptions,
@@ -125,11 +126,7 @@ export default async function CatalogPage(props: PageProps<"/books">) {
 
   return (
     <>
-      <PageBanner
-        overline="Catalogue"
-        title="Tous les livres"
-        description="Numériques ou brochés, écrits par des auteurs indépendants ou publiés par des maisons d’édition."
-      >
+      <PageBanner {...BOOKS_BANNER}>
         <BannerSearch
           action="/books"
           label="Rechercher dans le catalogue"

@@ -80,7 +80,7 @@ export function BookCard({
         <div className="pointer-events-none absolute top-2 left-2 flex flex-col items-start gap-1.5">
           {isFree && <Badge variant="highlight">Gratuit</Badge>}
           {variant === "full" && availableFormats[0] && (
-            <Badge variant="floating" className="px-2 py-1 text-[0.6875rem]">
+            <Badge variant="floating" className="px-2 py-1 text-xs">
               {formatTypeLabel(availableFormats[0].formatType)}
             </Badge>
           )}
@@ -97,7 +97,10 @@ export function BookCard({
                 /* `z-20` : au-dessus du `::after` du lien de titre, qui couvre
                    toute la carte. Sans cela, toucher l'extrait ouvrirait la
                    fiche. */
-                className="shadow-card absolute top-2 right-2 z-20"
+                /* `size-11` au téléphone : la pastille de 36 px se rate au
+                   doigt sur une couverture. Elle reprend sa taille de dessin
+                   dès qu'il y a une souris. */
+                className="shadow-card absolute top-2 right-2 z-20 size-11 sm:size-9"
               >
                 <Eye aria-hidden className="size-4" />
                 <span className="sr-only">Lire un extrait de {work.title}</span>
@@ -127,7 +130,7 @@ export function BookCard({
 
         <div className="mt-auto pt-3">
           {price ? (
-            <p className="text-secondary tnum font-heading text-[0.9375rem] font-extrabold">
+            <p className="text-secondary tnum font-heading text-compact font-extrabold">
               {/* « 0 FCFA » est exact mais se lit mal : le prix d'un livre
                   gratuit s'écrit « Gratuit ». Le montant reste celui de l'API,
                   seul son libellé change — et seulement s'il n'y a qu'un

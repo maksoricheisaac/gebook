@@ -74,14 +74,14 @@ export function UserMenu({
         aria-expanded={isOpen}
         aria-haspopup="menu"
         className={cn(
-          "border-border-strong bg-card flex h-10 cursor-pointer items-center gap-2 rounded-md border pr-2 pl-1.5",
+          "border-border-strong bg-card flex h-10 cursor-pointer items-center gap-2 rounded-field border pr-2 pl-1.5",
           "text-secondary text-sm font-medium transition-colors duration-[var(--duration-fast)]",
           "hover:bg-muted focus-visible:ring-ring/40 focus-visible:ring-[3px] focus-visible:outline-none",
         )}
       >
         <span
           aria-hidden
-          className="bg-secondary text-secondary-foreground grid size-7 place-items-center rounded-sm text-xs font-semibold"
+          className="bg-secondary text-secondary-foreground grid size-7 place-items-center rounded-cover text-xs font-semibold"
         >
           {initial}
         </span>
@@ -99,7 +99,7 @@ export function UserMenu({
         <div
           role="menu"
           aria-label="Menu du compte"
-          className="border-border bg-popover shadow-overlay absolute top-full right-0 z-50 mt-2 w-60 overflow-hidden rounded-lg border"
+          className="border-border bg-popover shadow-overlay absolute top-full right-0 z-50 mt-2 w-60 overflow-hidden rounded-card border"
         >
           <div className="border-border border-b px-3.5 py-3">
             <p className="text-secondary truncate text-sm font-semibold">
@@ -131,7 +131,7 @@ export function UserMenu({
             <button
               type="submit"
               role="menuitem"
-              className="text-muted-foreground hover:bg-destructive-muted hover:text-destructive flex w-full cursor-pointer items-center gap-2.5 rounded-md px-2.5 py-2 text-sm transition-colors duration-[var(--duration-fast)]"
+              className="text-muted-foreground hover:bg-destructive-muted hover:text-destructive flex w-full cursor-pointer items-center gap-2.5 rounded-field px-2.5 py-2 text-sm transition-colors duration-[var(--duration-fast)]"
             >
               <LogOut aria-hidden className="size-4" />
               Se déconnecter
@@ -156,7 +156,7 @@ function MenuLink({
     <Link
       href={href}
       role="menuitem"
-      className="text-secondary hover:bg-muted flex items-center gap-2.5 rounded-md px-2.5 py-2 text-sm transition-colors duration-[var(--duration-fast)]"
+      className="text-secondary hover:bg-muted flex items-center gap-2.5 rounded-field px-2.5 py-2 text-sm transition-colors duration-[var(--duration-fast)]"
     >
       <Icon aria-hidden className="text-muted-foreground size-4" />
       {children}

@@ -76,7 +76,9 @@ export function SearchField({
             ? "rounded-pill h-14 border-transparent pr-32 pl-12 shadow-card sm:pr-36"
             : size === "lg"
               ? "rounded-field h-12 pr-4 pl-11"
-              : "rounded-pill h-10 pr-3 pl-9 md:text-sm",
+              : // 44 px au téléphone, comme toute commande du système ; 40 px dès
+                // `sm`, où le champ de l'en-tête retrouve son dessin compact.
+                "rounded-pill h-11 pr-3 pl-9 sm:h-10 md:text-sm",
         )}
       />
 

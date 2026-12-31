@@ -7,7 +7,7 @@ import { Button } from "@gebook/shared/ui/button";
 import { Field, FormError } from "@gebook/shared/ui/field";
 import { Input } from "@gebook/shared/ui/input";
 import { loginAction, type AuthFormState } from "@/src/lib/actions/auth-actions";
-import { PasswordInput } from "./password-input";
+import { PasswordInput } from "@gebook/shared/ui/password-input";
 import { TurnstileWidget } from "./turnstile-widget";
 
 const initialState: AuthFormState = {};
@@ -55,7 +55,9 @@ export function LoginForm({ redirectTo }: { redirectTo?: string }) {
         <div className="flex justify-end">
           <Link
             href="/forgot-password"
-            className="text-muted-foreground hover:text-primary text-xs underline-offset-4 hover:underline"
+            // Voir `web/src/components/auth/login-form.tsx` : 44 px au
+            // téléphone, la hauteur de ligne d'origine dès `sm`.
+            className="text-muted-foreground hover:text-primary min-h-control sm:min-h-0 inline-flex items-center text-xs underline-offset-4 hover:underline"
           >
             Mot de passe oublié ?
           </Link>

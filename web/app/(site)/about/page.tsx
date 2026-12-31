@@ -74,7 +74,7 @@ export default function AboutPage() {
             <li key={title} className="card-surface h-full p-6">
               <Icon aria-hidden className="text-primary size-5" />
               <h2 className="type-panel text-secondary mt-4">{title}</h2>
-              <p className="text-muted-foreground mt-2 text-[0.9375rem] leading-relaxed text-pretty">
+              <p className="text-muted-foreground mt-2 text-compact leading-relaxed text-pretty">
                 {description}
               </p>
             </li>

@@ -5,7 +5,7 @@ import { ArrowRight, Download, Library, Loader2, Rocket } from "lucide-react";
 import { AccountShell } from "@/src/components/account/account-shell";
 import { BookCover } from "@/src/components/catalog/book-cover";
 import { InvitationAcceptCard } from "@/src/components/account/invitation-accept-card";
-import { OrderStatusBadge } from "@/src/components/orders/order-status-badge";
+import { OrderStatusBadge } from "@gebook/shared/ui/order-status-badge";
 
 import { Button } from "@gebook/shared/ui/button";
 import { Panel } from "@gebook/shared/ui/panel";

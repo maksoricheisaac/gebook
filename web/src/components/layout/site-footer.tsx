@@ -103,12 +103,16 @@ export async function SiteFooter() {
         {SECTIONS.map((section) => (
           <div key={section.title} className="space-y-4">
             <h2 className="type-overline">{section.title}</h2>
-            <ul className="flex flex-col gap-2.5">
+            {/* Pas d'écart entre les liens au téléphone : ils y mesurent 44 px
+                de haut et se suivent, comme les lignes d'une liste. L'écart de
+                10 px revient dès « sm », où ils retrouvent leur hauteur de
+                ligne — sans quoi le pied de page y gagnait 250 px. */}
+            <ul className="flex flex-col gap-0 sm:gap-2.5">
               {section.links.map((link) => (
                 <li key={link.href}>
                   <Link
                     href={link.href}
-                    className="text-ink-200 w-fit text-sm transition-colors duration-[var(--duration-fast)] hover:text-white"
+                    className="text-ink-200 min-h-control sm:min-h-0 inline-flex w-fit items-center text-sm transition-colors duration-[var(--duration-fast)] hover:text-white"
                   >
                     {link.label}
                   </Link>
@@ -184,7 +188,11 @@ function ContactBlock({ settings }: { settings: SiteSettings }) {
             {line.href ? (
               <a
                 href={line.href}
-                className="flex items-start gap-2.5 transition-colors duration-[var(--duration-fast)] hover:text-white"
+                /* `min-h-control` au téléphone : un numéro et une adresse
+                   e-mail sont ce qu'on touche le plus souvent dans un pied de
+                   page, et la ligne de texte seule ne fait que 20 px de haut.
+                   À la souris, la hauteur de la ligne suffit. */
+                className="min-h-control sm:min-h-0 flex items-center gap-2.5 transition-colors duration-[var(--duration-fast)] hover:text-white sm:items-start"
               >
                 {content}
               </a>
@@ -229,7 +237,10 @@ function SocialLinks({ settings }: { settings: SiteSettings }) {
             href={settings[network.field]}
             target="_blank"
             rel="noreferrer"
-            className="text-ink-200 transition-colors duration-[var(--duration-fast)] hover:text-white"
+            // « min-w » autant que « min-h » : l'étiquette la plus courte du
+            // nuancier de réseaux tient en une lettre, et 7 px de large ne se
+            // touchent pas, même sur 44 px de haut.
+            className="text-ink-200 min-h-control min-w-control sm:min-h-0 sm:min-w-0 inline-flex items-center justify-center transition-colors duration-[var(--duration-fast)] hover:text-white"
           >
             {network.label}
           </a>

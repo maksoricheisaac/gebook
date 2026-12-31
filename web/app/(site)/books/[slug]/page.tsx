@@ -171,7 +171,13 @@ export default async function WorkPage(props: PageProps<"/books/[slug]">) {
             <div className="flex flex-wrap items-center gap-2">
               {work.category && (
                 <Badge asChild variant="neutral">
-                  <Link href={`/books?category=${work.category.slug}`}>
+                  {/* Une pastille est d'ordinaire une étiquette ; celle-ci est un
+                      lien, et doit donc se toucher. 44 px au téléphone, la
+                      hauteur dessinée dès « sm ». */}
+                  <Link
+                    href={`/books?category=${work.category.slug}`}
+                    className="min-h-control sm:min-h-0 inline-flex items-center"
+                  >
                     {work.category.name}
                   </Link>
                 </Badge>

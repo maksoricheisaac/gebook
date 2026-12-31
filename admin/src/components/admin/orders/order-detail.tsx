@@ -13,7 +13,7 @@ import { FormError } from "@gebook/shared/ui/field";
 import { Select } from "@gebook/shared/ui/input";
 import { Skeleton } from "@gebook/shared/ui/states";
 import { formatDateTime, formatPrice } from "@gebook/shared/utils/format";
-import { OrderStatusBadge } from "@/src/components/orders/order-status-badge";
+import { OrderStatusBadge } from "@gebook/shared/ui/order-status-badge";
 import { orderStatusLabel } from "@gebook/shared/domain/order-status-labels";
 import { allowedTransitions, canRefund } from "@gebook/shared/domain/order-transitions";
 import { useOrderDetail } from "./use-orders";

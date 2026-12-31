@@ -3,6 +3,7 @@ import Link from "next/link";
 
 import { CategoryCard } from "@/src/components/catalog/category-card";
 import { Container, PageBanner } from "@/src/components/layout/page-shell";
+import { GENRES_BANNER } from "@/src/components/layout/page-banners";
 import { Reveal } from "@/src/components/motion/reveal";
 import { Button } from "@gebook/shared/ui/button";
 import { EmptyState } from "@gebook/shared/ui/states";
@@ -48,12 +49,7 @@ export default async function GenresPage() {
 
   return (
     <>
-      <PageBanner
-        overline="Catalogue"
-        title="Parcourir par genre"
-        description="Chaque genre ouvre sur les ouvrages publiés qui lui appartiennent."
-        size="default"
-      />
+      <PageBanner {...GENRES_BANNER} />
 
       <Container className="mt-section-sm md:mt-section-lg mb-section-sm md:mb-section-lg">
         {active.length > 0 ? (

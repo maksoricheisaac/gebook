@@ -60,7 +60,10 @@ export function CheckoutSteps({ current }: { current: CheckoutStep }) {
                     "tnum grid size-6 shrink-0 place-items-center rounded-full text-xs font-semibold",
                     isDone && "bg-success/12 text-success",
                     isCurrent && "bg-primary text-white",
-                    !isDone && !isCurrent && "bg-paper-300/70 text-muted-foreground",
+                    // `--paper-300` à 70 % ne laissait au chiffre que 4,24:1 ;
+                    // `--paper-200` le remonte à 4,66:1 sans que la pastille
+                    // disparaisse du bandeau `--surface-alt`.
+                    !isDone && !isCurrent && "bg-paper-200 text-muted-foreground",
                   )}
                 >
                   {isDone ? <Check className="size-3.5" strokeWidth={3} /> : index + 1}

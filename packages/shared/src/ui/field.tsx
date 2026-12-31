@@ -107,7 +107,7 @@ export function FormError({ message }: { message?: string }) {
   return (
     <p
       role="alert"
-      className="bg-destructive-muted text-destructive flex items-start gap-2 rounded-md px-3.5 py-3 text-sm"
+      className="bg-destructive-muted text-destructive flex items-start gap-2 rounded-card px-3.5 py-3 text-sm"
     >
       <AlertCircle aria-hidden className="mt-0.5 size-4 shrink-0" />
       {message}

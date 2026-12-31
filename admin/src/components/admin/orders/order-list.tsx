@@ -26,7 +26,7 @@ import { FormError } from "@gebook/shared/ui/field";
 import { Input, Select } from "@gebook/shared/ui/input";
 import { TableSkeleton } from "@gebook/shared/ui/states";
 import { formatDateTime, formatPrice } from "@gebook/shared/utils/format";
-import { OrderStatusBadge } from "@/src/components/orders/order-status-badge";
+import { OrderStatusBadge } from "@gebook/shared/ui/order-status-badge";
 import { orderStatusLabel } from "@gebook/shared/domain/order-status-labels";
 import { allowedTransitions } from "@gebook/shared/domain/order-transitions";
 import { useOrderList } from "./use-orders";

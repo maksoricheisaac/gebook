@@ -35,7 +35,10 @@ export function PasswordInput({
         onClick={() => setIsVisible((visible) => !visible)}
         aria-label={isVisible ? "Masquer le mot de passe" : "Afficher le mot de passe"}
         aria-pressed={isVisible}
-        className="text-muted-foreground hover:text-secondary absolute top-1/2 right-1 grid size-9 -translate-y-1/2 cursor-pointer place-items-center rounded-md transition-colors duration-[var(--duration-fast)]"
+        /* `size-11` au téléphone : une pastille de 36 px dans un champ de mot
+           de passe est exactement ce qu'on rate en voulant vérifier sa saisie.
+           Elle reprend sa taille dès qu'il y a une souris. */
+        className="text-muted-foreground hover:text-secondary absolute top-1/2 right-1 grid size-11 -translate-y-1/2 cursor-pointer place-items-center rounded-field transition-colors duration-[var(--duration-fast)] sm:size-9"
       >
         {isVisible ? (
           <EyeOff aria-hidden className="size-4" />

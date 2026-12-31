@@ -87,7 +87,7 @@ export async function AccountShell({
             <div>
               <h1 className="type-section text-secondary text-balance">{title}</h1>
               {description && (
-                <p className="text-muted-foreground mt-2 text-[0.9375rem] text-pretty">
+                <p className="text-muted-foreground mt-2 text-compact text-pretty">
                   {description}
                 </p>
               )}

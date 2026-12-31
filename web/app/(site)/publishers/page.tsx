@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import { BannerSearch } from "@/src/components/catalog/banner-search";
 import { TenantDirectoryCard } from "@/src/components/catalog/tenant-directory-card";
 import { Container, PageBanner } from "@/src/components/layout/page-shell";
+import { PUBLISHERS_BANNER } from "@/src/components/layout/page-banners";
 import { Reveal } from "@/src/components/motion/reveal";
 import { Button } from "@gebook/shared/ui/button";
 import { Pagination } from "@/src/components/catalog/pagination";
@@ -48,12 +49,7 @@ export default async function TenantsDirectoryPage(props: PageProps<"/publishers
 
   return (
     <>
-      <PageBanner
-        overline="Qui publie sur GeBook"
-        title="Celles et ceux qui publient"
-        description="Maisons d’édition, auteurs indépendants, collectifs et organisations culturelles. Chaque éditeur a sa propre vitrine et son propre catalogue."
-        size="default"
-      >
+      <PageBanner {...PUBLISHERS_BANNER}>
         <BannerSearch
           action="/publishers"
           label="Rechercher un éditeur"

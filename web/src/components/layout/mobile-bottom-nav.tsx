@@ -106,7 +106,7 @@ export function MobileBottomNav() {
                 )}
               >
                 <item.icon aria-hidden className="size-5" />
-                <span className="text-[0.6875rem] font-bold">{item.label}</span>
+                <span className="text-xs font-bold">{item.label}</span>
               </Link>
             </li>
           );

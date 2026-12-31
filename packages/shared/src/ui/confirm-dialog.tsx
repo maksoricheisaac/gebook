@@ -57,7 +57,7 @@ export function ConfirmDialog({
         event.preventDefault();
         if (!isPending) onCancel();
       }}
-      className="bg-card shadow-overlay m-auto w-[min(28rem,calc(100vw-2rem))] rounded-xl p-0 backdrop:bg-ink-900/45 backdrop:backdrop-blur-[2px]"
+      className="bg-card shadow-overlay m-auto w-[min(28rem,calc(100vw-2rem))] rounded-card p-0 backdrop:bg-ink-900/45 backdrop:backdrop-blur-[2px]"
     >
       <div className="p-6">
         <div className="flex items-start gap-3.5">

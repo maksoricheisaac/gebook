@@ -7,7 +7,7 @@ import { Button } from "@gebook/shared/ui/button";
 import { Field, FormError } from "@gebook/shared/ui/field";
 import { Input } from "@gebook/shared/ui/input";
 import { loginAction, type AuthFormState } from "@/src/lib/actions/auth-actions";
-import { PasswordInput } from "./password-input";
+import { PasswordInput } from "@gebook/shared/ui/password-input";
 import { TurnstileWidget } from "./turnstile-widget";
 
 const initialState: AuthFormState = {};
@@ -62,7 +62,10 @@ export function LoginForm({
         <div className="flex justify-end">
           <Link
             href="/forgot-password"
-            className="text-muted-foreground hover:text-primary text-xs underline-offset-4 hover:underline"
+            // `min-h-control` au téléphone : le lien se glisse entre le champ
+            // de mot de passe et le bouton d'envoi, et ses 16 px de haut en
+            // font la cible la plus facile à manquer du formulaire.
+            className="text-muted-foreground hover:text-primary min-h-control sm:min-h-0 inline-flex items-center text-xs underline-offset-4 hover:underline"
           >
             Mot de passe oublié ?
           </Link>

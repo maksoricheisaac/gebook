@@ -8,8 +8,8 @@ import {
   resetPasswordAction,
   type PasswordResetFormState,
 } from "@/src/lib/actions/auth-actions";
-import { PasswordInput } from "./password-input";
-import { PasswordRules } from "./password-rules";
+import { PasswordInput } from "@gebook/shared/ui/password-input";
+import { PasswordRules } from "@gebook/shared/ui/password-rules";
 
 const initialState: PasswordResetFormState = {};
 

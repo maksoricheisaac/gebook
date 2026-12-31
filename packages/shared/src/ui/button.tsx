@@ -74,11 +74,11 @@ const buttonVariants = cva(
       },
       size: {
         default: "h-11 px-5",
-        sm: "h-9 gap-1.5 px-3.5 text-[0.8125rem]",
+        sm: "h-11 sm:h-9 gap-1.5 px-3.5 text-sm",
         /* 52 px : l'achat, et les actions principales d'un hero ou d'un bandeau. */
         lg: "h-13 px-7 text-base",
         icon: "size-11 rounded-pill",
-        "icon-sm": "size-9 rounded-pill",
+        "icon-sm": "size-11 sm:size-9 rounded-pill",
         "icon-lg": "size-13 rounded-pill",
       },
     },
