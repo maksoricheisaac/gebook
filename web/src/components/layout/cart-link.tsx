@@ -9,7 +9,7 @@ import { useCart } from "@/src/components/providers/cart-provider";
  * Lien panier de l'en-tête public (mission — Tâche 4).
  *
  * Composant client isolé (plutôt que le badge dans `SiteHeader` directement)
- * pour la même raison que `MobileMenu`/`SearchField` : `SiteHeader` reste un
+ * pour la même raison que `SearchField` : `SiteHeader` reste un
  * composant serveur, seul ce qui a réellement besoin d'état client l'est.
  */
 export function CartLink() {

@@ -89,11 +89,11 @@ export default async function AuthorsPage(props: PageProps<"/auteurs">) {
         <Reveal
           as="ul"
           stagger={0.05}
-          className="mt-10 grid grid-cols-[minmax(0,1fr)] gap-x-12 gap-y-10 sm:grid-cols-2 lg:grid-cols-3"
+          className="mt-10 grid grid-cols-[minmax(0,1fr)] gap-4 sm:grid-cols-2 lg:grid-cols-4"
         >
           {authors.data.map((author) => (
             <li key={author.id}>
-              <AuthorCard author={author} layout="stacked" />
+              <AuthorCard author={author} />
             </li>
           ))}
         </Reveal>

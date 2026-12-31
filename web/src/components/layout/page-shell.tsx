@@ -26,12 +26,19 @@ export function Container({
   className?: string;
 }) {
   return (
+    /*
+     * `container-site` porte la largeur utile (1240 px) et les marges
+     * 20 / 32 / 40 des trois points de rupture, depuis les jetons. `narrow` et
+     * `default` resserrent la mesure à l'intérieur de ce conteneur plutôt que
+     * d'avoir leurs propres marges : une page étroite et une page large doivent
+     * commencer sur la même verticale, sans quoi l'en-tête du site et le
+     * contenu ne s'alignent plus.
+     */
     <div
       className={cn(
-        "mx-auto w-full px-5 sm:px-8",
+        "container-site",
         size === "narrow" && "max-w-3xl",
-        size === "default" && "max-w-6xl",
-        size === "wide" && "max-w-7xl",
+        size === "default" && "max-w-5xl",
         className,
       )}
     >
@@ -48,14 +55,14 @@ export function Container({
  * bandeau coloré.
  */
 export function PageHeader({
-  eyebrow,
+  overline,
   title,
   description,
   actions,
   breadcrumb,
   className,
 }: {
-  eyebrow?: string;
+  overline?: string;
   title: string;
   description?: string;
   actions?: React.ReactNode;
@@ -67,9 +74,7 @@ export function PageHeader({
       {breadcrumb}
       <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
         <div className="max-w-2xl">
-          {eyebrow && (
-            <p className="type-overline rule-accent text-muted-foreground">{eyebrow}</p>
-          )}
+          {overline && <p className="type-overline mb-2">{overline}</p>}
           <h1 className="type-page text-secondary">{title}</h1>
           {description && <p className="type-lead mt-3">{description}</p>}
         </div>
@@ -80,59 +85,64 @@ export function PageHeader({
 }
 
 /**
- * En-tête de section, avec son lien « voir tout » optionnel.
+ * En-tête de section : surtitre, titre, lien « Tout voir », et une place pour
+ * les flèches d'un carrousel.
+ *
+ * Le surtitre en capitales au-dessus du titre est la signature de section du
+ * système : il situe le bloc en un mot, là où un titre seul oblige à lire la
+ * phrase entière pour savoir de quoi il s'agit.
  *
  * `as` permet de garder une hiérarchie de titres correcte : une section imbriquée
  * dans une autre doit descendre en `h3`, jamais rester en `h2` pour l'esthétique.
  */
 export function SectionHeader({
-  eyebrow,
+  overline,
   title,
   description,
   href,
   linkLabel,
+  actions,
   as: Tag = "h2",
   className,
 }: {
-  eyebrow?: string;
+  overline?: string;
   title: string;
   description?: string;
   href?: string;
   linkLabel?: string;
+  /** Flèches de carrousel, ou toute autre commande propre à la section. */
+  actions?: React.ReactNode;
   as?: "h2" | "h3";
   className?: string;
 }) {
   return (
     <div
       className={cn(
-        "mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between",
+        "mb-7 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between",
         className,
       )}
     >
       <div className="max-w-xl">
-        {eyebrow && (
-          <p className="type-overline rule-accent text-muted-foreground">{eyebrow}</p>
-        )}
+        {overline && <p className="type-overline mb-2">{overline}</p>}
         <Tag className="type-section text-secondary">{title}</Tag>
-        {description && (
-          <p className="text-muted-foreground mt-2 text-[0.9375rem] text-pretty">
-            {description}
-          </p>
-        )}
+        {description && <p className="type-secondary mt-2 text-pretty">{description}</p>}
       </div>
 
-      {href && linkLabel && (
-        <Link
-          href={href}
-          className="text-primary group inline-flex shrink-0 items-center gap-1 text-sm font-semibold hover:underline"
-        >
-          {linkLabel}
-          <ChevronRight
-            aria-hidden
-            className="size-4 transition-transform duration-[var(--duration-fast)] group-hover:translate-x-0.5"
-          />
-        </Link>
-      )}
+      <div className="flex shrink-0 items-center gap-3">
+        {href && linkLabel && (
+          <Link
+            href={href}
+            className="text-primary group inline-flex shrink-0 items-center gap-1 text-sm font-bold hover:underline"
+          >
+            {linkLabel}
+            <ChevronRight
+              aria-hidden
+              className="size-4 transition-transform duration-[var(--duration-fast)] group-hover:translate-x-0.5"
+            />
+          </Link>
+        )}
+        {actions}
+      </div>
     </div>
   );
 }

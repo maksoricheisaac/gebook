@@ -49,7 +49,7 @@ export default async function TenantsDirectoryPage(props: PageProps<"/editeurs">
   return (
     <Container className="pb-20">
       <PageHeader
-        eyebrow="Qui publie sur GeBook"
+        overline="Qui publie sur GeBook"
         title="Celles et ceux qui publient"
         description="Maisons d’édition, auteurs indépendants, collectifs et organisations culturelles. Chaque éditeur a sa propre vitrine et son propre catalogue."
       />

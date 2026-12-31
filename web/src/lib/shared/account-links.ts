@@ -54,7 +54,7 @@ export interface AccountLinks {
  * Fonction pure (pas de `next/headers`) : `SiteHeader` la calcule une fois,
  * côté serveur, à partir des adhésions déjà résolues par
  * `resolveActiveTenant()`, puis transmet le résultat à `UserMenu` ET
- * `MobileMenu` — une seule source de vérité pour les deux, qui dupliquaient
+ * la barre de navigation basse — une seule source de vérité, là où les deux dupliquaient
  * chacun leur propre appel à `destinationFor()` avant ce correctif.
  */
 export function resolveAccountLinks(

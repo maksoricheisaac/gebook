@@ -25,7 +25,8 @@ export function SearchField({
   onSubmitted,
 }: {
   className?: string;
-  size?: "default" | "lg";
+  /** `hero` : grande recherche blanche à bouton jaune, réservée à l'accueil. */
+  size?: "default" | "lg" | "hero";
   autoFocus?: boolean;
   /** Permet au menu mobile de se refermer une fois la recherche lancée. */
   onSubmitted?: () => void;
@@ -54,8 +55,9 @@ export function SearchField({
       <Search
         aria-hidden
         className={cn(
-          "text-muted-foreground pointer-events-none absolute top-1/2 left-3 -translate-y-1/2",
-          size === "lg" ? "size-5" : "size-4",
+          "text-muted-foreground pointer-events-none absolute top-1/2 -translate-y-1/2",
+          size === "hero" ? "left-4 size-5" : "left-3",
+          size === "lg" ? "size-5" : size === "default" ? "size-4" : "",
         )}
       />
       <input
@@ -67,12 +69,36 @@ export function SearchField({
         onChange={(event) => setQuery(event.target.value)}
         placeholder="Titre, auteur, genre"
         className={cn(
-          "border-input bg-card w-full rounded-md border text-base transition-[border-color,box-shadow] duration-[var(--duration-fast)]",
+          "border-input bg-card w-full min-w-0 border text-base transition-[border-color,box-shadow] duration-[var(--duration-fast)]",
           "placeholder:text-muted-foreground/70",
           "focus-visible:border-ring focus-visible:ring-ring/30 focus-visible:ring-[3px] focus-visible:outline-none",
-          size === "lg" ? "h-12 pr-4 pl-11" : "h-10 pr-3 pl-9 md:text-sm",
+          size === "hero"
+            ? "rounded-pill h-14 border-transparent pr-32 pl-12 shadow-card sm:pr-36"
+            : size === "lg"
+              ? "rounded-field h-12 pr-4 pl-11"
+              : "rounded-pill h-10 pr-3 pl-9 md:text-sm",
         )}
       />
+
+      {/*
+       * Le bouton n'existe qu'en taille `hero`. Ailleurs, la touche Entrée
+       * suffit et un bouton volerait la largeur du champ ; dans le hero, il
+       * est la cible qu'on cherche du pouce, et le jaune de marque est la
+       * seule couleur qui ressorte sur le dégradé sombre.
+       */}
+      {size === "hero" && (
+        <button
+          type="submit"
+          className={cn(
+            "bg-accent text-accent-foreground rounded-pill absolute top-1.5 right-1.5 bottom-1.5",
+            "px-5 text-sm font-bold whitespace-nowrap sm:px-7",
+            "transition-colors duration-[var(--duration-fast)] hover:bg-accent-hover",
+            "focus-visible:ring-ring/40 focus-visible:ring-[3px] focus-visible:outline-none",
+          )}
+        >
+          Rechercher
+        </button>
+      )}
     </form>
   );
 }

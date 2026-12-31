@@ -53,12 +53,12 @@ const STEPS: { icon: LucideIcon; title: string; description: string }[] = [
 ];
 
 const PROFILES: {
-  eyebrow: string;
+  overline: string;
   points: string[];
   cta: { href: string; label: string };
 }[] = [
   {
-    eyebrow: "Vous êtes auteur",
+    overline: "Vous êtes auteur",
     points: [
       "Publier sous votre nom",
       "Gérer fichiers, couvertures et prix",
@@ -67,7 +67,7 @@ const PROFILES: {
     cta: { href: "/inscription", label: "Devenir auteur" },
   },
   {
-    eyebrow: "Vous êtes éditeur",
+    overline: "Vous êtes éditeur",
     points: [
       "Présenter votre catalogue",
       "Associer vos auteurs à leurs œuvres",
@@ -118,7 +118,7 @@ export default function PublishPage() {
       <Container size="wide" className="pb-16">
         <section className="border-border border-t pt-14">
           <SectionHeader
-            eyebrow="Du manuscrit à la vente"
+            overline="Du manuscrit à la vente"
             title="Quatre étapes, et rien de plus."
           />
 
@@ -149,9 +149,9 @@ export default function PublishPage() {
 
       <Container size="wide" className="pb-24">
         <section className="border-border grid gap-8 border-t pt-14 md:grid-cols-2 md:gap-12">
-          {PROFILES.map(({ eyebrow, points, cta }) => (
-            <div key={eyebrow} className="border-border rounded-card border p-6 sm:p-8">
-              <h2 className="type-panel text-secondary">{eyebrow}</h2>
+          {PROFILES.map(({ overline, points, cta }) => (
+            <div key={overline} className="border-border rounded-card border p-6 sm:p-8">
+              <h2 className="type-panel text-secondary">{overline}</h2>
               <ul className="mt-5 space-y-3">
                 {points.map((point) => (
                   <li key={point} className="flex items-start gap-2.5">

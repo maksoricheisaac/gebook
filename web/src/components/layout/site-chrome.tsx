@@ -1,4 +1,5 @@
 import { QueryProvider } from "@/src/components/providers/query-provider";
+import { MobileBottomNav } from "@/src/components/layout/mobile-bottom-nav";
 import { SiteFooter } from "@/src/components/layout/site-footer";
 import { SiteHeader } from "@/src/components/layout/site-header";
 import { Toaster } from "@gebook/shared/ui/sonner";
@@ -23,6 +24,19 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
         {children}
       </main>
       <SiteFooter />
+      <MobileBottomNav />
+      {/*
+       * Réserve de fin de page, sur mobile uniquement : la barre basse est
+       * `fixed`, donc elle ne pousse rien. Sans ce cale, elle recouvrirait les
+       * dernières lignes du pied de page et les liens juridiques seraient
+       * inatteignables au doigt. La hauteur suit la zone de sécurité du
+       * téléphone, comme la barre elle-même.
+       */}
+      <div
+        aria-hidden
+        className="md:hidden"
+        style={{ height: "calc(3.5rem + env(safe-area-inset-bottom))" }}
+      />
       <Toaster position="top-right" richColors closeButton />
     </QueryProvider>
   );

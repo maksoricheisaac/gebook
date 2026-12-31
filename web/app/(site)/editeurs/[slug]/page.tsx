@@ -119,7 +119,7 @@ export default async function TenantStorefrontPage(props: PageProps<"/editeurs/[
 
       {authors.data.length > 0 && (
         <section className="border-border mt-14 border-b pb-14">
-          <SectionHeader eyebrow="Équipe éditoriale" title="Les auteurs de cet espace" />
+          <SectionHeader overline="Équipe éditoriale" title="Les auteurs de cet espace" />
           <div className="grid gap-8 sm:grid-cols-2">
             {authors.data.map((author) => (
               <AuthorCard key={author.id} author={author} variant="compact" />
@@ -140,7 +140,7 @@ export default async function TenantStorefrontPage(props: PageProps<"/editeurs/[
       )}
 
       <section className="mt-14">
-        <SectionHeader eyebrow="Catalogue" title={`Les œuvres de ${tenant.name}`} />
+        <SectionHeader overline="Catalogue" title={`Les œuvres de ${tenant.name}`} />
         <BookGrid
           works={works.data}
           priorityCount={4}

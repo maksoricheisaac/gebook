@@ -264,6 +264,21 @@
     color: #ffffff;
   }
 
+  /*
+   * La même surface, à l'échelle d'une carte : bandeau d'auteur, en-tête de
+   * carte de genre. Les halos du hero mesurent 700 à 900 px ; posés sur un
+   * bandeau de 280 px, ils débordent et délavent l'aplat au lieu de l'éclairer
+   * dans un angle. La trame de points, elle, n'a pas la place d'être lue.
+   */
+  .surface-brand-sm {
+    position: relative;
+    isolation: isolate;
+    background-color: var(--ink-900);
+    background-image: var(--halo-warm-sm), var(--gradient-brand);
+    background-repeat: no-repeat, no-repeat;
+    color: #ffffff;
+  }
+
   /* Le hero : la même surface, avec ses coins bas très arrondis. */
   .surface-hero {
     border-end-start-radius: var(--radius-hero);

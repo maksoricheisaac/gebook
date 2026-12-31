@@ -106,6 +106,17 @@
     rgb(253 187 25 / 22%),
     transparent 60%
   );
+  /*
+   * Même halo, à l'échelle d'une carte. Le halo de hero mesure 900 px de large :
+   * posé sur un bandeau de 280 px, son centre déborde et la carte entière vire
+   * au pastel au lieu de recevoir une lueur dans un angle.
+   */
+  --halo-warm-sm: radial-gradient(
+    260px 170px at 88% 0%,
+    rgb(253 187 25 / 20%),
+    transparent 62%
+  );
+
   --halo-cool: radial-gradient(
     700px 500px at 0% 100%,
     rgb(17 99 181 / 50%),
