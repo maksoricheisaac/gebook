@@ -42,6 +42,13 @@ ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL
 # réel) plutôt que de casser silencieusement l'inscription/la connexion.
 ARG NEXT_PUBLIC_TURNSTILE_SITE_KEY=1x00000000000000000000000000000000AA
 ENV NEXT_PUBLIC_TURNSTILE_SITE_KEY=$NEXT_PUBLIC_TURNSTILE_SITE_KEY
+# Origine publique du site lui-même : `metadataBase`, `robots.txt`,
+# `sitemap.xml` et les images Open Graph écrivent des adresses absolues à
+# partir d'elle. Le repli vaut pour un build local ; en production,
+# `docker-compose.yml` la dérive de `FRONTEND_DOMAIN`. Sans elle, le site
+# publierait un plan de site pointant sur localhost.
+ARG NEXT_PUBLIC_SITE_URL=http://localhost:3000
+ENV NEXT_PUBLIC_SITE_URL=$NEXT_PUBLIC_SITE_URL
 # Origine publique du back-office, désormais servi par une autre application
 # sur un autre domaine : elle alimente les liens « Administration » et « Mon
 # espace éditeur » du site public. Le repli vaut pour un build local ; en

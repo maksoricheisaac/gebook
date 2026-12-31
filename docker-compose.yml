@@ -323,6 +323,10 @@ services:
         # l'image reste utilisable mais retombe sur la clé de test Cloudflare
         # (voir web/Dockerfile), jamais souhaitable en production.
         NEXT_PUBLIC_TURNSTILE_SITE_KEY: ${TURNSTILE_SITE_KEY:?TURNSTILE_SITE_KEY est obligatoire en production (clé site Turnstile, tableau de bord Cloudflare)}
+        # Origine publique du site lui-même, figée dans le bundle : « metadataBase »,
+        # « robots.txt », « sitemap.xml » et les images Open Graph en tirent leurs
+        # adresses absolues. Dérivée de FRONTEND_DOMAIN, déjà exigée plus bas.
+        NEXT_PUBLIC_SITE_URL: "https://${FRONTEND_DOMAIN:?FRONTEND_DOMAIN est obligatoire : le plan de site et les cartes de partage en tirent leurs adresses}"
         # Origine publique du back-office, figée dans le bundle : elle alimente
         # les liens « Administration » et « Mon espace éditeur » du site public,
         # qui pointent désormais vers une autre application sur un autre
@@ -382,7 +386,7 @@ services:
         # « Retour à la librairie » et « Découvrir des livres », présents sur
         # chaque écran des espaces éditeur et auteur. Dérivée de
         # FRONTEND_DOMAIN — un seul endroit où le déclarer.
-        NEXT_PUBLIC_SITE_URL: https://${FRONTEND_DOMAIN:?FRONTEND_DOMAIN est obligatoire : le back-office y renvoie depuis chaque écran}
+        NEXT_PUBLIC_SITE_URL: "https://${FRONTEND_DOMAIN:?FRONTEND_DOMAIN est obligatoire : le back-office y renvoie depuis chaque écran}"
     restart: unless-stopped
     depends_on:
       api:
