@@ -1,5 +1,7 @@
 import Link from "next/link";
+import { Mail, MapPin, MessageCircle, Phone, type LucideIcon } from "lucide-react";
 
+import { fetchSiteSettings, type SiteSettings } from "@/src/lib/server/site-settings";
 import { LogoLink } from "./logo";
 
 /*
@@ -8,11 +10,15 @@ import { LogoLink } from "./logo";
  * Dégradé de marque, halos et trame — la même surface que le hero, pour que la
  * page s'ouvre et se referme sur la même matière.
  *
- * **Ce qu'il n'affiche pas, et pourquoi.** Ni téléphone, ni adresse, ni réseau
- * social : ces informations ne sont pas dans le code et ne doivent pas y être.
- * Elles seront saisies depuis les réglages du compte d'administration et lues
- * ici — tant qu'elles sont vides, rien ne s'affiche. Publier un numéro inventé
- * est pire que n'en afficher aucun ; `/contact` reste le point d'entrée.
+ * **Les coordonnées viennent des réglages**, jamais du code : un administrateur
+ * de la plateforme les saisit dans `/parametres`, onglet « Site public », et
+ * elles sont lues ici. Chaque champ vide reste absent — publier un numéro
+ * inventé est pire que n'en afficher aucun, et `/contact` reste le point
+ * d'entrée tant que rien n'est renseigné.
+ *
+ * Les réseaux sont des liens en toutes lettres et non des logos : Lucide ne
+ * fournit plus d'icônes de marque, et dessiner un logo de mémoire donnerait une
+ * marque fausse. Le nom écrit est exact.
  *
  * Aucun lien ne pointe vers une page qui n'existe pas. Un lien mort dans un
  * pied de page est une promesse rompue à l'endroit où l'on vient chercher de
@@ -72,7 +78,9 @@ const SECTIONS: FooterSection[] = [
   },
 ];
 
-export function SiteFooter() {
+export async function SiteFooter() {
+  const settings = await fetchSiteSettings();
+
   return (
     <footer className="surface-brand mt-auto">
       <div className="container-site grid gap-10 py-14 md:grid-cols-2 lg:grid-cols-[1.3fr_repeat(4,minmax(0,1fr))] lg:py-16">
@@ -88,6 +96,8 @@ export function SiteFooter() {
           <p className="type-secondary max-w-xs text-pretty">
             La plateforme indépendante qui réunit lecteurs, auteurs et éditeurs.
           </p>
+
+          <ContactBlock settings={settings} />
         </div>
 
         {SECTIONS.map((section) => (
@@ -112,6 +122,8 @@ export function SiteFooter() {
       <div className="border-white/12 border-t">
         <div className="container-site text-ink-300 flex flex-col gap-3 py-6 text-xs sm:flex-row sm:items-center sm:justify-between">
           <p>© 2026 GeBook. Tous droits réservés.</p>
+
+          <SocialLinks settings={settings} />
           {/*
            * Langue et devise sont affichées, pas sélectionnables : le produit
            * n'a qu'une langue d'interface et qu'une devise, et un sélecteur qui
@@ -122,4 +134,114 @@ export function SiteFooter() {
       </div>
     </footer>
   );
+}
+
+/*
+ * Coordonnées de contact.
+ *
+ * Chaque ligne n'existe que si elle est renseignée, et le bloc entier disparaît
+ * si tout est vide. Les trois premières sont cliquables — un numéro qu'on peut
+ * composer d'un doigt vaut mieux qu'un numéro à recopier.
+ */
+function ContactBlock({ settings }: { settings: SiteSettings }) {
+  const lines: { icon: LucideIcon; label: string; href: string | null }[] = [];
+
+  if (settings.phone) {
+    lines.push({ icon: Phone, label: settings.phone, href: telHref(settings.phone) });
+  }
+  if (settings.whatsapp) {
+    lines.push({
+      icon: MessageCircle,
+      label: settings.whatsapp,
+      /* `wa.me` n'accepte que des chiffres : un numéro saisi avec des espaces
+         ou un indicatif entre parenthèses reste affiché tel quel, mais le lien
+         est construit sur ses seuls chiffres. */
+      href: `https://wa.me/${settings.whatsapp.replace(/\D/g, "")}`,
+    });
+  }
+  if (settings.email) {
+    lines.push({ icon: Mail, label: settings.email, href: `mailto:${settings.email}` });
+  }
+  if (settings.address) {
+    lines.push({ icon: MapPin, label: settings.address, href: null });
+  }
+
+  if (lines.length === 0) return null;
+
+  return (
+    <ul className="flex flex-col gap-2.5">
+      {lines.map((line) => {
+        const Icon = line.icon;
+        const content = (
+          <>
+            <Icon aria-hidden className="mt-0.5 size-4 shrink-0 text-gold-500" />
+            <span>{line.label}</span>
+          </>
+        );
+
+        return (
+          <li key={line.label} className="text-ink-200 flex items-start gap-2.5 text-sm">
+            {line.href ? (
+              <a
+                href={line.href}
+                className="flex items-start gap-2.5 transition-colors duration-[var(--duration-fast)] hover:text-white"
+              >
+                {content}
+              </a>
+            ) : (
+              content
+            )}
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+/*
+ * Réseaux sociaux.
+ *
+ * Pas d'icône : Lucide 1.x ne fournit plus de marques, et le brief interdit une
+ * bibliothèque de plus pour six pictogrammes. Le nom du réseau, écrit en toutes
+ * lettres, est de toute façon ce qu'un lecteur d'écran aurait annoncé.
+ *
+ * `rel="noreferrer"` : ces liens sortent du site, et l'adresse de la page
+ * d'origine n'a pas à être transmise au réseau.
+ */
+const NETWORKS = [
+  { field: "facebook", label: "Facebook" },
+  { field: "instagram", label: "Instagram" },
+  { field: "x", label: "X" },
+  { field: "linkedin", label: "LinkedIn" },
+  { field: "youtube", label: "YouTube" },
+  { field: "tiktok", label: "TikTok" },
+] as const;
+
+function SocialLinks({ settings }: { settings: SiteSettings }) {
+  const present = NETWORKS.filter((network) => settings[network.field]);
+  if (present.length === 0) return null;
+
+  return (
+    <ul className="flex flex-wrap items-center gap-x-5 gap-y-2">
+      {present.map((network) => (
+        <li key={network.field}>
+          <a
+            href={settings[network.field]}
+            target="_blank"
+            rel="noreferrer"
+            className="text-ink-200 transition-colors duration-[var(--duration-fast)] hover:text-white"
+          >
+            {network.label}
+          </a>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** Un lien `tel:` ne tolère ni espace ni parenthèse ; le `+` initial, lui,
+ * doit être conservé, sans quoi l'indicatif pays est perdu. */
+function telHref(value: string): string {
+  const digits = value.replace(/[^\d+]/g, "");
+  return `tel:${digits}`;
 }

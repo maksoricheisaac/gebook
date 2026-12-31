@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Building2, ShieldCheck, UserRound, type LucideIcon } from "lucide-react";
+import { Building2, Globe, ShieldCheck, UserRound, type LucideIcon } from "lucide-react";
 
 import { cn } from "@gebook/shared/utils/utils";
 
@@ -10,12 +10,20 @@ interface SettingsTab {
   href: string;
   label: string;
   icon: LucideIcon;
+  /** Onglet réservé aux administrateurs de la plateforme. */
+  platformOnly?: boolean;
 }
 
 const TABS: SettingsTab[] = [
   { href: "/parametres", label: "Espace", icon: Building2 },
   { href: "/parametres/profil", label: "Mon profil", icon: UserRound },
   { href: "/parametres/securite", label: "Sécurité", icon: ShieldCheck },
+  {
+    href: "/parametres/site-public",
+    label: "Site public",
+    icon: Globe,
+    platformOnly: true,
+  },
 ];
 
 /**
@@ -26,16 +34,22 @@ const TABS: SettingsTab[] = [
  * du navigateur. C'est aussi ce qui permet au serveur de ne préparer que les
  * données de l'onglet demandé — l'état de la double authentification n'a rien
  * à faire dans la réponse quand on vient changer le nom de l'espace.
+ *
+ * L'onglet « Site public » n'apparaît qu'aux administrateurs de la plateforme.
+ * La décision vient du serveur, par `isPlatformAdmin` : masquer un onglet ne
+ * protège rien, et la page qu'il ouvre répond elle-même 404 à qui n'y a pas
+ * droit. L'onglet caché évite seulement de montrer une porte fermée.
  */
-export function SettingsTabs() {
+export function SettingsTabs({ isPlatformAdmin }: { isPlatformAdmin: boolean }) {
   const pathname = usePathname();
+  const tabs = TABS.filter((tab) => !tab.platformOnly || isPlatformAdmin);
 
   return (
     <nav
       aria-label="Sections des paramètres"
       className="border-border -mt-2 mb-8 flex gap-1 overflow-x-auto border-b"
     >
-      {TABS.map((tab) => {
+      {tabs.map((tab) => {
         const active = pathname === tab.href;
 
         return (
