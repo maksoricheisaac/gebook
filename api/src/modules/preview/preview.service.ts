@@ -77,6 +77,26 @@ export class PreviewService {
         : STATUS_MAP[pdfFormat.previewStatus];
     const totalPages = pdfFormat?.previewPageCount ?? 0;
 
+    /*
+     * Un ouvrage possédé, ou ouvert par son équipe, n'a pas de plafond de
+     * pages — mais seules `maxRenderPages` ont été rasterisées au
+     * téléversement. Sans cette relance, un lecteur qui a payé un roman de
+     * trois cents pages s'arrête à la soixantième.
+     *
+     * Restreint à ces trois modes, et jamais ouvert à un visiteur : déclencher
+     * un rendu depuis une requête anonyme donnerait à n'importe qui de quoi
+     * occuper le serveur. Un ouvrage gratuit a lui aussi `maxPages: null`,
+     * et c'est précisément pourquoi le test porte sur le mode et non sur le
+     * plafond.
+     */
+    const seesEveryPage =
+      policy.mode === 'owned' ||
+      policy.mode === 'author' ||
+      policy.mode === 'admin';
+    if (pdfFormat && !needsGeneration && status === 'ready' && seesEveryPage) {
+      this.generation.extendInBackground(pdfFormat.id);
+    }
+
     const allowedPages =
       status === 'ready'
         ? policy.maxPages === null

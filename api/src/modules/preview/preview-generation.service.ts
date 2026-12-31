@@ -30,6 +30,17 @@ import { PdfRasterizerService } from './pdf-rasterizer.service';
 export class PreviewGenerationService {
   private readonly logger = new Logger(PreviewGenerationService.name);
   private readonly running = new Set<string>();
+  /**
+   * Formats dont on sait déjà que toutes les pages du PDF sont rendues.
+   *
+   * Évite de relire le fichier à chaque ouverture d'un ouvrage possédé, dans
+   * le seul cas ambigu : `previewPageCount` exactement égal au plafond, qui
+   * peut aussi bien signifier « le PDF fait précisément ce nombre de pages »
+   * que « le rendu s'est arrêté au plafond ». Mémoire de processus, comme
+   * `running` : un redémarrage coûte une relecture par format, pas une
+   * reconversion.
+   */
+  private readonly complete = new Set<string>();
 
   constructor(
     private readonly prisma: PrismaService,
@@ -53,6 +64,134 @@ export class PreviewGenerationService {
         );
       })
       .finally(() => this.running.delete(workFormatId));
+  }
+
+  /**
+   * Rend la tranche de pages suivante d'un format déjà prévisualisable.
+   *
+   * Un ouvrage acheté — ou ouvert par son équipe éditoriale — n'a pas de
+   * plafond de pages consultables : `resolvePreviewPolicy()` lui renvoie
+   * `maxPages: null`. Mais seules `maxRenderPages` pages ont été rasterisées
+   * au téléversement, si bien qu'un lecteur qui avait payé un roman de trois
+   * cents pages s'arrêtait net à la soixantième, sans que rien ne le lui dise.
+   *
+   * L'extension se fait par tranches de `maxRenderPages`, jamais d'un coup :
+   * le brief §6 interdit la conversion illimitée, et c'est ce plafond-là que
+   * la tranche respecte. Chaque ouverture en ajoute une ; la lecture en cours
+   * n'attend rien, elle sert les pages déjà rendues.
+   *
+   * Les pages existantes ne sont pas supprimées — contrairement à
+   * `generate()`, le fichier n'a pas changé : on ajoute à la suite.
+   */
+  extendInBackground(workFormatId: string): void {
+    if (this.complete.has(workFormatId) || this.running.has(workFormatId)) {
+      return;
+    }
+    this.running.add(workFormatId);
+    void this.extend(workFormatId)
+      .catch((error: unknown) => {
+        this.logger.error(
+          `Extension de preview inattendue en échec pour le format ${workFormatId}.`,
+          error instanceof Error ? error.stack : undefined,
+        );
+      })
+      .finally(() => this.running.delete(workFormatId));
+  }
+
+  private async extend(workFormatId: string): Promise<void> {
+    const format = await this.loadRenderableFormat(workFormatId);
+    if (!format) return;
+
+    const file = format.files[0];
+    if (!file) return;
+
+    const rendered = format.previewPageCount ?? 0;
+    if (rendered === 0) return;
+
+    const buffer = await this.storage.readPrivate(file.storagePath);
+    const settings = await this.previewSettings.get();
+    const totalPages = await this.rasterizer.pageCount(buffer);
+
+    if (rendered >= totalPages) {
+      this.complete.add(workFormatId);
+      return;
+    }
+
+    const upTo = Math.min(totalPages, rendered + settings.maxRenderPages);
+
+    try {
+      await this.renderRange(
+        format.workId,
+        workFormatId,
+        buffer,
+        rendered + 1,
+        upTo,
+      );
+      await this.prisma.withRlsContext(SYSTEM_CONTEXT, (tx) =>
+        tx.workFormat.update({
+          where: { id: workFormatId },
+          data: { previewPageCount: upTo, previewGeneratedAt: new Date() },
+        }),
+      );
+      if (upTo >= totalPages) {
+        this.complete.add(workFormatId);
+      }
+    } catch (error) {
+      // Une extension qui échoue ne doit PAS faire passer le format en
+      // `failed` : les pages déjà rendues restent parfaitement lisibles, et
+      // marquer l'échec priverait le lecteur de l'aperçu qu'il avait.
+      this.logger.error(
+        `Extension de preview en échec pour le format ${workFormatId} (pages ${rendered + 1}-${upTo}).`,
+        error instanceof Error ? error.stack : undefined,
+      );
+    }
+  }
+
+  private async loadRenderableFormat(workFormatId: string) {
+    const format = await this.prisma.withRlsContext(SYSTEM_CONTEXT, (tx) =>
+      tx.workFormat.findUnique({
+        where: { id: workFormatId },
+        include: {
+          files: {
+            where: { fileType: 'full', isActive: true },
+            orderBy: { createdAt: 'desc' },
+            take: 1,
+          },
+        },
+      }),
+    );
+
+    return !format || format.formatType !== 'pdf' ? null : format;
+  }
+
+  /** Rasterise et range les pages `from` à `to` incluses. */
+  private async renderRange(
+    workId: string,
+    workFormatId: string,
+    buffer: Buffer,
+    from: number,
+    to: number,
+  ): Promise<void> {
+    for (let pageNumber = from; pageNumber <= to; pageNumber += 1) {
+      const rendered = await this.rasterizer.renderPage(buffer, pageNumber);
+      const stored = await this.storage.storePrivate(
+        rendered.buffer,
+        `works/${workId}/formats/${workFormatId}/preview`,
+        'webp',
+      );
+
+      await this.prisma.withRlsContext(SYSTEM_CONTEXT, (tx) =>
+        tx.workPreviewPage.create({
+          data: {
+            workFormatId,
+            pageNumber,
+            storagePath: stored.storagePath,
+            width: rendered.width,
+            height: rendered.height,
+          },
+        }),
+      );
+    }
   }
 
   private async generate(workFormatId: string): Promise<void> {
@@ -100,25 +239,16 @@ export class PreviewGenerationService {
         tx.workPreviewPage.deleteMany({ where: { workFormatId } }),
       );
 
-      for (let pageNumber = 1; pageNumber <= pagesToRender; pageNumber += 1) {
-        const rendered = await this.rasterizer.renderPage(buffer, pageNumber);
-        const stored = await this.storage.storePrivate(
-          rendered.buffer,
-          `works/${format.workId}/formats/${workFormatId}/preview`,
-          'webp',
-        );
-
-        await this.prisma.withRlsContext(SYSTEM_CONTEXT, (tx) =>
-          tx.workPreviewPage.create({
-            data: {
-              workFormatId,
-              pageNumber,
-              storagePath: stored.storagePath,
-              width: rendered.width,
-              height: rendered.height,
-            },
-          }),
-        );
+      this.complete.delete(workFormatId);
+      await this.renderRange(
+        format.workId,
+        workFormatId,
+        buffer,
+        1,
+        pagesToRender,
+      );
+      if (pagesToRender >= totalPages) {
+        this.complete.add(workFormatId);
       }
 
       await this.prisma.withRlsContext(SYSTEM_CONTEXT, (tx) =>
