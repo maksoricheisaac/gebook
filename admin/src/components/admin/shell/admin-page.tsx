@@ -38,6 +38,17 @@ export function AdminPageHeader({
  * Une carte, pas quinze : le back-office regroupe par bloc fonctionnel plutôt
  * que d'entourer chaque champ.
  */
+/*
+ * Les trois primitives ci-dessous prennent `card-surface`, la carte du
+ * système (`base.css`) : rayon de carte et ombre douce, sans filet. Elles
+ * portaient un filet PLUS un fond, c'est-à-dire deux fois le même bord dès
+ * qu'une ombre s'y ajoutait — et surtout une carte différente de celle du
+ * site public, pour un objet qui est le même.
+ *
+ * C'est la seule retouche qui se voie sur les trente-trois écrans du
+ * back-office à la fois : panneau, tuile de synthèse et panneau de tableau
+ * sont ce dont chaque page est faite.
+ */
 export function AdminPanel({
   title,
   description,
@@ -52,7 +63,7 @@ export function AdminPanel({
   className?: string;
 }) {
   return (
-    <section className={cn("border-border bg-card rounded-card border", className)}>
+    <section className={cn("card-surface", className)}>
       {title && (
         <div className="border-border flex flex-wrap items-center justify-between gap-3 border-b px-5 py-4">
           <div>
@@ -118,7 +129,7 @@ export function AdminStatCard({
      * d'un cran et la rangée de chiffres ne s'alignait plus. La légende est
      * poussée en pied pour la même raison.
      */
-    <div className="border-border bg-card rounded-card flex h-full flex-col border p-5">
+    <div className="card-surface flex h-full flex-col p-5">
       <dt className="type-overline text-muted-foreground flex min-h-8 items-start gap-1.5">
         {Icon && <Icon aria-hidden className="mt-0.5 size-3.5 shrink-0" />}
         {label}
@@ -146,7 +157,7 @@ export function AdminTablePanel({
   children: React.ReactNode;
 }) {
   return (
-    <section className="border-border bg-card overflow-hidden rounded-card border">
+    <section className="card-surface overflow-hidden">
       <div className="border-border flex flex-wrap items-center justify-between gap-3 border-b px-5 py-4">
         <div>
           <h2 className="type-panel text-secondary">{title}</h2>

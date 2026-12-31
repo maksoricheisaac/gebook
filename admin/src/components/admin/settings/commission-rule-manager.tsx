@@ -397,7 +397,7 @@ export function CommissionRuleManager() {
               </Field>
 
               {isEditingAuthorRule ? (
-                <div className="border-border bg-paper-100/70 type-secondary rounded-md border p-3 sm:col-span-2">
+                <div className="border-border bg-paper-100/70 type-secondary rounded-card border p-3 sm:col-span-2">
                   Portée : propre à {editing?.author?.penName ?? "un auteur"} — non
                   modifiable depuis cette page (aucun sélecteur d’auteur global ici).
                 </div>
@@ -412,7 +412,7 @@ export function CommissionRuleManager() {
                   >
                     <select
                       {...register("scope")}
-                      className="border-border bg-card focus-visible:ring-primary/40 h-11 w-full rounded-md border px-3 text-sm focus-visible:ring-2 focus-visible:outline-none"
+                      className="border-border bg-card focus-visible:ring-primary/40 h-11 w-full rounded-field border px-3 text-sm focus-visible:ring-2 focus-visible:outline-none"
                     >
                       <option value="global">Générale (tous les tenants)</option>
                       <option value="tenant">Un tenant précis</option>
@@ -430,7 +430,7 @@ export function CommissionRuleManager() {
                     >
                       <select
                         {...register("tenantId")}
-                        className="border-border bg-card focus-visible:ring-primary/40 h-11 w-full rounded-md border px-3 text-sm focus-visible:ring-2 focus-visible:outline-none"
+                        className="border-border bg-card focus-visible:ring-primary/40 h-11 w-full rounded-field border px-3 text-sm focus-visible:ring-2 focus-visible:outline-none"
                       >
                         <option value="">— Choisir —</option>
                         {tenants.map((tenant) => (
@@ -452,7 +452,7 @@ export function CommissionRuleManager() {
                     >
                       <select
                         {...register("tenantType")}
-                        className="border-border bg-card focus-visible:ring-primary/40 h-11 w-full rounded-md border px-3 text-sm focus-visible:ring-2 focus-visible:outline-none"
+                        className="border-border bg-card focus-visible:ring-primary/40 h-11 w-full rounded-field border px-3 text-sm focus-visible:ring-2 focus-visible:outline-none"
                       >
                         <option value="">— Choisir —</option>
                         {Object.entries(TENANT_TYPE_LABELS).map(([value, label]) => (
@@ -474,7 +474,7 @@ export function CommissionRuleManager() {
               >
                 <select
                   {...register("commissionType")}
-                  className="border-border bg-card focus-visible:ring-primary/40 h-11 w-full rounded-md border px-3 text-sm focus-visible:ring-2 focus-visible:outline-none"
+                  className="border-border bg-card focus-visible:ring-primary/40 h-11 w-full rounded-field border px-3 text-sm focus-visible:ring-2 focus-visible:outline-none"
                 >
                   <option value="percentage">Pourcentage</option>
                   <option value="fixed">Montant fixe (par exemplaire)</option>
@@ -498,7 +498,7 @@ export function CommissionRuleManager() {
               >
                 <select
                   {...register("calculationBase")}
-                  className="border-border bg-card focus-visible:ring-primary/40 h-11 w-full rounded-md border px-3 text-sm focus-visible:ring-2 focus-visible:outline-none"
+                  className="border-border bg-card focus-visible:ring-primary/40 h-11 w-full rounded-field border px-3 text-sm focus-visible:ring-2 focus-visible:outline-none"
                 >
                   <option value="after_provider_fee">
                     Net après frais du prestataire
@@ -525,7 +525,7 @@ export function CommissionRuleManager() {
                 >
                   <select
                     {...register("status")}
-                    className="border-border bg-card focus-visible:ring-primary/40 h-11 w-full rounded-md border px-3 text-sm focus-visible:ring-2 focus-visible:outline-none"
+                    className="border-border bg-card focus-visible:ring-primary/40 h-11 w-full rounded-field border px-3 text-sm focus-visible:ring-2 focus-visible:outline-none"
                   >
                     <option value="active">Active</option>
                     <option value="inactive">Inactive</option>

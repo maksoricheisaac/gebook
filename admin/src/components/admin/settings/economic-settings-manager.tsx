@@ -64,7 +64,7 @@ export function EconomicSettingsManager() {
   return (
     <div className="space-y-6">
       {settings && settings.undefinedKeys.length > 0 && (
-        <div className="border-warning/40 bg-warning-muted text-warning flex items-start gap-2.5 rounded-md border px-4 py-3 text-sm">
+        <div className="border-warning/40 bg-warning-muted text-warning flex items-start gap-2.5 rounded-card border px-4 py-3 text-sm">
           <AlertTriangle aria-hidden className="mt-0.5 size-4 shrink-0" />
           <p>
             Pas encore défini :{" "}
@@ -231,7 +231,7 @@ function PriceSimulator({ defaultFeePercent }: { defaultFeePercent: string }) {
         </Field>
       </div>
 
-      <div className="border-border mt-5 divide-y rounded-md border">
+      <div className="border-border mt-5 divide-y rounded-card border">
         <SimulatorRow label="Prix du livre" value={split.price} />
         <SimulatorRow label="Frais de paiement" value={-split.fee} negative />
         <SimulatorRow label="Commission GeBook" value={-split.commission} negative />

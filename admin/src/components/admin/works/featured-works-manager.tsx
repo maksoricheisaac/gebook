@@ -172,7 +172,7 @@ export function FeaturedWorksManager() {
                   </td>
                   <td>
                     <div className="flex items-center gap-3">
-                      <div className="bg-paper-200 ring-ink-900/10 relative h-14 w-10 shrink-0 overflow-hidden rounded-sm ring-1">
+                      <div className="bg-paper-200 ring-ink-900/10 relative h-14 w-10 shrink-0 overflow-hidden rounded-cover ring-1">
                         {work.coverPath && (
                           // eslint-disable-next-line @next/next/no-img-element -- vignette d'administration
                           <img

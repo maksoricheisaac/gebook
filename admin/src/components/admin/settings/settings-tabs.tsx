@@ -47,7 +47,14 @@ export function SettingsTabs({ isPlatformAdmin }: { isPlatformAdmin: boolean }) 
   return (
     <nav
       aria-label="Sections des paramètres"
-      className="border-border -mt-2 mb-8 flex gap-1 overflow-x-auto border-b"
+      /*
+       * `overflow-y-hidden` en plus de `overflow-x-auto` : sans lui, le
+       * débordement horizontal autorisé rend l'axe vertical « auto » lui
+       * aussi, et Windows affiche une barre de défilement verticale parasite
+       * à droite des onglets pour le pixel de bordure basse. Même correctif
+       * que `admin-tabs.tsx`, qui l'avait reçu sans que ce jumeau le reçoive.
+       */
+      className="border-border -mt-2 mb-8 flex gap-1 overflow-x-auto overflow-y-hidden border-b"
     >
       {tabs.map((tab) => {
         const active = pathname === tab.href;

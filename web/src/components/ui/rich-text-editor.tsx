@@ -25,17 +25,27 @@ import { cn } from "@gebook/shared/utils/utils";
 import { normalizeRichText } from "@gebook/shared/utils/rich-text";
 
 /**
- * Nuancier de marque — les mêmes teintes que `app/globals.css` (`--ink-700`,
- * `--leaf-700`, `--gold-500`, `--clay-600`), pas un sélecteur de couleur
- * libre : un texte éditorial reste sobre, et cinq teintes cohérentes suffisent
- * à ce que « couleurs » demandait sans ouvrir la porte à n'importe quoi.
+ * Nuancier de marque, pas un sélecteur de couleur libre : un texte éditorial
+ * reste sobre, et cinq teintes cohérentes suffisent à ce que « couleurs »
+ * demandait sans ouvrir la porte à n'importe quoi.
+ *
+ * Seul endroit du produit où une couleur est écrite en dur, et c'est inévitable :
+ * Tiptap sérialise `style="color: …"` dans le HTML éditorial enregistré en base,
+ * donc un `var(--ink-900)` y serait figé au moment de la saisie et ne suivrait
+ * plus le thème. Les valeurs ci-dessous recopient donc les jetons de
+ * `packages/shared/src/styles/tokens.css` : `--ink-950`, `--ink-900`,
+ * `--leaf-700`, `--gold-700` et `--clay-700`. Ce sont les variantes foncées de
+ * chaque famille : le jaune de marque (`--gold-500`) et le rouge de marque
+ * (`--clay-600`) ne tiennent pas le 4,5:1 en texte sur fond blanc.
+ *
+ * À revérifier à chaque fois que ces jetons bougent : rien ici ne le signalera.
  */
 const COLOR_SWATCHES: { label: string; value: string }[] = [
-  { label: "Encre", value: "#04182f" },
-  { label: "Marine", value: "#07315f" },
-  { label: "Feuille", value: "#05603a" },
-  { label: "Or", value: "#d99b12" },
-  { label: "Terre cuite", value: "#a8321f" },
+  { label: "Encre", value: "#01101f" },
+  { label: "Marine", value: "#042a56" },
+  { label: "Feuille", value: "#0a6e39" },
+  { label: "Or", value: "#8a6305" },
+  { label: "Terre cuite", value: "#b01318" },
 ];
 
 const EDITOR_CONTENT_CLASS = cn(
@@ -138,7 +148,7 @@ export function RichTextEditor({
   return (
     <div
       className={cn(
-        "border-input bg-card rounded-md border",
+        "border-input bg-card rounded-field border",
         "transition-[border-color,box-shadow] duration-[var(--duration-fast)] ease-[var(--ease-out)]",
         "focus-within:border-ring focus-within:ring-ring/30 focus-within:ring-[3px]",
         ariaInvalid && "border-destructive ring-destructive/20 ring-[3px]",
@@ -317,7 +327,7 @@ function ToolbarButton({
       disabled={disabled}
       onClick={onClick}
       className={cn(
-        "text-muted-foreground grid size-8 shrink-0 cursor-pointer place-items-center rounded-sm",
+        "text-muted-foreground grid size-8 shrink-0 cursor-pointer place-items-center rounded-field",
         "hover:bg-muted hover:text-secondary transition-colors duration-[var(--duration-fast)]",
         "focus-visible:ring-ring/40 focus-visible:ring-[3px] focus-visible:outline-none",
         "disabled:pointer-events-none disabled:opacity-40",

@@ -109,7 +109,7 @@ export function AdminTabs<K extends string>({
             {tab.badge && (
               <span
                 className={cn(
-                  "tnum rounded-field px-1.5 py-0.5 text-[0.6875rem] leading-none font-semibold",
+                  "tnum rounded-field px-1.5 py-0.5 text-xs leading-none font-semibold",
                   tab.tone === "warning"
                     ? "bg-destructive/10 text-destructive"
                     : "bg-paper-200 text-muted-foreground",

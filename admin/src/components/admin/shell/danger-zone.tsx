@@ -60,7 +60,7 @@ export function DangerZone() {
         title="Zone de danger (Superadmin)"
         description="Cette section permet d'effectuer des opérations destructrices sur l'ensemble de la plateforme. Ces actions sont irréversibles."
       >
-        <div className="border-destructive/20 bg-destructive/5 flex flex-col gap-4 rounded-md border p-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="border-destructive/20 bg-destructive/5 flex flex-col gap-4 rounded-card border p-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h4 className="text-destructive flex items-center gap-2 text-sm font-semibold">
               <TriangleAlert className="size-4" />

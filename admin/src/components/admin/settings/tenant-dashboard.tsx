@@ -241,7 +241,7 @@ export function TenantDashboard() {
             </p>
             <div className="border-border bg-card rounded-card border p-5">
               {isTimeseriesLoading ? (
-                <div className="bg-paper-200 h-64 w-full animate-pulse rounded-md" />
+                <div className="bg-paper-200 h-64 w-full animate-pulse rounded-card" />
               ) : isTimeseriesError || !timeseries ? (
                 <ErrorState
                   description="Le graphe n’a pas pu être chargé."
@@ -287,7 +287,7 @@ export function TenantDashboard() {
                   {Array.from({ length: 3 }).map((_, index) => (
                     <div
                       key={index}
-                      className="bg-paper-200 h-10 animate-pulse rounded-md"
+                      className="bg-paper-200 h-10 animate-pulse rounded-field"
                     />
                   ))}
                 </div>
@@ -339,7 +339,7 @@ export function TenantDashboard() {
                   {Array.from({ length: 3 }).map((_, index) => (
                     <div
                       key={index}
-                      className="bg-paper-200 h-10 animate-pulse rounded-md"
+                      className="bg-paper-200 h-10 animate-pulse rounded-field"
                     />
                   ))}
                 </div>

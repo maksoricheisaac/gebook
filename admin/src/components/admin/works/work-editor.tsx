@@ -104,7 +104,7 @@ export function WorkFicheForm({ workId }: { workId: string }) {
     <div className="space-y-6">
       <div className="grid gap-6 lg:grid-cols-[minmax(0,15rem)_minmax(0,1fr)] lg:items-start">
         <AdminPanel title="Couverture">
-          <div className="bg-paper-200 ring-ink-900/10 relative aspect-2/3 overflow-hidden rounded-sm ring-1">
+          <div className="bg-paper-200 ring-ink-900/10 relative aspect-2/3 overflow-hidden rounded-cover ring-1">
             {work.coverPath ? (
               // eslint-disable-next-line @next/next/no-img-element -- aperçu d'administration
               <img

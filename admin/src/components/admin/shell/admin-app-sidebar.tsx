@@ -96,7 +96,7 @@ export function AdminAppSidebar({ isPlatformAdmin }: { isPlatformAdmin: boolean 
         <Link
           href="/"
           aria-label="GeBook — retour à l’accueil"
-          className="bg-paper-50 text-secondary hidden size-8 place-items-center rounded-md text-sm font-semibold group-data-[collapsible=icon]:grid"
+          className="bg-paper-50 text-secondary hidden size-8 place-items-center rounded-field text-sm font-semibold group-data-[collapsible=icon]:grid"
         >
           <span aria-hidden>G</span>
         </Link>
@@ -113,7 +113,7 @@ export function AdminAppSidebar({ isPlatformAdmin }: { isPlatformAdmin: boolean 
           <div className="flex items-center gap-2.5 group-data-[collapsible=icon]:hidden">
             <span
               aria-hidden
-              className="bg-ink-700 grid size-8 shrink-0 place-items-center rounded-md text-xs font-semibold text-white"
+              className="bg-ink-700 grid size-8 shrink-0 place-items-center rounded-field text-xs font-semibold text-white"
             >
               {initials(activeTenant.tenantName)}
             </span>

@@ -40,7 +40,9 @@ export function Logo({
 
   if (variant === "plaque") {
     return (
-      <span className="bg-paper-50 inline-flex w-fit rounded-md px-3 py-2">{image}</span>
+      <span className="bg-paper-50 inline-flex w-fit rounded-field px-3 py-2">
+        {image}
+      </span>
     );
   }
 
@@ -61,7 +63,7 @@ export function LogoLink({
     <Link
       href="/"
       aria-label="GeBook — retour à l’accueil"
-      className="rounded-md focus-visible:outline-2 focus-visible:outline-offset-4"
+      className="rounded-field focus-visible:outline-2 focus-visible:outline-offset-4"
     >
       <Logo variant={variant} className={className} priority={priority} />
     </Link>

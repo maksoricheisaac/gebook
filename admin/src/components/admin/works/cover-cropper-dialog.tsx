@@ -82,7 +82,7 @@ export function CoverCropperDialog({
 
         <DialogBody className="space-y-4">
           {imageSrc && (
-            <div className="bg-paper-200 relative h-96 w-full overflow-hidden rounded-md">
+            <div className="bg-paper-200 relative h-96 w-full overflow-hidden rounded-card">
               <Cropper
                 image={imageSrc}
                 crop={crop}

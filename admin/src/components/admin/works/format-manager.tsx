@@ -79,12 +79,14 @@ export function FormatManager({ workId }: { workId: string }) {
             <Skeleton className="h-16 w-full" />
           </div>
         ) : formats?.length === 0 ? (
-          <p className="border-border-strong text-muted-foreground rounded-md border border-dashed px-4 py-8 text-center text-sm">
+          /* Le filet discontinu a quitté le système en phase 2 : une liste
+             vide est une réponse, pas un emplacement vacant. */
+          <p className="border-border text-muted-foreground rounded-card border px-4 py-8 text-center text-sm">
             Aucun format pour le moment. Cette œuvre ne peut pas être commandée tant
             qu’aucun format n’est ajouté.
           </p>
         ) : (
-          <ul className="divide-border border-border divide-y rounded-md border">
+          <ul className="divide-border border-border divide-y rounded-card border">
             {formats?.map((format) => (
               <li
                 key={format.id}
@@ -287,7 +289,9 @@ export function FormatManager({ workId }: { workId: string }) {
             event.preventDefault();
             createFormat.mutate(newFormat);
           }}
-          className="border-border-strong flex flex-wrap items-end gap-4 rounded-md border border-dashed p-4"
+          /* Encart de saisie : le fond alterné dit « zone à remplir » sans
+             recourir au filet discontinu que le système a retiré. */
+          className="border-border bg-surface-alt rounded-card flex flex-wrap items-end gap-4 border p-4"
         >
           <Field id="new-format-type" label="Format" className="w-40">
             <Select
@@ -387,7 +391,10 @@ export function FormatManager({ workId }: { workId: string }) {
 function PreviewStatusBadge({ format }: { format: WorkFormat }) {
   if (format.previewStatus === "ready") {
     return (
-      <Badge variant="success">Aperçu prêt ({format.previewPageCount ?? 0} pages)</Badge>
+      <Badge variant="success">
+        Aperçu prêt ({format.previewPageCount ?? 0} page
+        {(format.previewPageCount ?? 0) > 1 ? "s" : ""})
+      </Badge>
     );
   }
   if (format.previewStatus === "pending") {

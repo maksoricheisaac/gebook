@@ -207,12 +207,12 @@ export function TenantSettingsManager() {
               <img
                 src={resolveAssetUrl(profile.logoPath)!}
                 alt=""
-                className="ring-border bg-paper-100 size-16 rounded-md object-contain ring-1"
+                className="ring-border bg-paper-100 size-16 rounded-cover object-contain ring-1"
               />
             ) : (
               <span
                 aria-hidden
-                className="bg-paper-200 text-ink-600 grid size-16 place-items-center rounded-md text-xs"
+                className="bg-paper-200 text-ink-600 grid size-16 place-items-center rounded-cover text-xs"
               >
                 Aucun
               </span>
@@ -250,12 +250,12 @@ export function TenantSettingsManager() {
               <img
                 src={resolveAssetUrl(profile.coverPath)!}
                 alt=""
-                className="ring-border bg-paper-100 h-16 w-28 rounded-md object-cover ring-1"
+                className="ring-border bg-paper-100 h-16 w-28 rounded-cover object-cover ring-1"
               />
             ) : (
               <span
                 aria-hidden
-                className="bg-paper-200 text-ink-600 grid h-16 w-28 place-items-center rounded-md text-xs"
+                className="bg-paper-200 text-ink-600 grid h-16 w-28 place-items-center rounded-cover text-xs"
               >
                 Aucune
               </span>
@@ -507,7 +507,7 @@ function SocialLink({ href, label }: { href: string; label: string }) {
       href={href}
       target="_blank"
       rel="noreferrer"
-      className="border-border text-secondary hover:border-primary/40 hover:text-primary inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-sm transition-colors"
+      className="border-border text-secondary hover:border-primary/40 hover:text-primary inline-flex items-center gap-1.5 rounded-field border px-2.5 py-1.5 text-sm transition-colors"
     >
       <Link2 aria-hidden className="size-3.5" />
       {label}

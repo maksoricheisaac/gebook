@@ -138,7 +138,7 @@ export function PlatformDashboard({
               />
             </AdminStatGrid>
 
-            <div className="border-border bg-card mt-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border p-5">
+            <div className="border-border bg-card mt-4 flex flex-wrap items-center justify-between gap-3 rounded-card border p-5">
               <div>
                 <p className="type-overline text-muted-foreground">Solde disponible</p>
                 <p className="type-secondary mt-0.5">
@@ -162,7 +162,7 @@ export function PlatformDashboard({
         </p>
         <div className="border-border bg-card rounded-card border p-5">
           {isTimeseriesLoading ? (
-            <div className="bg-paper-200 h-64 w-full animate-pulse rounded-md" />
+            <div className="bg-paper-200 h-64 w-full animate-pulse rounded-card" />
           ) : isTimeseriesError || !timeseries ? (
             <ErrorState
               description="Le graphe n’a pas pu être chargé."

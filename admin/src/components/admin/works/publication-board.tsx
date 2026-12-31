@@ -129,7 +129,10 @@ function PublicationColumn({
         {isLoading ? (
           <div className="space-y-3">
             {Array.from({ length: 2 }).map((_, index) => (
-              <div key={index} className="bg-paper-200 h-16 animate-pulse rounded-md" />
+              <div
+                key={index}
+                className="bg-paper-200 h-16 animate-pulse rounded-field"
+              />
             ))}
           </div>
         ) : isError || !data ? (
@@ -162,7 +165,7 @@ function PublicationColumn({
                 <li key={work.id}>
                   <Link
                     href={`/works/${work.id}`}
-                    className="border-border hover:bg-muted/60 block rounded-md border px-3.5 py-3 transition-colors duration-[var(--duration-fast)]"
+                    className="border-border hover:bg-muted/60 block rounded-field border px-3.5 py-3 transition-colors duration-[var(--duration-fast)]"
                   >
                     <span className="text-secondary block truncate text-sm font-semibold">
                       {work.title}

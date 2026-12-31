@@ -70,7 +70,7 @@ export function LocaleTabs({
         >
           English
           {!isEnTranslated && (
-            <Badge variant="neutral" className="py-0.5 pr-2 pl-1.5 text-[0.6875rem]">
+            <Badge variant="neutral" className="py-0.5 pr-2 pl-1.5 text-xs">
               Non traduit
             </Badge>
           )}

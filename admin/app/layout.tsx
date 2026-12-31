@@ -33,8 +33,14 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
+/*
+ * `themeColor` aligne la barre d'adresse mobile sur ce qu'elle touche : la
+ * barre supérieure du back-office, qui est en `bg-card` — le blanc de
+ * `--paper-000`. L'ancienne valeur `#fafaf8` datait de la palette d'avant la
+ * refonte et ne correspondait plus à aucun jeton.
+ */
 export const viewport: Viewport = {
-  themeColor: "#fafaf8",
+  themeColor: "#ffffff",
   colorScheme: "light",
 };
 

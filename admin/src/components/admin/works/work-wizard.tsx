@@ -258,7 +258,7 @@ export function WorkWizard() {
                   >
                     <span
                       className={cn(
-                        "tnum grid size-5 shrink-0 place-items-center rounded-full text-[0.6875rem] font-semibold",
+                        "tnum grid size-5 shrink-0 place-items-center rounded-full text-xs font-semibold",
                         needsFix
                           ? "bg-destructive/10 text-destructive"
                           : isPast && !hasAdvice
@@ -454,7 +454,7 @@ export function WorkWizard() {
                 </p>
               ) : (
                 <div className="flex flex-wrap items-start gap-6">
-                  <div className="bg-paper-200 ring-ink-900/10 relative aspect-2/3 w-40 overflow-hidden rounded-sm ring-1">
+                  <div className="bg-paper-200 ring-ink-900/10 relative aspect-2/3 w-40 overflow-hidden rounded-cover ring-1">
                     {wizard.work?.coverPath ? (
                       // eslint-disable-next-line @next/next/no-img-element -- aperçu d'administration
                       <img

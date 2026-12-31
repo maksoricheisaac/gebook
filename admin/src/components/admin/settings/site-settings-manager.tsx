@@ -109,7 +109,7 @@ export function SiteSettingsManager() {
       )}
     >
       {nothingFilled && (
-        <div className="border-border bg-muted text-muted-foreground flex items-start gap-2.5 rounded-md border px-4 py-3 text-sm">
+        <div className="border-border bg-muted text-muted-foreground flex items-start gap-2.5 rounded-card border px-4 py-3 text-sm">
           <Info aria-hidden className="mt-0.5 size-4 shrink-0" />
           <p>
             Aucune coordonnée n’est renseignée : le pied de page du site public n’en
