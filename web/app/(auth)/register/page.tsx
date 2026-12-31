@@ -19,7 +19,7 @@ export const metadata: Metadata = {
 };
 
 export default async function RegisterPage(props: PageProps<"/register">) {
-  const { redirectTo } = await props.searchParams;
+  const { redirect: redirectTo } = await props.searchParams;
   const redirectPath = safeRedirectPath(redirectTo);
   // Étape 2 bis du tunnel d'achat — voir la page de connexion.
   const inCheckout = isCheckoutReturn(redirectPath);

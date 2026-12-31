@@ -20,9 +20,11 @@ export default async function CartPage() {
   const user = await getCurrentUser();
 
   return (
-    <Container size="wide" className="pb-20">
-      <CheckoutSteps current="Récapitulatif" className="mt-6" />
-      <CartRecap isAuthenticated={user !== null} />
-    </Container>
+    <>
+      <CheckoutSteps current="Récapitulatif" />
+      <Container size="wide" className="pb-20">
+        <CartRecap isAuthenticated={user !== null} />
+      </Container>
+    </>
   );
 }

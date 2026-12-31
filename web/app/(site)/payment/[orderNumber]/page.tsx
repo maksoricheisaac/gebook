@@ -61,28 +61,27 @@ export default async function PaymentPage(props: PageProps<"/payment/[orderNumbe
     stage === "choose_method" || stage === "failed" || stage === "cancelled";
 
   return (
-    <Container size="wide" className="pb-20">
-      <CheckoutSteps
-        current={stage === "succeeded" ? "Confirmation" : "Paiement"}
-        className="mt-6"
-      />
+    <>
+      <CheckoutSteps current={stage === "succeeded" ? "Confirmation" : "Paiement"} />
 
-      <PaymentFlow
-        orderNumber={order.orderNumber}
-        orderStatus={order.status}
-        totalAmount={order.totalAmount}
-        itemsLabel={orderItemsLabel(order.items)}
-        payments={payments}
-        channels={channels}
-      />
+      <Container size="wide" className="pb-20">
+        <PaymentFlow
+          orderNumber={order.orderNumber}
+          orderStatus={order.status}
+          totalAmount={order.totalAmount}
+          itemsLabel={orderItemsLabel(order.items)}
+          payments={payments}
+          channels={channels}
+        />
 
-      {showDetails && (
-        <div className="border-border mx-auto max-w-3xl space-y-10 border-t pt-10 lg:mx-0 lg:max-w-none">
-          <OrderItemsTable order={order} />
-          {order.recipientName && <DeliveryDetails order={order} />}
-        </div>
-      )}
-    </Container>
+        {showDetails && (
+          <div className="border-border mx-auto max-w-3xl space-y-10 border-t pt-10 lg:mx-0 lg:max-w-none">
+            <OrderItemsTable order={order} />
+            {order.recipientName && <DeliveryDetails order={order} />}
+          </div>
+        )}
+      </Container>
+    </>
   );
 }
 
@@ -157,7 +156,7 @@ function DeliveryDetails({ order }: { order: Order }) {
   return (
     <section>
       <h2 className="type-panel text-secondary mb-4">Remise de la commande</h2>
-      <div className="border-border bg-card rounded-card flex items-start gap-3.5 border p-5">
+      <div className="card-surface flex items-start gap-3.5 p-5">
         <MapPin aria-hidden className="text-primary mt-0.5 size-5 shrink-0" />
         <address className="space-y-1 text-sm not-italic">
           <p className="text-secondary font-medium">{order.recipientName}</p>

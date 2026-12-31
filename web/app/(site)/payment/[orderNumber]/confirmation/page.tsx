@@ -78,74 +78,83 @@ export default async function OrderConfirmationPage(
         );
 
   return (
-    <Container size="wide" className="pb-20">
-      <CheckoutSteps current="Confirmation" className="mt-6" />
+    <>
+      <CheckoutSteps current="Confirmation" />
 
-      <div className="mx-auto w-full max-w-2xl py-14">
-        <p className="type-overline bg-success-muted text-success-foreground inline-flex items-center gap-2 rounded-full px-3 py-1">
-          Commande confirmée
-        </p>
-
-        <CheckCircle2 aria-hidden className="text-success mt-8 size-10" />
-
-        <h1 className="type-page text-secondary mt-6 text-balance">
-          Bonne lecture, {user.firstName}
-        </h1>
-
-        <p className="text-muted-foreground mt-4 text-[0.9375rem] leading-relaxed text-pretty">
-          {inLibrary && inLibrary.length > 0
-            ? `${joinTitles(inLibrary.map((item) => item.workTitle))} ${
-                inLibrary.length > 1 ? "sont" : "est"
-              } dans votre bibliothèque. `
-            : ""}
-          Un reçu part à l’adresse {user.email}.
-        </p>
-
-        {/*
-         * Un format imprimé n'entre jamais dans la bibliothèque : il est
-         * préparé puis remis. Le dire ici évite d'attendre un téléchargement
-         * qui ne viendra pas.
-         */}
-        {inLibrary !== null && inLibrary.length < order.items.length && (
-          <p className="text-muted-foreground mt-3 text-sm leading-relaxed text-pretty">
-            {inLibrary.length === 0
-              ? "Vos accès sont en cours d’ouverture ; les formats imprimés, eux, sont préparés par le vendeur puis remis."
-              : "Les autres articles de cette commande sont préparés par le vendeur puis remis."}
+      <Container size="wide" className="pb-20">
+        <div className="mx-auto w-full max-w-2xl py-14">
+          <p className="type-overline bg-success-muted text-success-foreground inline-flex items-center gap-2 rounded-full px-3 py-1">
+            Commande confirmée
           </p>
-        )}
 
-        <dl className="border-border mt-10 divide-y divide-dashed border-y text-sm">
-          <Row label="Référence" value={order.orderNumber} mono />
-          <Row label="Livre" value={orderItemsLabel(order.items)} />
-          <Row
-            label="Montant payé"
-            value={formatPrice(settled?.paidAmount ?? order.totalAmount)}
-            mono
-          />
+          <CheckCircle2 aria-hidden className="text-success mt-8 size-10" />
+
+          <h1 className="type-page text-secondary mt-6 text-balance">
+            Bonne lecture, {user.firstName}
+          </h1>
+
+          <p className="text-muted-foreground mt-4 text-[0.9375rem] leading-relaxed text-pretty">
+            {inLibrary && inLibrary.length > 0
+              ? `${joinTitles(inLibrary.map((item) => item.workTitle))} ${
+                  inLibrary.length > 1 ? "sont" : "est"
+                } dans votre bibliothèque. `
+              : ""}
+            Un reçu part à l’adresse {user.email}.
+          </p>
+
           {/*
-           * Le document validé ajoute ici « Moyen de paiement ». L'opérateur
-           * choisi n'est conservé nulle part côté API : la ligne est absente
-           * plutôt qu'inventée (voir REFONTE_DESIGN_VALIDE.md).
+           * Un format imprimé n'entre jamais dans la bibliothèque : il est
+           * préparé puis remis. Le dire ici évite d'attendre un téléchargement
+           * qui ne viendra pas.
            */}
-          {order.paidAt && <Row label="Date" value={formatDateTime(order.paidAt)} mono />}
-        </dl>
-
-        <div className="mt-10 flex flex-wrap gap-3">
-          {inLibrary && inLibrary.length > 0 && (
-            <Button asChild size="lg">
-              <Link href="/library">Ouvrir ma bibliothèque</Link>
-            </Button>
+          {inLibrary !== null && inLibrary.length < order.items.length && (
+            <p className="text-muted-foreground mt-3 text-sm leading-relaxed text-pretty">
+              {inLibrary.length === 0
+                ? "Vos accès sont en cours d’ouverture ; les formats imprimés, eux, sont préparés par le vendeur puis remis."
+                : "Les autres articles de cette commande sont préparés par le vendeur puis remis."}
+            </p>
           )}
-          <Button
-            asChild
-            size="lg"
-            variant={inLibrary && inLibrary.length > 0 ? "outline" : "default"}
-          >
-            <Link href="/my-orders">Voir la commande</Link>
-          </Button>
+
+          {/*
+           * Le filet discontinu a quitté le système en phase 2 : il annonce
+           * « zone à remplir », ce qu'un reçu n'est pas. Le rappel prend la carte
+           * du système, comme le tableau d'informations d'une fiche livre.
+           */}
+          <dl className="card-surface mt-10 px-5 text-sm sm:px-6">
+            <Row label="Référence" value={order.orderNumber} mono />
+            <Row label="Livre" value={orderItemsLabel(order.items)} />
+            <Row
+              label="Montant payé"
+              value={formatPrice(settled?.paidAmount ?? order.totalAmount)}
+              mono
+            />
+            {/*
+             * Le document validé ajoute ici « Moyen de paiement ». L'opérateur
+             * choisi n'est conservé nulle part côté API : la ligne est absente
+             * plutôt qu'inventée (voir REFONTE_DESIGN_VALIDE.md).
+             */}
+            {order.paidAt && (
+              <Row label="Date" value={formatDateTime(order.paidAt)} mono />
+            )}
+          </dl>
+
+          <div className="mt-10 flex flex-wrap gap-3">
+            {inLibrary && inLibrary.length > 0 && (
+              <Button asChild size="lg">
+                <Link href="/library">Ouvrir ma bibliothèque</Link>
+              </Button>
+            )}
+            <Button
+              asChild
+              size="lg"
+              variant={inLibrary && inLibrary.length > 0 ? "outline" : "default"}
+            >
+              <Link href="/my-orders">Voir la commande</Link>
+            </Button>
+          </div>
         </div>
-      </div>
-    </Container>
+      </Container>
+    </>
   );
 }
 
@@ -181,7 +190,7 @@ function Row({
   mono?: boolean;
 }) {
   return (
-    <div className="flex items-baseline justify-between gap-6 py-3.5">
+    <div className="border-border flex items-baseline justify-between gap-6 border-b py-3.5 last:border-b-0">
       <dt className="text-muted-foreground shrink-0">{label}</dt>
       <dd
         className={`text-secondary text-right font-medium text-pretty${mono ? " tnum" : ""}`}

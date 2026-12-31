@@ -109,7 +109,10 @@ export function PaymentStatusScreen({
         {message}
       </div>
 
-      <dl className="border-border mt-10 divide-y divide-dashed border-y text-left text-sm">
+      {/* Le filet discontinu a quitté le système en phase 2 — voir
+          `states.tsx` : il annonce « zone à remplir », ce que ce rappel n'est
+          pas. */}
+      <dl className="card-surface mt-10 px-5 text-left text-sm sm:px-6">
         <RecapRow label="Commande" value={recap.orderNumber} mono />
         <RecapRow
           label={recap.items.includes(" · ") ? "Livres" : "Livre"}
@@ -137,7 +140,7 @@ function RecapRow({
   mono?: boolean;
 }) {
   return (
-    <div className="flex items-baseline justify-between gap-6 py-3.5">
+    <div className="border-border flex items-baseline justify-between gap-6 border-b py-3.5 last:border-b-0">
       <dt className="text-muted-foreground shrink-0">{label}</dt>
       <dd
         className={cn(

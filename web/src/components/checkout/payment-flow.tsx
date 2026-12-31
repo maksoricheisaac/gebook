@@ -163,9 +163,9 @@ export function PaymentFlow({
       <PaymentStatusScreen
         tone="waiting"
         spin
-        label="Initialisation"
-        title="Nous préparons votre paiement"
-        message="Connexion à votre opérateur. Gardez cette page ouverte."
+        label="Envoi en cours"
+        title="Nous contactons votre opérateur"
+        message="La demande part à l’instant. Gardez cette page ouverte."
         recap={recap}
       />
     );
@@ -195,7 +195,7 @@ export function PaymentFlow({
       <PaymentStatusScreen
         tone="waiting"
         label="Initialisation"
-        title="Nous préparons votre paiement"
+        title="Votre demande attend l’opérateur"
         message="La demande a été ouverte mais l’opérateur ne l’a pas encore prise en compte. Vérifiez où elle en est."
         recap={recap}
         actions={
@@ -558,7 +558,7 @@ function MethodChoice({
       </div>
 
       <aside className="lg:sticky lg:top-24 lg:self-start">
-        <div className="border-border bg-card rounded-card border p-6">
+        <div className="card-surface p-6">
           <h2 className="type-panel text-secondary">Votre commande</h2>
           <p className="text-muted-foreground mt-4 text-sm text-pretty">{itemsLabel}</p>
 
@@ -622,7 +622,7 @@ function ChannelOption({
     <label
       htmlFor={inputId}
       className={cn(
-        "flex cursor-pointer items-center gap-4 rounded-lg border p-4",
+        "rounded-field flex cursor-pointer items-center gap-4 border p-4",
         "transition-[border-color,background-color] duration-[var(--duration-fast)]",
         "has-focus-visible:ring-ring/40 has-focus-visible:ring-[3px]",
         isSelected
@@ -649,8 +649,20 @@ function ChannelOption({
         {isSelected && <span className="size-1.5 rounded-full bg-white" />}
       </span>
       <span className="flex min-w-0 flex-1 flex-col">
-        <span className="text-secondary text-[0.9375rem] font-semibold">
-          {channel.label}
+        {/*
+         * Le pays partage la ligne du nom, et non la colonne de droite : placé
+         * à droite de la rangée entière, il prenait sa part de largeur à la
+         * ligne d'explication, qui tombait alors à cinq lignes sous 390 px.
+         * Ici il ne dispute l'espace qu'au nom de l'opérateur, qui est court.
+         *
+         * Il n'est affiché que parce qu'il distingue réellement deux réseaux
+         * homonymes — « MTN » congolais et béninois dans le même compte.
+         */}
+        <span className="flex flex-wrap items-baseline justify-between gap-x-4">
+          <span className="text-secondary text-[0.9375rem] font-semibold">
+            {channel.label}
+          </span>
+          <span className="type-secondary shrink-0">{channel.countryName}</span>
         </span>
         {/*
          * Le document validé décrit chaque moyen sous son nom (« Validation par
@@ -668,9 +680,6 @@ function ChannelOption({
           </span>
         )}
       </span>
-      {/* Le pays n'est affiché que lorsqu'il distingue réellement deux réseaux
-          homonymes — « MTN » congolais et béninois dans le même compte. */}
-      <span className="type-secondary shrink-0">{channel.countryName}</span>
     </label>
   );
 }
@@ -766,7 +775,7 @@ function SimulationPanel({
   );
 
   return (
-    <div className="border-warning/40 bg-warning-muted/50 mt-8 rounded-md border p-4 text-left">
+    <div className="border-warning/40 bg-warning-muted/50 rounded-card mt-8 border p-4 text-left">
       <p className="text-secondary flex items-start gap-2 text-sm font-semibold">
         <FlaskConical aria-hidden className="text-warning mt-0.5 size-4 shrink-0" />
         Prestataire de simulation — environnement de développement

@@ -301,6 +301,29 @@
   }
 
   /*
+   * …mais une carte blanche posée SUR l'aplat de marque reprend les couleurs du
+   * fond clair. Les trois règles ci-dessus visent n'importe quel descendant :
+   * le rappel de commande du tunnel, carte blanche dans le panneau d'encre de
+   * la page de connexion, y recevait un gris pâle prévu pour le bleu nuit —
+   * soit un texte à 1,3:1 sur blanc, illisible, là où le lecteur vérifie ce
+   * qu'il va payer.
+   *
+   * La remise en état est explicite plutôt qu'héritée : `color` est posé par
+   * une règle de même portée, elle ne peut pas être « annulée ».
+   */
+  .surface-brand .card-surface :is(h1, h2, h3, h4, h5, h6) {
+    color: var(--secondary);
+  }
+
+  .surface-brand .card-surface :is(.type-lead, .type-secondary, .type-meta) {
+    color: var(--muted-foreground);
+  }
+
+  .surface-brand .card-surface .type-overline {
+    color: var(--overline);
+  }
+
+  /*
    * Seconde ligne du titre du hero : dégradé de texte, du jaune clair au jaune
    * de marque. Réservée au fond sombre — sur blanc, ni l'une ni l'autre borne
    * ne tiendrait le contraste.

@@ -21,7 +21,7 @@ export const metadata: Metadata = {
 };
 
 export default async function LoginPage(props: PageProps<"/login">) {
-  const { redirectTo, password: passwordNotice } = await props.searchParams;
+  const { redirect: redirectTo, password: passwordNotice } = await props.searchParams;
   const redirectPath = safeRedirectPath(redirectTo);
   // Posé par `resetPasswordAction` : la réinitialisation n'ouvre aucune
   // session, il faut donc dire pourquoi on se retrouve ici à se reconnecter.

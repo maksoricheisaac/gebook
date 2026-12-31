@@ -22,9 +22,9 @@ export const metadata: Metadata = {
  * qui redirige ici plutôt que de poser un cookie directement.
  */
 export default async function LoginOtpPage(props: {
-  searchParams: Promise<{ email?: string; redirectTo?: string }>;
+  searchParams: Promise<{ email?: string; redirect?: string }>;
 }) {
-  const { email, redirectTo } = await props.searchParams;
+  const { email, redirect: redirectTo } = await props.searchParams;
 
   // Cette page n'a de sens qu'après une tentative de connexion réussie
   // (mot de passe correct) : sans adresse, rien à vérifier.

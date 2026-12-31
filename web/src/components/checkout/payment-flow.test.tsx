@@ -261,7 +261,7 @@ describe("<PaymentFlow />", () => {
     view.unmount();
 
     renderFlow({ payments: [payment({ status: "initialized" })] });
-    expect(screen.getByText("Nous préparons votre paiement")).toBeVisible();
+    expect(screen.getByText("Votre demande attend l’opérateur")).toBeVisible();
     expect(screen.queryByRole("button", { name: /^Payer/ })).toBeNull();
   });
 

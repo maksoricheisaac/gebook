@@ -10,7 +10,7 @@ import { DELIVERY_REQUIREMENTS } from "@/src/components/catalog/format-selector"
 import { FormatOption } from "@/src/components/catalog/format-option";
 import { Button } from "@gebook/shared/ui/button";
 import { FormError } from "@gebook/shared/ui/field";
-import { Skeleton } from "@gebook/shared/ui/states";
+import { EmptyState, Skeleton } from "@gebook/shared/ui/states";
 import { CartSummaryCard } from "@/src/components/checkout/cart-summary-card";
 import {
   cartLineSubtotal,
@@ -109,16 +109,16 @@ export function CartRecap({ isAuthenticated }: { isAuthenticated: boolean }) {
 
   if (cart.lines.length === 0) {
     return (
-      <div className="border-border bg-card mx-auto mt-14 max-w-lg rounded-card border border-dashed p-10 text-center">
-        <ShoppingBag aria-hidden className="text-ink-300 mx-auto size-10" />
-        <p className="text-secondary mt-4 font-semibold">Votre panier est vide.</p>
-        <p className="text-muted-foreground mt-1.5 text-sm">
-          Parcourez le catalogue pour ajouter des œuvres.
-        </p>
-        <Button asChild className="mt-5">
+      <EmptyState
+        icon={ShoppingBag}
+        title="Votre panier est vide."
+        description="Parcourez le catalogue pour ajouter des œuvres."
+        className="mx-auto mt-14 max-w-lg"
+      >
+        <Button asChild>
           <Link href="/books">Parcourir le catalogue</Link>
         </Button>
-      </div>
+      </EmptyState>
     );
   }
 
@@ -271,7 +271,7 @@ function SingleArticle({
 
   return (
     <div className="space-y-8">
-      <section className="border-border rounded-card border p-4">
+      <section className="card-surface p-4">
         <h2 className="sr-only">Article</h2>
         <CartLineRow line={line} withControls />
       </section>
@@ -310,7 +310,7 @@ function MultipleArticles({ lines }: { lines: CartLine[] }) {
       {groupByTenant(lines).map((group) => (
         <section key={group.tenantSlug}>
           <h2 className="type-panel text-secondary mb-3">{group.tenantName}</h2>
-          <ul className="divide-border border-border divide-y rounded-card border">
+          <ul className="card-surface divide-border divide-y">
             {group.lines.map((line) => (
               <li key={line.workFormatId} className="p-4">
                 <CartLineRow line={line} withControls />

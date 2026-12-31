@@ -45,7 +45,7 @@ export function CartSummaryCard({
   const hasPhysical = cart.lines.some((line) => line.deliveryType !== "digital_download");
 
   return (
-    <div className="border-border bg-card rounded-card border p-6">
+    <div className="card-surface p-6">
       <h2 className="type-panel text-secondary">Votre commande</h2>
 
       {single ? (

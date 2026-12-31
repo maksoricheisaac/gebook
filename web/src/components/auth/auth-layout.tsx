@@ -55,8 +55,12 @@ export function AuthLayout({
        * l'indicateur d'étapes du tunnel d'achat ne tient pas dans la colonne du
        * formulaire, large de 28 rem — ses quatre étapes et la mention
        * « Paiement protégé » y passaient à la ligne.
+       *
+       * Il est posé sans gouttière : l'indicateur porte maintenant sa propre
+       * bande et son propre conteneur, pour que l'étape « Identification »
+       * s'aligne exactement sur les trois autres.
        */}
-      {banner && <div className="px-5 sm:px-8 lg:px-16">{banner}</div>}
+      {banner}
 
       <div className="grid flex-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] xl:grid-cols-[minmax(0,1fr)_minmax(0,32rem)]">
         <div className="flex flex-col justify-center px-5 py-14 sm:px-8 lg:px-16">

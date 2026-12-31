@@ -27,9 +27,9 @@ export const metadata: Metadata = {
  * dans l'historique du navigateur ni dans les journaux du serveur.
  */
 export default async function TotpLoginPage(props: {
-  searchParams: Promise<{ redirectTo?: string }>;
+  searchParams: Promise<{ redirect?: string }>;
 }) {
-  const { redirectTo } = await props.searchParams;
+  const { redirect: redirectTo } = await props.searchParams;
 
   // Cette page n'a de sens qu'après une saisie de mot de passe réussie. Sans
   // cookie d'étape intermédiaire, il n'y a rien à vérifier — et surtout, rien
