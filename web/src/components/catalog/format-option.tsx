@@ -72,7 +72,7 @@ export function FormatOption({
       htmlFor={inputId}
       className={cn(
         "relative flex items-center gap-4 rounded-lg border p-4",
-        "transition-[border-color,background-color] duration-[--duration-fast]",
+        "transition-[border-color,background-color] duration-[var(--duration-fast)]",
         "has-focus-visible:ring-ring/40 has-focus-visible:ring-[3px]",
         disabled ? "cursor-wait opacity-60" : "cursor-pointer",
         isSelected
@@ -96,7 +96,7 @@ export function FormatOption({
       <span
         aria-hidden
         className={cn(
-          "grid size-5 shrink-0 place-items-center rounded-full border-2 transition-colors duration-[--duration-fast]",
+          "grid size-5 shrink-0 place-items-center rounded-full border-2 transition-colors duration-[var(--duration-fast)]",
           isSelected ? "border-primary bg-primary" : "border-border-strong",
         )}
       >
@@ -109,7 +109,7 @@ export function FormatOption({
         <span className="text-secondary text-[0.9375rem] font-semibold">
           {format.label ?? formatTypeLabel(format.formatType)}
         </span>
-        <span className="type-caption">{describeFormat(format, pageCount)}</span>
+        <span className="type-secondary">{describeFormat(format, pageCount)}</span>
       </span>
 
       <span className="text-secondary tnum text-base font-semibold whitespace-nowrap">

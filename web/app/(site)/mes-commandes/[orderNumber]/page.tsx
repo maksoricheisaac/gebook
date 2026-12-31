@@ -117,7 +117,7 @@ export default async function OrderDetailPage(
       {stage === "awaiting_customer" && (
         <section
           role="status"
-          className="border-warning/40 bg-warning-muted/50 rounded-panel mb-8 flex gap-4 border p-5"
+          className="border-warning/40 bg-warning-muted/50 rounded-card mb-8 flex gap-4 border p-5"
         >
           <AlertTriangle
             aria-hidden
@@ -155,7 +155,7 @@ export default async function OrderDetailPage(
                       <span className="text-secondary block leading-snug font-semibold">
                         {item.workTitle}
                       </span>
-                      <span className="type-caption block">{item.authorName}</span>
+                      <span className="type-secondary block">{item.authorName}</span>
                       <span className="type-meta mt-1 block">
                         {formatTypeLabel(item.formatType)}
                         {item.quantity > 1 && ` · ×${item.quantity}`}
@@ -230,7 +230,7 @@ export default async function OrderDetailPage(
                   <li key={payment.id} className="py-3 first:pt-0 last:pb-0">
                     <Link
                       href={`/mes-paiements/${order.orderNumber}/${payment.id}`}
-                      className="hover:bg-paper-100/70 -mx-2 flex items-center justify-between gap-3 rounded-control px-2 py-1.5 transition-colors duration-[--duration-fast]"
+                      className="hover:bg-paper-100/70 -mx-2 flex items-center justify-between gap-3 rounded-field px-2 py-1.5 transition-colors duration-[var(--duration-fast)]"
                     >
                       <span className="min-w-0">
                         <span className="type-meta block">

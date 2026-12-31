@@ -108,13 +108,13 @@ export function PublicationTimeline({
             <div className="min-w-0 pt-1">
               <p
                 className={cn(
-                  "type-libelle",
+                  "type-field",
                   stage.state === "upcoming" && "text-muted-foreground",
                 )}
               >
                 {stage.label}
               </p>
-              {detail && <p className="type-caption mt-0.5">{detail}</p>}
+              {detail && <p className="type-secondary mt-0.5">{detail}</p>}
             </div>
           </li>
         );

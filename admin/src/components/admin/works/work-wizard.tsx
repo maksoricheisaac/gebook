@@ -180,8 +180,10 @@ export function WorkWizard() {
             <ArrowLeft aria-hidden className="size-4" />
             Quitter
           </Link>
-          <h1 className="type-h2 mt-2 truncate">{infos.title || "Nouvelle œuvre"}</h1>
-          <p className="type-caption mt-1">
+          <h1 className="type-section mt-2 truncate">
+            {infos.title || "Nouvelle œuvre"}
+          </h1>
+          <p className="type-secondary mt-1">
             {wizard.savedAt
               ? `Brouillon, enregistré automatiquement à ${TIME.format(wizard.savedAt)}`
               : wizard.workId !== null
@@ -210,15 +212,15 @@ export function WorkWizard() {
       {blockingIssues.length > 0 && index === WIZARD_STEPS.length - 1 && (
         <div
           role="alert"
-          className="border-destructive/30 bg-destructive/5 rounded-panel border p-4"
+          className="border-destructive/30 bg-destructive/5 rounded-card border p-4"
         >
-          <p className="type-libelle text-destructive flex items-center gap-2">
+          <p className="type-field text-destructive flex items-center gap-2">
             <AlertTriangle aria-hidden className="size-4" />
             {blockingIssues.length === 1
               ? "Un élément à corriger avant de soumettre"
               : `${blockingIssues.length} éléments à corriger avant de soumettre`}
           </p>
-          <ul className="type-caption mt-2 list-disc space-y-1 pl-5">
+          <ul className="type-secondary mt-2 list-disc space-y-1 pl-5">
             {blockingIssues.map((issue) => (
               <li key={`${issue.step}-${issue.message}`}>{issue.message}</li>
             ))}
@@ -247,8 +249,8 @@ export function WorkWizard() {
                     onClick={() => setIndex(candidateIndex)}
                     aria-current={isCurrent ? "step" : undefined}
                     className={cn(
-                      "rounded-control flex w-full items-center gap-2.5 px-2.5 py-2 text-left text-sm",
-                      "transition-colors duration-[--duration-fast]",
+                      "rounded-field flex w-full items-center gap-2.5 px-2.5 py-2 text-left text-sm",
+                      "transition-colors duration-[var(--duration-fast)]",
                       isCurrent
                         ? "bg-paper-200 text-secondary font-semibold"
                         : "text-muted-foreground hover:text-secondary hover:bg-paper-100",
@@ -374,7 +376,7 @@ export function WorkWizard() {
                   />
                 </Field>
 
-                <p className="type-caption">
+                <p className="type-secondary">
                   {texts.description.trim().length} caractères. Visez entre{" "}
                   {DESCRIPTION_MIN_ADVISED} et {DESCRIPTION_MAX_ADVISED} pour une fiche
                   convaincante.
@@ -402,7 +404,7 @@ export function WorkWizard() {
                 </Select>
               </Field>
 
-              <p className="type-caption mt-4">
+              <p className="type-secondary mt-4">
                 Les co-auteurs ne sont pas encore gérés : une œuvre est rattachée à un
                 auteur unique dans le modèle de données.
               </p>
@@ -415,7 +417,7 @@ export function WorkWizard() {
               description="Choisissez le domaine principal de l’œuvre."
             >
               {wizard.categories === undefined ? (
-                <p className="type-caption">Chargement des domaines…</p>
+                <p className="type-secondary">Chargement des domaines…</p>
               ) : (
                 <div className="flex flex-wrap gap-2">
                   {wizard.categories.map((category) => {
@@ -427,8 +429,8 @@ export function WorkWizard() {
                         aria-pressed={selected}
                         onClick={() => setCategoryId(selected ? "" : category.id)}
                         className={cn(
-                          "rounded-control border px-3 py-1.5 text-sm",
-                          "transition-colors duration-[--duration-fast]",
+                          "rounded-field border px-3 py-1.5 text-sm",
+                          "transition-colors duration-[var(--duration-fast)]",
                           selected
                             ? "border-secondary bg-secondary font-semibold text-white"
                             : "border-border text-muted-foreground hover:border-secondary hover:text-secondary",
@@ -446,7 +448,7 @@ export function WorkWizard() {
           {step.key === "couverture" && (
             <AdminPanel title="Couverture" description="JPG, PNG ou WebP, 5 Mo maximum.">
               {wizard.workId === null ? (
-                <p className="type-caption">
+                <p className="type-secondary">
                   La couverture se dépose une fois le brouillon créé : renseignez le titre
                   et l’auteur, puis revenez à cette étape.
                 </p>
@@ -510,7 +512,7 @@ export function WorkWizard() {
               description="Un format par manière de vendre l’œuvre."
             >
               {wizard.workId === null ? (
-                <p className="type-caption">
+                <p className="type-secondary">
                   Les formats s’ajoutent une fois le brouillon créé : renseignez le titre
                   et l’auteur, puis revenez à cette étape.
                 </p>
@@ -541,11 +543,11 @@ export function WorkWizard() {
                   </div>
 
                   {wizard.formats.length === 0 ? (
-                    <p className="type-caption">
+                    <p className="type-secondary">
                       Aucun format : l’œuvre ne pourrait pas être vendue.
                     </p>
                   ) : (
-                    <ul className="type-caption space-y-1">
+                    <ul className="type-secondary space-y-1">
                       {wizard.formats.map((format) => (
                         <li key={format.id}>
                           {formatTypeLabel(format.formatType)} — ajouté. Le prix se
@@ -566,7 +568,7 @@ export function WorkWizard() {
             >
               {wizard.formats.filter((f) => f.deliveryType === "digital_download")
                 .length === 0 ? (
-                <p className="type-caption">
+                <p className="type-secondary">
                   Aucun format numérique : il n’y a pas de fichier à déposer.
                 </p>
               ) : (
@@ -583,12 +585,12 @@ export function WorkWizard() {
                           className="flex flex-wrap items-center justify-between gap-4 py-4 first:pt-0 last:pb-0"
                         >
                           <div>
-                            <p className="type-libelle">
+                            <p className="type-field">
                               {formatTypeLabel(format.formatType)}
                             </p>
                             <p
                               className={cn(
-                                "type-caption mt-0.5",
+                                "type-secondary mt-0.5",
                                 !file && "text-destructive",
                               )}
                             >
@@ -597,7 +599,7 @@ export function WorkWizard() {
                                 : "Aucun fichier déposé."}
                             </p>
                             {progress !== undefined && (
-                              <p className="type-caption mt-1">
+                              <p className="type-secondary mt-1">
                                 Envoi… {Math.round(progress * 100)} %
                               </p>
                             )}
@@ -645,7 +647,7 @@ export function WorkWizard() {
           {step.key === "prix" && (
             <AdminPanel title="Prix" description="En FCFA, taxes comprises.">
               {wizard.formats.length === 0 ? (
-                <p className="type-caption">
+                <p className="type-secondary">
                   Ajoutez d’abord un format : un prix se fixe sur un format.
                 </p>
               ) : (
@@ -692,7 +694,7 @@ export function WorkWizard() {
                     );
                   })}
 
-                  <p className="type-caption">
+                  <p className="type-secondary">
                     La part qui vous revient dépend de la règle de commission appliquée à
                     votre espace ; elle apparaît dans « Ventes et revenus » dès la
                     première vente.
@@ -729,9 +731,9 @@ export function WorkWizard() {
                         {hasBlocking ? "!" : <Check aria-hidden className="size-3" />}
                       </span>
                       <span className="min-w-0">
-                        <span className="type-libelle">{candidate.label}</span>
+                        <span className="type-field">{candidate.label}</span>
                         {stepIssues.length > 0 && (
-                          <span className="type-caption block">
+                          <span className="type-secondary block">
                             {stepIssues.map((issue) => issue.message).join(" ")}
                           </span>
                         )}
@@ -761,7 +763,7 @@ export function WorkWizard() {
                   Soumettre à relecture
                 </Button>
                 {!canSubmitForReview(issues, rightsAccepted) && (
-                  <p className="type-caption">
+                  <p className="type-secondary">
                     {blockingIssues.length > 0
                       ? "Corrigez les éléments signalés pour activer la soumission."
                       : "Certifiez détenir les droits pour activer la soumission."}

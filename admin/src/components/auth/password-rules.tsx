@@ -38,7 +38,7 @@ export function PasswordRules({ password }: { password: string }) {
           <li
             key={rule.label}
             className={cn(
-              "flex items-center gap-1.5 text-xs transition-colors duration-[--duration-fast]",
+              "flex items-center gap-1.5 text-xs transition-colors duration-[var(--duration-fast)]",
               satisfied ? "text-primary" : "text-muted-foreground",
             )}
           >

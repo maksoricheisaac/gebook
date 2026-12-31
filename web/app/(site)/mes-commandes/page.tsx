@@ -67,10 +67,10 @@ export default async function MyOrdersPage(props: PageProps<"/mes-commandes">) {
         </EmptyState>
       ) : (
         <>
-          <div className="border-border rounded-panel overflow-hidden border">
+          <div className="border-border rounded-card overflow-hidden border">
             <div
               aria-hidden
-              className={`bg-paper-100 border-border type-label text-muted-foreground hidden border-b px-5 py-3 ${COLUMNS}`}
+              className={`bg-paper-100 border-border type-overline text-muted-foreground hidden border-b px-5 py-3 ${COLUMNS}`}
             >
               <span>#</span>
               <span>Livre</span>
@@ -127,7 +127,7 @@ function OrderRow({ order }: { order: Order }) {
   return (
     <Link
       href={`/mes-commandes/${order.orderNumber}`}
-      className={`hover:bg-paper-100/70 flex flex-col gap-2 px-5 py-4 transition-colors duration-[--duration-fast] ${COLUMNS}`}
+      className={`hover:bg-paper-100/70 flex flex-col gap-2 px-5 py-4 transition-colors duration-[var(--duration-fast)] ${COLUMNS}`}
     >
       <IdCell id={order.id} />
 
@@ -135,7 +135,7 @@ function OrderRow({ order }: { order: Order }) {
         <span className="text-secondary block leading-snug font-semibold">
           {order.items[0]?.workTitle ?? "Commande"}
         </span>
-        <span className="type-caption block">
+        <span className="type-secondary block">
           {order.items[0] && formatTypeLabel(order.items[0].formatType)}
           {extra > 0 &&
             ` · et ${extra} autre${extra > 1 ? "s" : ""} article${extra > 1 ? "s" : ""}`}

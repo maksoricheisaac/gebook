@@ -54,8 +54,8 @@ export function AuthLayout({
       <div className="grid flex-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] xl:grid-cols-[minmax(0,1fr)_minmax(0,32rem)]">
         <div className="flex flex-col justify-center px-5 py-14 sm:px-8 lg:px-16">
           <div className="mx-auto w-full max-w-md">
-            <h1 className="type-h1 text-secondary">{title}</h1>
-            <p className="type-subtitle mt-3">{description}</p>
+            <h1 className="type-page text-secondary">{title}</h1>
+            <p className="type-lead mt-3">{description}</p>
 
             <div className="mt-9">{children}</div>
 
@@ -70,10 +70,10 @@ export function AuthLayout({
 
           {asideContent ?? (
             <div>
-              <p className="type-label text-muted-foreground">
+              <p className="type-overline text-muted-foreground">
                 {aside === "publisher" ? "Votre espace GeBook" : "Votre compte GeBook"}
               </p>
-              <h2 className="type-h2 text-secondary mt-3 max-w-sm">
+              <h2 className="type-section text-secondary mt-3 max-w-sm">
                 {aside === "publisher"
                   ? "Publiez, vendez, rayonnez — à votre nom."
                   : aside === "welcome"

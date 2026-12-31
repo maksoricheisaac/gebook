@@ -248,7 +248,7 @@ export function OrderList() {
                       <p className="text-secondary">
                         {order.user.firstName} {order.user.lastName ?? ""}
                       </p>
-                      <p className="type-caption">{order.user.email}</p>
+                      <p className="type-secondary">{order.user.email}</p>
                     </td>
                     <td className="text-muted-foreground tnum whitespace-nowrap">
                       {formatDateTime(order.createdAt)}

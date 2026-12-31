@@ -178,7 +178,7 @@ export function AuthorRevenuePanel() {
                       <span className="text-secondary block font-medium">
                         {sale.workTitle}
                       </span>
-                      <span className="type-caption tnum">{sale.orderNumber}</span>
+                      <span className="type-secondary tnum">{sale.orderNumber}</span>
                     </td>
                     <td className="text-muted-foreground">
                       {formatTypeLabel(sale.formatType)}

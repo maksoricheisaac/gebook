@@ -28,11 +28,11 @@ export function HomeHero({ spotlight }: { spotlight?: WorkSummary }) {
         }
       >
         <Reveal stagger={0.1} className="max-w-2xl">
-          <h1 className="type-h1 text-secondary text-balance">
+          <h1 className="type-page text-secondary text-balance">
             Des livres qui prennent le large
           </h1>
 
-          <p className="type-introduction text-muted-foreground mt-5 max-w-lg text-pretty">
+          <p className="type-lead text-muted-foreground mt-5 max-w-lg text-pretty">
             Romans, essais, poésie, jeunesse : découvrez des voix indépendantes et
             retrouvez vos livres dans votre bibliothèque.
           </p>
@@ -63,7 +63,7 @@ export function HomeHero({ spotlight }: { spotlight?: WorkSummary }) {
 function SpotlightWork({ work }: { work: WorkSummary }) {
   return (
     <article className="group relative">
-      <p className="type-libelle text-muted-foreground">Notre lecture du mois</p>
+      <p className="type-field text-muted-foreground">Notre lecture du mois</p>
 
       <div className="mt-4 flex items-end gap-5">
         <div className="w-32 shrink-0 sm:w-40">
@@ -73,15 +73,15 @@ function SpotlightWork({ work }: { work: WorkSummary }) {
             coverPath={work.coverPath}
             priority
             sizes="(max-width: 640px) 128px, 160px"
-            className="transition-transform duration-[--duration-base] ease-[--ease-out] group-hover:-translate-y-1"
+            className="transition-transform duration-[var(--duration-base)] ease-[var(--ease-out)] group-hover:-translate-y-1"
           />
         </div>
 
         <div className="min-w-0 pb-1">
-          <h2 className="type-titre-2 text-secondary text-balance">
+          <h2 className="type-panel text-secondary text-balance">
             <Link
               href={`/livres/${work.slug}`}
-              className="after:absolute after:inset-0 after:content-[''] hover:text-primary transition-colors duration-[--duration-fast]"
+              className="after:absolute after:inset-0 after:content-[''] hover:text-primary transition-colors duration-[var(--duration-fast)]"
             >
               {work.title}
             </Link>

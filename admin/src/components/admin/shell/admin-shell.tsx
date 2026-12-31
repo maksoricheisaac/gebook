@@ -61,7 +61,7 @@ export function AdminShell({
                 <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
                   <a
                     href={siteUrl("/livres")}
-                    className="text-muted-foreground hover:text-secondary inline-flex items-center gap-1.5 text-sm transition-colors duration-[--duration-fast]"
+                    className="text-muted-foreground hover:text-secondary inline-flex items-center gap-1.5 text-sm transition-colors duration-[var(--duration-fast)]"
                   >
                     <ArrowLeft aria-hidden className="size-4" />
                     Retour à la librairie

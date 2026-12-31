@@ -114,9 +114,9 @@ function PublicationColumn({
   });
 
   return (
-    <section className="border-border bg-card rounded-panel border">
+    <section className="border-border bg-card rounded-card border">
       <header className="border-border flex items-baseline justify-between gap-3 border-b px-5 py-4">
-        <h2 className="type-h3 text-secondary">{column.title}</h2>
+        <h2 className="type-panel text-secondary">{column.title}</h2>
         {/*
          * Le compteur vient du `total` de cette colonne, pas du nombre de
          * cartes affichées : au-delà de douze, les deux divergent et c'est le
@@ -162,12 +162,12 @@ function PublicationColumn({
                 <li key={work.id}>
                   <Link
                     href={`/oeuvres/${work.id}`}
-                    className="border-border hover:bg-muted/60 block rounded-md border px-3.5 py-3 transition-colors duration-[--duration-fast]"
+                    className="border-border hover:bg-muted/60 block rounded-md border px-3.5 py-3 transition-colors duration-[var(--duration-fast)]"
                   >
                     <span className="text-secondary block truncate text-sm font-semibold">
                       {work.title}
                     </span>
-                    <span className="type-caption block truncate">
+                    <span className="type-secondary block truncate">
                       {authorName(work.authorId)}
                     </span>
                     <span className="type-meta mt-1 block">{column.caption(work)}</span>

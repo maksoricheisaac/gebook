@@ -199,7 +199,7 @@ export function PaymentProvidersManager() {
                           />
                         )}
                       </span>
-                      <span className="type-caption block">{provider.code}</span>
+                      <span className="type-secondary block">{provider.code}</span>
                     </td>
                     <td>
                       <Badge
@@ -327,7 +327,7 @@ export function PaymentProvidersManager() {
         )}
       </AdminTablePanel>
 
-      <p className="type-caption max-w-2xl">
+      <p className="type-secondary max-w-2xl">
         Les identifiants (URL d’API, clés, jetons) sont chiffrés en base et modifiables à
         tout moment depuis « Configurer », sans redéploiement — une variable
         d’environnement du serveur reste un repli tant qu’aucune valeur n’a été
@@ -394,7 +394,7 @@ export function PaymentProvidersManager() {
 
                 <div className="grid gap-3">
                   <h3 className="text-secondary text-sm font-semibold">Environnement</h3>
-                  <div className="border-border rounded-control flex flex-wrap items-center gap-2.5 border px-3 py-2">
+                  <div className="border-border rounded-field flex flex-wrap items-center gap-2.5 border px-3 py-2">
                     <Badge
                       variant={
                         capabilities.environment === "production" ? "danger" : "info"
@@ -404,13 +404,13 @@ export function PaymentProvidersManager() {
                         ? "PRODUCTION"
                         : "SANDBOX"}
                     </Badge>
-                    <span className="type-caption">
+                    <span className="type-secondary">
                       {capabilities.environment === "production"
                         ? "Les paiements de ce prestataire sont réels."
                         : "Aucun paiement réel n’est encaissé par ce prestataire."}
                     </span>
                   </div>
-                  <p className="type-caption">
+                  <p className="type-secondary">
                     La bascule entre bac à sable et production ne se fait pas depuis cette
                     page : elle est indissociable des identifiants, qui diffèrent entre
                     les deux environnements. Un clic de travers encaisserait de vrais

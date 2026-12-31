@@ -139,7 +139,7 @@ export function WorkList({
               aria-selected={isActive}
               onClick={() => handleStatusChange(tab.status)}
               className={cn(
-                "rounded-control border px-3 py-1.5 text-sm transition-colors duration-[--duration-fast]",
+                "rounded-field border px-3 py-1.5 text-sm transition-colors duration-[var(--duration-fast)]",
                 isActive
                   ? "border-secondary bg-secondary text-secondary-foreground"
                   : "border-border text-muted-foreground hover:bg-muted cursor-pointer",
@@ -221,7 +221,7 @@ export function WorkList({
                     </td>
                     <td>
                       <p className="text-secondary font-medium">{work.title}</p>
-                      <p className="type-caption">/livres/{work.slug}</p>
+                      <p className="type-secondary">/livres/{work.slug}</p>
                     </td>
                     <td>
                       <p className="text-muted-foreground text-sm">
@@ -355,7 +355,7 @@ export function WorkList({
 function InfoRow({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div>
-      <dt className="type-caption">{label}</dt>
+      <dt className="type-secondary">{label}</dt>
       <dd className="text-secondary mt-1 text-sm font-medium">{children}</dd>
     </div>
   );

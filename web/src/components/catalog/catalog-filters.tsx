@@ -144,7 +144,7 @@ export function CatalogFilters({
 
   const priceFacet = (
     <section>
-      <h2 className="type-intertitre text-secondary">Prix</h2>
+      <h2 className="type-panel text-secondary">Prix</h2>
 
       <form
         className="mt-3 grid grid-cols-2 gap-3"
@@ -154,7 +154,7 @@ export function CatalogFilters({
         }}
       >
         <div className="grid gap-1.5">
-          <Label htmlFor="prix-min" className="type-legende text-muted-foreground">
+          <Label htmlFor="prix-min" className="type-secondary text-muted-foreground">
             Minimum
           </Label>
           <Input
@@ -172,7 +172,7 @@ export function CatalogFilters({
         </div>
 
         <div className="grid gap-1.5">
-          <Label htmlFor="prix-max" className="type-legende text-muted-foreground">
+          <Label htmlFor="prix-max" className="type-secondary text-muted-foreground">
             Maximum
           </Label>
           <Input
@@ -195,14 +195,14 @@ export function CatalogFilters({
           Appliquer la fourchette de prix
         </button>
 
-        <p className="type-legende text-muted-foreground col-span-2">En FCFA</p>
+        <p className="type-secondary text-muted-foreground col-span-2">En FCFA</p>
       </form>
     </section>
   );
 
   const authorsFacet = authors.length > 0 && (
     <section>
-      <h2 className="type-intertitre text-secondary">Auteur</h2>
+      <h2 className="type-panel text-secondary">Auteur</h2>
 
       <div className="mt-3">
         <Label htmlFor="recherche-auteur" className="sr-only">
@@ -232,7 +232,7 @@ export function CatalogFilters({
         ))}
 
         {visibleAuthors.length === 0 && (
-          <li className="type-petit text-muted-foreground py-2">
+          <li className="type-secondary text-muted-foreground py-2">
             Aucun auteur ne porte ce nom.
           </li>
         )}
@@ -313,7 +313,7 @@ export function CatalogFilters({
 function Facet({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section>
-      <h2 className="type-intertitre text-secondary">{title}</h2>
+      <h2 className="type-panel text-secondary">{title}</h2>
       <ul className="mt-3">{children}</ul>
     </section>
   );
@@ -342,13 +342,15 @@ function FacetLink({
       href={href}
       aria-pressed={active}
       className={cn(
-        "flex items-baseline justify-between gap-3 py-1.5 transition-colors duration-[--duration-fast]",
+        "flex items-baseline justify-between gap-3 py-1.5 transition-colors duration-[var(--duration-fast)]",
         active ? "text-primary font-semibold" : "text-foreground hover:text-primary",
       )}
     >
-      <span className="type-petit min-w-0 truncate">{label}</span>
+      <span className="type-secondary min-w-0 truncate">{label}</span>
       {count !== null && (
-        <span className="type-legende text-muted-foreground tnum shrink-0">{count}</span>
+        <span className="type-secondary text-muted-foreground tnum shrink-0">
+          {count}
+        </span>
       )}
     </Link>
   );
@@ -369,7 +371,7 @@ function Chip({
       href={href}
       aria-pressed={active}
       className={cn(
-        "type-petit inline-flex shrink-0 items-center whitespace-nowrap rounded-full border px-3.5 py-1.5 transition-colors duration-[--duration-fast]",
+        "type-secondary inline-flex shrink-0 items-center whitespace-nowrap rounded-full border px-3.5 py-1.5 transition-colors duration-[var(--duration-fast)]",
         active
           ? "border-primary bg-primary text-primary-foreground font-semibold"
           : "border-border text-secondary hover:border-primary hover:text-primary",

@@ -93,7 +93,7 @@ export default async function MyPaymentsPage() {
             />
           </dl>
 
-          <ul className="divide-border border-border rounded-panel divide-y border">
+          <ul className="divide-border border-border rounded-card divide-y border">
             {entries.map((entry) => (
               <li key={entry.payment.id}>
                 <PaymentRow entry={entry} />
@@ -119,7 +119,7 @@ function PaymentRow({ entry }: { entry: PaymentWithOrder }) {
   return (
     <Link
       href={`/mes-paiements/${orderNumber}/${payment.id}`}
-      className="hover:bg-paper-100/70 flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-4 transition-colors duration-[--duration-fast] sm:px-5"
+      className="hover:bg-paper-100/70 flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-4 transition-colors duration-[var(--duration-fast)] sm:px-5"
     >
       {/*
        * L'identifiant de la transaction ouvre la ligne, comme la colonne « # »
@@ -180,16 +180,16 @@ function Tile({
     <div
       className={
         emphasis
-          ? "border-accent/40 bg-card rounded-panel border p-5"
-          : "border-border bg-card rounded-panel border p-5"
+          ? "border-accent/40 bg-card rounded-card border p-5"
+          : "border-border bg-card rounded-card border p-5"
       }
     >
-      <dt className="type-label text-muted-foreground">{label}</dt>
+      <dt className="type-overline text-muted-foreground">{label}</dt>
       <dd className="mt-2">
         <span className="font-heading text-secondary tnum block text-2xl font-semibold">
           {value}
         </span>
-        <span className="type-caption">{hint}</span>
+        <span className="type-secondary">{hint}</span>
       </dd>
     </div>
   );

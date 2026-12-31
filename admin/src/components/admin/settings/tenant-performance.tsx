@@ -182,7 +182,7 @@ function WorkBreakdown({
               style={{ width: `${share(row.unitsSold, total)}%` }}
             />
           </div>
-          <p className="type-caption mt-1">
+          <p className="type-secondary mt-1">
             {row.authorName} · {formatPrice(row.grossTotal)}
           </p>
         </li>
@@ -244,7 +244,7 @@ function FormatBreakdown({
               style={{ width: `${share(row.unitsSold, total)}%` }}
             />
           </div>
-          <p className="type-caption mt-1">
+          <p className="type-secondary mt-1">
             {row.unitsSold} {row.unitsSold > 1 ? "exemplaires" : "exemplaire"} ·{" "}
             {formatPrice(row.grossTotal)}
           </p>

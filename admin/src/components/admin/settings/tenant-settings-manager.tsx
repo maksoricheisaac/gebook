@@ -148,7 +148,7 @@ export function TenantSettingsManager() {
             aria-label="Complétude de la fiche publique"
           >
             <div
-              className="bg-primary h-full rounded-full transition-[width] duration-[--duration-slow]"
+              className="bg-primary h-full rounded-full transition-[width] duration-[var(--duration-slow)]"
               style={{ width: `${completeness.percent}%` }}
             />
           </div>
@@ -182,7 +182,7 @@ export function TenantSettingsManager() {
                     </span>
                   </p>
                   {/* La raison ne s'affiche que tant qu'il reste à faire. */}
-                  {!item.done && <p className="type-caption">{item.why}</p>}
+                  {!item.done && <p className="type-secondary">{item.why}</p>}
                 </div>
               </li>
             ))}
@@ -318,7 +318,7 @@ export function TenantSettingsManager() {
       >
         <dl className="grid gap-5 sm:grid-cols-2">
           <div>
-            <dt className="type-label text-muted-foreground">Nom</dt>
+            <dt className="type-overline text-muted-foreground">Nom</dt>
             <dd className="text-secondary mt-1 text-sm font-medium">{profile.name}</dd>
           </div>
           {/*
@@ -327,7 +327,7 @@ export function TenantSettingsManager() {
            * depuis ce formulaire, rien ne la laissait deviner.
            */}
           <div>
-            <dt className="type-label text-muted-foreground">Adresse publique</dt>
+            <dt className="type-overline text-muted-foreground">Adresse publique</dt>
             <dd className="mt-1 text-sm">
               <a
                 href={`/editeurs/${profile.slug}`}
@@ -341,7 +341,7 @@ export function TenantSettingsManager() {
             </dd>
           </div>
           <div>
-            <dt className="type-label text-muted-foreground">Site web</dt>
+            <dt className="type-overline text-muted-foreground">Site web</dt>
             <dd className="mt-1 text-sm">
               {profile.website ? (
                 <a
@@ -359,7 +359,7 @@ export function TenantSettingsManager() {
             </dd>
           </div>
           <div className="sm:col-span-2">
-            <dt className="type-label text-muted-foreground">Description</dt>
+            <dt className="type-overline text-muted-foreground">Description</dt>
             <dd className="text-secondary mt-1 text-sm text-pretty">
               {profile.description ? (
                 <RichText html={profile.description} className="text-sm" />
@@ -369,7 +369,7 @@ export function TenantSettingsManager() {
             </dd>
           </div>
           <div className="sm:col-span-2">
-            <dt className="type-label text-muted-foreground">Réseaux sociaux</dt>
+            <dt className="type-overline text-muted-foreground">Réseaux sociaux</dt>
             <dd className="mt-1.5 flex flex-wrap gap-3">
               {profile.socialLinks?.facebook && (
                 <SocialLink href={profile.socialLinks.facebook} label="Facebook" />

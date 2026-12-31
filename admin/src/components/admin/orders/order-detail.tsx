@@ -121,13 +121,13 @@ export function OrderDetail({ orderId }: { orderId: string }) {
         <AdminPanel title="Client">
           <dl className="space-y-3 text-sm">
             <div>
-              <dt className="type-label text-muted-foreground">Nom</dt>
+              <dt className="type-overline text-muted-foreground">Nom</dt>
               <dd className="text-secondary mt-0.5 font-medium">
                 {order.user.firstName} {order.user.lastName ?? ""}
               </dd>
             </div>
             <div>
-              <dt className="type-label text-muted-foreground">E-mail</dt>
+              <dt className="type-overline text-muted-foreground">E-mail</dt>
               <dd className="text-secondary mt-0.5 break-all">{order.user.email}</dd>
             </div>
           </dl>
@@ -141,19 +141,19 @@ export function OrderDetail({ orderId }: { orderId: string }) {
             <dl className="space-y-3 text-sm">
               {order.recipientName && (
                 <div>
-                  <dt className="type-label text-muted-foreground">Destinataire</dt>
+                  <dt className="type-overline text-muted-foreground">Destinataire</dt>
                   <dd className="text-secondary mt-0.5">{order.recipientName}</dd>
                 </div>
               )}
               {order.deliveryPhone && (
                 <div>
-                  <dt className="type-label text-muted-foreground">Téléphone</dt>
+                  <dt className="type-overline text-muted-foreground">Téléphone</dt>
                   <dd className="text-secondary mt-0.5">{order.deliveryPhone}</dd>
                 </div>
               )}
               {(order.deliveryAddress || order.deliveryCity || order.deliveryCountry) && (
                 <div>
-                  <dt className="type-label text-muted-foreground">Adresse</dt>
+                  <dt className="type-overline text-muted-foreground">Adresse</dt>
                   <dd className="text-secondary mt-0.5">
                     {[
                       order.deliveryAddress,
@@ -164,7 +164,7 @@ export function OrderDetail({ orderId }: { orderId: string }) {
                       .filter(Boolean)
                       .join(", ")}
                     {order.deliveryLandmark && (
-                      <span className="type-caption block">
+                      <span className="type-secondary block">
                         Repère : {order.deliveryLandmark}
                       </span>
                     )}
@@ -207,7 +207,7 @@ export function OrderDetail({ orderId }: { orderId: string }) {
                 </td>
                 <td>
                   <p className="text-secondary font-medium">{item.workTitle}</p>
-                  <p className="type-caption">{item.authorName}</p>
+                  <p className="type-secondary">{item.authorName}</p>
                 </td>
                 <td className="text-muted-foreground">{item.formatType}</td>
                 <td className="tabular-nums text-right">{item.quantity}</td>
@@ -249,13 +249,13 @@ export function OrderDetail({ orderId }: { orderId: string }) {
           <dl className="grid gap-4 text-sm sm:grid-cols-2">
             {order.paidAt && (
               <div>
-                <dt className="type-label text-muted-foreground">Payée le</dt>
+                <dt className="type-overline text-muted-foreground">Payée le</dt>
                 <dd className="text-secondary mt-0.5">{formatDateTime(order.paidAt)}</dd>
               </div>
             )}
             {order.cancelledAt && (
               <div>
-                <dt className="type-label text-muted-foreground">Annulée le</dt>
+                <dt className="type-overline text-muted-foreground">Annulée le</dt>
                 <dd className="text-secondary mt-0.5">
                   {formatDateTime(order.cancelledAt)}
                 </dd>

@@ -1,6 +1,5 @@
-import "@fontsource/instrument-serif/400-italic.css";
-import "@fontsource/instrument-serif/400.css";
-import "@fontsource-variable/geist/wght-italic.css";
+import "@fontsource-variable/plus-jakarta-sans/wght-italic.css";
+import "@fontsource-variable/plus-jakarta-sans/wght.css";
 import "@fontsource-variable/geist/wght.css";
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
@@ -8,17 +7,21 @@ import "./globals.css";
 import { CartProvider } from "@/src/components/providers/cart-provider";
 
 /*
- * Le couple typographique validé — Instrument Serif pour les titres, Geist pour
- * l'interface (« option A » du document de maquettes) — est auto-hébergé via
- * `@fontsource/*` plutôt que par `next/font/google` : aucun appel à Google, ni
- * au build (reproductible hors-ligne et en CI isolée) ni depuis le navigateur
- * du visiteur, tout en conservant les sous-ensembles `latin` et `latin-ext`
+ * Plus Jakarta Sans variable porte les titres ET l'interface : une seule
+ * famille, de 400 à 800. Elle est auto-hébergée via `@fontsource-variable`
+ * plutôt qu'appelée par `next/font/google` : aucun appel à Google, ni au build
+ * (reproductible hors-ligne et en CI isolée) ni depuis le navigateur du
+ * visiteur, tout en conservant les sous-ensembles `latin` et `latin-ext`
  * (`unicode-range`).
  *
- * Instrument Serif n'existe qu'en une graisse : c'est voulu. Les maquettes ne
- * lui demandent jamais de gras, et le faux-gras du navigateur dénaturerait son
- * dessin. Les titres qui doivent peser davantage prennent une taille
- * supérieure, pas une graisse.
+ * Être variable n'est pas un confort ici : l'échelle typographique demande 400,
+ * 500, 600, 700 et 800 sur une même page. Cinq fichiers statiques feraient cinq
+ * téléchargements là où l'axe `wght` n'en fait qu'un.
+ *
+ * Geist ne subsiste que pour les tableaux de données du back-office
+ * (`.data-table-type`), où ses chiffres en colonne restent plus lisibles. Son
+ * italique n'est plus chargée : un tableau de montants n'en a aucun usage,
+ * et c'était un fichier téléchargé pour rien.
  */
 
 export const metadata: Metadata = {

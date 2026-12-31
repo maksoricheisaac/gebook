@@ -49,7 +49,7 @@ function DropdownMenuContent({
         collisionPadding={collisionPadding}
         align={align}
         className={cn(
-          "bg-popover text-popover-foreground z-50 min-w-56 max-w-[calc(100vw-2rem)] overflow-hidden rounded-panel border border-border p-1 shadow-overlay",
+          "bg-popover text-popover-foreground z-50 min-w-56 max-w-[calc(100vw-2rem)] overflow-hidden rounded-card border border-border p-1 shadow-overlay",
           "data-[state=open]:animate-in data-[state=closed]:animate-out",
           "data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0",
           "data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95",
@@ -66,7 +66,7 @@ function DropdownMenuContent({
 const dropdownMenuItemVariants = cva(
   [
     "relative flex w-full cursor-pointer items-center gap-2 rounded-sm px-2.5 py-2 text-sm outline-none select-none",
-    "transition-colors duration-[--duration-fast]",
+    "transition-colors duration-[var(--duration-fast)]",
     "data-disabled:pointer-events-none data-disabled:opacity-50",
     "[&_svg]:size-4 [&_svg]:shrink-0",
   ],

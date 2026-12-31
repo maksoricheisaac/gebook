@@ -28,20 +28,30 @@ const badgeVariants = cva(
   {
     variants: {
       variant: {
-        tag: "text-muted-foreground border-border rounded-sm border bg-transparent px-1.5 py-0.5 text-[0.6875rem] font-semibold tracking-[0.08em] uppercase",
+        tag: "text-muted-foreground border-border rounded-pill border bg-transparent px-1.5 py-0.5 text-[0.6875rem] font-semibold tracking-[0.08em] uppercase",
         solid:
-          "bg-secondary text-secondary-foreground rounded-sm px-2 py-0.5 text-xs font-semibold",
+          "bg-secondary text-secondary-foreground rounded-pill px-2 py-0.5 text-xs font-semibold",
         accent:
-          "bg-accent-muted text-accent-strong rounded-sm px-2 py-0.5 text-[0.6875rem] font-semibold tracking-[0.08em] uppercase",
+          "bg-accent-muted text-accent-strong rounded-pill px-2 py-0.5 text-[0.6875rem] font-semibold tracking-[0.08em] uppercase",
+        /* Le jaune de marque en aplat, sur texte bleu marine (8,36:1). Il porte
+           un fait vérifiable et rien d'autre : « Gratuit » quand le prix est
+           nul, jamais un argument commercial. */
+        highlight:
+          "bg-accent text-accent-foreground rounded-pill px-2.5 py-0.5 text-[0.6875rem] font-bold tracking-[0.08em] uppercase",
+        /* Badge flottant posé sur un visuel sombre ou une couverture : carte
+           blanche en réduction, avec l'ombre de carte. Il ne dépend d'aucune
+           couleur du fond, donc il reste lisible partout. */
+        floating:
+          "bg-card text-secondary shadow-card rounded-pill px-3 py-1.5 text-xs font-bold",
         neutral:
-          "bg-muted text-muted-foreground rounded-full py-1 pr-2.5 pl-2 text-xs font-medium",
-        info: "bg-info-muted text-info-foreground rounded-full py-1 pr-2.5 pl-2 text-xs font-medium",
+          "bg-muted text-muted-foreground rounded-pill py-1 pr-2.5 pl-2 text-xs font-medium",
+        info: "bg-info-muted text-info-foreground rounded-pill py-1 pr-2.5 pl-2 text-xs font-medium",
         success:
-          "bg-success-muted text-success-foreground rounded-full py-1 pr-2.5 pl-2 text-xs font-medium",
+          "bg-success-muted text-success-foreground rounded-pill py-1 pr-2.5 pl-2 text-xs font-medium",
         warning:
-          "bg-warning-muted text-warning-foreground rounded-full py-1 pr-2.5 pl-2 text-xs font-medium",
+          "bg-warning-muted text-warning-foreground rounded-pill py-1 pr-2.5 pl-2 text-xs font-medium",
         danger:
-          "bg-destructive-muted text-destructive-on-muted rounded-full py-1 pr-2.5 pl-2 text-xs font-medium",
+          "bg-destructive-muted text-destructive-on-muted rounded-pill py-1 pr-2.5 pl-2 text-xs font-medium",
       },
     },
     defaultVariants: {
@@ -73,7 +83,7 @@ function Badge({
       {DOTTED.has(variant ?? "") && (
         <span
           aria-hidden
-          className="size-1.5 shrink-0 rounded-full bg-current opacity-70"
+          className="size-1.5 shrink-0 rounded-pill bg-current opacity-70"
         />
       )}
       {/*

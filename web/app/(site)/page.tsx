@@ -116,12 +116,12 @@ export default async function HomePage() {
                 <li key={category.id}>
                   <Link
                     href={`/livres?category=${category.slug}`}
-                    className="border-border hover:text-primary flex items-baseline justify-between gap-4 border-b py-3.5 transition-colors duration-[--duration-fast]"
+                    className="border-border hover:text-primary flex items-baseline justify-between gap-4 border-b py-3.5 transition-colors duration-[var(--duration-fast)]"
                   >
-                    <span className="type-intertitre text-secondary min-w-0 truncate">
+                    <span className="type-panel text-secondary min-w-0 truncate">
                       {category.name}
                     </span>
-                    <span className="type-petit text-muted-foreground tnum shrink-0">
+                    <span className="type-secondary text-muted-foreground tnum shrink-0">
                       {category.workCount}
                     </span>
                   </Link>
@@ -161,8 +161,8 @@ export default async function HomePage() {
             {HOME_STEPS.map(({ icon: Icon, title, description }) => (
               <li key={title}>
                 <Icon aria-hidden className="text-primary size-6" />
-                <h3 className="type-titre-4 text-secondary mt-4">{title}</h3>
-                <p className="text-muted-foreground type-petit mt-2 leading-relaxed text-pretty">
+                <h3 className="type-panel text-secondary mt-4">{title}</h3>
+                <p className="text-muted-foreground type-secondary mt-2 leading-relaxed text-pretty">
                   {description}
                 </p>
               </li>
@@ -172,9 +172,9 @@ export default async function HomePage() {
       </section>
 
       <Container size="wide" className="py-16 sm:py-20">
-        <div className="border-border bg-card rounded-panel border p-8 sm:p-12">
+        <div className="border-border bg-card rounded-card border p-8 sm:p-12">
           <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-center">
-            <h2 className="type-titre-1 text-secondary text-balance">
+            <h2 className="type-section text-secondary text-balance">
               Votre livre mérite ses lecteurs
             </h2>
 

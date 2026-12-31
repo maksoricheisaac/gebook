@@ -63,11 +63,11 @@ export function Field({
             </span>
           )}
         </Label>
-        {optional && <span className="type-caption">facultatif</span>}
+        {optional && <span className="type-secondary">facultatif</span>}
       </div>
 
       {hint && (
-        <p id={hintId} className="type-caption -mt-1">
+        <p id={hintId} className="type-secondary -mt-1">
           {hint}
         </p>
       )}

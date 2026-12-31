@@ -132,7 +132,9 @@ export function FormatSelector({
   return (
     <form action={formAction} className="space-y-6">
       <fieldset>
-        <legend className="type-h3 text-secondary mb-4">Choisissez votre format</legend>
+        <legend className="type-panel text-secondary mb-4">
+          Choisissez votre format
+        </legend>
 
         <div className="grid gap-2.5">
           {available.map((format) => (
@@ -170,7 +172,7 @@ export function FormatSelector({
        * raccourci, c'est bien ce qui sera dû pour cet article.
        */}
       <div className="border-border flex items-baseline justify-between gap-3 border-t pt-5">
-        <span className="type-intertitre text-secondary">Total</span>
+        <span className="type-panel text-secondary">Total</span>
         <span className="font-heading text-secondary tnum text-2xl font-semibold">
           {formatPrice(selected.price)}
         </span>

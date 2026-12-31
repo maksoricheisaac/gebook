@@ -79,7 +79,7 @@ export function AuthorRevenueChartSection() {
     <section>
       <div className="mb-4 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h2 className="type-h3 text-secondary mb-1">Ce qui vous revient</h2>
+          <h2 className="type-panel text-secondary mb-1">Ce qui vous revient</h2>
           <p className="text-muted-foreground text-sm">
             Somme de vos ventes, jour par jour, sur la période choisie.
           </p>

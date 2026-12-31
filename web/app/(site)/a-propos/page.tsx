@@ -57,10 +57,10 @@ export default function AboutPage() {
   return (
     <Container size="wide" className="pb-24">
       <div className="max-w-3xl pt-10 sm:pt-16">
-        <h1 className="type-h1 text-secondary text-balance">
+        <h1 className="type-page text-secondary text-balance">
           Une plateforme ouverte à tous les livres
         </h1>
-        <p className="type-subtitle mt-6 max-w-2xl">
+        <p className="type-lead mt-6 max-w-2xl">
           GeBook est une plateforme indépendante. Elle n’appartient à aucune maison
           d’édition et accueille des auteurs et des éditeurs différents, aux mêmes
           conditions.
@@ -75,7 +75,7 @@ export default function AboutPage() {
         {AUDIENCES.map(({ icon: Icon, title, description }) => (
           <li key={title}>
             <Icon aria-hidden className="text-primary size-5" />
-            <h2 className="type-titre-3 text-secondary mt-4">{title}</h2>
+            <h2 className="type-panel text-secondary mt-4">{title}</h2>
             <p className="text-muted-foreground mt-2 text-[0.9375rem] leading-relaxed text-pretty">
               {description}
             </p>

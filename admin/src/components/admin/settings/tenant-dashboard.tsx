@@ -145,7 +145,7 @@ export function TenantDashboard() {
 
       <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h2 className="type-h3 text-secondary mb-1">Ventes de l’espace</h2>
+          <h2 className="type-panel text-secondary mb-1">Ventes de l’espace</h2>
           <p className="text-muted-foreground text-sm">Sur la période choisie.</p>
         </div>
         <DateRangePicker value={range} onChange={setRange} />
@@ -154,7 +154,7 @@ export function TenantDashboard() {
       {isLoading ? (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {Array.from({ length: 4 }).map((_, index) => (
-            <div key={index} className="bg-paper-200 h-28 animate-pulse rounded-panel" />
+            <div key={index} className="bg-paper-200 h-28 animate-pulse rounded-card" />
           ))}
         </div>
       ) : isError || !statistics ? (
@@ -235,11 +235,11 @@ export function TenantDashboard() {
           </section>
 
           <section className="mt-10">
-            <h2 className="type-h3 text-secondary mb-1">Encaissement</h2>
+            <h2 className="type-panel text-secondary mb-1">Encaissement</h2>
             <p className="text-muted-foreground mb-4 text-sm">
               Somme des ventes de cet espace, jour par jour, sur la période choisie.
             </p>
-            <div className="border-border bg-card rounded-panel border p-5">
+            <div className="border-border bg-card rounded-card border p-5">
               {isTimeseriesLoading ? (
                 <div className="bg-paper-200 h-64 w-full animate-pulse rounded-md" />
               ) : isTimeseriesError || !timeseries ? (
@@ -309,7 +309,7 @@ export function TenantDashboard() {
                         <span className="text-secondary block truncate text-sm font-semibold">
                           {row.workTitle}
                         </span>
-                        <span className="type-caption block truncate">
+                        <span className="type-secondary block truncate">
                           {row.authorName}
                         </span>
                       </span>
@@ -358,13 +358,13 @@ export function TenantDashboard() {
                     <li key={work.id}>
                       <Link
                         href={`/oeuvres/${work.id}`}
-                        className="hover:bg-muted/60 flex items-center justify-between gap-4 px-5 py-3 transition-colors duration-[--duration-fast]"
+                        className="hover:bg-muted/60 flex items-center justify-between gap-4 px-5 py-3 transition-colors duration-[var(--duration-fast)]"
                       >
                         <span className="min-w-0">
                           <span className="text-secondary block truncate text-sm font-semibold">
                             {work.title}
                           </span>
-                          <span className="type-caption block truncate">
+                          <span className="type-secondary block truncate">
                             {authorName(work.authorId)}
                           </span>
                         </span>

@@ -195,7 +195,7 @@ export function WorkDetail({
                     <Undo2 aria-hidden />
                     Retirer de la relecture
                   </Button>
-                  <p className="type-caption mt-2">
+                  <p className="type-secondary mt-2">
                     L’œuvre redevient un brouillon : vous pourrez la corriger, puis la
                     soumettre à nouveau.
                   </p>
@@ -281,7 +281,7 @@ function WorkFact({ label, value }: { label: string; value: string | null }) {
   return (
     <div className="flex items-baseline justify-between gap-4">
       <dt className="text-muted-foreground">{label}</dt>
-      <dd className={value ? "type-libelle text-right" : "type-caption text-right"}>
+      <dd className={value ? "type-field text-right" : "type-secondary text-right"}>
         {value ?? "Non renseigné"}
       </dd>
     </div>

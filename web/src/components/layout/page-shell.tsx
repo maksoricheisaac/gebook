@@ -68,10 +68,10 @@ export function PageHeader({
       <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
         <div className="max-w-2xl">
           {eyebrow && (
-            <p className="type-label rule-accent text-muted-foreground">{eyebrow}</p>
+            <p className="type-overline rule-accent text-muted-foreground">{eyebrow}</p>
           )}
-          <h1 className="type-h1 text-secondary">{title}</h1>
-          {description && <p className="type-subtitle mt-3">{description}</p>}
+          <h1 className="type-page text-secondary">{title}</h1>
+          {description && <p className="type-lead mt-3">{description}</p>}
         </div>
         {actions && <div className="flex shrink-0 flex-wrap gap-3">{actions}</div>}
       </div>
@@ -111,9 +111,9 @@ export function SectionHeader({
     >
       <div className="max-w-xl">
         {eyebrow && (
-          <p className="type-label rule-accent text-muted-foreground">{eyebrow}</p>
+          <p className="type-overline rule-accent text-muted-foreground">{eyebrow}</p>
         )}
-        <Tag className="type-h2 text-secondary">{title}</Tag>
+        <Tag className="type-section text-secondary">{title}</Tag>
         {description && (
           <p className="text-muted-foreground mt-2 text-[0.9375rem] text-pretty">
             {description}
@@ -129,7 +129,7 @@ export function SectionHeader({
           {linkLabel}
           <ChevronRight
             aria-hidden
-            className="size-4 transition-transform duration-[--duration-fast] group-hover:translate-x-0.5"
+            className="size-4 transition-transform duration-[var(--duration-fast)] group-hover:translate-x-0.5"
           />
         </Link>
       )}

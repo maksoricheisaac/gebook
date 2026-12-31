@@ -199,13 +199,13 @@ export function CommissionRuleManager() {
       {truncated && (
         <div
           role="alert"
-          className="border-warning/40 bg-warning-muted rounded-panel border p-4"
+          className="border-warning/40 bg-warning-muted rounded-card border p-4"
         >
-          <p className="type-libelle text-warning-foreground flex items-center gap-2">
+          <p className="type-field text-warning-foreground flex items-center gap-2">
             <AlertTriangle aria-hidden className="size-4" />
             Analyse partielle
           </p>
-          <p className="type-caption text-warning-foreground/80 mt-1">
+          <p className="type-secondary text-warning-foreground/80 mt-1">
             Cet écran lit {rules.length} règles sur {data?.meta.total}. La colonne «
             Portée » et la recherche ne portent que sur celles-ci : une règle absente de
             cette liste peut en masquer une autre sans que ce tableau le signale.
@@ -216,15 +216,15 @@ export function CommissionRuleManager() {
       {maskedCount > 0 && (
         <div
           role="alert"
-          className="border-destructive/30 bg-destructive/5 rounded-panel border p-4"
+          className="border-destructive/30 bg-destructive/5 rounded-card border p-4"
         >
-          <p className="type-libelle text-destructive flex items-center gap-2">
+          <p className="type-field text-destructive flex items-center gap-2">
             <AlertTriangle aria-hidden className="size-4" />
             {maskedCount === 1
               ? "Une règle ne s’appliquera jamais"
               : `${maskedCount} règles ne s’appliqueront jamais`}
           </p>
-          <p className="type-caption mt-1">
+          <p className="type-secondary mt-1">
             À portée égale, c’est la règle entrée en vigueur le plus récemment qui
             l’emporte. Les règles concernées sont signalées dans le tableau.
           </p>
@@ -294,7 +294,7 @@ export function CommissionRuleManager() {
                   <td>
                     <span className="text-secondary font-medium">{rule.name}</span>
                     {insights.get(rule.id)?.maskedBy && (
-                      <span className="type-caption text-destructive mt-0.5 flex items-start gap-1.5">
+                      <span className="type-secondary text-destructive mt-0.5 flex items-start gap-1.5">
                         <AlertTriangle aria-hidden className="mt-0.5 size-3.5 shrink-0" />
                         Jamais appliquée : « {insights.get(rule.id)?.maskedBy?.name} » a
                         la même portée et est entrée en vigueur plus tard.
@@ -397,7 +397,7 @@ export function CommissionRuleManager() {
               </Field>
 
               {isEditingAuthorRule ? (
-                <div className="border-border bg-paper-100/70 type-caption rounded-md border p-3 sm:col-span-2">
+                <div className="border-border bg-paper-100/70 type-secondary rounded-md border p-3 sm:col-span-2">
                   Portée : propre à {editing?.author?.penName ?? "un auteur"} — non
                   modifiable depuis cette page (aucun sélecteur d’auteur global ici).
                 </div>
@@ -587,9 +587,9 @@ function ScopeCell({
       <Badge variant={scope === "global" ? "neutral" : "info"}>
         {SCOPE_LABELS[scope]}
       </Badge>
-      <span className="type-caption mt-1 block">{commissionRuleScopeDetail(rule)}</span>
+      <span className="type-secondary mt-1 block">{commissionRuleScopeDetail(rule)}</span>
       {insight !== undefined && insight.moreSpecificCount > 0 && (
-        <span className="type-caption mt-0.5 block">
+        <span className="type-secondary mt-0.5 block">
           {insight.moreSpecificCount === 1
             ? "1 règle plus spécifique passe avant."
             : `${insight.moreSpecificCount} règles plus spécifiques passent avant.`}
@@ -628,27 +628,27 @@ function RuleHistory({
       description="Les dix dernières écritures du journal d'activité. Les entrées ne peuvent pas être modifiées."
     >
       {isLoading ? (
-        <p className="type-caption">Chargement…</p>
+        <p className="type-secondary">Chargement…</p>
       ) : isError ? (
         <div className="flex flex-wrap items-center gap-3">
-          <p className="type-caption">L’historique n’a pas pu être chargé.</p>
+          <p className="type-secondary">L’historique n’a pas pu être chargé.</p>
           <Button variant="outline" size="sm" onClick={onRetry}>
             Réessayer
           </Button>
         </div>
       ) : lines.length === 0 ? (
-        <p className="type-caption">
+        <p className="type-secondary">
           Aucune règle n’a encore été créée, modifiée ou supprimée.
         </p>
       ) : (
         <ol className="space-y-3">
           {lines.map((line) => (
             <li key={line.id} className="border-border border-l-2 pl-3">
-              <p className="text-secondary type-small">
+              <p className="text-secondary type-secondary">
                 {line.text}
                 {line.actor !== null && ` — par ${line.actor}`}
               </p>
-              <p className="type-caption">{formatDateTime(line.createdAt)}</p>
+              <p className="type-secondary">{formatDateTime(line.createdAt)}</p>
             </li>
           ))}
         </ol>

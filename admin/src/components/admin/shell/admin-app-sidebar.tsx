@@ -51,7 +51,7 @@ import {
 const ACTIVE_ITEM = [
   // Plus hautes et plus aérées que les 32 px du primitif : la barre tient
   // douze entrées au plus, et le confort de visée prime sur la densité.
-  "relative h-9 px-2.5 transition-colors duration-[--duration-fast]",
+  "relative h-9 px-2.5 transition-colors duration-[var(--duration-fast)]",
   "data-active:bg-ink-700 data-active:font-semibold data-active:text-white",
   "data-active:before:absolute data-active:before:inset-y-1 data-active:before:left-0",
   "data-active:before:w-[3px] data-active:before:rounded-full data-active:before:bg-accent",

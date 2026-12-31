@@ -65,10 +65,10 @@ export default async function MyDownloadsPage(props: PageProps<"/mes-telechargem
         </EmptyState>
       ) : (
         <>
-          <div className="border-border rounded-panel overflow-hidden border">
+          <div className="border-border rounded-card overflow-hidden border">
             <div
               aria-hidden
-              className={`bg-paper-100 border-border type-label text-muted-foreground hidden border-b px-5 py-3 ${COLUMNS}`}
+              className={`bg-paper-100 border-border type-overline text-muted-foreground hidden border-b px-5 py-3 ${COLUMNS}`}
             >
               <span>#</span>
               <span>Livre</span>
@@ -134,7 +134,7 @@ function DownloadRow({ entry }: { entry: LibraryDownload }) {
         >
           {entry.workTitle}
         </Link>
-        <span className="type-caption block">{entry.authorName}</span>
+        <span className="type-secondary block">{entry.authorName}</span>
       </span>
 
       <span className="type-meta lg:text-muted-foreground lg:text-sm">

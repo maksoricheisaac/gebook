@@ -41,7 +41,7 @@ export function LegalPage({
        */}
       <div className="grid grid-cols-[minmax(0,1fr)] gap-x-16 gap-y-10 pt-10 sm:pt-14 lg:grid-cols-[minmax(0,16rem)_minmax(0,1fr)]">
         <header className="min-w-0 max-w-prose lg:col-start-2 lg:row-start-1">
-          <h1 className="type-h1 text-secondary">{title}</h1>
+          <h1 className="type-page text-secondary">{title}</h1>
           <p className="type-meta mt-3">
             Date d&rsquo;entrée en vigueur&nbsp;: {effectiveDate}
           </p>
@@ -54,9 +54,9 @@ export function LegalPage({
            */}
           <aside
             role="note"
-            className="border-accent bg-accent-muted/40 mt-8 rounded-panel border-l-2 px-5 py-4"
+            className="border-accent bg-accent-muted/40 mt-8 rounded-card border-l-2 px-5 py-4"
           >
-            <p className="type-titre-4 text-secondary">Gabarit de mise en page</p>
+            <p className="type-panel text-secondary">Gabarit de mise en page</p>
             <p className="text-muted-foreground mt-1.5 text-[0.9375rem] leading-relaxed text-pretty">
               Le texte juridique doit être fourni et validé par GeBook avant la mise en
               ligne.
@@ -68,13 +68,13 @@ export function LegalPage({
           aria-label="Sommaire"
           className="lg:sticky lg:top-24 lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:self-start"
         >
-          <h2 className="type-label rule-accent text-muted-foreground">Sommaire</h2>
+          <h2 className="type-overline rule-accent text-muted-foreground">Sommaire</h2>
           <ol className="mt-5 space-y-1">
             {sections.map((section, index) => (
               <li key={section.id}>
                 <a
                   href={`#${section.id}`}
-                  className="text-muted-foreground hover:text-secondary border-border block border-l-2 py-1.5 pl-3 text-[0.9375rem] transition-colors duration-[--duration-fast]"
+                  className="text-muted-foreground hover:text-secondary border-border block border-l-2 py-1.5 pl-3 text-[0.9375rem] transition-colors duration-[var(--duration-fast)]"
                 >
                   <span className="tnum mr-2 tabular-nums">{index + 1}.</span>
                   {section.title}
@@ -88,7 +88,7 @@ export function LegalPage({
           <div className="prose-editorial text-foreground/85 space-y-10">
             {sections.map((section, index) => (
               <section key={section.id} id={section.id} className="scroll-mt-28">
-                <h2 className="type-h2 text-secondary">
+                <h2 className="type-section text-secondary">
                   <span className="tnum mr-2 tabular-nums">{index + 1}.</span>
                   {section.title}
                 </h2>

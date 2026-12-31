@@ -72,7 +72,7 @@ function DialogContent({
         className={cn(
           "bg-card shadow-overlay fixed top-1/2 left-1/2 z-50 -translate-x-1/2 -translate-y-1/2",
           /* 14 px : le rayon « modales » du document. */
-          "flex max-h-[calc(100vh-3rem)] w-[calc(100vw-2rem)] flex-col rounded-modal",
+          "flex max-h-[calc(100vh-3rem)] w-[calc(100vw-2rem)] flex-col rounded-card",
           // Un formulaire long (`<form>` enveloppant DialogBody + DialogFooter,
           // ex. commission-rule-manager.tsx) casse sinon la chaîne flex/overflow :
           // un <form> sans classe est un bloc ordinaire, pas un item flex
@@ -98,7 +98,7 @@ function DialogContent({
           <DialogPrimitive.Close
             className={cn(
               "text-muted-foreground hover:bg-muted hover:text-secondary absolute top-4 right-4",
-              "grid size-9 cursor-pointer place-items-center rounded-md transition-colors duration-[--duration-fast]",
+              "grid size-9 cursor-pointer place-items-center rounded-md transition-colors duration-[var(--duration-fast)]",
               "focus-visible:ring-ring/40 outline-none focus-visible:ring-[3px]",
             )}
           >
@@ -151,7 +151,7 @@ function DialogTitle({
   return (
     <DialogPrimitive.Title
       data-slot="dialog-title"
-      className={cn("type-h3 text-secondary", className)}
+      className={cn("type-panel text-secondary", className)}
       {...props}
     />
   );
@@ -164,7 +164,7 @@ function DialogDescription({
   return (
     <DialogPrimitive.Description
       data-slot="dialog-description"
-      className={cn("type-caption mt-1", className)}
+      className={cn("type-secondary mt-1", className)}
       {...props}
     />
   );

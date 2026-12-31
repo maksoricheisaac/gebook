@@ -26,7 +26,7 @@ export function TenantSwitcher() {
     <div className="flex flex-col gap-1.5">
       <div className="flex items-center gap-2">
         <Building2 aria-hidden className="text-muted-foreground size-4 shrink-0" />
-        <label id={labelId} htmlFor={`${labelId}-select`} className="type-caption">
+        <label id={labelId} htmlFor={`${labelId}-select`} className="type-secondary">
           Espace actif
         </label>
       </div>

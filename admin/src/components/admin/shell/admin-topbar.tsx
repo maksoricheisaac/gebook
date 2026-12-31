@@ -131,7 +131,7 @@ export function AdminTopbar({
           aria-haspopup="menu"
           className={cn(
             "border-border-strong bg-card flex h-10 cursor-pointer items-center gap-2 rounded-md border pr-2 pl-1.5",
-            "text-secondary text-sm font-medium transition-colors duration-[--duration-fast]",
+            "text-secondary text-sm font-medium transition-colors duration-[var(--duration-fast)]",
             "hover:bg-muted focus-visible:ring-ring/40 focus-visible:ring-[3px] focus-visible:outline-none",
           )}
         >
@@ -145,7 +145,7 @@ export function AdminTopbar({
           <ChevronDown
             aria-hidden
             className={cn(
-              "text-muted-foreground size-4 transition-transform duration-[--duration-fast]",
+              "text-muted-foreground size-4 transition-transform duration-[var(--duration-fast)]",
               isOpen && "rotate-180",
             )}
           />
@@ -155,7 +155,7 @@ export function AdminTopbar({
           <div
             role="menu"
             aria-label="Menu du compte"
-            className="border-border bg-popover shadow-overlay absolute top-full right-0 z-50 mt-2 w-64 overflow-hidden rounded-panel border"
+            className="border-border bg-popover shadow-overlay absolute top-full right-0 z-50 mt-2 w-64 overflow-hidden rounded-card border"
           >
             <div className="border-border border-b px-3.5 py-3">
               <p className="text-secondary truncate text-sm font-semibold">
@@ -169,7 +169,7 @@ export function AdminTopbar({
                 href="/parametres/profil"
                 role="menuitem"
                 onClick={() => setIsOpen(false)}
-                className="text-secondary hover:bg-muted flex items-center gap-2.5 rounded-md px-2.5 py-2 text-sm transition-colors duration-[--duration-fast]"
+                className="text-secondary hover:bg-muted flex items-center gap-2.5 rounded-md px-2.5 py-2 text-sm transition-colors duration-[var(--duration-fast)]"
               >
                 <UserRound aria-hidden className="text-muted-foreground size-4" />
                 Mon profil
@@ -183,7 +183,7 @@ export function AdminTopbar({
                 href="/parametres"
                 role="menuitem"
                 onClick={() => setIsOpen(false)}
-                className="text-secondary hover:bg-muted flex items-center gap-2.5 rounded-md px-2.5 py-2 text-sm transition-colors duration-[--duration-fast]"
+                className="text-secondary hover:bg-muted flex items-center gap-2.5 rounded-md px-2.5 py-2 text-sm transition-colors duration-[var(--duration-fast)]"
               >
                 <Settings aria-hidden className="text-muted-foreground size-4" />
                 Paramètres
@@ -196,7 +196,7 @@ export function AdminTopbar({
               <a
                 href={siteUrl()}
                 role="menuitem"
-                className="text-secondary hover:bg-muted flex items-center gap-2.5 rounded-md px-2.5 py-2 text-sm transition-colors duration-[--duration-fast]"
+                className="text-secondary hover:bg-muted flex items-center gap-2.5 rounded-md px-2.5 py-2 text-sm transition-colors duration-[var(--duration-fast)]"
               >
                 <Home aria-hidden className="text-muted-foreground size-4" />
                 Retour au site public
@@ -207,7 +207,7 @@ export function AdminTopbar({
               <button
                 type="submit"
                 role="menuitem"
-                className="text-muted-foreground hover:bg-destructive-muted hover:text-destructive flex w-full cursor-pointer items-center gap-2.5 rounded-md px-2.5 py-2 text-sm transition-colors duration-[--duration-fast]"
+                className="text-muted-foreground hover:bg-destructive-muted hover:text-destructive flex w-full cursor-pointer items-center gap-2.5 rounded-md px-2.5 py-2 text-sm transition-colors duration-[var(--duration-fast)]"
               >
                 <LogOut aria-hidden className="size-4" />
                 Se déconnecter

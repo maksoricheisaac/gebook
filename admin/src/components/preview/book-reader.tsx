@@ -87,7 +87,7 @@ export function BookReader({
               alt={`${book.title} — page ${p.page}`}
               loading={p.page <= 2 ? "eager" : "lazy"}
               draggable={false}
-              className="shadow-raised pointer-events-none w-full rounded-sm bg-white select-none"
+              className="shadow-card pointer-events-none w-full rounded-sm bg-white select-none"
             />
             {policy.watermark && (
               <div
@@ -123,7 +123,7 @@ function PreviewWall({
   return (
     <div
       className={cn(
-        "bg-card shadow-raised mx-auto flex max-w-sm flex-col items-center gap-4 rounded-xl border p-8 text-center",
+        "bg-card shadow-card mx-auto flex max-w-sm flex-col items-center gap-4 rounded-xl border p-8 text-center",
       )}
     >
       <span className="bg-muted text-muted-foreground grid size-12 place-items-center rounded-full">

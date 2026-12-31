@@ -47,7 +47,7 @@ export function ContactForm() {
     <form
       ref={formRef}
       action={formAction}
-      className="border-border bg-card grid gap-5 rounded-panel border p-6 sm:p-8"
+      className="border-border bg-card grid gap-5 rounded-card border p-6 sm:p-8"
     >
       <FormError message={state.error} />
 
@@ -111,7 +111,7 @@ export function ContactForm() {
           {!pending && <Send aria-hidden />}
           {pending ? "Envoi en cours…" : "Envoyer le message"}
         </Button>
-        <p className="type-caption max-w-xs">
+        <p className="type-secondary max-w-xs">
           Nous répondons habituellement sous deux jours ouvrés.
         </p>
       </div>

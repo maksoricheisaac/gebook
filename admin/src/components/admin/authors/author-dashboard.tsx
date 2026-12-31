@@ -178,7 +178,7 @@ export function AuthorDashboard({ firstName }: { firstName: string }) {
                         }}
                       />
                     </div>
-                    <p className="type-caption mt-1">
+                    <p className="type-secondary mt-1">
                       {formatPrice(row.netTotal)} pour vous
                     </p>
                   </li>

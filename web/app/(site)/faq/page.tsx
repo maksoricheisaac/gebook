@@ -49,7 +49,7 @@ export default async function FaqPage(props: PageProps<"/faq">) {
     <Container className="pb-20">
       <div className="grid grid-cols-[minmax(0,1fr)] gap-12 pt-10 sm:pt-14 lg:grid-cols-[minmax(0,19rem)_minmax(0,1fr)] lg:gap-16">
         <div className="lg:sticky lg:top-24 lg:self-start">
-          <h1 className="type-h1 text-secondary">
+          <h1 className="type-page text-secondary">
             Questions
             <br className="hidden lg:block" /> fréquentes
           </h1>
@@ -125,8 +125,8 @@ export default async function FaqPage(props: PageProps<"/faq">) {
             </>
           )}
 
-          <div className="border-border mt-10 flex flex-wrap items-center justify-between gap-4 rounded-panel border px-6 py-5">
-            <p className="type-titre-4 text-secondary">
+          <div className="border-border mt-10 flex flex-wrap items-center justify-between gap-4 rounded-card border px-6 py-5">
+            <p className="type-panel text-secondary">
               Vous ne trouvez pas votre réponse&nbsp;?
             </p>
             <Button asChild variant="outline">
@@ -143,10 +143,10 @@ function FaqItem({ entry, defaultOpen }: { entry: FaqEntry; defaultOpen: boolean
   return (
     <details id={entry.id} open={defaultOpen} className="border-border group border-b">
       <summary className="hover:text-primary flex cursor-pointer list-none items-center justify-between gap-6 py-5 text-left [&::-webkit-details-marker]:hidden">
-        <span className="type-titre-4 text-secondary">{entry.question}</span>
+        <span className="type-panel text-secondary">{entry.question}</span>
         <ChevronDown
           aria-hidden
-          className="text-muted-foreground size-4 shrink-0 transition-transform duration-[--duration-fast] group-open:rotate-180"
+          className="text-muted-foreground size-4 shrink-0 transition-transform duration-[var(--duration-fast)] group-open:rotate-180"
         />
       </summary>
       <div className="prose-editorial text-foreground/85 max-w-prose space-y-3 pb-6">
@@ -172,7 +172,7 @@ function RubricLink({
       className={
         active
           ? "text-primary block border-l-2 border-current py-1.5 pl-3 text-[0.9375rem] font-semibold"
-          : "text-muted-foreground hover:text-secondary border-border block border-l-2 py-1.5 pl-3 text-[0.9375rem] transition-colors duration-[--duration-fast]"
+          : "text-muted-foreground hover:text-secondary border-border block border-l-2 py-1.5 pl-3 text-[0.9375rem] transition-colors duration-[var(--duration-fast)]"
       }
     >
       {children}

@@ -68,7 +68,7 @@ export function BookCard({
           coverPath={work.coverPath}
           priority={priority}
           sizes="(max-width: 640px) 45vw, (max-width: 1024px) 30vw, 220px"
-          className="transition-[transform,box-shadow] duration-[--duration-base] ease-[--ease-out] group-hover:-translate-y-1 group-hover:shadow-lifted"
+          className="transition-[transform,box-shadow] duration-[var(--duration-base)] ease-[var(--ease-out)] group-hover:-translate-y-1 group-hover:shadow-card-hover"
         />
         {hasPreviewableFormat && (
           <BookPreview
@@ -78,7 +78,7 @@ export function BookCard({
                 type="button"
                 variant="secondary"
                 size="icon"
-                className="absolute top-2 right-2 z-10 size-8 shadow-lifted"
+                className="absolute top-2 right-2 z-10 size-8 shadow-card-hover"
               >
                 <Eye aria-hidden className="size-3.5" />
                 <span className="sr-only">Aperçu de {work.title}</span>
@@ -89,12 +89,12 @@ export function BookCard({
       </div>
 
       <div className="mt-4 flex flex-1 flex-col gap-1.5">
-        <h3 className="type-h3 text-secondary">
+        <h3 className="type-card text-secondary">
           <Link
             href={`/livres/${work.slug}`}
             /* `after:absolute inset-0` étend la zone cliquable à toute la
                vignette sans dupliquer le lien dans l'arbre d'accessibilité. */
-            className="after:absolute after:inset-0 after:content-[''] group-hover:text-primary transition-colors duration-[--duration-fast]"
+            className="after:absolute after:inset-0 after:content-[''] group-hover:text-primary transition-colors duration-[var(--duration-fast)]"
           >
             {work.title}
           </Link>
@@ -115,11 +115,11 @@ export function BookCard({
               {price}
             </p>
           ) : (
-            <span className="type-caption">Bientôt disponible</span>
+            <span className="type-secondary">Bientôt disponible</span>
           )}
 
           {variant === "full" && formatsLabel && (
-            <p className="type-caption mt-0.5">{formatsLabel}</p>
+            <p className="type-secondary mt-0.5">{formatsLabel}</p>
           )}
         </div>{" "}
       </div>

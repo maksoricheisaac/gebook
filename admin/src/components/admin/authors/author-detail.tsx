@@ -305,7 +305,7 @@ export function AuthorDetail({ authorId }: { authorId: string }) {
                 Enregistrer
               </Button>
               {!isDirty && !updateMutation.isPending && (
-                <p className="type-caption">Aucune modification à enregistrer.</p>
+                <p className="type-secondary">Aucune modification à enregistrer.</p>
               )}
             </div>
           </form>
@@ -340,7 +340,7 @@ export function AuthorDetail({ authorId }: { authorId: string }) {
                 </td>
                 <td>
                   <p className="text-secondary font-medium">{work.title}</p>
-                  <p className="type-caption">/livres/{work.slug}</p>
+                  <p className="type-secondary">/livres/{work.slug}</p>
                 </td>
                 <td>
                   <Badge variant={workStatusTone(work.status)}>

@@ -105,7 +105,7 @@ export default async function AuthorDashboardPage(
         <AuthorRevenueChartSection />
 
         <section>
-          <h2 className="type-h3 text-secondary mb-4">Détail des ventes</h2>
+          <h2 className="type-panel text-secondary mb-4">Détail des ventes</h2>
 
           {sales.data.length === 0 ? (
             <EmptyState
@@ -155,7 +155,7 @@ function SaleCard({ sale }: { sale: AuthorSale }) {
       <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
         <div className="min-w-0">
           <h3 className="text-secondary leading-snug font-semibold">{sale.workTitle}</h3>
-          <p className="type-caption">
+          <p className="type-secondary">
             {sale.orderNumber} · {formatDate(sale.soldAt)}
             {sale.quantity > 1 && ` · ×${sale.quantity}`}
           </p>
@@ -189,7 +189,7 @@ function Line({
 }) {
   return (
     <div>
-      <dt className="type-caption">{label}</dt>
+      <dt className="type-secondary">{label}</dt>
       <dd
         className={
           strong ? "text-secondary tnum font-semibold" : "text-muted-foreground tnum"
@@ -220,12 +220,12 @@ function Metric({
           : "border-border bg-card rounded-lg border p-5"
       }
     >
-      <dt className="type-label text-muted-foreground">{label}</dt>
+      <dt className="type-overline text-muted-foreground">{label}</dt>
       <dd className="mt-2">
         <span className="font-heading text-secondary tnum block text-2xl font-semibold">
           {value}
         </span>
-        {hint && <span className="type-caption">{hint}</span>}
+        {hint && <span className="type-secondary">{hint}</span>}
       </dd>
     </div>
   );

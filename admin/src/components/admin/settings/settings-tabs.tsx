@@ -45,7 +45,7 @@ export function SettingsTabs() {
             aria-current={active ? "page" : undefined}
             className={cn(
               "-mb-px flex items-center gap-2 border-b-2 px-3 py-2.5 text-sm whitespace-nowrap",
-              "transition-colors duration-[--duration-fast]",
+              "transition-colors duration-[var(--duration-fast)]",
               active
                 ? "border-secondary text-secondary font-semibold"
                 : "text-muted-foreground hover:text-secondary border-transparent",

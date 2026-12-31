@@ -82,13 +82,13 @@ export default async function OrderConfirmationPage(
       <CheckoutSteps current="Confirmation" className="mt-6" />
 
       <div className="mx-auto w-full max-w-2xl py-14">
-        <p className="type-label bg-success-muted text-success-foreground inline-flex items-center gap-2 rounded-full px-3 py-1">
+        <p className="type-overline bg-success-muted text-success-foreground inline-flex items-center gap-2 rounded-full px-3 py-1">
           Commande confirmée
         </p>
 
         <CheckCircle2 aria-hidden className="text-success mt-8 size-10" />
 
-        <h1 className="type-h1 text-secondary mt-6 text-balance">
+        <h1 className="type-page text-secondary mt-6 text-balance">
           Bonne lecture, {user.firstName}
         </h1>
 

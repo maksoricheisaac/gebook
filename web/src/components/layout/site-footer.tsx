@@ -89,14 +89,14 @@ export function SiteFooter() {
       <div className="mx-auto grid w-full max-w-7xl gap-12 px-5 py-16 sm:px-8 md:grid-cols-2 lg:grid-cols-[1.4fr_repeat(4,minmax(0,1fr))]">
         <div className="space-y-5">
           <LogoLink variant="light" />
-          <p className="type-small max-w-xs text-pretty">
+          <p className="type-secondary max-w-xs text-pretty">
             La plateforme indépendante qui réunit lecteurs, auteurs et éditeurs.
           </p>
         </div>
 
         {SECTIONS.map((section) => (
           <div key={section.title} className="space-y-4">
-            <h2 className="type-label text-secondary font-sans">{section.title}</h2>
+            <h2 className="type-overline text-secondary font-sans">{section.title}</h2>
             <ul className="flex flex-col gap-2.5">
               {section.links.map((link) => (
                 <li key={link.href}>

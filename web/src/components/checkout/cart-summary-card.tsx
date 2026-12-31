@@ -45,8 +45,8 @@ export function CartSummaryCard({
   const hasPhysical = cart.lines.some((line) => line.deliveryType !== "digital_download");
 
   return (
-    <div className="border-border bg-card rounded-panel border p-6">
-      <h2 className="type-h3 text-secondary">Votre commande</h2>
+    <div className="border-border bg-card rounded-card border p-6">
+      <h2 className="type-panel text-secondary">Votre commande</h2>
 
       {single ? (
         <ArticleIdentity line={single} />
@@ -79,7 +79,7 @@ export function CartSummaryCard({
        * (`payment-webhook.service.ts`). Promettre une bibliothèque sous un
        * broché serait annoncer un téléchargement qui ne viendra jamais.
        */}
-      <ul className="type-caption mt-5 space-y-1.5">
+      <ul className="type-secondary mt-5 space-y-1.5">
         {hasDigital && (
           <li>Accessible dans votre bibliothèque après confirmation du paiement.</li>
         )}
@@ -117,8 +117,8 @@ function ArticleIdentity({ line }: { line: CartLine }) {
         <p className="text-secondary text-sm font-semibold text-pretty">
           {line.workTitle}
         </p>
-        <p className="type-caption mt-1">{line.authorName}</p>
-        <p className="type-caption">
+        <p className="type-secondary mt-1">{line.authorName}</p>
+        <p className="type-secondary">
           {line.formatLabel ?? formatTypeLabel(line.formatType)}
         </p>
       </div>

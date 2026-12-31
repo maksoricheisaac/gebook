@@ -148,14 +148,14 @@ export function AccountNav({
         // Sous ce seuil elle redevient une bande défilante posée sur la page —
         // une plaque marine haute de 48 px au-dessus du contenu ne serait plus
         // une barre latérale, juste un bandeau.
-        "lg:bg-sidebar lg:rounded-panel lg:sticky lg:top-24 lg:gap-6 lg:p-4",
+        "lg:bg-sidebar lg:rounded-card lg:sticky lg:top-24 lg:gap-6 lg:p-4",
       )}
     >
       <div className="-mx-1 flex gap-1 overflow-x-auto px-1 pb-1 lg:mx-0 lg:flex-col lg:gap-5 lg:overflow-visible lg:px-0 lg:pb-0">
         {groups.map((group, index) => (
           <div key={group.title ?? `groupe-${index}`} className="contents lg:block">
             {group.title && (
-              <p className="type-label lg:text-ink-300 mb-2 hidden px-3 lg:block">
+              <p className="type-overline lg:text-ink-300 mb-2 hidden px-3 lg:block">
                 {group.title}
               </p>
             )}
@@ -173,8 +173,8 @@ export function AccountNav({
                       href={item.href}
                       aria-current={active ? "page" : undefined}
                       className={cn(
-                        "flex min-h-11 items-center gap-2.5 rounded-control px-3 text-sm font-medium whitespace-nowrap",
-                        "transition-colors duration-[--duration-fast]",
+                        "flex min-h-11 items-center gap-2.5 rounded-field px-3 text-sm font-medium whitespace-nowrap",
+                        "transition-colors duration-[var(--duration-fast)]",
                         "lg:relative",
                         active
                           ? [
@@ -212,14 +212,14 @@ export function AccountNav({
             <span className="block truncate text-sm font-semibold text-white">
               {fullName}
             </span>
-            <span className="type-caption text-ink-300 block">{roleLabel}</span>
+            <span className="type-secondary text-ink-300 block">{roleLabel}</span>
           </span>
         </div>
 
         <form action={logoutAction} className="mt-3">
           <button
             type="submit"
-            className="text-ink-200 hover:bg-ink-800 rounded-control flex min-h-11 w-full cursor-pointer items-center gap-2.5 px-3 text-sm font-medium transition-colors duration-[--duration-fast] hover:text-white"
+            className="text-ink-200 hover:bg-ink-800 rounded-field flex min-h-11 w-full cursor-pointer items-center gap-2.5 px-3 text-sm font-medium transition-colors duration-[var(--duration-fast)] hover:text-white"
           >
             <LogOut aria-hidden className="size-4 shrink-0" />
             Se déconnecter

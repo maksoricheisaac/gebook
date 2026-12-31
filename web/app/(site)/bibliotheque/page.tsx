@@ -87,7 +87,7 @@ export default async function LibraryPage(props: PageProps<"/bibliotheque">) {
       {failure && (
         <p
           role="alert"
-          className="border-destructive/30 bg-destructive-muted/40 text-secondary rounded-panel mb-8 border px-4 py-3 text-sm"
+          className="border-destructive/30 bg-destructive-muted/40 text-secondary rounded-card mb-8 border px-4 py-3 text-sm"
         >
           {DOWNLOAD_FAILURES[failure] ??
             "Le téléchargement n’a pas abouti. Veuillez réessayer."}
@@ -128,9 +128,9 @@ export default async function LibraryPage(props: PageProps<"/bibliotheque">) {
 function EmptyShelf({ suggestions }: { suggestions: WorkSummary[] }) {
   return (
     <div className="space-y-12">
-      <div className="border-border-strong bg-card rounded-panel border border-dashed px-6 py-14 text-center">
+      <div className="border-border-strong bg-card rounded-card border border-dashed px-6 py-14 text-center">
         <Library aria-hidden className="text-ink-300 mx-auto size-8" />
-        <h2 className="type-h2 text-secondary mx-auto mt-4 max-w-sm text-balance">
+        <h2 className="type-section text-secondary mx-auto mt-4 max-w-sm text-balance">
           Votre première étagère vous attend
         </h2>
         <p className="text-muted-foreground mx-auto mt-3 max-w-md text-sm text-pretty">
@@ -144,7 +144,7 @@ function EmptyShelf({ suggestions }: { suggestions: WorkSummary[] }) {
 
       {suggestions.length > 0 && (
         <section>
-          <h2 className="type-h3 text-secondary mb-5">Pour commencer</h2>
+          <h2 className="type-panel text-secondary mb-5">Pour commencer</h2>
           <BookGrid works={suggestions} variant="compact" />
         </section>
       )}
@@ -177,7 +177,7 @@ function LibraryItem({ entry }: { entry: LibraryEntry }) {
             {entry.workTitle}
           </Link>
         </h3>
-        <p className="type-caption">{entry.authorName}</p>
+        <p className="type-secondary">{entry.authorName}</p>
         <p className="type-meta mt-1">
           Ajouté le {formatDate(entry.grantedAt)}
           {entry.downloadLimit !== null &&

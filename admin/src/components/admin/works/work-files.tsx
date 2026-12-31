@@ -92,14 +92,14 @@ export function WorkFiles({ workId }: { workId: string }) {
                 className="flex flex-wrap items-center justify-between gap-4 py-4 first:pt-0 last:pb-0"
               >
                 <div className="min-w-0">
-                  <p className="type-libelle">{formatTypeLabel(format.formatType)}</p>
+                  <p className="type-field">{formatTypeLabel(format.formatType)}</p>
 
                   {isPhysical ? (
-                    <p className="type-caption mt-0.5">
+                    <p className="type-secondary mt-0.5">
                       Format livré physiquement — aucun fichier à déposer.
                     </p>
                   ) : fullFile ? (
-                    <p className="type-caption mt-0.5">
+                    <p className="type-secondary mt-0.5">
                       <span className="text-ink-700">
                         {fullFile.originalName ?? "Fichier sans nom"}
                       </span>
@@ -109,14 +109,14 @@ export function WorkFiles({ workId }: { workId: string }) {
                       {LONG_DATE.format(new Date(fullFile.createdAt))}
                     </p>
                   ) : (
-                    <p className="type-caption text-destructive mt-0.5">
+                    <p className="type-secondary text-destructive mt-0.5">
                       Aucun fichier — ce format ne peut pas être livré.
                     </p>
                   )}
 
                   {progress !== undefined && (
                     <div
-                      className="bg-paper-200 rounded-control mt-2 h-1 w-48 overflow-hidden"
+                      className="bg-paper-200 rounded-field mt-2 h-1 w-48 overflow-hidden"
                       role="progressbar"
                       aria-valuenow={Math.round(progress * 100)}
                       aria-valuemin={0}
@@ -124,7 +124,7 @@ export function WorkFiles({ workId }: { workId: string }) {
                       aria-label="Progression du téléversement"
                     >
                       <div
-                        className="bg-leaf-600 h-full transition-[width] duration-[--duration-fast]"
+                        className="bg-leaf-600 h-full transition-[width] duration-[var(--duration-fast)]"
                         style={{ width: `${Math.round(progress * 100)}%` }}
                       />
                     </div>
@@ -185,7 +185,7 @@ export function WorkFiles({ workId }: { workId: string }) {
       )}
 
       {digital && digital.length > 0 && (
-        <p className="type-caption mt-4">
+        <p className="type-secondary mt-4">
           {digital.filter((f) => !f.files.some((file) => file.fileType === "full"))
             .length === 0
             ? "Tous les formats numériques ont leur fichier."

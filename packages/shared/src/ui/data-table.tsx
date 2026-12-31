@@ -38,7 +38,7 @@ export function DataTable({
       role="region"
       aria-label={caption}
       className={cn(
-        "border-border bg-card overflow-x-auto rounded-panel border",
+        "border-border bg-card overflow-x-auto rounded-card border",
         "focus-visible:ring-ring/40 focus-visible:ring-[3px] focus-visible:outline-none",
         className,
       )}
@@ -61,7 +61,7 @@ export function DataRow({ className, ...props }: React.ComponentProps<"tr">) {
   return (
     <tr
       className={cn(
-        "hover:bg-paper-100/60 transition-colors duration-[--duration-fast]",
+        "hover:bg-paper-100/60 transition-colors duration-[var(--duration-fast)]",
         "[&>td]:px-4 [&>td]:py-4 [&>td]:align-middle",
         className,
       )}

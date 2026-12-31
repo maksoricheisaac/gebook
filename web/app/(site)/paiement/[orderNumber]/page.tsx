@@ -89,7 +89,7 @@ export default async function PaymentPage(props: PageProps<"/paiement/[orderNumb
 function OrderItemsTable({ order }: { order: Order }) {
   return (
     <section>
-      <h2 className="type-h3 text-secondary mb-4">Articles commandés</h2>
+      <h2 className="type-panel text-secondary mb-4">Articles commandés</h2>
       <DataTable
         caption={`Articles de la commande ${order.orderNumber}`}
         head={
@@ -112,7 +112,7 @@ function OrderItemsTable({ order }: { order: Order }) {
           <DataRow key={item.id}>
             <td>
               <p className="text-secondary font-medium">{item.workTitle}</p>
-              <p className="type-caption">{item.authorName}</p>
+              <p className="type-secondary">{item.authorName}</p>
             </td>
             <td className="text-muted-foreground">{formatTypeLabel(item.formatType)}</td>
             <td className="text-muted-foreground tnum text-right">
@@ -156,8 +156,8 @@ function OrderItemsTable({ order }: { order: Order }) {
 function DeliveryDetails({ order }: { order: Order }) {
   return (
     <section>
-      <h2 className="type-h3 text-secondary mb-4">Remise de la commande</h2>
-      <div className="border-border bg-card rounded-panel flex items-start gap-3.5 border p-5">
+      <h2 className="type-panel text-secondary mb-4">Remise de la commande</h2>
+      <div className="border-border bg-card rounded-card flex items-start gap-3.5 border p-5">
         <MapPin aria-hidden className="text-primary mt-0.5 size-5 shrink-0" />
         <address className="space-y-1 text-sm not-italic">
           <p className="text-secondary font-medium">{order.recipientName}</p>
@@ -177,7 +177,7 @@ function DeliveryDetails({ order }: { order: Order }) {
             </p>
           )}
           {order.deliveryLandmark && (
-            <p className="type-caption">Repère : {order.deliveryLandmark}</p>
+            <p className="type-secondary">Repère : {order.deliveryLandmark}</p>
           )}
         </address>
       </div>

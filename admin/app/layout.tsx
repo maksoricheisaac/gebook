@@ -1,6 +1,5 @@
-import "@fontsource/instrument-serif/400-italic.css";
-import "@fontsource/instrument-serif/400.css";
-import "@fontsource-variable/geist/wght-italic.css";
+import "@fontsource-variable/plus-jakarta-sans/wght-italic.css";
+import "@fontsource-variable/plus-jakarta-sans/wght.css";
 import "@fontsource-variable/geist/wght.css";
 import type { Metadata, Viewport } from "next";
 
@@ -14,9 +13,9 @@ import "./globals.css";
  * qui appelle `requireAdminAccess()`, et surtout dans l'API NestJS
  * (`AuthGuard` + `RolesGuard`), seule autorité sur les droits.
  *
- * Le couple typographique validé (Instrument Serif / Geist) est auto-hébergé, comme
- * sur le site public : aucun appel à Google, ni au build ni depuis le
- * navigateur.
+ * Plus Jakarta Sans est auto-hébergée, comme sur le site public : aucun appel à
+ * Google, ni au build ni depuis le navigateur. Geist reste chargée ici, et ici
+ * seulement, pour les tableaux de données (`.data-table-type`).
  */
 
 export const metadata: Metadata = {

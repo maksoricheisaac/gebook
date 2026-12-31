@@ -24,20 +24,21 @@ export function Panel({
   className?: string;
 }) {
   return (
-    /* 10 px, et aucune ombre : le document n'accorde d'ombre qu'aux couvertures
-       et aux superpositions — « les panneaux n'en ont pas ». Un panneau se
-       détache par son filet, pas par son élévation. */
-    <section className={cn("border-border bg-card rounded-panel border", className)}>
+    /* Rayon de carte et ombre douce, sans filet : une bordure PLUS une ombre
+       dessinent deux fois le même bord, et le résultat paraît sale. L'ombre
+       seule suffit à poser la carte sur un fond gris bleuté comme sur du
+       blanc. */
+    <section className={cn("card-surface", className)}>
       {title && (
-        <div className="border-border flex flex-wrap items-center justify-between gap-3 border-b px-5 py-4">
+        <div className="border-border flex flex-wrap items-center justify-between gap-3 border-b px-5 py-4 md:px-6">
           <div>
-            <h2 className="type-h3 text-secondary">{title}</h2>
-            {description && <p className="type-caption mt-0.5">{description}</p>}
+            <h2 className="type-panel text-secondary">{title}</h2>
+            {description && <p className="type-secondary mt-0.5">{description}</p>}
           </div>
           {actions}
         </div>
       )}
-      <div className="p-5">{children}</div>
+      <div className="p-5 md:p-6">{children}</div>
     </section>
   );
 }

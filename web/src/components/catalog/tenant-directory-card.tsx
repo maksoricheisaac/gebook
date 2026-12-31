@@ -24,10 +24,10 @@ export function TenantDirectoryCard({ tenant }: { tenant: TenantPublicSummary })
       <TenantLogo tenant={tenant} />
 
       <div className="min-w-0 flex-1">
-        <h3 className="type-h3 text-secondary">
+        <h3 className="type-card text-secondary">
           <Link
             href={`/editeurs/${tenant.slug}`}
-            className="after:absolute after:inset-0 after:content-[''] group-hover:text-primary transition-colors duration-[--duration-fast]"
+            className="after:absolute after:inset-0 after:content-[''] group-hover:text-primary transition-colors duration-[var(--duration-fast)]"
           >
             {tenant.name}
           </Link>

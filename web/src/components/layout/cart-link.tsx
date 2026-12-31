@@ -23,7 +23,7 @@ export function CartLink() {
           ? `Panier, ${itemCount} article${itemCount > 1 ? "s" : ""}`
           : "Panier"
       }
-      className="hover:bg-paper-100 text-secondary relative inline-flex size-10 items-center justify-center rounded-md transition-colors duration-[--duration-fast]"
+      className="hover:bg-paper-100 text-secondary relative inline-flex size-10 items-center justify-center rounded-md transition-colors duration-[var(--duration-fast)]"
     >
       <ShoppingCart aria-hidden className="size-5" />
       {itemCount > 0 && (

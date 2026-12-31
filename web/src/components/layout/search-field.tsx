@@ -67,7 +67,7 @@ export function SearchField({
         onChange={(event) => setQuery(event.target.value)}
         placeholder="Titre, auteur, genre"
         className={cn(
-          "border-input bg-card w-full rounded-md border text-base transition-[border-color,box-shadow] duration-[--duration-fast]",
+          "border-input bg-card w-full rounded-md border text-base transition-[border-color,box-shadow] duration-[var(--duration-fast)]",
           "placeholder:text-muted-foreground/70",
           "focus-visible:border-ring focus-visible:ring-ring/30 focus-visible:ring-[3px] focus-visible:outline-none",
           size === "lg" ? "h-12 pr-4 pl-11" : "h-10 pr-3 pl-9 md:text-sm",

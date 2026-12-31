@@ -137,7 +137,7 @@ export function ActivityLogManager({ isPlatformAdmin }: { isPlatformAdmin: boole
                         {activityActionLabel(entry.action)}
                       </span>
                       {entry.description && (
-                        <span className="type-caption block">{entry.description}</span>
+                        <span className="type-secondary block">{entry.description}</span>
                       )}
                     </td>
                     <td className="text-muted-foreground">

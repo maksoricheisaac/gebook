@@ -103,13 +103,13 @@ export function CategoryDetail({ categoryId }: { categoryId: string }) {
       <AdminPanel title="Informations">
         <dl className="grid gap-5 sm:grid-cols-2">
           <div>
-            <dt className="type-caption">Nom (français)</dt>
+            <dt className="type-secondary">Nom (français)</dt>
             <dd className="text-secondary mt-1 text-sm font-medium">
               {fr?.name ?? category.name}
             </dd>
           </div>
           <div>
-            <dt className="type-caption">Nom (anglais)</dt>
+            <dt className="type-secondary">Nom (anglais)</dt>
             <dd className="text-secondary mt-1 text-sm font-medium">
               {en?.name ?? "Non traduit"}
             </dd>
@@ -118,7 +118,7 @@ export function CategoryDetail({ categoryId }: { categoryId: string }) {
 
         {fr?.description && (
           <div className="mt-5">
-            <dt className="type-caption">Description</dt>
+            <dt className="type-secondary">Description</dt>
             <div className="mt-1.5">
               <RichText html={fr.description} />
             </div>
@@ -157,7 +157,7 @@ export function CategoryDetail({ categoryId }: { categoryId: string }) {
                 </td>
                 <td>
                   <p className="text-secondary font-medium">{work.title}</p>
-                  <p className="type-caption">/livres/{work.slug}</p>
+                  <p className="type-secondary">/livres/{work.slug}</p>
                 </td>
                 <td className="text-muted-foreground">
                   {authors?.data.find((author) => author.id === work.authorId)?.penName ??

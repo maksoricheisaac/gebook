@@ -76,7 +76,7 @@ export function CatalogToolbar({
       </form>
 
       <div className="flex items-center gap-2">
-        <Label htmlFor="tri-catalogue" className="type-petit text-muted-foreground">
+        <Label htmlFor="tri-catalogue" className="type-secondary text-muted-foreground">
           Trier par
         </Label>
         <Select

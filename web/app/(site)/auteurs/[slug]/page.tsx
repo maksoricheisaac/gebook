@@ -98,12 +98,12 @@ export default async function AuthorPage(props: PageProps<"/auteurs/[slug]">) {
         <AuthorPortrait author={author} />
 
         <div className="min-w-0">
-          {location && <p className="type-libelle text-muted-foreground">{location}</p>}
+          {location && <p className="type-field text-muted-foreground">{location}</p>}
 
-          <h1 className="type-h1 text-secondary mt-1">{author.penName}</h1>
+          <h1 className="type-page text-secondary mt-1">{author.penName}</h1>
 
           {author.shortBiography && (
-            <p className="type-introduction text-muted-foreground mt-4 max-w-2xl text-pretty">
+            <p className="type-lead text-muted-foreground mt-4 max-w-2xl text-pretty">
               {author.shortBiography}
             </p>
           )}
@@ -132,7 +132,7 @@ export default async function AuthorPage(props: PageProps<"/auteurs/[slug]">) {
                 href={href}
                 target="_blank"
                 rel="noreferrer"
-                className="border-border text-secondary hover:border-primary/40 hover:text-primary inline-flex items-center gap-1.5 rounded-control border px-2.5 py-1.5 text-sm transition-colors"
+                className="border-border text-secondary hover:border-primary/40 hover:text-primary inline-flex items-center gap-1.5 rounded-field border px-2.5 py-1.5 text-sm transition-colors"
               >
                 <Link2 aria-hidden className="size-3.5" />
                 {network[0].toUpperCase() + network.slice(1)}
@@ -143,7 +143,7 @@ export default async function AuthorPage(props: PageProps<"/auteurs/[slug]">) {
       </section>
 
       <section className="mt-14">
-        <h2 className="type-titre-1 text-secondary">Livres disponibles</h2>
+        <h2 className="type-section text-secondary">Livres disponibles</h2>
 
         {works.data.length === 0 ? (
           <div className="mt-8">
@@ -175,14 +175,14 @@ export default async function AuthorPage(props: PageProps<"/auteurs/[slug]">) {
         <div className="border-border mt-20 grid grid-cols-[minmax(0,1fr)] gap-12 border-t pt-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] lg:gap-16">
           {author.biography && (
             <section>
-              <h2 className="type-titre-2 text-secondary">Biographie</h2>
+              <h2 className="type-panel text-secondary">Biographie</h2>
               <RichText html={author.biography} className="text-foreground/85 mt-5" />
             </section>
           )}
 
           {works.data.length > 0 && (
             <section>
-              <h2 className="type-titre-2 text-secondary">Bibliographie</h2>
+              <h2 className="type-panel text-secondary">Bibliographie</h2>
 
               {/*
                * Année à gauche, titre à droite, du plus récent au plus ancien.
@@ -201,12 +201,12 @@ export default async function AuthorPage(props: PageProps<"/auteurs/[slug]">) {
                       key={work.id}
                       className="border-border flex items-baseline justify-between gap-6 border-b py-3 first:border-t"
                     >
-                      <span className="type-petit text-muted-foreground tnum shrink-0">
+                      <span className="type-secondary text-muted-foreground tnum shrink-0">
                         {work.publicationYear ?? "—"}
                       </span>
                       <Link
                         href={`/livres/${work.slug}`}
-                        className="type-petit text-secondary hover:text-primary min-w-0 text-right font-medium transition-colors duration-[--duration-fast]"
+                        className="type-secondary text-secondary hover:text-primary min-w-0 text-right font-medium transition-colors duration-[var(--duration-fast)]"
                       >
                         {work.title}
                       </Link>
@@ -228,7 +228,7 @@ function Figure({ value, label }: { value: string | number; label: string }) {
       <dt className="sr-only">{label}</dt>
       <dd>
         <span className="font-heading text-secondary tnum block text-2xl">{value}</span>
-        <span className="type-legende text-muted-foreground">{label}</span>
+        <span className="type-secondary text-muted-foreground">{label}</span>
       </dd>
     </div>
   );
@@ -251,11 +251,11 @@ function WorkPanel({ work }: { work: WorkSummary }) {
   ].filter(Boolean);
 
   return (
-    <article className="border-border bg-card rounded-panel flex h-full flex-col border p-6">
-      <h3 className="type-titre-3 text-secondary text-balance">{work.title}</h3>
+    <article className="border-border bg-card rounded-card flex h-full flex-col border p-6">
+      <h3 className="type-panel text-secondary text-balance">{work.title}</h3>
 
       {descriptors.length > 0 && (
-        <p className="type-legende text-muted-foreground mt-2">
+        <p className="type-secondary text-muted-foreground mt-2">
           {descriptors.join(", ")}
         </p>
       )}
@@ -269,7 +269,7 @@ function WorkPanel({ work }: { work: WorkSummary }) {
             {formatPrice(work.priceFrom)}
           </>
         ) : (
-          <span className="type-petit text-muted-foreground font-normal">
+          <span className="type-secondary text-muted-foreground font-normal">
             Bientôt disponible
           </span>
         )}

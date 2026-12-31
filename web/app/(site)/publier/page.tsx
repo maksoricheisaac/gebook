@@ -81,7 +81,7 @@ export default function PublishPage() {
   return (
     <>
       {/*
-       * Le titre est en `type-display` et non en `type-h1` : c'est l'un des
+       * Le titre est en `type-hero` et non en `type-page` : c'est l'un des
        * deux seuls écrans publics (avec l'accueil) auxquels le document accorde
        * le cran « Affiche », parce qu'ils ouvrent un parcours plutôt qu'ils ne
        * présentent un contenu.
@@ -95,11 +95,11 @@ export default function PublishPage() {
          */}
         <div className="pt-10 pb-14 sm:pt-16">
           <div className="max-w-2xl">
-            <p className="type-label rule-accent text-muted-foreground">
+            <p className="type-overline rule-accent text-muted-foreground">
               Publier sur GeBook
             </p>
-            <h1 className="type-display text-secondary">Publiez. Gardez la main.</h1>
-            <p className="type-subtitle mt-5 max-w-xl">
+            <h1 className="type-hero text-secondary">Publiez. Gardez la main.</h1>
+            <p className="type-lead mt-5 max-w-xl">
               GeBook accueille les auteurs indépendants comme les maisons d’édition. Vous
               déposez, vous décidez du prix, vous suivez chaque vente.
             </p>
@@ -137,8 +137,8 @@ export default function PublishPage() {
                     {String(index + 1).padStart(2, "0")}
                   </span>
                 </div>
-                <h3 className="type-h5 text-secondary mt-3">{title}</h3>
-                <p className="type-small text-muted-foreground mt-2 text-pretty">
+                <h3 className="type-panel text-secondary mt-3">{title}</h3>
+                <p className="type-secondary text-muted-foreground mt-2 text-pretty">
                   {description}
                 </p>
               </li>
@@ -150,8 +150,8 @@ export default function PublishPage() {
       <Container size="wide" className="pb-24">
         <section className="border-border grid gap-8 border-t pt-14 md:grid-cols-2 md:gap-12">
           {PROFILES.map(({ eyebrow, points, cta }) => (
-            <div key={eyebrow} className="border-border rounded-panel border p-6 sm:p-8">
-              <h2 className="type-h3 text-secondary">{eyebrow}</h2>
+            <div key={eyebrow} className="border-border rounded-card border p-6 sm:p-8">
+              <h2 className="type-panel text-secondary">{eyebrow}</h2>
               <ul className="mt-5 space-y-3">
                 {points.map((point) => (
                   <li key={point} className="flex items-start gap-2.5">
@@ -159,7 +159,7 @@ export default function PublishPage() {
                       aria-hidden
                       className="text-primary mt-0.5 size-4 shrink-0"
                     />
-                    <span className="type-small">{point}</span>
+                    <span className="type-secondary">{point}</span>
                   </li>
                 ))}
               </ul>

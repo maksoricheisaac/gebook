@@ -101,7 +101,7 @@ function TenantPayoutsView() {
         }
       >
         {balance?.belowThreshold && (
-          <p className="type-caption text-warning px-5 pt-4 pb-1">
+          <p className="type-secondary text-warning px-5 pt-4 pb-1">
             Le solde disponible est sous le seuil minimum de retrait (
             {formatPayoutAmount({
               amount: balance.minThreshold ?? "0",

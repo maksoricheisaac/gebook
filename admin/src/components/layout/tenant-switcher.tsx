@@ -27,7 +27,7 @@ export function TenantSwitcher() {
       <div className="flex items-center gap-2">
         {/*
          * Teintes de la barre latérale : le sélecteur n'est monté que là, sur
-         * l'aplat marine, où le gris de `type-caption` tombe à un contraste
+         * l'aplat marine, où le gris de `type-secondary` tombe à un contraste
          * inutilisable.
          */}
         <Building2 aria-hidden className="text-ink-300 size-4 shrink-0" />

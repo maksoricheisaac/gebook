@@ -119,8 +119,8 @@ export default async function CatalogPage(props: PageProps<"/livres">) {
     <Container size="wide" className="pb-20">
       <div className="grid gap-6 pt-10 pb-10 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-start sm:gap-10">
         <div className="max-w-xl">
-          <h1 className="type-h1 text-secondary">Tous les livres</h1>
-          <p className="type-introduction text-muted-foreground mt-3 text-pretty">
+          <h1 className="type-page text-secondary">Tous les livres</h1>
+          <p className="type-lead text-muted-foreground mt-3 text-pretty">
             Numériques ou brochés, écrits par des auteurs indépendants ou publiés par des
             maisons d’édition.
           </p>
@@ -154,7 +154,7 @@ export default async function CatalogPage(props: PageProps<"/livres">) {
         <div>
           {/* `aria-live` : après un filtrage, le nombre de résultats est annoncé
               sans interrompre ce que l'utilisateur est en train de faire. */}
-          <p aria-live="polite" className="type-petit text-muted-foreground mb-5">
+          <p aria-live="polite" className="type-secondary text-muted-foreground mb-5">
             <strong className="text-secondary font-semibold tnum">
               {works.meta.total}
             </strong>{" "}
@@ -189,7 +189,7 @@ export default async function CatalogPage(props: PageProps<"/livres">) {
 
           {works.data.length > 0 && (
             <div className="mt-12 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-              <p className="type-petit text-muted-foreground tnum">
+              <p className="type-secondary text-muted-foreground tnum">
                 {pageRangeLabel(
                   pageRange(works.meta.page, works.meta.perPage, works.meta.total),
                   "Livre",

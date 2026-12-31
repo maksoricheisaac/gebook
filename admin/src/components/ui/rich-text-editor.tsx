@@ -142,7 +142,7 @@ export function RichTextEditor({
     <div
       className={cn(
         "border-input bg-card rounded-md border",
-        "transition-[border-color,box-shadow] duration-[--duration-fast] ease-[--ease-out]",
+        "transition-[border-color,box-shadow] duration-[var(--duration-fast)] ease-[var(--ease-out)]",
         "focus-within:border-ring focus-within:ring-ring/30 focus-within:ring-[3px]",
         ariaInvalid && "border-destructive ring-destructive/20 ring-[3px]",
         disabled && "cursor-not-allowed opacity-60",
@@ -323,7 +323,7 @@ function ToolbarButton({
       onClick={onClick}
       className={cn(
         "text-muted-foreground grid size-8 shrink-0 cursor-pointer place-items-center rounded-sm",
-        "hover:bg-muted hover:text-secondary transition-colors duration-[--duration-fast]",
+        "hover:bg-muted hover:text-secondary transition-colors duration-[var(--duration-fast)]",
         "focus-visible:ring-ring/40 focus-visible:ring-[3px] focus-visible:outline-none",
         "disabled:pointer-events-none disabled:opacity-40",
         isActive && "bg-primary/10 text-primary",

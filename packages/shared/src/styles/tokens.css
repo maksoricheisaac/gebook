@@ -1,15 +1,11 @@
 /*
  * ============================================================================
- * GeBook — Jetons du design system validé
+ * GeBook — Jetons du design system
  * ============================================================================
  *
- * Source unique de vérité, partagée par `web/` et `admin/`. Les deux
- * applications importaient jusqu'ici deux copies identiques du même fichier :
- * toute retouche devait être faite deux fois, et les deux ont déjà divergé une
- * fois. Un seul fichier, deux imports.
- *
- * Référence : « Maquettes haute fidélité — 102 écrans », 28 décembre 2026,
- * pages « Les couleurs », « La typographie », « Fondations ».
+ * Source unique de vérité, partagée par `web/` et `admin/`. Les composants
+ * n'écrivent jamais une couleur, une ombre, un rayon ni une taille : ils
+ * lisent d'ici. C'est la règle qui tient tout le reste.
  *
  * Trois niveaux, comme le veut Tailwind v4 :
  *   1. les primitives (`--ink-*`, `--paper-*`…), qui nomment des couleurs ;
@@ -17,11 +13,12 @@
  *   3. `@theme inline`, qui expose le tout aux utilitaires Tailwind.
  * Les composants n'utilisent que le niveau 2, sauf nuance fine documentée.
  *
- * Les noms de primitives (`ink`, `paper`, `leaf`, `gold`, `clay`) sont ceux de
- * la version précédente : les valeurs changent, pas les noms. C'est ce qui
- * permet de rebasculer tout le produit sur la palette validée sans réécrire
- * les ~95 appels existants — et les noms restent justes, puisque `ink` désigne
- * toujours le bleu de structure et `paper` toujours l'échelle neutre.
+ * Les noms de primitives (`ink`, `paper`, `leaf`, `gold`, `clay`) sont ceux des
+ * versions précédentes, et les valeurs du logo ne bougent pas. Ce qui change
+ * ici, c'est leur USAGE : le bleu n'est plus seulement une couleur de titre,
+ * il devient un dégradé de marque qui porte les grands aplats ; le vert passe
+ * en dégradé sur les actions ; le jaune sort de son rôle de filet pour tenir
+ * la recherche du hero et les badges.
  *
  * GeBook n'a qu'un thème clair — assumé, comme un livre.
  */
@@ -29,20 +26,24 @@
 :root {
   /* ------------------------------------------------------------------ Polices
    *
-   * Option A du document, retenue : « sa finesse laisse la place aux
-   * couvertures, et Geist reste très lisible dans les tableaux et les montants ».
-   * Instrument Serif porte les titres, Geist porte l'interface.
+   * Plus Jakarta Sans variable, auto-hébergée via `@fontsource-variable`, porte
+   * les titres ET l'interface : une seule famille, de 400 à 800. Aucun appel à
+   * Google Fonts, jamais.
+   *
+   * Geist survit à un seul endroit : les tableaux de données du back-office,
+   * où ses chiffres tabulaires restent plus lisibles en colonne. Il n'est donc
+   * plus `--font-sans` mais `--font-data`, et c'est tout ce qu'il fait.
    */
-  --font-instrument-serif: "Instrument Serif", Georgia, "Times New Roman", serif;
+  --font-jakarta: "Plus Jakarta Sans Variable", ui-sans-serif, system-ui, sans-serif;
   --font-geist: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
 
   /* --------------------------------------------------------------- Primitives
    *
-   * Palette officielle : « Le bleu structure, le vert agit, le jaune attire, le
-   * rouge alerte. Rarement les quatre ensemble. »
+   * « Le bleu structure, le vert agit, le jaune attire, le rouge alerte.
+   * Rarement les quatre ensemble. »
    */
 
-  /* Bleu marine — couleur dominante : titres, navigation, grands aplats. */
+  /* Bleu marine — couleur dominante : titres, aplats de marque, navigation. */
   --ink-950: #01101f;
   --ink-900: #042a56; /* bleu marine de marque */
   --ink-800: #063a74;
@@ -52,23 +53,23 @@
   --ink-400: #76a8db;
   --ink-300: #b1cbe9;
   --ink-200: #d6e2f2;
-  --ink-100: #e8eef6; /* bleu pâle — sélection, information */
+  --ink-100: #e8eef6; /* bleu pâle — bouton secondaire, information */
 
-  /* Neutres. Le blanc est le fond principal ; le blanc cassé, celui des espaces
-     de travail (tableaux de bord, back-office). */
+  /* Neutres. Le blanc et le gris bleuté alternent d'une section à l'autre :
+     c'est ce qui donne son rythme à une page longue sans y poser de filets. */
   --paper-000: #ffffff; /* blanc — fond principal */
-  --paper-50: #fafaf8; /* blanc cassé — fond des espaces de travail */
+  --paper-50: #f6f8fb; /* gris bleuté — sections alternées, espaces de travail */
   --paper-100: #f0f2f4; /* gris clair — champs et zones secondaires */
   --paper-200: #e2e6ea; /* filet — séparateurs */
   --paper-300: #c8cfd6;
   --paper-400: #8b929b; /* gris moyen — icônes et contours (3,1:1, jamais du texte) */
-  --paper-500: #5c6570; /* gris texte — texte secondaire, 5,9:1 */
-  --paper-700: #252b33; /* gris foncé — texte courant */
+  --paper-500: #5c6570; /* texte secondaire, 5,9:1 */
+  --paper-700: #252b33; /* texte courant */
 
   /* Vert — actions principales, confirmations. #0C8143 tient AA (4,96:1 sur
-     blanc), aussi bien en texte qu'en fond de bouton à texte blanc. Les tons
-     plus sombres servent au survol et au texte posé sur le vert pâle, où le
-     vert de marque retombe à 4,37:1. */
+     blanc). Les tons plus sombres portent le survol, la fin du dégradé
+     d'action, et le texte posé sur le vert pâle — où le vert de marque
+     retombe à 4,37:1. */
   --leaf-900: #053c20;
   --leaf-800: #085c30;
   --leaf-700: #0a6e39;
@@ -76,27 +77,61 @@
   --leaf-500: #119c53;
   --leaf-100: #e6f4ec; /* vert pâle — succès */
 
-  /* Jaune — accent unique, attente. 1,71:1 : jamais une couleur de texte, et
-     jamais un fond de bouton à texte blanc. « La couleur accompagne toujours
-     un mot. » */
-  --gold-700: #8a6305;
+  /* Jaune — accent unique. 1,71:1 sur blanc : jamais une couleur de texte sur
+     fond clair, jamais un fond de bouton à texte blanc. En revanche il porte
+     très bien du bleu marine (8,4:1), ce qui en fait la couleur du bouton de
+     recherche du hero et des badges. */
+  --gold-700: #8a6305; /* surtitres — 5,6:1 sur blanc */
   --gold-600: #b4820a;
   --gold-500: #fdbb19; /* jaune de marque */
+  --gold-300: #ffd76a; /* début du dégradé de texte sur fond sombre */
   --gold-100: #fff4d6; /* jaune pâle — attente */
 
-  /* Rouge — erreurs, opérations sensibles. Réservé au style Danger. */
+  /* Rouge — erreurs et opérations sensibles, rien d'autre. */
   --clay-800: #8e0f14;
   --clay-700: #b01318;
   --clay-600: #cf1820; /* rouge de marque */
   --clay-100: #fbe8e9; /* rouge pâle — erreur */
+
+  /* ------------------------------------------------- Dégradés et atmosphères
+   *
+   * Le dégradé de marque est la signature de la nouvelle maquette : hero, pied
+   * de page, bandeaux. Les deux halos se posent PAR-DESSUS lui, jamais seuls —
+   * ils n'ont aucun sens sur fond clair. La trame de points ajoute le grain qui
+   * empêche un grand aplat sombre de paraître plat.
+   */
+  --gradient-brand: linear-gradient(135deg, #01101f 0%, #042a56 55%, #0a4e95 100%);
+  --halo-warm: radial-gradient(
+    900px 420px at 85% 10%,
+    rgb(253 187 25 / 22%),
+    transparent 60%
+  );
+  --halo-cool: radial-gradient(
+    700px 500px at 0% 100%,
+    rgb(17 99 181 / 50%),
+    transparent 60%
+  );
+  --dot-grid: radial-gradient(rgb(255 255 255 / 5%) 1px, transparent 1px);
+  --dot-grid-size: 24px 24px;
+
+  /* Dégradé d'action : acheter, payer, valider, publier. Les deux bornes sont
+     des verts AA à texte blanc, donc aucun point du dégradé ne descend sous le
+     seuil — ce qu'un dégradé vers une couleur claire ne garantirait pas. */
+  --gradient-action: linear-gradient(135deg, #0c8143, #085c30);
+  --gradient-action-hover: linear-gradient(135deg, #0a6e39, #053c20);
+
+  /* Dégradé de texte du hero : seconde ligne du titre, sur fond sombre
+     uniquement. Sur fond clair il serait illisible — d'où le nom. */
+  --gradient-accent-text: linear-gradient(135deg, #ffd76a, #fdbb19);
 
   /* -------------------------------------------------------- Rôles sémantiques */
 
   --background: var(--paper-000);
   --foreground: var(--paper-700);
 
-  /* Le fond des espaces de travail : tableaux de bord lecteur, auteur, éditeur
-     et administration. Le site public reste sur blanc. */
+  /* Le fond alterné des sections, et celui des espaces de travail (tableaux de
+     bord, back-office). Même valeur, deux usages. */
+  --surface-alt: var(--paper-50);
   --workspace: var(--paper-50);
 
   --card: var(--paper-000);
@@ -104,39 +139,54 @@
   --popover: var(--paper-000);
   --popover-foreground: var(--foreground);
 
-  /* Le vert porte l'action, et rien d'autre : acheter, valider, envoyer.
-     « Une seule action principale par écran. » */
+  /* Le vert porte l'action, et rien d'autre. « Une seule action principale par
+     écran. » */
   --primary: var(--leaf-600);
   --primary-hover: var(--leaf-700);
   --primary-active: var(--leaf-800);
   --primary-foreground: #ffffff;
 
-  /* Le bleu marine porte la structure : en-tête, pied de page, titres,
-     grands aplats, sections sombres. */
+  /* Le bleu marine porte la structure : titres, aplats de marque, navigation.
+     `--secondary` reste le nom du rôle pour les ~230 fichiers qui l'utilisent
+     déjà comme couleur de titre. */
   --secondary: var(--ink-900);
   --secondary-hover: var(--ink-800);
   --secondary-foreground: #ffffff;
 
+  /* Gris neutre : fonds de champ, squelettes, zones secondaires. C'est le rôle
+     que ~50 appels `bg-muted` utilisent déjà, et il ne change pas. */
   --muted: var(--paper-100);
   --muted-foreground: var(--paper-500);
 
-  /* L'accent est un signe (filet, puce, focus éditorial, état d'attente), pas
-     un fond de bouton porteur de texte blanc. */
+  /* Bouton secondaire : bleu pâle, texte bleu foncé (7,9:1). C'est la seule
+     action « calme » du système — ni verte, ni jaune, ni fantôme. Il a son
+     propre rôle plutôt que d'emprunter `--muted` : les deux gris se
+     ressemblent de loin, mais l'un est une surface et l'autre une action. */
+  --soft: var(--ink-100);
+  --soft-hover: var(--ink-200);
+  --soft-foreground: var(--ink-800);
+
+  /* Champs de saisie : même gris neutre que `--muted`, nommé pour son usage. */
+  --field: var(--paper-100);
+
+  /* L'accent attire l'œil et porte du bleu marine. Il ne porte jamais de blanc. */
   --accent: var(--gold-500);
-  /* Survol du style Accent. Assombrir jusqu'à `--gold-600` (#B4820A) ferait
-     retomber le bleu marine à 4,17:1 et le blanc à 3,42:1 : aucune couleur de
-     texte ne tiendrait plus. Ce cran-ci se voit nettement et garde le bleu
-     marine à 6,83:1. */
+  /* Survol : assombrir jusqu'à `--gold-600` ferait retomber le bleu marine à
+     4,17:1. Ce cran-ci se voit nettement et garde le bleu marine à 6,83:1. */
   --accent-hover: #e8a810;
   --accent-strong: var(--gold-600);
   --accent-foreground: var(--ink-900);
   --accent-muted: var(--gold-100);
 
+  /* Surtitre de section : le seul rôle du jaune qui soit une couleur de TEXTE,
+     et il n'est pas jaune — c'est son cran foncé, à 5,6:1 sur blanc. */
+  --overline: var(--gold-700);
+
   /* États. Chaque état a un fond pâle et une couleur de texte qui tient AA
      dessus — c'est pour cela que `*-foreground` n'est pas la couleur de marque. */
   --success: var(--leaf-600);
   --success-muted: var(--leaf-100);
-  --success-foreground: var(--leaf-800);
+  --success-foreground: var(--leaf-700);
   --warning: var(--gold-500);
   --warning-muted: var(--gold-100);
   --warning-foreground: var(--gold-700);
@@ -150,16 +200,16 @@
   --destructive-on-muted: var(--clay-700);
 
   /* Bordures. Le filet (`--border`) sépare ; le contour (`--outline`) dessine
-     les champs et les icônes — c'est le gris moyen officiel, qui tient le 3:1
-     exigé des éléments non textuels. */
+     les champs et les icônes — gris moyen, qui tient le 3:1 exigé des éléments
+     non textuels. */
   --border: var(--paper-200);
   --border-strong: var(--paper-300);
   --outline: var(--paper-400);
   --input: var(--paper-200);
   --ring: var(--leaf-600);
 
-  /* Graphiques : bleu de structure en tête, vert d'action ensuite. Le jaune
-     ne sert qu'aux séries « en attente ». */
+  /* Graphiques : bleu de structure en tête, vert d'action ensuite. Le jaune ne
+     sert qu'aux séries « en attente ». */
   --chart-1: var(--ink-800);
   --chart-2: var(--leaf-600);
   --chart-3: var(--ink-500);
@@ -168,29 +218,33 @@
 
   /* ---------------------------------------------------------------- Géométrie
    *
-   * Quatre rayons, pas un de plus — « 3 px couvertures, 8 px boutons et champs,
-   * 10 px panneaux, 14 px modales ».
+   * Sept rayons, chacun attaché à un objet précis. Un composant ne choisit pas
+   * un rayon : il prend celui de son objet.
    */
-  --radius-cover: 3px;
-  --radius-control: 8px;
-  --radius-panel: 10px;
-  --radius-modal: 14px;
-  --radius: var(--radius-control);
+  --radius-cover: 8px; /* couverture de livre */
+  --radius-field: 12px; /* champ de saisie */
+  --radius-button: 14px; /* bouton */
+  --radius-card: 18px; /* carte */
+  --radius-banner: 28px; /* bandeau, grand encart */
+  --radius-hero: 36px; /* bas du hero (24px sous `md`) */
+  --radius-pill: 999px; /* pastille, badge, bouton rond */
+  --radius: var(--radius-button);
 
   /* ---------------------------------------------------------------- Élévation
    *
-   * « Deux ombres seulement. Les panneaux n'en ont pas. » L'une pose une
-   * couverture sur la page, l'autre détache une modale ou un menu.
+   * Trois ombres. La carte au repos, la carte au survol, et le bouton d'action
+   * — ce dernier teinté de vert plutôt que de bleu, pour que l'ombre appartienne
+   * au bouton et non à la page.
    */
-  --shadow-cover: 0 2px 6px rgb(4 42 86 / 10%), 0 12px 20px -12px rgb(4 42 86 / 18%);
+  --shadow-card: 0 12px 30px -18px rgb(4 42 86 / 35%);
+  --shadow-card-hover: 0 24px 50px -20px rgb(4 42 86 / 40%);
+  --shadow-action: 0 10px 22px -12px rgb(12 129 67 / 80%);
+  /* Menus et modales : il leur faut un détachement net, pas une élévation douce. */
   --shadow-overlay: 0 4px 10px rgb(4 42 86 / 8%), 0 24px 48px -16px rgb(4 42 86 / 22%);
 
   /* ------------------------------------------------------------- Espacements
    *
-   * « Échelle fondée sur 4 et 8 pixels » : 4 8 12 16 24 32 40 56 72 88. Les
-   * utilitaires Tailwind (`p-4` = 16 px…) couvrent déjà les premiers crans ;
-   * ces jetons nomment les trois derniers, qui n'ont pas d'équivalent direct
-   * et servent aux rythmes de section.
+   * Rythme vertical entre sections : 56 px sur mobile, 88 px sur bureau.
    */
   --space-section-sm: 56px;
   --space-section: 72px;
@@ -198,32 +252,38 @@
 
   /* ------------------------------------------------------------------ Grilles
    *
-   * Bureau 1440 : 12 colonnes, marges 80, gouttière 24.
-   * Tablette 768 : 8 colonnes, marges 40, gouttière 20.
-   * Mobile 390   : 4 colonnes, marges 20, gouttière 16.
+   * Largeur utile 1240 px. Marges 20 (mobile), 32 (tablette), 40 (bureau).
    */
-  --grid-max: 1440px;
+  --grid-max: 1240px;
   --grid-margin: 20px;
   --grid-gutter: 16px;
   --grid-columns: 4;
 
+  /* Hauteurs de contrôle. 44 px est le minimum tactile ; l'achat passe à 52 px
+     parce que c'est l'action que l'on cherche du pouce. */
+  --control-height: 44px;
+  --control-height-sm: 36px;
+  --control-height-buy: 52px;
+  --header-height: 68px;
+
   /* ------------------------------------------------------------------ Motion
    *
-   * Un seul vocabulaire d'animation pour tout le produit : deux courbes, trois
-   * durées. Toute animation qui en sort doit se justifier.
+   * Deux courbes, trois durées, de 140 à 300 ms. Toute animation qui en sort
+   * doit se justifier.
    */
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
   --duration-fast: 140ms;
   --duration-base: 220ms;
-  --duration-slow: 420ms;
+  --duration-slow: 300ms;
+  /* Montée d'une carte au survol. */
+  --lift-card: 4px;
 
   /* ---------------------------------------------------- Barre latérale (shadcn)
    *
-   * Aplat bleu marine. Le document range le #042A56 dans « titres, navigation,
-   * grands aplats » et le blanc cassé dans « fond des espaces de travail » :
-   * une barre de navigation claire sur un espace de travail clair ne tenait
-   * aucun des deux rôles, et les deux zones se confondaient.
+   * Aplat bleu nuit, conservé du back-office : une barre claire sur un espace
+   * de travail clair ne tenait aucun des deux rôles, et les deux zones se
+   * confondaient.
    *
    * Le texte au repos est en bleu très pâle plutôt qu'en blanc pur : sur un
    * aplat sombre, le blanc pur vibre, et il ne resterait plus rien pour
@@ -247,15 +307,24 @@
 
 @media (min-width: 768px) {
   :root {
-    --grid-margin: 40px;
+    --grid-margin: 32px;
     --grid-gutter: 20px;
     --grid-columns: 8;
+    --radius-hero: 36px;
+  }
+}
+
+@media (max-width: 767px) {
+  :root {
+    /* « 36 px, 24 px sur mobile » : un rayon de 36 px sur 390 px de large
+       mangerait un cinquième de la largeur du hero. */
+    --radius-hero: 24px;
   }
 }
 
 @media (min-width: 1280px) {
   :root {
-    --grid-margin: 80px;
+    --grid-margin: 40px;
     --grid-gutter: 24px;
     --grid-columns: 12;
   }
@@ -264,7 +333,10 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-surface-alt: var(--surface-alt);
   --color-workspace: var(--workspace);
+  --color-field: var(--field);
+  --color-overline: var(--overline);
 
   /* Primitives exposées : elles servent aux nuances fines (filets, aplats de
      section), là où les rôles sémantiques seraient un abus de langage. */
@@ -295,14 +367,18 @@
   --color-gold-700: var(--gold-700);
   --color-gold-600: var(--gold-600);
   --color-gold-500: var(--gold-500);
+  --color-gold-300: var(--gold-300);
   --color-gold-100: var(--gold-100);
   --color-clay-800: var(--clay-800);
   --color-clay-700: var(--clay-700);
   --color-clay-600: var(--clay-600);
   --color-clay-100: var(--clay-100);
 
-  --font-sans: var(--font-geist);
-  --font-heading: var(--font-instrument-serif);
+  /* Une seule famille pour les titres et l'interface. `--font-data` n'est
+     appelée que par les tableaux du back-office. */
+  --font-sans: var(--font-jakarta);
+  --font-heading: var(--font-jakarta);
+  --font-data: var(--font-geist);
 
   --color-border: var(--border);
   --color-border-strong: var(--border-strong);
@@ -322,6 +398,9 @@
   --color-secondary-foreground: var(--secondary-foreground);
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
+  --color-soft: var(--soft);
+  --color-soft-hover: var(--soft-hover);
+  --color-soft-foreground: var(--soft-foreground);
   --color-accent: var(--accent);
   --color-accent-hover: var(--accent-hover);
   --color-accent-strong: var(--accent-strong);
@@ -359,37 +438,37 @@
 
   /*
    * Rayons. `--radius-sm/md/lg/xl` sont les noms attendus par shadcn ; ils sont
-   * ici réalignés sur les quatre rayons du document, pour qu'un composant
-   * shadcn non retouché tombe déjà sur la bonne valeur.
+   * ici réalignés sur les rayons du système, pour qu'un composant shadcn non
+   * retouché tombe déjà sur la bonne valeur.
    */
   --radius-xs: var(--radius-cover);
   --radius-sm: var(--radius-cover);
-  --radius-md: var(--radius-control);
-  --radius-lg: var(--radius-control);
-  --radius-xl: var(--radius-panel);
-  --radius-2xl: var(--radius-modal);
-  --radius-3xl: var(--radius-modal);
-  --radius-4xl: var(--radius-modal);
+  --radius-md: var(--radius-field);
+  --radius-lg: var(--radius-button);
+  --radius-xl: var(--radius-card);
+  --radius-2xl: var(--radius-card);
+  --radius-3xl: var(--radius-banner);
+  --radius-4xl: var(--radius-hero);
   --radius-cover: var(--radius-cover);
-  --radius-control: var(--radius-control);
-  --radius-panel: var(--radius-panel);
-  --radius-modal: var(--radius-modal);
+  --radius-field: var(--radius-field);
+  --radius-button: var(--radius-button);
+  --radius-card: var(--radius-card);
+  --radius-banner: var(--radius-banner);
+  --radius-hero: var(--radius-hero);
+  --radius-pill: var(--radius-pill);
 
-  --shadow-cover: var(--shadow-cover);
+  --shadow-card: var(--shadow-card);
+  --shadow-card-hover: var(--shadow-card-hover);
+  --shadow-action: var(--shadow-action);
   --shadow-overlay: var(--shadow-overlay);
-
-  /*
-   * Alias hérités. Le document n'autorise que deux ombres : `shadow-raised` et
-   * `shadow-lifted`, hérités de la version précédente, retombent donc tous deux
-   * sur l'ombre de couverture. Les panneaux qui les portaient encore perdent
-   * leur ombre au fil de leur reprise — « les panneaux n'en ont pas ».
-   */
-  --shadow-raised: var(--shadow-cover);
-  --shadow-lifted: var(--shadow-cover);
 
   --spacing-section-sm: var(--space-section-sm);
   --spacing-section: var(--space-section);
   --spacing-section-lg: var(--space-section-lg);
+  --spacing-header: var(--header-height);
+  --spacing-control: var(--control-height);
+  --spacing-control-sm: var(--control-height-sm);
+  --spacing-control-buy: var(--control-height-buy);
 
   --ease-out: var(--ease-out);
   --ease-in-out: var(--ease-in-out);

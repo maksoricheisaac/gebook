@@ -418,7 +418,7 @@ export function WorkFicheForm({ workId }: { workId: string }) {
                 Enregistrer
               </Button>
               {!isDirty && !updateMutation.isPending && (
-                <p className="type-caption">Aucune modification à enregistrer.</p>
+                <p className="type-secondary">Aucune modification à enregistrer.</p>
               )}
             </div>
           </form>

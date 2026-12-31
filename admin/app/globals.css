@@ -10,7 +10,7 @@
  * partageaient jusqu'ici deux copies identiques du même design system.
  * Ce fichier ne garde que ce qui est propre au back-office.
  *
- * Référence visuelle : `reports/GeBook-maquettes.pdf` (102 écrans, 28/12/2026).
+ * Référence visuelle : `PROMPT_REFONTE_GEBOOK.md`.
  */
 @import "@gebook/shared/styles/tokens.css";
 @import "@gebook/shared/styles/base.css";

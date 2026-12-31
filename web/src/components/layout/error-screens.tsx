@@ -26,8 +26,8 @@ function ErrorFrame({
 }) {
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-1 flex-col justify-center px-6 py-24 sm:py-32">
-      <h1 className="type-h1 text-secondary">{title}</h1>
-      <p className="type-subtitle mt-5 max-w-md">{description}</p>
+      <h1 className="type-page text-secondary">{title}</h1>
+      <p className="type-lead mt-5 max-w-md">{description}</p>
       <div className="mt-8 flex flex-wrap gap-3">{actions}</div>
     </div>
   );

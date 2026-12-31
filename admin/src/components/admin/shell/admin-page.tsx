@@ -20,7 +20,7 @@ export function AdminPageHeader({
   return (
     <div className="border-border mb-8 flex flex-col gap-4 border-b pb-6 sm:flex-row sm:items-end sm:justify-between">
       <div>
-        <h1 className="type-h2 text-secondary">{title}</h1>
+        <h1 className="type-section text-secondary">{title}</h1>
         {description && (
           <p className="text-muted-foreground mt-1.5 max-w-2xl text-sm text-pretty">
             {description}
@@ -52,12 +52,12 @@ export function AdminPanel({
   className?: string;
 }) {
   return (
-    <section className={cn("border-border bg-card rounded-panel border", className)}>
+    <section className={cn("border-border bg-card rounded-card border", className)}>
       {title && (
         <div className="border-border flex flex-wrap items-center justify-between gap-3 border-b px-5 py-4">
           <div>
-            <h2 className="type-h3 text-secondary">{title}</h2>
-            {description && <p className="type-caption mt-0.5">{description}</p>}
+            <h2 className="type-panel text-secondary">{title}</h2>
+            {description && <p className="type-secondary mt-0.5">{description}</p>}
           </div>
           {actions}
         </div>
@@ -118,8 +118,8 @@ export function AdminStatCard({
      * d'un cran et la rangée de chiffres ne s'alignait plus. La légende est
      * poussée en pied pour la même raison.
      */
-    <div className="border-border bg-card rounded-panel flex h-full flex-col border p-5">
-      <dt className="type-label text-muted-foreground flex min-h-8 items-start gap-1.5">
+    <div className="border-border bg-card rounded-card flex h-full flex-col border p-5">
+      <dt className="type-overline text-muted-foreground flex min-h-8 items-start gap-1.5">
         {Icon && <Icon aria-hidden className="mt-0.5 size-3.5 shrink-0" />}
         {label}
       </dt>
@@ -127,7 +127,7 @@ export function AdminStatCard({
         <span className="font-heading text-secondary tnum block text-2xl font-semibold sm:text-3xl">
           {value}
         </span>
-        {hint && <span className="type-caption mt-auto pt-1">{hint}</span>}
+        {hint && <span className="type-secondary mt-auto pt-1">{hint}</span>}
       </dd>
     </div>
   );
@@ -146,11 +146,11 @@ export function AdminTablePanel({
   children: React.ReactNode;
 }) {
   return (
-    <section className="border-border bg-card overflow-hidden rounded-panel border">
+    <section className="border-border bg-card overflow-hidden rounded-card border">
       <div className="border-border flex flex-wrap items-center justify-between gap-3 border-b px-5 py-4">
         <div>
-          <h2 className="type-h3 text-secondary">{title}</h2>
-          {description && <p className="type-caption mt-0.5">{description}</p>}
+          <h2 className="type-panel text-secondary">{title}</h2>
+          {description && <p className="type-secondary mt-0.5">{description}</p>}
         </div>
         {actions}
       </div>

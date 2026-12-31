@@ -168,7 +168,7 @@ export function TenantFinances() {
                     <span className="text-secondary block font-medium">
                       {row.workTitle}
                     </span>
-                    <span className="type-caption">{row.authorName}</span>
+                    <span className="type-secondary">{row.authorName}</span>
                   </td>
                   <td className="tnum text-right">{row.unitsSold}</td>
                   <td className="tnum text-right">{formatPrice(row.grossTotal)}</td>

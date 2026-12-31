@@ -61,7 +61,7 @@ export async function AccountShell({
           <div className="mb-6 flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
             <Link
               href={back?.href ?? "/livres"}
-              className="text-muted-foreground hover:text-secondary inline-flex items-center gap-2 text-sm font-medium transition-colors duration-[--duration-fast]"
+              className="text-muted-foreground hover:text-secondary inline-flex items-center gap-2 text-sm font-medium transition-colors duration-[var(--duration-fast)]"
             >
               <ArrowLeft aria-hidden className="size-4 lg:hidden" />
               {back ? (
@@ -85,7 +85,7 @@ export async function AccountShell({
 
           <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <div>
-              <h1 className="type-h2 text-secondary text-balance">{title}</h1>
+              <h1 className="type-section text-secondary text-balance">{title}</h1>
               {description && (
                 <p className="text-muted-foreground mt-2 text-[0.9375rem] text-pretty">
                   {description}

@@ -43,24 +43,24 @@ export function AuthorCard({
       <AuthorAvatar author={author} />
 
       <div className="min-w-0 flex-1">
-        <h3 className="type-titre-4 text-secondary">
+        <h3 className="type-panel text-secondary">
           <Link
             href={`/auteurs/${author.slug}`}
-            className="after:absolute after:inset-0 after:content-[''] group-hover:text-primary transition-colors duration-[--duration-fast]"
+            className="after:absolute after:inset-0 after:content-[''] group-hover:text-primary transition-colors duration-[var(--duration-fast)]"
           >
             {author.penName}
           </Link>
         </h3>
 
         {variant === "full" && author.shortBiography && (
-          <p className="text-muted-foreground type-petit mt-2 line-clamp-3 leading-relaxed text-pretty">
+          <p className="text-muted-foreground type-secondary mt-2 line-clamp-3 leading-relaxed text-pretty">
             {author.shortBiography}
           </p>
         )}
 
         {/* Le décompte ferme le bloc, comme dans le document validé : c'est une
             donnée de contexte, pas le titre de la fiche. */}
-        <p className="type-legende text-muted-foreground mt-2">
+        <p className="type-secondary text-muted-foreground mt-2">
           {author.workCount} {author.workCount > 1 ? "livres" : "livre"}
           {location && ` · ${location}`}
         </p>

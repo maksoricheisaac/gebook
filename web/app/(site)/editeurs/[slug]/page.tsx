@@ -87,10 +87,10 @@ export default async function TenantStorefrontPage(props: PageProps<"/editeurs/[
         <TenantLogo tenant={tenant} />
 
         <div className="min-w-0">
-          <p className="type-label rule-accent text-muted-foreground">
+          <p className="type-overline rule-accent text-muted-foreground">
             {TENANT_TYPE_LABELS[tenant.type] ?? tenant.type}
           </p>
-          <h1 className="type-h1 text-secondary">{tenant.name}</h1>
+          <h1 className="type-page text-secondary">{tenant.name}</h1>
 
           <RichText html={tenant.description} className="text-foreground/85 mt-6" />
 

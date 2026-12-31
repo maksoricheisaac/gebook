@@ -129,13 +129,15 @@ export function MobileMenu({
                         >
                           <span
                             className={cn(
-                              "type-h3",
+                              "type-panel",
                               active ? "text-primary" : "text-secondary",
                             )}
                           >
                             {item.label}
                           </span>
-                          {item.hint && <span className="type-caption">{item.hint}</span>}
+                          {item.hint && (
+                            <span className="type-secondary">{item.hint}</span>
+                          )}
                         </Link>
                       </li>
                     );
@@ -146,7 +148,7 @@ export function MobileMenu({
               <div className="border-border mt-auto border-t pt-6">
                 {user ? (
                   <div className="space-y-3">
-                    <p className="type-label text-muted-foreground">
+                    <p className="type-overline text-muted-foreground">
                       {user.firstName} {user.lastName ?? ""}
                     </p>
 

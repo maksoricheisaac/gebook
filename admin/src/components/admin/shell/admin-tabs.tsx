@@ -97,7 +97,7 @@ export function AdminTabs<K extends string>({
             }}
             className={cn(
               "-mb-px flex items-center gap-2 border-b-2 px-3 py-2.5 text-sm whitespace-nowrap",
-              "transition-colors duration-[--duration-fast]",
+              "transition-colors duration-[var(--duration-fast)]",
               "focus-visible:ring-ring focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none",
               selected
                 ? "border-secondary text-secondary font-semibold"
@@ -109,7 +109,7 @@ export function AdminTabs<K extends string>({
             {tab.badge && (
               <span
                 className={cn(
-                  "tnum rounded-control px-1.5 py-0.5 text-[0.6875rem] leading-none font-semibold",
+                  "tnum rounded-field px-1.5 py-0.5 text-[0.6875rem] leading-none font-semibold",
                   tab.tone === "warning"
                     ? "bg-destructive/10 text-destructive"
                     : "bg-paper-200 text-muted-foreground",
@@ -141,7 +141,7 @@ export function AdminTabPanel({
       id={`${idPrefix}-panel-${tabKey}`}
       aria-labelledby={`${idPrefix}-tab-${tabKey}`}
       tabIndex={0}
-      className="focus-visible:ring-ring rounded-panel focus-visible:ring-2 focus-visible:outline-none"
+      className="focus-visible:ring-ring rounded-card focus-visible:ring-2 focus-visible:outline-none"
     >
       {children}
     </div>

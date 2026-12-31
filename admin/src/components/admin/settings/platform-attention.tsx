@@ -41,16 +41,16 @@ export function WorksToReview() {
 
   return (
     <div
-      className="border-border bg-card rounded-panel mb-6 flex flex-wrap items-center justify-between gap-4 border p-5"
+      className="border-border bg-card rounded-card mb-6 flex flex-wrap items-center justify-between gap-4 border p-5"
       role="status"
     >
       <div className="flex items-start gap-3">
         <BookOpenCheck aria-hidden className="text-accent-strong mt-0.5 size-5" />
         <div>
-          <p className="type-libelle text-secondary">
+          <p className="type-field text-secondary">
             {count === 1 ? "1 œuvre en relecture" : `${count} œuvres en relecture`}
           </p>
-          <p className="type-caption mt-0.5">
+          <p className="type-secondary mt-0.5">
             Soumises par leur auteur ou leur éditeur, en attente d’une décision.
           </p>
         </div>
@@ -98,11 +98,11 @@ function RecentOrders() {
       }
     >
       {isLoading ? (
-        <p className="type-caption">Chargement…</p>
+        <p className="type-secondary">Chargement…</p>
       ) : isError ? (
         <RetryLine label="Les dernières commandes" onRetry={() => void refetch()} />
       ) : orders.length === 0 ? (
-        <p className="type-caption">Aucune commande pour le moment.</p>
+        <p className="type-secondary">Aucune commande pour le moment.</p>
       ) : (
         <ul className="divide-border divide-y">
           {orders.map((order) => (
@@ -113,17 +113,17 @@ function RecentOrders() {
               <div className="min-w-0">
                 <Link
                   href={`/commandes/${order.id}`}
-                  className="text-secondary hover:text-accent-strong type-small font-medium"
+                  className="text-secondary hover:text-accent-strong type-secondary font-medium"
                 >
                   {order.orderNumber}
                 </Link>
-                <p className="type-caption truncate">
+                <p className="type-secondary truncate">
                   {order.user.firstName}
                   {order.user.lastName === null ? "" : ` ${order.user.lastName}`}
                 </p>
               </div>
               <div className="flex items-center gap-3">
-                <span className="text-secondary tnum type-small">
+                <span className="text-secondary tnum type-secondary">
                   {formatPrice(order.totalAmount)}
                 </span>
                 <OrderStatusBadge status={order.status} />
@@ -154,19 +154,19 @@ function RecentActivity() {
       }
     >
       {isLoading ? (
-        <p className="type-caption">Chargement…</p>
+        <p className="type-secondary">Chargement…</p>
       ) : isError ? (
         <RetryLine label="Le journal d’activité" onRetry={() => void refetch()} />
       ) : entries.length === 0 ? (
-        <p className="type-caption">Aucun événement enregistré.</p>
+        <p className="type-secondary">Aucun événement enregistré.</p>
       ) : (
         <ol className="space-y-3">
           {entries.map((entry) => (
             <li key={entry.id}>
-              <p className="text-secondary type-small">
+              <p className="text-secondary type-secondary">
                 {activityActionLabel(entry.action)}
               </p>
-              <p className="type-caption">
+              <p className="type-secondary">
                 {formatDateTime(entry.createdAt)}
                 {entry.userName !== null && ` · ${entry.userName}`}
               </p>
@@ -181,7 +181,7 @@ function RecentActivity() {
 function RetryLine({ label, onRetry }: { label: string; onRetry: () => void }) {
   return (
     <div className="flex flex-wrap items-center gap-3">
-      <p className="type-caption">{label} n’a pas pu être chargé.</p>
+      <p className="type-secondary">{label} n’a pas pu être chargé.</p>
       <Button variant="outline" size="sm" onClick={onRetry}>
         Réessayer
       </Button>

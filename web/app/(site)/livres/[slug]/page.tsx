@@ -178,12 +178,10 @@ export default async function WorkPage(props: PageProps<"/livres/[slug]">) {
               </Badge>
             </div>
 
-            <h1 className="type-h1 text-secondary mt-4 text-balance">{work.title}</h1>
+            <h1 className="type-page text-secondary mt-4 text-balance">{work.title}</h1>
 
             {work.subtitle && (
-              <p className="type-introduction text-muted-foreground mt-2">
-                {work.subtitle}
-              </p>
+              <p className="type-lead text-muted-foreground mt-2">{work.subtitle}</p>
             )}
 
             <p className="mt-3">
@@ -221,7 +219,7 @@ export default async function WorkPage(props: PageProps<"/livres/[slug]">) {
         {/* ------------------------------------- Présentation et informations */}
         <div className="border-border mt-20 grid grid-cols-[minmax(0,1fr)] gap-12 border-t pt-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] lg:gap-16">
           <section>
-            <h2 className="type-titre-2 text-secondary">Présentation</h2>
+            <h2 className="type-panel text-secondary">Présentation</h2>
 
             {work.description ? (
               <RichText html={work.description} className="text-foreground/85 mt-5" />
@@ -234,7 +232,7 @@ export default async function WorkPage(props: PageProps<"/livres/[slug]">) {
 
             {work.tableOfContents && (
               <>
-                <h3 className="type-titre-3 text-secondary mt-10">Sommaire</h3>
+                <h3 className="type-panel text-secondary mt-10">Sommaire</h3>
                 <div className="prose-editorial text-muted-foreground mt-4 whitespace-pre-line">
                   {work.tableOfContents}
                 </div>
@@ -243,7 +241,7 @@ export default async function WorkPage(props: PageProps<"/livres/[slug]">) {
           </section>
 
           <section>
-            <h2 className="type-titre-2 text-secondary">Informations</h2>
+            <h2 className="type-panel text-secondary">Informations</h2>
 
             <dl className="mt-5">
               <Information label="Éditeur">
@@ -295,8 +293,8 @@ export default async function WorkPage(props: PageProps<"/livres/[slug]">) {
 function Information({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="border-border flex items-baseline justify-between gap-6 border-b py-3 first:border-t">
-      <dt className="type-petit text-muted-foreground shrink-0">{label}</dt>
-      <dd className="type-petit text-secondary min-w-0 text-right font-medium">
+      <dt className="type-secondary text-muted-foreground shrink-0">{label}</dt>
+      <dd className="type-secondary text-secondary min-w-0 text-right font-medium">
         {children}
       </dd>
     </div>

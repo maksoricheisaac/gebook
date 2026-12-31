@@ -75,7 +75,7 @@ export function UserMenu({
         aria-haspopup="menu"
         className={cn(
           "border-border-strong bg-card flex h-10 cursor-pointer items-center gap-2 rounded-md border pr-2 pl-1.5",
-          "text-secondary text-sm font-medium transition-colors duration-[--duration-fast]",
+          "text-secondary text-sm font-medium transition-colors duration-[var(--duration-fast)]",
           "hover:bg-muted focus-visible:ring-ring/40 focus-visible:ring-[3px] focus-visible:outline-none",
         )}
       >
@@ -89,7 +89,7 @@ export function UserMenu({
         <ChevronDown
           aria-hidden
           className={cn(
-            "text-muted-foreground size-4 transition-transform duration-[--duration-fast]",
+            "text-muted-foreground size-4 transition-transform duration-[var(--duration-fast)]",
             isOpen && "rotate-180",
           )}
         />
@@ -131,7 +131,7 @@ export function UserMenu({
             <button
               type="submit"
               role="menuitem"
-              className="text-muted-foreground hover:bg-destructive-muted hover:text-destructive flex w-full cursor-pointer items-center gap-2.5 rounded-md px-2.5 py-2 text-sm transition-colors duration-[--duration-fast]"
+              className="text-muted-foreground hover:bg-destructive-muted hover:text-destructive flex w-full cursor-pointer items-center gap-2.5 rounded-md px-2.5 py-2 text-sm transition-colors duration-[var(--duration-fast)]"
             >
               <LogOut aria-hidden className="size-4" />
               Se déconnecter
@@ -156,7 +156,7 @@ function MenuLink({
     <Link
       href={href}
       role="menuitem"
-      className="text-secondary hover:bg-muted flex items-center gap-2.5 rounded-md px-2.5 py-2 text-sm transition-colors duration-[--duration-fast]"
+      className="text-secondary hover:bg-muted flex items-center gap-2.5 rounded-md px-2.5 py-2 text-sm transition-colors duration-[var(--duration-fast)]"
     >
       <Icon aria-hidden className="text-muted-foreground size-4" />
       {children}

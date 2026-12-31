@@ -238,7 +238,7 @@ function PriceSimulator({ defaultFeePercent }: { defaultFeePercent: string }) {
         <SimulatorRow label="Revenu auteur" value={split.authorRevenue} strong />
       </div>
 
-      <p className="type-caption mt-3 flex items-center gap-1.5">
+      <p className="type-secondary mt-3 flex items-center gap-1.5">
         <Calculator aria-hidden className="size-3.5" />
         Estimation à titre indicatif — la commission réellement appliquée dépend des
         règles actives sur l’écran « Commissions ».

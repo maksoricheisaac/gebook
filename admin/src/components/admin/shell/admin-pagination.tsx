@@ -87,7 +87,7 @@ export function AdminPagination({
                   aria-label={`Page ${entry}`}
                   onClick={() => onPageChange(entry)}
                   className={cn(
-                    "tnum grid size-8 cursor-pointer place-items-center rounded-md text-sm transition-colors duration-[--duration-fast] sm:size-9",
+                    "tnum grid size-8 cursor-pointer place-items-center rounded-md text-sm transition-colors duration-[var(--duration-fast)] sm:size-9",
                     entry === page
                       ? "bg-secondary text-secondary-foreground font-semibold"
                       : "text-secondary hover:bg-muted",
@@ -129,7 +129,7 @@ function Step({
       aria-label={label}
       onClick={onClick}
       className={cn(
-        "grid size-8 place-items-center rounded-md transition-colors duration-[--duration-fast] sm:size-9",
+        "grid size-8 place-items-center rounded-md transition-colors duration-[var(--duration-fast)] sm:size-9",
         disabled
           ? "text-ink-300 cursor-not-allowed"
           : "text-secondary hover:bg-muted cursor-pointer",

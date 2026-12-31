@@ -52,8 +52,8 @@ export default async function AuthorsPage(props: PageProps<"/auteurs">) {
     <Container size="wide" className="pb-20">
       <div className="grid grid-cols-[minmax(0,1fr)] gap-6 pt-10 pb-8 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-start sm:gap-10">
         <div className="max-w-xl">
-          <h1 className="type-h1 text-secondary">Les auteurs</h1>
-          <p className="type-introduction text-muted-foreground mt-3 text-pretty">
+          <h1 className="type-page text-secondary">Les auteurs</h1>
+          <p className="type-lead text-muted-foreground mt-3 text-pretty">
             Romanciers, poètes, chercheurs, cuisinières : rencontrez les voix du
             catalogue.
           </p>
@@ -198,8 +198,8 @@ function GenreChip({
       aria-pressed={active}
       className={
         active
-          ? "type-petit border-primary bg-primary text-primary-foreground inline-flex shrink-0 items-center rounded-full border px-3.5 py-1.5 whitespace-nowrap font-semibold"
-          : "type-petit border-border text-secondary hover:border-primary hover:text-primary inline-flex shrink-0 items-center rounded-full border px-3.5 py-1.5 whitespace-nowrap transition-colors duration-[--duration-fast]"
+          ? "type-secondary border-primary bg-primary text-primary-foreground inline-flex shrink-0 items-center rounded-full border px-3.5 py-1.5 whitespace-nowrap font-semibold"
+          : "type-secondary border-border text-secondary hover:border-primary hover:text-primary inline-flex shrink-0 items-center rounded-full border px-3.5 py-1.5 whitespace-nowrap transition-colors duration-[var(--duration-fast)]"
       }
     >
       {children}

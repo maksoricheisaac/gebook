@@ -1,6 +1,6 @@
 /*
  * ============================================================================
- * GeBook — Socle : typographie, états de base, composants d'interface
+ * GeBook — Socle : typographie, états de base, surfaces de marque
  * ============================================================================
  *
  * Partagé par `web/` et `admin/`. À importer APRÈS `tokens.css`.
@@ -25,181 +25,179 @@
    * Échelle typographique
    * ------------------------------------------------------------------------
    *
-   * Reprise de la page « La typographie » du document validé. Les valeurs de
-   * référence y sont données pour le bureau (1440) ; les titres se fluidifient
-   * avec `clamp()` plutôt que d'empiler des variantes `sm:`, pour qu'un même
-   * titre garde son rapport de force à toutes les largeurs. La borne haute de
-   * chaque `clamp()` est la valeur du document.
+   * Huit crans, et trois dérivés nommés. C'est tout. Les versions précédentes
+   * portaient DEUX jeux de noms pour la même échelle (`type-h3` et
+   * `type-titre-2` désignaient la même chose), soit dix-neuf classes pour onze
+   * crans réels : personne ne pouvait dire lequel était le bon. Un seul nom par
+   * cran, en français, et les anciens noms disparaissent du code.
    *
-   *   Affiche        Instrument Serif  92 / 90
-   *   Titre d'écran  Instrument Serif  64 / 66
-   *   Titre 1        Instrument Serif  44 / 48
-   *   Titre 2        Instrument Serif  30 / 36
-   *   Titre 3        Instrument Serif  24 / 28
-   *   Titre 4        Geist SemiBold    20 / 28
-   *   Intertitre     Geist SemiBold    16 / 24
-   *   Introduction   Geist Regular     18 / 29
-   *   Texte          Geist Regular     16 / 24
-   *   Petit          Geist Regular     14 / 21
-   *   Légende        Geist Regular     13 / 19
+   *   Titre du hero      36 → 60   800   -0,03em   1,05
+   *   Titre de page      30 → 44   800   -0,025em  1,1
+   *   Titre de section   24 → 32   800   -0,02em   1,15
+   *   Titre de panneau   18 → 20   700   -0,015em  1,25   (dérivé)
+   *   Titre de carte     15 → 16   700   -0,01em   1,3
+   *   Introduction       17 → 19   400   0         1,55
+   *   Texte              16        400   0         1,6
+   *   Secondaire         14        500   0         1,45
+   *   Surtitre           12        700   0,14em    1,2     capitales
+   *   Libellé de champ   14        600   0         1,4     (dérivé)
+   *   Métadonnée         14        500   0         1,45    (dérivé, chiffres alignés)
    *
-   * « Libellé » (Geist SemiBold 14 / 20) est la seule valeur dérivée : le
-   * document nomme le rôle sans en chiffrer la taille. 14 / 20 se déduit du
-   * cran « Petit » passé en SemiBold, ce qu'on lit sur les libellés de champ
-   * des maquettes.
+   * Les trois dérivés ne sont pas des ajouts de confort. « Titre de panneau »
+   * comble le seul vrai trou de l'échelle : vingt-huit titres de bloc
+   * fonctionnel (« Votre commande », « Articles commandés ») qui seraient
+   * écrasants en 32 px et invisibles en 15 px. « Libellé de champ » existe parce
+   * qu'un libellé de formulaire ne doit pas prendre la couleur grise du texte
+   * secondaire. « Métadonnée » est « Secondaire » avec `tabular-nums`, pour que
+   * les montants ne dansent pas d'une ligne à l'autre.
    *
-   * Les noms `type-h1`…`type-caption` sont ceux de la version précédente et
-   * sont conservés : ~300 appels existants basculent ainsi sur l'échelle
-   * validée sans être touchés. Les noms du document (`type-affiche`,
-   * `type-titre-2`…) sont disponibles pour le code nouveau.
+   * Les titres se fluidifient avec `clamp()` plutôt que d'empiler des variantes
+   * `sm:` : un même titre garde ainsi son rapport de force à toutes les
+   * largeurs. Les bornes de chaque `clamp()` sont les deux valeurs du tableau,
+   * atteintes à 390 px et à 1240 px.
    */
 
-  .type-affiche,
-  .type-display {
+  .type-hero {
     font-family: var(--font-heading);
-    font-size: clamp(2.75rem, 1.6rem + 4.8vw, 5.75rem); /* 44 → 92 */
-    font-weight: 400;
-    line-height: 0.98;
+    font-size: clamp(2.25rem, 1.2rem + 4.4vw, 3.75rem); /* 36 → 60 */
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+  }
+
+  .type-page {
+    font-family: var(--font-heading);
+    font-size: clamp(1.875rem, 1.44rem + 1.8vw, 2.75rem); /* 30 → 44 */
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+  }
+
+  .type-section {
+    font-family: var(--font-heading);
+    font-size: clamp(1.5rem, 1.25rem + 1.03vw, 2rem); /* 24 → 32 */
+    font-weight: 800;
+    line-height: 1.15;
     letter-spacing: -0.02em;
     text-wrap: balance;
   }
 
-  .type-titre-ecran,
-  .type-h1 {
+  /* Dérivé — titre de bloc fonctionnel. Voir la note ci-dessus. */
+  .type-panel {
     font-family: var(--font-heading);
-    font-size: clamp(2rem, 1.4rem + 2.5vw, 4rem); /* 32 → 64 */
-    font-weight: 400;
-    line-height: 1.03;
-    letter-spacing: -0.018em;
+    font-size: clamp(1.125rem, 1.07rem + 0.23vw, 1.25rem); /* 18 → 20 */
+    font-weight: 700;
+    line-height: 1.25;
+    letter-spacing: -0.015em;
     text-wrap: balance;
   }
 
-  .type-titre-1,
-  .type-h2 {
+  .type-card {
     font-family: var(--font-heading);
-    font-size: clamp(1.75rem, 1.45rem + 1.2vw, 2.75rem); /* 28 → 44 */
-    font-weight: 400;
-    line-height: 1.09;
-    letter-spacing: -0.014em;
-    text-wrap: balance;
-  }
-
-  .type-titre-2,
-  .type-h3 {
-    font-family: var(--font-heading);
-    font-size: clamp(1.375rem, 1.25rem + 0.5vw, 1.875rem); /* 22 → 30 */
-    font-weight: 400;
-    line-height: 1.2;
+    font-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem); /* 15 → 16 */
+    font-weight: 700;
+    line-height: 1.3;
     letter-spacing: -0.01em;
-    text-wrap: balance;
   }
 
-  .type-titre-3,
-  .type-h4 {
-    font-family: var(--font-heading);
-    font-size: 1.5rem; /* 24 / 28 */
+  .type-lead {
+    font-size: clamp(1.0625rem, 1.02rem + 0.19vw, 1.1875rem); /* 17 → 19 */
     font-weight: 400;
-    line-height: 1.167;
-    letter-spacing: -0.008em;
+    line-height: 1.55;
+    color: var(--muted-foreground);
+    text-wrap: pretty;
   }
 
-  /* À partir d'ici, Geist : les petits titres d'interface ne sont plus des
-     titres éditoriaux, ils annoncent un bloc fonctionnel. */
-  .type-titre-4,
-  .type-h5 {
-    font-family: var(--font-sans);
-    font-size: 1.25rem; /* 20 / 28 */
+  .type-body {
+    font-size: 1rem;
+    font-weight: 400;
+    line-height: 1.6;
+    text-wrap: pretty;
+  }
+
+  /*
+   * Texte secondaire. Il porte sa couleur : c'est ce qui le distingue du texte
+   * courant à l'œil, bien avant sa taille. Les cent sept appels de l'ancien
+   * `type-caption` (13 px, gris) tombent ici — un cran de moins dans l'échelle,
+   * une taille de plus à l'écran, et la même intention.
+   */
+  .type-secondary {
+    font-size: 0.875rem;
+    font-weight: 500;
+    line-height: 1.45;
+    color: var(--muted-foreground);
+  }
+
+  /*
+   * Surtitre de section, en capitales espacées. Un seul rôle, hors échelle :
+   * c'est une étiquette, pas un niveau de titre. Sa couleur est le cran foncé
+   * du jaune (5,6:1 sur blanc) — le jaune de marque y serait illisible.
+   */
+  .type-overline {
+    font-family: var(--font-heading);
+    font-size: 0.75rem;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--overline);
+  }
+
+  /* Dérivé — libellé de champ : la taille du texte secondaire, la graisse d'un
+     titre, et la couleur du texte courant. */
+  .type-field {
+    font-family: var(--font-heading);
+    font-size: 0.875rem;
     font-weight: 600;
     line-height: 1.4;
-    letter-spacing: -0.005em;
   }
 
-  .type-intertitre {
-    font-family: var(--font-sans);
-    font-size: 1rem; /* 16 / 24 */
-    font-weight: 600;
-    line-height: 1.5;
-  }
-
-  .type-libelle {
-    font-family: var(--font-sans);
-    font-size: 0.875rem; /* 14 / 20 — dérivé, voir ci-dessus */
-    font-weight: 600;
-    line-height: 1.43;
-  }
-
-  .type-introduction,
-  .type-subtitle {
-    font-size: 1.125rem; /* 18 / 29 */
-    font-weight: 400;
-    line-height: 1.611;
-    color: var(--muted-foreground);
-    text-wrap: pretty;
-  }
-
-  .type-texte,
-  .type-body {
-    font-size: 1rem; /* 16 / 24 */
-    font-weight: 400;
-    line-height: 1.5;
-    text-wrap: pretty;
-  }
-
-  .type-petit,
-  .type-small {
-    font-size: 0.875rem; /* 14 / 21 */
-    line-height: 1.5;
-  }
-
-  .type-legende,
-  .type-caption {
-    font-size: 0.8125rem; /* 13 / 19 */
-    line-height: 1.462;
-    color: var(--muted-foreground);
-  }
-
-  /* Sur-titre de section, en capitales espacées. Un seul rôle, hors échelle :
-     c'est une étiquette, pas un niveau de titre. */
-  .type-label {
-    font-family: var(--font-sans);
-    font-size: 0.75rem;
-    font-weight: 600;
-    line-height: 1.333;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-  }
-
-  /* Métadonnée : chiffres alignés, pour les prix, dates et totaux en colonne. */
+  /* Dérivé — métadonnée : texte secondaire à chiffres alignés. */
   .type-meta {
-    font-size: 0.8125rem;
-    line-height: 1.462;
+    font-size: 0.875rem;
+    font-weight: 500;
+    line-height: 1.45;
     font-variant-numeric: tabular-nums;
     color: var(--muted-foreground);
   }
 
-  /* Les montants ne doivent jamais danser d'une ligne à l'autre. Les maquettes
-     alignent systématiquement les colonnes « Montant », « Prix », « Part ». */
+  /* Les montants ne doivent jamais danser d'une ligne à l'autre. */
   .tnum {
     font-variant-numeric: tabular-nums;
   }
 
-  /* Les titres portent le bleu marine de structure, jamais le gris du texte. */
+  /*
+   * Tableaux de données du back-office : Geist, et lui seul. C'est la seule
+   * survivance de l'ancienne famille d'interface, gardée pour ses chiffres en
+   * colonne. À poser sur le `<table>`, pas sur chaque cellule.
+   */
+  .data-table-type {
+    font-family: var(--font-data);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Les titres portent le bleu marine de structure, jamais le gris du texte, et
+     la graisse haute de Plus Jakarta Sans. */
   h1,
   h2,
   h3,
-  h4 {
+  h4,
+  h5,
+  h6 {
     font-family: var(--font-heading);
+    font-weight: 800;
     color: var(--secondary);
   }
 
   h5,
   h6 {
-    font-family: var(--font-sans);
-    color: var(--secondary);
+    font-weight: 700;
   }
 
   /* Le focus doit rester visible : sa disparition était l'un des défauts
-     d'accessibilité relevés sur la version précédente. */
+     d'accessibilité relevés sur la toute première version. */
   :focus-visible {
     @apply outline-ring outline-2 outline-offset-2;
   }
@@ -208,7 +206,7 @@
      entier avant d'atteindre le contenu, sur chaque page. */
   .skip-link {
     @apply bg-secondary text-secondary-foreground sr-only px-4 py-2 text-sm font-semibold;
-    border-radius: var(--radius-control);
+    border-radius: var(--radius-button);
   }
 
   .skip-link:focus-visible {
@@ -223,10 +221,10 @@
 
 @layer components {
   /*
-   * Gabarit de grille du document : marges et gouttière changent aux trois
-   * points de rupture de référence (390 / 768 / 1440), la largeur utile est
-   * plafonnée à 1440. `.grid-site` donne les 12/8/4 colonnes aux pages qui en
-   * ont réellement besoin ; la plupart se contentent de `.container-site`.
+   * Gabarit de grille : largeur utile 1240 px, marges 20 / 32 / 40 aux trois
+   * points de rupture de référence (390 / 768 / 1440). `.grid-site` donne les
+   * 12/8/4 colonnes aux pages qui en ont réellement besoin ; la plupart se
+   * contentent de `.container-site`.
    */
   .container-site {
     width: 100%;
@@ -242,8 +240,107 @@
   }
 
   /*
-   * Filet éditorial : le trait doré sous les sur-titres de section. C'est le
-   * seul usage systématique du jaune — « accent unique ».
+   * ------------------------------------------------------------------------
+   * Surfaces de marque
+   * ------------------------------------------------------------------------
+   *
+   * Le dégradé sombre, ses deux halos et sa trame de points, en une seule
+   * classe. Écrit ici plutôt qu'en `bg-[linear-gradient(...)]` répété dans
+   * cinq composants : c'est exactement le genre de valeur que la règle
+   * « aucune couleur codée en dur » vise.
+   *
+   * Les halos et la trame sont posés en couches de `background`, pas en
+   * pseudo-éléments : un pseudo-élément empilerait un contexte de superposition
+   * au-dessus du contenu, et il faudrait remonter chaque enfant au-dessus.
+   */
+  .surface-brand {
+    position: relative;
+    isolation: isolate;
+    background-color: var(--ink-900);
+    background-image:
+      var(--dot-grid), var(--halo-warm), var(--halo-cool), var(--gradient-brand);
+    background-size: var(--dot-grid-size), auto, auto, auto;
+    background-repeat: repeat, no-repeat, no-repeat, no-repeat;
+    color: #ffffff;
+  }
+
+  /* Le hero : la même surface, avec ses coins bas très arrondis. */
+  .surface-hero {
+    border-end-start-radius: var(--radius-hero);
+    border-end-end-radius: var(--radius-hero);
+  }
+
+  /* Sur fond sombre, les titres et le texte secondaire perdent leurs couleurs
+     claires — sans quoi un `text-muted-foreground` à 5,9:1 sur blanc tombe à
+     2:1 sur bleu nuit. */
+  .surface-brand :is(h1, h2, h3, h4, h5, h6) {
+    color: #ffffff;
+  }
+
+  .surface-brand :is(.type-lead, .type-secondary, .type-meta) {
+    color: var(--ink-200);
+  }
+
+  .surface-brand .type-overline {
+    color: var(--gold-500);
+  }
+
+  /*
+   * Seconde ligne du titre du hero : dégradé de texte, du jaune clair au jaune
+   * de marque. Réservée au fond sombre — sur blanc, ni l'une ni l'autre borne
+   * ne tiendrait le contraste.
+   *
+   * `background-clip: text` laisse certains lecteurs d'écran et certains modes
+   * de contraste élevé sans couleur du tout : `color` reste donc défini en
+   * repli, et c'est lui qui s'applique si le découpage échoue.
+   */
+  .text-gradient-accent {
+    color: var(--gold-500);
+    background-image: var(--gradient-accent-text);
+    -webkit-background-clip: text;
+    background-clip: text;
+  }
+
+  @supports (background-clip: text) or (-webkit-background-clip: text) {
+    .text-gradient-accent {
+      -webkit-text-fill-color: transparent;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .text-gradient-accent {
+      -webkit-text-fill-color: revert;
+      background-image: none;
+    }
+  }
+
+  /*
+   * Carte blanche : rayon 18 px, ombre douce, montée de 4 px au survol. Le
+   * survol n'est appliqué qu'aux pointeurs fins — sur un écran tactile,
+   * `:hover` reste collé après le doigt et la carte garde son ombre haute.
+   */
+  .card-surface {
+    background: var(--card);
+    color: var(--card-foreground);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-card);
+  }
+
+  .card-lift {
+    transition:
+      transform var(--duration-base) var(--ease-out),
+      box-shadow var(--duration-base) var(--ease-out);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .card-lift:hover {
+      transform: translate3d(0, calc(-1 * var(--lift-card)), 0);
+      box-shadow: var(--shadow-card-hover);
+    }
+  }
+
+  /*
+   * Filet éditorial : le trait doré sous les sur-titres de section.
    */
   .rule-accent::before {
     content: "";
@@ -256,10 +353,10 @@
 
   /*
    * Texte long : le seul endroit du produit où l'on empile des paragraphes.
-   * Mesure limitée à ~68 caractères.
+   * Mesure limitée à ~70 caractères.
    */
   .prose-editorial {
-    max-width: 68ch;
+    max-width: 70ch;
     font-size: 1.0625rem;
     line-height: 1.7;
     text-wrap: pretty;
@@ -272,17 +369,19 @@
   .prose-editorial h2 {
     font-family: var(--font-heading);
     color: var(--secondary);
-    font-size: 1.45em;
-    font-weight: 400;
+    font-size: 1.4em;
+    font-weight: 800;
     line-height: 1.2;
+    letter-spacing: -0.02em;
   }
 
   .prose-editorial h3 {
     font-family: var(--font-heading);
     color: var(--secondary);
-    font-size: 1.18em;
-    font-weight: 400;
+    font-size: 1.15em;
+    font-weight: 700;
     line-height: 1.25;
+    letter-spacing: -0.015em;
   }
 
   .prose-editorial ul,
@@ -380,11 +479,10 @@
   /*
    * Rangée qui défile horizontalement sans barre de défilement visible.
    *
-   * Réservée aux rangées de pastilles (genres du catalogue sur petit écran) :
-   * le geste de défilement reste disponible, et les flèches du clavier aussi
-   * puisque chaque pastille est un lien atteignable au tabulateur. Jamais sur
-   * un contenu qui n'aurait aucune autre voie d'accès — masquer la barre d'une
-   * zone dont on ignore qu'elle défile, c'est cacher la moitié du contenu.
+   * Le geste de défilement reste disponible, et le clavier aussi puisque chaque
+   * élément de la rangée est atteignable au tabulateur. Jamais sur un contenu
+   * qui n'aurait aucune autre voie d'accès — masquer la barre d'une zone dont
+   * on ignore qu'elle défile, c'est cacher la moitié du contenu.
    */
   .scrollbar-none {
     scrollbar-width: none;
@@ -392,6 +490,16 @@
 
   .scrollbar-none::-webkit-scrollbar {
     display: none;
+  }
+
+  /* Carrousel à accroche : le défilement natif s'arrête sur chaque carte. */
+  .snap-row {
+    scroll-snap-type: x mandatory;
+    overscroll-behavior-x: contain;
+  }
+
+  .snap-row > * {
+    scroll-snap-align: start;
   }
 
   /*
@@ -408,7 +516,7 @@
    */
   [data-motion="on"] [data-reveal-root] > * {
     opacity: 0;
-    transform: translate3d(0, 18px, 0);
+    transform: translate3d(0, 12px, 0);
     will-change: opacity, transform;
   }
 

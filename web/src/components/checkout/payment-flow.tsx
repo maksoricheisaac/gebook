@@ -446,7 +446,7 @@ function MethodChoice({
          * que le lecteur voit tout de suite : sans opérateur à choisir, il ne
          * lui reste qu'à régler.
          */}
-        <h1 className="type-h1 text-secondary text-balance">
+        <h1 className="type-page text-secondary text-balance">
           {channels.length === 0
             ? "Réglez votre commande"
             : "Comment souhaitez-vous payer ?"}
@@ -558,8 +558,8 @@ function MethodChoice({
       </div>
 
       <aside className="lg:sticky lg:top-24 lg:self-start">
-        <div className="border-border bg-card rounded-panel border p-6">
-          <h2 className="type-h3 text-secondary">Votre commande</h2>
+        <div className="border-border bg-card rounded-card border p-6">
+          <h2 className="type-panel text-secondary">Votre commande</h2>
           <p className="text-muted-foreground mt-4 text-sm text-pretty">{itemsLabel}</p>
 
           <dl className="border-border mt-5 space-y-2.5 border-t pt-5 text-sm">
@@ -594,7 +594,7 @@ function MethodChoice({
             </Button>
           </div>
 
-          <p className="type-caption mt-4">
+          <p className="type-secondary mt-4">
             En payant, vous acceptez les{" "}
             <Link href="/cgv" className="underline underline-offset-4">
               conditions générales de vente
@@ -623,7 +623,7 @@ function ChannelOption({
       htmlFor={inputId}
       className={cn(
         "flex cursor-pointer items-center gap-4 rounded-lg border p-4",
-        "transition-[border-color,background-color] duration-[--duration-fast]",
+        "transition-[border-color,background-color] duration-[var(--duration-fast)]",
         "has-focus-visible:ring-ring/40 has-focus-visible:ring-[3px]",
         isSelected
           ? "border-primary bg-primary/[0.04]"
@@ -662,7 +662,7 @@ function ChannelOption({
          * lorsqu'il y a quelque chose de vrai à dire.
          */}
         {channel.otpRequired && (
-          <span className="type-caption">
+          <span className="type-secondary">
             {channel.otpInstructions ||
               "Un code à générer sur votre téléphone est demandé avant le paiement."}
           </span>
@@ -670,7 +670,7 @@ function ChannelOption({
       </span>
       {/* Le pays n'est affiché que lorsqu'il distingue réellement deux réseaux
           homonymes — « MTN » congolais et béninois dans le même compte. */}
-      <span className="type-caption shrink-0">{channel.countryName}</span>
+      <span className="type-secondary shrink-0">{channel.countryName}</span>
     </label>
   );
 }

@@ -79,7 +79,7 @@ export default async function ReaderSpacePage() {
         {verifying && (
           <section
             role="status"
-            className="border-warning/40 bg-warning-muted/50 rounded-panel flex gap-4 border p-5"
+            className="border-warning/40 bg-warning-muted/50 rounded-card flex gap-4 border p-5"
           >
             <Loader2
               aria-hidden
@@ -103,8 +103,8 @@ export default async function ReaderSpacePage() {
         )}
 
         {pendingInvitations.length > 0 && (
-          <section className="border-accent/40 bg-accent-muted/50 rounded-panel border p-5">
-            <h2 className="type-h3 text-secondary">
+          <section className="border-accent/40 bg-accent-muted/50 rounded-card border p-5">
+            <h2 className="type-panel text-secondary">
               {pendingInvitations.length > 1
                 ? `${pendingInvitations.length} invitations à rejoindre une équipe`
                 : "Une invitation à rejoindre une équipe"}
@@ -121,8 +121,8 @@ export default async function ReaderSpacePage() {
         )}
 
         {toSettle.length > 0 && (
-          <section className="border-accent/40 bg-accent-muted/50 rounded-panel border p-5">
-            <h2 className="type-h3 text-secondary">
+          <section className="border-accent/40 bg-accent-muted/50 rounded-card border p-5">
+            <h2 className="type-panel text-secondary">
               {toSettle.length > 1
                 ? `${toSettle.length} commandes attendent leur règlement`
                 : "Une commande attend son règlement"}
@@ -143,12 +143,12 @@ export default async function ReaderSpacePage() {
           <div className="min-w-0 space-y-10">
             {lastBook ? (
               <section>
-                <h2 className="type-h3 text-secondary mb-4">Votre dernier livre</h2>
+                <h2 className="type-panel text-secondary mb-4">Votre dernier livre</h2>
                 <LastBook entry={lastBook} />
               </section>
             ) : (
-              <section className="border-border-strong bg-card rounded-panel border border-dashed p-8 text-center">
-                <h2 className="type-h3 text-secondary">
+              <section className="border-border-strong bg-card rounded-card border border-dashed p-8 text-center">
+                <h2 className="type-panel text-secondary">
                   Votre bibliothèque est encore vide
                 </h2>
                 <p className="text-muted-foreground mx-auto mt-2 max-w-md text-sm text-pretty">
@@ -163,7 +163,7 @@ export default async function ReaderSpacePage() {
 
             {alsoAcquired.length > 0 && (
               <section>
-                <h2 className="type-h3 text-secondary mb-4">Acquis récemment</h2>
+                <h2 className="type-panel text-secondary mb-4">Acquis récemment</h2>
                 <ul className="grid grid-cols-2 gap-x-5 gap-y-7 sm:grid-cols-4">
                   {alsoAcquired.map((entry) => (
                     <li key={entry.id}>
@@ -177,7 +177,7 @@ export default async function ReaderSpacePage() {
                         <p className="text-secondary mt-2 text-sm leading-snug font-semibold group-hover:underline">
                           {entry.workTitle}
                         </p>
-                        <p className="type-caption">{entry.authorName}</p>
+                        <p className="type-secondary">{entry.authorName}</p>
                       </Link>
                     </li>
                   ))}
@@ -187,7 +187,7 @@ export default async function ReaderSpacePage() {
 
             <section>
               <div className="mb-4 flex items-end justify-between gap-4">
-                <h2 className="type-h3 text-secondary">Commandes récentes</h2>
+                <h2 className="type-panel text-secondary">Commandes récentes</h2>
                 {orders.data.length > 0 && (
                   <Link
                     href="/mes-commandes"
@@ -204,12 +204,12 @@ export default async function ReaderSpacePage() {
                   Vos achats apparaîtront ici avec leur numéro et leur statut.
                 </p>
               ) : (
-                <ul className="divide-border border-border rounded-panel divide-y border">
+                <ul className="divide-border border-border rounded-card divide-y border">
                   {recent.map((order) => (
                     <li key={order.id}>
                       <Link
                         href={`/mes-commandes/${order.orderNumber}`}
-                        className="hover:bg-paper-100/70 flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3.5 transition-colors duration-[--duration-fast]"
+                        className="hover:bg-paper-100/70 flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3.5 transition-colors duration-[var(--duration-fast)]"
                       >
                         <span className="min-w-0 flex-1">
                           <span className="text-secondary block text-sm leading-snug font-semibold">
@@ -237,7 +237,7 @@ export default async function ReaderSpacePage() {
               <p className="font-heading text-secondary tnum text-4xl font-semibold">
                 {library.meta.total}
               </p>
-              <p className="type-caption">
+              <p className="type-secondary">
                 {library.meta.total === 0
                   ? "aucun livre pour l’instant"
                   : `${readable.length} ${readable.length > 1 ? "livres disponibles" : "livre disponible"}`}
@@ -282,7 +282,7 @@ export default async function ReaderSpacePage() {
 /** « Votre dernier livre » : la vignette mise en avant du document validé. */
 function LastBook({ entry }: { entry: LibraryEntry }) {
   return (
-    <article className="border-border bg-card rounded-panel flex gap-5 border p-5">
+    <article className="border-border bg-card rounded-card flex gap-5 border p-5">
       <Link href={`/livres/${entry.workSlug}`} className="w-24 shrink-0 sm:w-28">
         <BookCover
           title={entry.workTitle}
@@ -294,12 +294,12 @@ function LastBook({ entry }: { entry: LibraryEntry }) {
 
       <div className="flex min-w-0 flex-1 flex-col justify-between gap-4">
         <div className="min-w-0">
-          <h3 className="type-h3 text-secondary leading-snug">
+          <h3 className="type-panel text-secondary leading-snug">
             <Link href={`/livres/${entry.workSlug}`} className="hover:underline">
               {entry.workTitle}
             </Link>
           </h3>
-          <p className="type-caption mt-1">
+          <p className="type-secondary mt-1">
             {entry.authorName} · {formatTypeLabel(entry.formatType)}
           </p>
         </div>

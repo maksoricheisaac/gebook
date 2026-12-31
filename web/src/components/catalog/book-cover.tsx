@@ -42,7 +42,7 @@ export function BookCover({
         // la largeur de la vignette, pas sur celle de l'écran. La même
         // couverture reste donc juste en grille de 2 comme en grille de 4.
         "book-spine bg-paper-200 relative aspect-2/3 overflow-hidden rounded-sm @container",
-        "ring-ink-900/10 shadow-raised ring-1",
+        "ring-ink-900/10 shadow-card ring-1",
         className,
       )}
     >

@@ -15,10 +15,9 @@ import { cn } from "../utils/utils";
  * donc les deux ne peuvent pas diverger.
  */
 const fieldBase = [
-  /* 8 px : le rayon « boutons et champs » du document. */
-  "w-full min-w-0 rounded-control border bg-card text-foreground",
+  "w-full min-w-0 rounded-field border bg-card text-foreground",
   "border-input placeholder:text-muted-foreground/70",
-  "transition-[border-color,box-shadow] duration-[--duration-fast] ease-[--ease-out]",
+  "transition-[border-color,box-shadow] duration-[var(--duration-fast)] ease-[var(--ease-out)]",
   "outline-none",
   "focus-visible:border-ring focus-visible:ring-ring/30 focus-visible:ring-[3px]",
   "disabled:cursor-not-allowed disabled:bg-muted disabled:opacity-60",
@@ -33,7 +32,7 @@ function Input({ className, type, ...props }: React.ComponentProps<"input">) {
       className={cn(
         fieldBase,
         "h-11 px-3.5 text-base md:text-sm",
-        "file:text-foreground file:mr-3 file:inline-flex file:h-7 file:cursor-pointer file:rounded-sm file:border-0 file:bg-muted file:px-2.5 file:text-sm file:font-medium",
+        "file:text-foreground file:mr-3 file:inline-flex file:h-7 file:cursor-pointer file:rounded-pill file:border-0 file:bg-muted file:px-2.5 file:text-sm file:font-medium",
         className,
       )}
       {...props}

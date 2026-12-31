@@ -68,7 +68,7 @@ export function ConfirmDialog({
             <AlertTriangle className="size-5" />
           </span>
           <div className="min-w-0">
-            <h2 className="type-h3 text-secondary">{title}</h2>
+            <h2 className="type-panel text-secondary">{title}</h2>
             <p className="text-muted-foreground mt-2 text-sm leading-relaxed text-pretty">
               {description}
             </p>

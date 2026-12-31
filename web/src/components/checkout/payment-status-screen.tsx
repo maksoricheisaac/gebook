@@ -92,7 +92,7 @@ export function PaymentStatusScreen({
     <div className="mx-auto w-full max-w-xl py-14 text-center">
       <p
         className={cn(
-          "type-label inline-flex items-center gap-2 rounded-full px-3 py-1",
+          "type-overline inline-flex items-center gap-2 rounded-full px-3 py-1",
           styles.badge,
         )}
       >
@@ -104,7 +104,7 @@ export function PaymentStatusScreen({
         className={cn("mx-auto mt-8 size-10", styles.icon, spin && "animate-spin")}
       />
 
-      <h1 className="type-h1 text-secondary mt-6 text-balance">{title}</h1>
+      <h1 className="type-page text-secondary mt-6 text-balance">{title}</h1>
       <div className="text-muted-foreground mx-auto mt-4 max-w-md text-[0.9375rem] leading-relaxed text-pretty">
         {message}
       </div>

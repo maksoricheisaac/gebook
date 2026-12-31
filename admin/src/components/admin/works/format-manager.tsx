@@ -94,7 +94,7 @@ export function FormatManager({ workId }: { workId: string }) {
                   <p className="text-secondary text-sm font-semibold">
                     {format.label ?? formatTypeLabel(format.formatType)}
                   </p>
-                  <p className="type-caption">
+                  <p className="type-secondary">
                     {/*
                      * Le type n'est rappelé que si le titre affiche autre
                      * chose : sans ce test, un format sans libellé propre se
@@ -220,7 +220,7 @@ export function FormatManager({ workId }: { workId: string }) {
                                   }}
                                 />
                               </div>
-                              <p className="type-caption mt-1">
+                              <p className="type-secondary mt-1">
                                 {Math.round(uploadProgress[format.id] * 100)}%
                               </p>
                             </div>

@@ -109,7 +109,7 @@ export function CartRecap({ isAuthenticated }: { isAuthenticated: boolean }) {
 
   if (cart.lines.length === 0) {
     return (
-      <div className="border-border bg-card mx-auto mt-14 max-w-lg rounded-panel border border-dashed p-10 text-center">
+      <div className="border-border bg-card mx-auto mt-14 max-w-lg rounded-card border border-dashed p-10 text-center">
         <ShoppingBag aria-hidden className="text-ink-300 mx-auto size-10" />
         <p className="text-secondary mt-4 font-semibold">Votre panier est vide.</p>
         <p className="text-muted-foreground mt-1.5 text-sm">
@@ -175,8 +175,8 @@ export function CartRecap({ isAuthenticated }: { isAuthenticated: boolean }) {
     <div className="grid grid-cols-[minmax(0,1fr)] gap-10 pt-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,21rem)] lg:gap-14">
       <div className="min-w-0 space-y-8">
         <header>
-          <h1 className="type-h1 text-secondary">Vérifiez votre achat</h1>
-          <p className="type-subtitle mt-3">
+          <h1 className="type-page text-secondary">Vérifiez votre achat</h1>
+          <p className="type-lead mt-3">
             {canSwitchFormat
               ? "Vous pouvez encore changer de format."
               : "Vérifiez votre sélection avant de passer au paiement. Les œuvres de plusieurs éditeurs peuvent cohabiter dans le même panier."}
@@ -271,7 +271,7 @@ function SingleArticle({
 
   return (
     <div className="space-y-8">
-      <section className="border-border rounded-panel border p-4">
+      <section className="border-border rounded-card border p-4">
         <h2 className="sr-only">Article</h2>
         <CartLineRow line={line} withControls />
       </section>
@@ -283,7 +283,7 @@ function SingleArticle({
        */}
       {alternatives.length > 1 && (
         <section>
-          <h2 className="type-h3 text-secondary mb-4">Format</h2>
+          <h2 className="type-panel text-secondary mb-4">Format</h2>
           <div className="grid gap-2.5">
             {alternatives.map((format) => (
               <FormatOption
@@ -309,8 +309,8 @@ function MultipleArticles({ lines }: { lines: CartLine[] }) {
     <div className="space-y-8">
       {groupByTenant(lines).map((group) => (
         <section key={group.tenantSlug}>
-          <h2 className="type-h3 text-secondary mb-3">{group.tenantName}</h2>
-          <ul className="divide-border border-border divide-y rounded-panel border">
+          <h2 className="type-panel text-secondary mb-3">{group.tenantName}</h2>
+          <ul className="divide-border border-border divide-y rounded-card border">
             {group.lines.map((line) => (
               <li key={line.workFormatId} className="p-4">
                 <CartLineRow line={line} withControls />
@@ -358,14 +358,14 @@ function CartLineRow({
         >
           {line.workTitle}
         </Link>
-        <p className="type-caption mt-1">
+        <p className="type-secondary mt-1">
           {line.authorName} · {line.formatLabel ?? formatTypeLabel(line.formatType)}
         </p>
-        <p className="type-caption">{deliveryTypeLabel(line.deliveryType)}</p>
+        <p className="type-secondary">{deliveryTypeLabel(line.deliveryType)}</p>
 
         {withControls && (
           <div className="mt-3 flex flex-wrap items-center gap-3">
-            <div className="border-border inline-flex items-center rounded-control border">
+            <div className="border-border inline-flex items-center rounded-field border">
               <button
                 type="button"
                 aria-label="Diminuer la quantité"
@@ -429,7 +429,7 @@ function DeliveryFieldsControlled({
   const firstError = (name: string) => fieldErrors?.[name]?.[0];
 
   return (
-    <fieldset className="border-border bg-paper-100/70 space-y-4 rounded-panel border p-5">
+    <fieldset className="border-border bg-paper-100/70 space-y-4 rounded-card border p-5">
       <legend className="text-secondary px-1 text-sm font-semibold">
         {requirement === "address"
           ? "Où livrer votre commande ?"
@@ -492,7 +492,7 @@ function LabeledInput({
       <input
         value={value}
         onChange={(event) => onChange(event.target.value)}
-        className="border-border focus:ring-ring/40 w-full rounded-control border bg-white px-3 py-2 text-sm focus:ring-[3px] focus:outline-none"
+        className="border-border focus:ring-ring/40 w-full rounded-field border bg-white px-3 py-2 text-sm focus:ring-[3px] focus:outline-none"
       />
       {error && <span className="text-destructive mt-1 block text-xs">{error}</span>}
     </label>

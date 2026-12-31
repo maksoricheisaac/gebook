@@ -94,7 +94,7 @@ export function WorkReviewPanel({ work }: { work: AdminWork }) {
             </li>
           ))}
         </ul>
-        <p className="type-caption mt-2">
+        <p className="type-secondary mt-2">
           Ces quatre points ne sont enregistrés nulle part : ils ne font que retenir la
           publication tant qu’ils ne sont pas faits.
         </p>
@@ -147,7 +147,7 @@ export function WorkReviewPanel({ work }: { work: AdminWork }) {
           Refuser
         </Button>
         {!rejectable && (
-          <p className="type-caption mt-2">
+          <p className="type-secondary mt-2">
             Un refus part avec son motif : écrivez-le avant d’envoyer.
           </p>
         )}
