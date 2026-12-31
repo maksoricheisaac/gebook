@@ -148,10 +148,17 @@ export function AccountNav({
         // Sous ce seuil elle redevient une bande défilante posée sur la page —
         // une plaque marine haute de 48 px au-dessus du contenu ne serait plus
         // une barre latérale, juste un bandeau.
-        "lg:bg-sidebar lg:rounded-card lg:sticky lg:top-24 lg:gap-6 lg:p-4",
+        //
+        // `self-start` est ce qui rend `sticky` effectif : sans lui, l'élément
+        // d'une grille s'étire sur toute la hauteur de sa rangée, et une boîte
+        // aussi haute que le contenu qu'elle devrait accompagner ne colle
+        // jamais. Sur une bibliothèque de cinq livres, la colonne devenait un
+        // long pan de bleu nuit vide sous la carte d'identité, et la
+        // navigation disparaissait vers le haut dès qu'on faisait défiler.
+        "lg:bg-sidebar lg:rounded-card lg:sticky lg:top-24 lg:gap-6 lg:self-start lg:p-4",
       )}
     >
-      <div className="-mx-1 flex gap-1 overflow-x-auto px-1 pb-1 lg:mx-0 lg:flex-col lg:gap-5 lg:overflow-visible lg:px-0 lg:pb-0">
+      <div className="scrollbar-none -mx-1 flex gap-1 overflow-x-auto px-1 pb-1 lg:mx-0 lg:flex-col lg:gap-5 lg:overflow-visible lg:px-0 lg:pb-0">
         {groups.map((group, index) => (
           <div key={group.title ?? `groupe-${index}`} className="contents lg:block">
             {group.title && (

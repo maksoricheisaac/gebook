@@ -75,7 +75,7 @@ export default async function PaymentDetailPage(
     >
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,20rem)] lg:gap-10">
         <Panel title="Transaction" className="min-w-0">
-          <dl className="divide-border divide-y divide-dashed text-sm">
+          <dl className="divide-border divide-y text-sm">
             <Row label="Référence de la tentative">
               <span className="font-mono text-[0.8125rem] break-all">{payment.id}</span>
             </Row>

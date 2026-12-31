@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { ArrowRight, Download, Loader2, Rocket } from "lucide-react";
+import { ArrowRight, Download, Library, Loader2, Rocket } from "lucide-react";
 
 import { AccountShell } from "@/src/components/account/account-shell";
 import { BookCover } from "@/src/components/catalog/book-cover";
@@ -9,6 +9,7 @@ import { OrderStatusBadge } from "@/src/components/orders/order-status-badge";
 
 import { Button } from "@gebook/shared/ui/button";
 import { Panel } from "@gebook/shared/ui/panel";
+import { EmptyState } from "@gebook/shared/ui/states";
 import { isPayable } from "@gebook/shared/domain/order-transitions";
 import { isPaymentInFlight } from "@gebook/shared/domain/payment-shared";
 import { requireRole } from "@/src/lib/server/auth";
@@ -147,18 +148,15 @@ export default async function ReaderSpacePage() {
                 <LastBook entry={lastBook} />
               </section>
             ) : (
-              <section className="border-border-strong bg-card rounded-card border border-dashed p-8 text-center">
-                <h2 className="type-panel text-secondary">
-                  Votre bibliothèque est encore vide
-                </h2>
-                <p className="text-muted-foreground mx-auto mt-2 max-w-md text-sm text-pretty">
-                  Les livres numériques que vous achetez s’y ajoutent dès la confirmation
-                  du paiement.
-                </p>
-                <Button asChild className="mt-5">
+              <EmptyState
+                icon={Library}
+                title="Votre bibliothèque est encore vide"
+                description="Les livres numériques que vous achetez s’y ajoutent dès la confirmation du paiement."
+              >
+                <Button asChild>
                   <Link href="/books">Découvrir le catalogue</Link>
                 </Button>
-              </section>
+              </EmptyState>
             )}
 
             {alsoAcquired.length > 0 && (
@@ -204,7 +202,7 @@ export default async function ReaderSpacePage() {
                   Vos achats apparaîtront ici avec leur numéro et leur statut.
                 </p>
               ) : (
-                <ul className="divide-border border-border rounded-card divide-y border">
+                <ul className="card-surface divide-border divide-y">
                   {recent.map((order) => (
                     <li key={order.id}>
                       <Link
@@ -282,7 +280,7 @@ export default async function ReaderSpacePage() {
 /** « Votre dernier livre » : la vignette mise en avant du document validé. */
 function LastBook({ entry }: { entry: LibraryEntry }) {
   return (
-    <article className="border-border bg-card rounded-card flex gap-5 border p-5">
+    <article className="card-surface flex gap-5 p-5">
       <Link href={`/books/${entry.workSlug}`} className="w-24 shrink-0 sm:w-28">
         <BookCover
           title={entry.workTitle}

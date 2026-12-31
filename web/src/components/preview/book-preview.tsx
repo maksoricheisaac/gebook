@@ -5,6 +5,7 @@ import { AlertCircle } from "lucide-react";
 
 import { Button } from "@gebook/shared/ui/button";
 import { Dialog, DialogContent, DialogTitle } from "@gebook/shared/ui/dialog";
+import { Skeleton } from "@gebook/shared/ui/states";
 import { useQuery } from "@tanstack/react-query";
 import { fetchPreview, PreviewError } from "@/src/lib/api/preview";
 import { cn } from "@gebook/shared/utils/utils";
@@ -80,14 +81,20 @@ export function BookPreview({
         <DialogTitle className="sr-only">Aperçu du livre</DialogTitle>
 
         {isLoading && (
-          <div className="flex flex-1 flex-col items-center justify-center gap-3 p-10">
-            <div className="border-border h-64 w-44 animate-pulse rounded-md border" />
+          <div
+            aria-busy="true"
+            className="bg-workspace flex flex-1 flex-col items-center justify-center gap-3 p-10"
+          >
+            {/* La forme de ce qui arrive : une page au ratio d'une couverture,
+                pas un rectangle au hasard — un gabarit approximatif déplace la
+                mise en page au lieu de la réserver. */}
+            <Skeleton className="rounded-cover aspect-2/3 w-44" />
             <p className="text-muted-foreground text-sm">Chargement de l’aperçu…</p>
           </div>
         )}
 
         {isError && (
-          <div className="flex flex-1 flex-col items-center justify-center gap-3 p-10 text-center">
+          <div className="bg-workspace flex flex-1 flex-col items-center justify-center gap-3 p-10 text-center">
             <AlertCircle aria-hidden className="text-destructive size-8" />
             <p className="text-secondary font-medium">Impossible de charger l’aperçu.</p>
             <p className="text-muted-foreground text-sm">

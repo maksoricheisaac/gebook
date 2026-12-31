@@ -106,7 +106,7 @@ export function CreateWorkspaceForm({
       </Field>
       <input type="hidden" name="description" value={description} />
 
-      <div className="border-border bg-paper-100/70 rounded-lg border p-4">
+      <div className="border-border bg-paper-100/70 rounded-field border p-4">
         <p className="text-secondary mb-2 text-sm font-semibold">
           {terms ? terms.title : "Conditions de distribution"}
         </p>

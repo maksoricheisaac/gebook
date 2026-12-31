@@ -139,7 +139,7 @@ export function TwoFactorManager({ status: initialStatus }: { status: TwoFactorS
       {status.required && (
         <div
           role="alert"
-          className="border-destructive/40 bg-destructive/5 flex items-start gap-3 rounded-lg border p-4"
+          className="border-destructive/40 bg-destructive/5 rounded-field flex items-start gap-3 border p-4"
         >
           <ShieldAlert aria-hidden className="text-destructive mt-0.5 size-5 shrink-0" />
           <div>
@@ -273,7 +273,7 @@ export function TwoFactorManager({ status: initialStatus }: { status: TwoFactorS
                 <li className="space-y-3">
                   <p className="text-secondary font-semibold">1. Scannez ce QR Code</p>
                   {enrollment && (
-                    <div className="border-border bg-card mx-auto w-fit rounded-lg border p-3">
+                    <div className="border-border bg-card rounded-field mx-auto w-fit border p-3">
                       <Image
                         src={enrollment.qrCodeDataUrl}
                         alt="QR Code de configuration de la double authentification"
@@ -296,7 +296,7 @@ export function TwoFactorManager({ status: initialStatus }: { status: TwoFactorS
                     votre application.
                   </p>
                   {enrollment && (
-                    <code className="border-border bg-muted text-secondary block rounded-md border px-3 py-2 text-center text-sm font-semibold tracking-wider break-all">
+                    <code className="border-border bg-muted text-secondary rounded-field block border px-3 py-2 text-center text-sm font-semibold tracking-wider break-all">
                       {enrollment.manualEntryKey}
                     </code>
                   )}
@@ -364,7 +364,7 @@ export function TwoFactorManager({ status: initialStatus }: { status: TwoFactorS
           <DialogBody className="space-y-5">
             <div
               role="alert"
-              className="border-accent-strong/40 bg-accent/10 flex items-start gap-3 rounded-lg border p-3"
+              className="border-accent-strong/40 bg-accent/10 rounded-field flex items-start gap-3 border p-3"
             >
               <ShieldAlert
                 aria-hidden
@@ -377,7 +377,7 @@ export function TwoFactorManager({ status: initialStatus }: { status: TwoFactorS
               </p>
             </div>
 
-            <ul className="border-border bg-muted grid grid-cols-2 gap-x-6 gap-y-2 rounded-lg border p-4 font-mono text-sm">
+            <ul className="border-border bg-muted rounded-field grid grid-cols-2 gap-x-6 gap-y-2 border p-4 font-mono text-sm">
               {recoveryCodes?.map((code) => (
                 <li key={code} className="text-secondary tracking-wider">
                   {code}

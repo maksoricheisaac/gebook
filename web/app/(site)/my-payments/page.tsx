@@ -15,6 +15,7 @@ import {
   paymentTotals,
 } from "@gebook/shared/domain/payment-totals";
 import { formatDate, formatPrice } from "@gebook/shared/utils/format";
+import { cn } from "@gebook/shared/utils/utils";
 
 export const dynamic = "force-dynamic";
 
@@ -178,11 +179,10 @@ function Tile({
 }) {
   return (
     <div
-      className={
-        emphasis
-          ? "border-accent/40 bg-card rounded-card border p-5"
-          : "border-border bg-card rounded-card border p-5"
-      }
+      /* La carte du système dans les deux cas ; l'accent ne se gagne pas une
+         bordure de plus, il se marque par un filet d'or au-dessus du chiffre —
+         une bordure complète en or ferait deux bords autour de la même carte. */
+      className={cn("card-surface p-5", emphasis && "border-accent/50 border-t-2")}
     >
       <dt className="type-overline text-muted-foreground">{label}</dt>
       <dd className="mt-2">

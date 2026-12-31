@@ -8,6 +8,7 @@ import { BookGrid } from "@/src/components/catalog/book-grid";
 import { Pagination } from "@/src/components/catalog/pagination";
 import { Badge } from "@gebook/shared/ui/badge";
 import { Button } from "@gebook/shared/ui/button";
+import { EmptyState } from "@gebook/shared/ui/states";
 import { requireUser } from "@/src/lib/server/auth";
 import { fetchWorks, type WorkSummary } from "@/src/lib/server/catalog";
 import { formatDate, formatTypeLabel } from "@gebook/shared/utils/format";
@@ -128,19 +129,19 @@ export default async function LibraryPage(props: PageProps<"/library">) {
 function EmptyShelf({ suggestions }: { suggestions: WorkSummary[] }) {
   return (
     <div className="space-y-12">
-      <div className="border-border-strong bg-card rounded-card border border-dashed px-6 py-14 text-center">
-        <Library aria-hidden className="text-ink-300 mx-auto size-8" />
-        <h2 className="type-section text-secondary mx-auto mt-4 max-w-sm text-balance">
-          Votre première étagère vous attend
-        </h2>
-        <p className="text-muted-foreground mx-auto mt-3 max-w-md text-sm text-pretty">
-          Les livres que vous achetez apparaissent ici, prêts à être téléchargés, dès que
-          le paiement est confirmé.
-        </p>
-        <Button asChild className="mt-6">
+      {/* Le filet discontinu a quitté le système en phase 2 : une étagère
+          vide n'est pas un emplacement vacant, c'est une réponse. Elle prend
+          la même carte que le contenu qu'elle remplace — `EmptyState`, comme
+          le catalogue et le panier. */}
+      <EmptyState
+        icon={Library}
+        title="Votre première étagère vous attend"
+        description="Les livres que vous achetez apparaissent ici, prêts à être téléchargés, dès que le paiement est confirmé."
+      >
+        <Button asChild>
           <Link href="/books">Parcourir les livres</Link>
         </Button>
-      </div>
+      </EmptyState>
 
       {suggestions.length > 0 && (
         <section>

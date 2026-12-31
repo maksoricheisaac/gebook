@@ -37,7 +37,7 @@ export function InvitationAcceptCard({ membership }: { membership: TenantMembers
   );
 
   return (
-    <li className="border-border bg-card flex flex-wrap items-center justify-between gap-4 rounded-lg border p-4">
+    <li className="border-border bg-card rounded-field flex flex-wrap items-center justify-between gap-4 border p-4">
       <div className="min-w-0">
         <p className="text-secondary font-semibold">{membership.tenantName}</p>
         <p className="text-muted-foreground text-sm">
